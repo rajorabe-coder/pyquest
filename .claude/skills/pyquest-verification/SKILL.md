@@ -11,7 +11,7 @@ description: Vérifier PyQuest avant de dire qu'un travail est fini, avant de pu
 2. `npm run build` : contenu valide et types corrects.
 3. `npm run test:navigateur` : leçon et fiche complètes, boucle infinie, hors-ligne, clavier, contrastes, diagnostic. Formats Mac et iPhone.
 
-En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà installé. WebKit, le moteur de Safari, tourne seulement dans GitHub Actions. Après un échec, relancer seulement le test concerné : `npx playwright test fiche --project=iphone-chromium`.
+En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà installé. WebKit, le moteur de Safari, tourne dans GitHub Actions, dans l'image officielle de Playwright : l'installation classique s'y bloquait par moments. Après un échec, relancer seulement le test concerné : `npx playwright test fiche --project=iphone-chromium`.
 
 Un test qui échoue se comprend avant de se corriger. Sur le prototype, plusieurs échecs qui ressemblaient à des tests fragiles étaient de vrais défauts de l'app.
 
@@ -27,7 +27,7 @@ Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en s
 
 ## 4. Publier
 
-Pousser sur `main` lance `.github/workflows/publier.yml` : tests, puis mise en ligne si tout passe. Vérifier ensuite l'adresse publique, pas seulement le voyant vert.
+Pousser sur `main` lance `.github/workflows/publier.yml` : tests, mise en ligne si tout passe, puis contrôle de l'adresse publique (travail `controler-en-ligne`). Attendre la fin de ce dernier contrôle avant d'annoncer que c'est en ligne.
 
 ## 5. Fin d'étape
 

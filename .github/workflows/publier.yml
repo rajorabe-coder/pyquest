@@ -80,9 +80,27 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      adresse: ${{ steps.publication.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.publication.outputs.page_url }}
     steps:
       - id: publication
         uses: actions/deploy-pages@v5
+
+  # Le site public est visité comme le ferait un iPhone : une leçon entière, puis le diagnostic.
+  controler-en-ligne:
+    needs: [construire, publier]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.construire.outputs.playwright }}-noble
+      options: --ipc=host
+    env:
+      HOME: /root
+      PYQUEST_URL: ${{ needs.publier.outputs.adresse }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npx playwright test lecon diagnostic --project=iphone-webkit

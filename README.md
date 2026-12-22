@@ -17,8 +17,9 @@ Installe-la **avant** de commencer : l'app installée et le navigateur ne partag
 **Sur iPhone**, dans Safari :
 
 1. Ouvre l'adresse ci-dessus.
-2. Touche **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter**.
-3. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python.
+2. Touche les **trois points** à côté de l'adresse, puis **Partager**, puis **Sur l'écran d'accueil**.
+3. Laisse activée l'option qui ouvre le site comme une app, puis touche **Ajouter**.
+4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python.
 
 **Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
 

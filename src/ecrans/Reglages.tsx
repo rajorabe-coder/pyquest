@@ -33,8 +33,8 @@ export function Reglages() {
       </ul>
       <h2>Installer l’app</h2>
       <p>
-        <strong>iPhone :</strong> dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Fais-le avant de
-        commencer : l’app installée et Safari ne partagent pas la progression.
+        <strong>iPhone :</strong> dans Safari, touche les trois points à côté de l’adresse, puis Partager, puis « Sur
+        l’écran d’accueil ». Fais-le avant de commencer : l’app installée et Safari ne partagent pas la progression.
       </p>
       <p>
         <strong>Mac :</strong> dans Safari, menu Fichier, puis « Ajouter au Dock ». Dans Chrome, utilise l’icône

@@ -16,10 +16,10 @@ description: Modifier l'exécution de Python dans PyQuest - Pyodide, Web Worker,
 
 ## Règles
 
-- Le délai de 10 s démarre au message `debut`, **après** le chargement et l'import des bibliothèques. scikit-learn demande à lui seul environ 11 s de chargement sur la machine de test.
+- Le délai de 10 s démarre au message `debut`, **après** le chargement et l'import des bibliothèques. scikit-learn seul demande 2,4 s sur un iPhone récent, mais 8 à 15 s sur les machines de test de GitHub.
 - Arrêter = `worker.terminate()`, puis relancer un worker neuf. GitHub Pages ne permet pas les en-têtes qu'exige `SharedArrayBuffer`, donc pas d'interruption douce.
 - Une bibliothèque se charge seulement si la leçon la cite dans `bibliotheques`.
-- L'app installée sur iPhone a peu de mémoire. Ordre de grandeur mesuré sous Node : 30 Mo pour Python seul, 224 Mo avec scikit-learn. Garder des données de moins de 2 000 lignes et des calculs de moins de 3 s.
+- La mémoire est limitée sur iPhone. Mesuré par le diagnostic sur un vrai iPhone (iOS 27.3, dans Safari, décembre 2026) : 30 Mo pour Python seul, 187 Mo une fois scikit-learn chargé, sans plantage. L'app installée reste à mesurer. Garder des données de moins de 2 000 lignes et des calculs de moins de 3 s.
 - PyTorch n'existe pas dans Pyodide : ces sujets vont dans un notebook, jamais dans une imitation.
 - Toute lecture du cache passe `ignoreVary: true`. Sans cela, un fichier présent peut sembler absent.
 

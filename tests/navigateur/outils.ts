@@ -16,7 +16,9 @@ export async function ecrire(page: Page, code: string) {
   const e = editeur(page);
   await e.focus();
   // Un long programme n'est pas entièrement affiché : l'éditeur doit tout sélectionner lui-même.
-  await page.keyboard.press('ControlOrMeta+a');
+  // Sur Mac et iPhone c'est Cmd, d'après ce que dit la page et non la machine qui lance le test.
+  const cmd = await page.evaluate(() => /Mac/.test(navigator.platform) || /iPhone/.test(navigator.userAgent));
+  await page.keyboard.press(cmd ? 'Meta+a' : 'Control+a');
   // L'éditeur apprend la sélection un instant plus tard.
   await page.waitForTimeout(100);
   if (code) await page.keyboard.insertText(code.trimEnd());

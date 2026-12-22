@@ -1,0 +1,50 @@
+# Notions du parcours. Le champ « python » liste les éléments de code que la notion autorise :
+# nom de nœud du module ast, « Call:fonction », « Methode:nom » ou « Import:module ».
+# Un test refuse tout code qui utilise un élément pas encore enseigné.
+variables: { nom: "Variables", domaine: python, python: [Assign] }
+calculs: { nom: "Calculs", domaine: python, python: [BinOp, Add, Sub, Mult, Div, UnaryOp, USub] }
+affichage: { nom: "Affichage et commentaires", domaine: python, python: ["Call:print"] }
+types: { nom: "Types", domaine: python, python: ["Call:type", "Call:int", "Call:float", "Call:str", "Call:round", FloorDiv, Mod, Pow] }
+textes: { nom: "Textes", domaine: python, python: [JoinedStr, FormattedValue, "Methode:upper", "Methode:lower", "Methode:strip", "Methode:replace"] }
+conditions: { nom: "Conditions", domaine: python, python: [If, Compare, Eq, NotEq, Lt, LtE, Gt, GtE, BoolOp, And, Or, Not, "Call:bool"] }
+boucles: { nom: "Boucles", domaine: python, python: [For, While, Break, Continue, AugAssign, "Call:range"] }
+listes: { nom: "Listes", domaine: python, python: [List, Subscript, Slice, In, NotIn, "Call:len", "Call:sum", "Call:min", "Call:max", "Call:sorted", "Methode:append", "Methode:remove", "Methode:sort"] }
+dictionnaires: { nom: "Dictionnaires", domaine: python, python: [Dict, "Methode:items", "Methode:keys", "Methode:values", "Methode:get"] }
+combinaisons: { nom: "Boucles et collections", domaine: python, python: [Tuple, ListComp, DictComp, comprehension, "Call:enumerate", "Call:zip"] }
+fonctions: { nom: "Fonctions", domaine: python, python: [FunctionDef, arguments, arg, Return] }
+portee: { nom: "Portée et valeurs par défaut", domaine: python, python: [keyword] }
+erreurs: { nom: "Erreurs", domaine: python, python: [Try, ExceptHandler, Raise] }
+fichiers: { nom: "Fichiers", domaine: python, python: [With, withitem, "Call:open", "Methode:read", "Methode:write", "Methode:split"] }
+modules: { nom: "Modules", domaine: python, python: [Import, ImportFrom, alias, Attribute, "Import:math", "Import:random", "Import:datetime"] }
+classes: { nom: "Classes et attributs", domaine: python, python: [ClassDef] }
+methodes: { nom: "Méthodes", domaine: python }
+numpy-tableaux: { nom: "Tableaux numpy", domaine: python }
+numpy-masques: { nom: "Masques numpy", domaine: python }
+numpy-axes: { nom: "Axes numpy", domaine: python }
+pandas-structures: { nom: "Series et DataFrame", domaine: python }
+pandas-lecture: { nom: "Lire un fichier", domaine: python }
+pandas-filtres: { nom: "Filtrer et trier", domaine: python }
+pandas-nettoyage: { nom: "Nettoyage", domaine: python }
+pandas-dates: { nom: "Dates", domaine: python }
+pandas-agregation: { nom: "Agrégation", domaine: python }
+pandas-jointures: { nom: "Jointures", domaine: python }
+graphiques-bases: { nom: "Barres et courbes", domaine: python }
+graphiques-distributions: { nom: "Distributions et nuages", domaine: python }
+somme: { nom: "Indices et somme", domaine: maths }
+produit: { nom: "Produit", domaine: maths }
+log-exponentielle: { nom: "Log et exponentielle", domaine: maths }
+vecteurs: { nom: "Vecteurs", domaine: maths }
+produit-scalaire: { nom: "Produit scalaire", domaine: maths }
+projection: { nom: "Projection", domaine: maths }
+matrices: { nom: "Matrices", domaine: maths }
+valeurs-propres: { nom: "Valeurs propres", domaine: maths }
+derivee: { nom: "Dérivée", domaine: maths }
+gradient: { nom: "Gradient", domaine: maths }
+regle-chaine: { nom: "Règle de la chaîne", domaine: maths }
+convexite: { nom: "Convexité", domaine: maths }
+esperance-variance: { nom: "Espérance et variance", domaine: maths }
+lois: { nom: "Lois usuelles", domaine: maths }
+bayes: { nom: "Bayes", domaine: maths }
+correlation: { nom: "Corrélation", domaine: maths }
+echantillonnage: { nom: "Échantillonnage", domaine: maths }
+vraisemblance: { nom: "Vraisemblance", domaine: maths }

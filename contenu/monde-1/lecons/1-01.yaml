@@ -1,0 +1,182 @@
+id: 1-01
+prerequis: []
+duree_min: 8
+
+situation: |
+  C'est jour d'inventaire. Dans l'allée du ciment, tu comptes **48 sacs**. Un sac coûte **7,50 €**. Combien vaut ce stock ?
+
+  À la calculatrice, tu ferais 48 × 7,5. Mais demain la quantité aura changé, et il faudra tout retaper.
+
+  En Python, tu donnes un **nom** à chaque nombre. Ce nom s'appelle une **variable**. C'est comme l'étiquette d'un casier : tu lis l'étiquette, Python va chercher ce qu'il y a dedans.
+
+  - `quantite = 48` colle l'étiquette `quantite` sur le nombre 48.
+  - Le signe `=` veut dire « range à droite dans le nom de gauche ». Ce n'est pas l'égalité des maths.
+  - `*` multiplie, `/` divise, `+` ajoute et `-` retire.
+
+exemple:
+  intro: |
+    Lance ce programme, puis lis-le ligne par ligne. La ligne qui commence par `#` est un **commentaire** : Python l'ignore, elle est là pour toi.
+
+    Attention, en Python les nombres à virgule s'écrivent avec un **point** : `7.5`, jamais `7,5`.
+  code: |
+    # Valeur du stock de ciment
+    quantite = 48
+    prix_unitaire = 7.5
+    valeur = quantite * prix_unitaire
+    print(valeur)
+    print("Valeur du stock :", valeur, "euros")
+  a_essayer: |
+    Remplace 48 par 100 et relance. Tu n'as changé qu'une ligne, et les deux affichages suivent. C'est tout l'intérêt d'une variable.
+
+prediction:
+  question: |
+    Le matin, il y a 120 sacs. Un client en emporte 30. Que va afficher ce code ?
+  code: |
+    stock = 120
+    stock = stock - 30
+    print(stock)
+  choix: ["120", "90", "-30", "stock - 30"]
+  bonne: 1
+  explication: |
+    Python calcule **d'abord** la partie droite : `stock - 30` donne 120 - 30, soit 90. Il range **ensuite** 90 sous le nom `stock`. L'ancienne valeur 120 est oubliée.
+
+    En maths, `stock = stock - 30` n'aurait pas de solution. En Python, c'est une mise à jour.
+
+exercices:
+  - id: tuiles
+    type: completer
+    titre: La valeur des tuiles
+    consigne: |
+      Il reste 200 tuiles à 1,20 € pièce. Remplace `___` par le calcul de la valeur du stock. Utilise les deux variables, pas les nombres.
+    depart: |
+      quantite = 200
+      prix_unitaire = 1.2
+      valeur = ___
+      print(valeur)
+    solution: |
+      quantite = 200
+      prix_unitaire = 1.2
+      valeur = quantite * prix_unitaire
+      print(valeur)
+    explication: |
+      `quantite * prix_unitaire` multiplie ce qui est rangé sous les deux noms : 200 × 1,2 = 240. Python affiche `240.0` avec un point, car le prix est un nombre à virgule.
+    indices:
+      - "Quelle opération passe du prix d'une tuile au prix de toutes les tuiles ?"
+      - "C'est une multiplication. En Python, elle s'écrit avec une étoile : `*`."
+      - "Écris le nom de la quantité, puis `*`, puis le nom du prix."
+    tests:
+      - verifie: "`valeur` contient la valeur du stock"
+        code: |
+          assert abs(valeur - 240) < 1e-9
+        aide: "`valeur` devrait contenir 240. Multiplie la quantité par le prix d'une tuile."
+      - verifie: "Le calcul utilise les deux variables"
+        code: |
+          assert {"quantite", "prix_unitaire"} <= noms_dans("valeur")
+        aide: "Écris les noms `quantite` et `prix_unitaire` dans le calcul. Avec les nombres 200 et 1.2, il faudrait tout refaire au prochain inventaire."
+      - verifie: "Le résultat est affiché"
+        code: |
+          assert "240" in sortie
+        aide: "Garde la ligne `print(valeur)` à la fin."
+
+  - id: prix-moyen
+    type: bug
+    titre: Un prix moyen trop élevé
+    consigne: |
+      Deux livraisons de plâtre sont arrivées, à 8 € puis 10 € le sac. Le prix moyen doit donc être de 9 €. Ce programme affiche 13. Trouve l'erreur et corrige-la.
+    depart: |
+      prix_a = 8
+      prix_b = 10
+      prix_moyen = prix_a + prix_b / 2
+      print(prix_moyen)
+    solution: |
+      prix_a = 8
+      prix_b = 10
+      prix_moyen = (prix_a + prix_b) / 2
+      print(prix_moyen)
+    explication: |
+      Comme en maths, la division passe avant l'addition. Le programme calculait 10 / 2 = 5, puis 8 + 5 = 13. Les parenthèses obligent Python à additionner d'abord : 8 + 10 = 18, puis 18 / 2 = 9.
+    indices:
+      - "Fais le calcul à la main, dans l'ordre où Python le fait. Quelle opération passe en premier ?"
+      - "La division passe avant l'addition : seul `prix_b` est divisé par 2."
+      - "Entoure l'addition avec des parenthèses pour qu'elle soit calculée en premier."
+    tests:
+      - verifie: "Le prix moyen est juste"
+        code: |
+          assert abs(prix_moyen - 9) < 1e-9
+        aide: "`prix_moyen` devrait valoir 9. Regarde ce que Python divise par 2."
+      - verifie: "Le calcul reste juste avec d'autres prix"
+        code: |
+          assert abs(rejouer(prix_a=4, prix_b=20)["prix_moyen"] - 12) < 1e-9
+        aide: "Avec 4 € et 20 €, le programme devrait trouver 12 €. Garde les deux variables dans le calcul."
+
+  - id: chargement
+    type: libre
+    titre: Le poids d'un camion
+    consigne: |
+      Un camion transporte **26 palettes** de **40 sacs**. Chaque sac pèse **25 kg**.
+
+      1. Range le nombre total de sacs dans `nombre_sacs`.
+      2. Range le poids total, en **tonnes**, dans `poids_tonnes`.
+      3. Affiche le poids.
+
+      Rappel : une tonne fait 1 000 kg.
+    depart: |
+      # Écris ton programme ici
+    solution: |
+      palettes = 26
+      sacs_par_palette = 40
+      poids_sac = 25
+      nombre_sacs = palettes * sacs_par_palette
+      poids_tonnes = nombre_sacs * poids_sac / 1000
+      print("Poids du chargement :", poids_tonnes, "tonnes")
+    explication: |
+      On avance par étapes : 26 × 40 = 1 040 sacs, puis 1 040 × 25 = 26 000 kg, puis 26 000 / 1 000 = 26 tonnes. Donner un nom à chaque étape permet de vérifier chaque calcul séparément.
+    indices:
+      - "Commence par donner un nom à chaque nombre de l'énoncé : palettes, sacs par palette, poids d'un sac."
+      - "Le nombre de sacs est une multiplication. Le poids en kilos en est une autre."
+      - "Pour passer des kilos aux tonnes, divise par 1000. Termine par un `print`."
+    tests:
+      - verifie: "`nombre_sacs` est juste"
+        code: |
+          assert nombre_sacs == 1040
+        aide: "Crée une variable `nombre_sacs` : 26 palettes de 40 sacs."
+      - verifie: "`poids_tonnes` est juste"
+        code: |
+          assert abs(poids_tonnes - 26) < 1e-9
+        aide: "Crée une variable `poids_tonnes`. Le résultat attendu est en tonnes : divise les kilos par 1000."
+      - verifie: "Le poids est affiché"
+        code: |
+          assert "26" in sortie
+        aide: "Affiche le poids avec `print(poids_tonnes)`."
+
+resume:
+  - "`nom = valeur` range une valeur sous un nom, et on peut la remplacer plus tard."
+  - "Python calcule d'abord la partie droite du `=`, avec `*` et `/` avant `+` et `-`."
+  - "`print(...)` affiche ; un nombre à virgule s'écrit avec un point."
+
+revision:
+  - notion: variables
+    question: "Que vaut `b` à la fin ?"
+    code: |
+      a = 10
+      b = a
+      a = 25
+      print(b)
+    choix: ["10", "25", "a"]
+    bonne: 0
+    explication: "`b = a` range sous `b` la valeur du moment, 10. Changer `a` ensuite ne change pas `b`."
+  - notion: calculs
+    question: "Que va afficher ce code ?"
+    code: |
+      print(100 - 20 * 3)
+    choix: ["240", "40", "-160"]
+    bonne: 1
+    explication: "La multiplication passe en premier : 20 × 3 = 60, puis 100 - 60 = 40."
+  - notion: affichage
+    question: "Que va afficher ce code ?"
+    code: |
+      sacs = 12
+      print("sacs")
+    choix: ["12", "sacs", "une erreur"]
+    bonne: 1
+    explication: "Entre guillemets, `\"sacs\"` est un texte. Sans guillemets, `print(sacs)` afficherait 12."

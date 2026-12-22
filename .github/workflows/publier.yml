@@ -1,0 +1,79 @@
+name: Vérifier et publier
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publier-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: .cache-pyodide
+          key: pyodide-${{ hashFiles('package-lock.json', 'scripts/preparer-pyodide.mjs') }}
+          restore-keys: pyodide-
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      # Les tests de navigateur et la mise en ligne utilisent exactement ces fichiers.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  navigateur:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [mac-chromium, iphone-chromium, mac-webkit, iphone-webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ endsWith(matrix.projet, 'webkit') && 'webkit' || 'chromium' }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - run: mkdir dist && tar -xf artifact.tar -C dist
+      - run: npx playwright test --project=${{ matrix.projet }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: rapport-${{ matrix.projet }}
+          path: playwright-report
+          retention-days: 7
+
+  publier:
+    needs: navigateur
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - id: publication
+        uses: actions/deploy-pages@v5

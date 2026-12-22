@@ -1,0 +1,46 @@
+# PyQuest
+
+Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths utiles. Une PWA React + TypeScript, sans serveur, qui exécute du vrai Python (Pyodide) sur Mac et sur iPhone, hors ligne après le premier chargement.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `npm ci` | installe les dépendances exactes |
+| `npm run dev` | lance l'app en local, avec rechargement automatique |
+| `npm test` | vérifie tout le contenu et les calculs (quelques secondes) |
+| `npm run build` | valide le contenu, vérifie les types, construit `dist/` |
+| `npm run test:navigateur` | teste `dist/` dans un navigateur (faire `build` avant) |
+| `npm run verifier` | tout ce qui précède, dans l'ordre |
+
+## Arborescence
+
+- `contenu/` : tout ce que l'apprenant lit. `parcours.yaml` (ordre et notions enseignées), `notions.yaml`, `symboles.yaml`, puis `monde-X/lecons/` et `monde-X/fiches/`
+- `src/schemas/contenu.ts` : règles de validation du contenu
+- `src/python/` : atelier Python (Web Worker), harnais d'exécution, traduction des erreurs
+- `src/ecrans/`, `src/composants/`, `src/styles.css` : interface
+- `src/horsligne/`, `src/progression/` : cache de Python, sauvegarde sur l'appareil
+- `tests/contenu/` : solutions, formules, prérequis. `tests/navigateur/` : parcours réels
+- `scripts/`, `outils/` : préparation de Pyodide, lecture du contenu à la construction
+
+## Quel skill charger
+
+| Tâche | Skill |
+|---|---|
+| Écrire ou corriger une leçon de code | `pyquest-lecon` |
+| Écrire ou corriger une fiche de théorie, un symbole, une formule | `pyquest-maths` |
+| Toucher à l'exécution Python, aux bibliothèques, au cache, au hors-ligne, à l'éditeur | `pyquest-pyodide` |
+| Finir une étape, publier, répondre « c'est prêt » | `pyquest-verification` |
+
+## Règles permanentes
+
+- Tout est en français simple : textes, code, commentaires, messages. L'apprenant débute et ne connaît pas le développement web.
+- Jamais de résultat simulé ni recopié à la main : tout nombre affiché est calculé ou vérifié par un test.
+- Ne jamais utiliser une notion ou un symbole avant l'étape qui l'enseigne.
+- Rien ne bloque l'apprenant : ni vie, ni échec définitif, ni page verrouillée.
+- Dépôt public : aucune donnée réelle, aucun nom d'entreprise ou de personne, aucune clé, aucun traqueur, aucun compte.
+- Données fictives, sur le thème de la logistique et des matériaux.
+- Identité propre au projet : ne pas appliquer de charte graphique d'entreprise.
+- Ne pas installer de skill ou de dépendance externe sans l'avoir lu et sans accord.
+- Avancer étape par étape. À la fin de chacune : tester, montrer comment vérifier, mettre à jour les skills, puis attendre l'accord.
+- Dire clairement ce qui n'a pas été testé, surtout sur un vrai iPhone.

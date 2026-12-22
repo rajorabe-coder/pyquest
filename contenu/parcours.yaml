@@ -1,0 +1,137 @@
+# Ordre du parcours. La position compte : un prérequis doit se trouver plus haut dans ce fichier.
+# Une étape sans fichier dans monde-X/ s'affiche « à venir ».
+mondes:
+  - numero: 1
+    titre: Bases
+    promesse: Écrire et comprendre un petit programme Python.
+    boss: Tenir le stock d'un dépôt
+    etapes:
+      - { id: 1-01, type: lecon, titre: "Variables et calculs", enseigne: [variables, calculs, affichage] }
+      - { id: 1-02, type: lecon, titre: "Types et textes", enseigne: [types, textes] }
+      - { id: 1-03, type: lecon, titre: "Conditions", enseigne: [conditions] }
+      - { id: 1-04, type: lecon, titre: "Boucles", enseigne: [boucles] }
+      - { id: 1-05, type: lecon, titre: "Listes", enseigne: [listes] }
+      - { id: 1-06, type: lecon, titre: "Dictionnaires", enseigne: [dictionnaires] }
+      - { id: 1-07, type: lecon, titre: "Combiner boucles et collections", enseigne: [combinaisons] }
+      - { id: 1-08, type: lecon, titre: "Fonctions", enseigne: [fonctions] }
+      - { id: 1-09, type: lecon, titre: "Portée et valeurs par défaut", enseigne: [portee] }
+      - { id: 1-10, type: lecon, titre: "Lire et traiter une erreur", enseigne: [erreurs] }
+      - { id: 1-11, type: lecon, titre: "Fichiers texte et CSV", enseigne: [fichiers] }
+      - { id: 1-12, type: lecon, titre: "Modules", enseigne: [modules] }
+      - { id: 1-13, type: lecon, titre: "Objets : classes et attributs", enseigne: [classes] }
+      - { id: 1-14, type: lecon, titre: "Objets : méthodes", enseigne: [methodes] }
+  - numero: 2
+    titre: Data
+    promesse: Nettoyer, croiser et montrer des données.
+    boss: Tableau de bord des commandes
+    etapes:
+      - { id: 2-01, type: lecon, titre: "Tableaux numpy", enseigne: [numpy-tableaux] }
+      - { id: 2-02, type: lecon, titre: "Indexation et masques", enseigne: [numpy-masques] }
+      - { id: 2-03, type: lecon, titre: "Calculs sans boucle et axes", enseigne: [numpy-axes] }
+      - { id: 2-04, type: lecon, titre: "Series et DataFrame", enseigne: [pandas-structures] }
+      - { id: 2-05, type: lecon, titre: "Lire et explorer un fichier", enseigne: [pandas-lecture] }
+      - { id: 2-06, type: lecon, titre: "Filtrer et trier", enseigne: [pandas-filtres] }
+      - { id: 2-07, type: lecon, titre: "Valeurs manquantes et doublons", enseigne: [pandas-nettoyage] }
+      - { id: 2-08, type: lecon, titre: "Types et dates", enseigne: [pandas-dates] }
+      - { id: 2-09, type: lecon, titre: "Agréger avec groupby", enseigne: [pandas-agregation] }
+      - { id: 2-10, type: lecon, titre: "Jointures", enseigne: [pandas-jointures] }
+      - { id: 2-11, type: lecon, titre: "Graphiques : barres et courbes", enseigne: [graphiques-bases] }
+      - { id: 2-12, type: lecon, titre: "Graphiques : distributions et nuages", enseigne: [graphiques-distributions] }
+  - numero: 3
+    titre: Socle mathématique
+    promesse: Lire une formule et savoir la recalculer.
+    boss: Calculer un stock de sécurité
+    etapes:
+      - { id: m1, type: fiche, titre: "Indices, somme et produit", enseigne: [somme, produit] }
+      - { id: m2, type: fiche, titre: "Fonctions, log et exponentielle", enseigne: [log-exponentielle] }
+      - { id: m3, type: fiche, titre: "Vecteurs et normes", enseigne: [vecteurs] }
+      - { id: m4, type: fiche, titre: "Produit scalaire et cosinus", enseigne: [produit-scalaire] }
+      - { id: m5, type: fiche, titre: "Projection", enseigne: [projection] }
+      - { id: m6, type: fiche, titre: "Matrices et produit matriciel", enseigne: [matrices] }
+      - { id: m7, type: fiche, titre: "Valeurs et vecteurs propres", enseigne: [valeurs-propres] }
+      - { id: m8, type: fiche, titre: "Dérivée", enseigne: [derivee] }
+      - { id: m9, type: fiche, titre: "Dérivées partielles et gradient", enseigne: [gradient] }
+      - { id: m10, type: fiche, titre: "Règle de la chaîne", enseigne: [regle-chaine] }
+      - { id: m11, type: fiche, titre: "Minimum et convexité", enseigne: [convexite] }
+      - { id: m12, type: fiche, titre: "Espérance et variance", enseigne: [esperance-variance] }
+      - { id: m13, type: fiche, titre: "Lois usuelles", enseigne: [lois] }
+      - { id: m14, type: fiche, titre: "Probabilité conditionnelle et Bayes", enseigne: [bayes] }
+      - { id: m15, type: fiche, titre: "Corrélation", enseigne: [correlation] }
+      - { id: m16, type: fiche, titre: "Échantillonnage et intervalle de confiance", enseigne: [echantillonnage] }
+      - { id: m17, type: fiche, titre: "Vraisemblance", enseigne: [vraisemblance] }
+  - numero: 4
+    titre: Machine learning
+    promesse: Entraîner un modèle et savoir s'il est fiable.
+    boss: Prévoir les ventes
+    etapes:
+      - { id: 4-01, type: lecon, titre: "Entraînement, test et modèle de référence" }
+      - { id: t4-1, type: fiche, titre: "Coût et moindres carrés" }
+      - { id: t4-2, type: fiche, titre: "Métriques de régression" }
+      - { id: 4-02, type: lecon, titre: "Régression linéaire" }
+      - { id: t4-3, type: fiche, titre: "Descente de gradient" }
+      - { id: 4-03, type: lecon, titre: "Descente de gradient codée à la main" }
+      - { id: 4-04, type: lecon, titre: "Préparer les variables" }
+      - { id: t4-4, type: fiche, titre: "Sigmoïde, vraisemblance et log-loss" }
+      - { id: 4-05, type: lecon, titre: "Régression logistique" }
+      - { id: t4-5, type: fiche, titre: "Précision, rappel, F1 et ROC" }
+      - { id: 4-06, type: lecon, titre: "Mesurer une classification" }
+      - { id: t4-6, type: fiche, titre: "Biais et variance" }
+      - { id: 4-07, type: lecon, titre: "Surapprentissage et validation croisée" }
+      - { id: t4-7, type: fiche, titre: "Régularisation L1 et L2" }
+      - { id: 4-08, type: lecon, titre: "Ridge et Lasso" }
+      - { id: 4-09, type: lecon, titre: "Fuite de données" }
+      - { id: t4-8, type: fiche, titre: "Entropie, Gini et gain d'information" }
+      - { id: 4-10, type: lecon, titre: "Arbres de décision" }
+      - { id: 4-11, type: lecon, titre: "Forêts aléatoires" }
+      - { id: t4-9, type: fiche, titre: "Distances et k-means" }
+      - { id: 4-12, type: lecon, titre: "Regrouper avec k-means" }
+      - { id: t4-10, type: fiche, titre: "ACP" }
+      - { id: 4-13, type: lecon, titre: "Réduire les dimensions" }
+      - { id: 4-14, type: lecon, titre: "Séries temporelles" }
+  - numero: 5
+    titre: Deep learning
+    promesse: Construire un réseau de neurones, calcul par calcul.
+    boss: Prédire les retards de livraison
+    etapes:
+      - { id: t5-1, type: fiche, titre: "Neurone, couche et dimensions" }
+      - { id: 5-01, type: lecon, titre: "Un neurone en numpy" }
+      - { id: t5-2, type: fiche, titre: "Activations et leurs dérivées" }
+      - { id: 5-02, type: lecon, titre: "Une couche et ses activations" }
+      - { id: t5-3, type: fiche, titre: "Softmax et entropie croisée" }
+      - { id: 5-03, type: lecon, titre: "Propagation avant et coût" }
+      - { id: t5-4, type: fiche, titre: "Rétropropagation à la main" }
+      - { id: 5-04, type: lecon, titre: "Rétropropagation" }
+      - { id: t5-5, type: fiche, titre: "Gradients instables et initialisation" }
+      - { id: 5-05, type: lecon, titre: "Entraîner un réseau complet" }
+      - { id: t5-6, type: fiche, titre: "SGD, momentum et Adam" }
+      - { id: 5-06, type: lecon, titre: "Comparer les optimiseurs" }
+      - { id: t5-7, type: fiche, titre: "Dropout et normalisation" }
+      - { id: 5-07, type: lecon, titre: "Stabiliser l'apprentissage" }
+      - { id: t5-8, type: fiche, titre: "Convolution" }
+      - { id: 5-08, type: lecon, titre: "Convolution à la main" }
+      - { id: n1, type: notebook, titre: "Premiers pas avec PyTorch" }
+      - { id: n2, type: notebook, titre: "Réseau à convolution" }
+      - { id: t5-9, type: fiche, titre: "Récurrence" }
+      - { id: n3, type: notebook, titre: "Séquences" }
+  - numero: 6
+    titre: IA
+    promesse: Comprendre ce que fait un modèle de langue, et ses limites.
+    boss: Chercher dans des procédures logistiques
+    etapes:
+      - { id: 6-01, type: lecon, titre: "Du texte aux nombres" }
+      - { id: t6-1, type: fiche, titre: "Embeddings et similarité cosinus" }
+      - { id: 6-02, type: lecon, titre: "Embeddings sur un petit corpus" }
+      - { id: t6-2, type: fiche, titre: "Attention : Q, K, V" }
+      - { id: 6-03, type: lecon, titre: "Attention en numpy" }
+      - { id: t6-3, type: fiche, titre: "Têtes multiples et position" }
+      - { id: 6-04, type: lecon, titre: "Un bloc transformer" }
+      - { id: t6-4, type: fiche, titre: "Mot suivant et perplexité" }
+      - { id: t6-5, type: fiche, titre: "Température, top-k et top-p" }
+      - { id: 6-05, type: lecon, titre: "Prédire le mot suivant" }
+      - { id: t6-6, type: fiche, titre: "Recherche vectorielle" }
+      - { id: 6-06, type: lecon, titre: "RAG : retrouver le bon document" }
+      - { id: n4, type: notebook, titre: "Prompts avec un vrai modèle" }
+      - { id: n5, type: notebook, titre: "RAG complet" }
+      - { id: n6, type: notebook, titre: "Un agent avec des outils" }
+      - { id: 6-07, type: lecon, titre: "Évaluer un système d'IA" }
+      - { id: 6-08, type: lecon, titre: "Limites et confidentialité" }

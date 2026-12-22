@@ -1,0 +1,98 @@
+# PyQuest
+
+Un jeu pour apprendre en français, de la première ligne de Python jusqu'à l'IA, avec les maths qui vont avec. Le code tapé est exécuté par un vrai Python, directement dans l'app, sur Mac et sur iPhone. Après le premier chargement, tout marche sans réseau.
+
+**Ouvrir l'app : https://rajorabe-coder.github.io/pyquest/**
+
+Pas de compte, pas de traqueur. La progression reste sur l'appareil. Toutes les données des exercices sont fictives.
+
+## Où en est le projet
+
+Prototype (étape 1 sur 7) : une leçon de code, « Variables et calculs », et une fiche de maths, « Indices, somme et produit ». La carte montre déjà les 56 leçons et 42 fiches prévues, marquées « à venir ».
+
+## Installer l'app
+
+Installe-la **avant** de commencer : l'app installée et le navigateur ne partagent pas la progression.
+
+**Sur iPhone**, dans Safari :
+
+1. Ouvre l'adresse ci-dessus.
+2. Touche **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter**.
+3. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python.
+
+**Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
+
+La page **Diagnostic** vérifie en deux minutes environ que Python, les bibliothèques et le hors-ligne marchent sur l'appareil. Elle télécharge environ 50 Mo.
+
+## Lancer le projet sur son Mac
+
+À faire une seule fois :
+
+1. Installe [Node.js](https://nodejs.org/fr), version LTS. C'est l'outil qui fait tourner les programmes JavaScript du projet.
+2. Ouvre le **Terminal** et copie ces lignes, une par une :
+
+```bash
+git clone https://github.com/rajorabe-coder/pyquest.git
+```
+Copie le projet dans un dossier `pyquest`.
+
+```bash
+cd pyquest
+```
+Entre dans ce dossier. Les commandes suivantes se lancent toujours d'ici.
+
+```bash
+npm ci
+```
+Installe les outils du projet, dans les versions exactes prévues.
+
+Ensuite, à chaque fois :
+
+| Commande | Ce qu'elle fait | Ce qu'on doit voir |
+|---|---|---|
+| `npm run dev` | Lance l'app sur le Mac. La première fois, elle télécharge Python (50 Mo). | Une adresse `http://localhost:5173/pyquest/` à ouvrir. L'app se met à jour quand on enregistre un fichier. `Ctrl + C` pour arrêter. |
+| `npm test` | Vérifie les leçons : chaque solution passe, chaque code de départ échoue, chaque calcul est juste. | `Tests … passed` |
+| `npm run build` | Construit la version à publier, dans le dossier `dist`. | `built in …`, sans erreur |
+
+Pour les tests dans un navigateur, il faut d'abord télécharger les navigateurs de test, une seule fois, avec `npx playwright install chromium webkit`. Puis `npm run verifier` lance tous les contrôles à la suite.
+
+## Publier une nouvelle version
+
+```bash
+git add .
+git commit -m "Ajoute la leçon sur les types"
+git push
+```
+
+`add` choisit tous les fichiers modifiés, `commit` les enregistre avec une phrase qui dit ce qui change, `push` les envoie sur GitHub. GitHub relance alors tous les tests et publie l'app si tout passe. On suit l'avancement dans l'onglet [Actions](https://github.com/rajorabe-coder/pyquest/actions). Une coche verte veut dire « en ligne ».
+
+Sur l'appareil, l'app propose ensuite « Mettre à jour ». La progression est gardée.
+
+## Ajouter une leçon
+
+Les leçons sont de simples fichiers texte au format YAML, dans `contenu/`. Aucune ligne de code de l'app n'est à changer.
+
+1. Trouve son identifiant dans `contenu/parcours.yaml`, par exemple `1-02`.
+2. Copie `contenu/monde-1/lecons/1-01.yaml` sous le nom `contenu/monde-1/lecons/1-02.yaml`.
+3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests.
+4. Lance `npm test`. S'il manque quelque chose, le message dit quoi et dans quel fichier. Le test refuse aussi un code qui utilise une notion pas encore enseignée.
+5. Lance `npm run dev` et suis la leçon en entier.
+
+## Ajouter une fiche de théorie
+
+1. Trouve son identifiant dans `contenu/parcours.yaml`, par exemple `m2`.
+2. Copie `contenu/monde-3/fiches/m1.yaml` sous le nom `contenu/monde-3/fiches/m2.yaml`.
+3. Remplis les parties dans l'ordre : intuition, formules, calculs à la main, Python, utilité, hypothèses, exercices, résumé.
+4. Définis chaque nouveau symbole dans `contenu/symboles.yaml`. Dans la formule, écris `\sym{identifiant}{symbole}` pour qu'on puisse le toucher.
+5. Donne à chaque ligne de calcul une `verification` : une expression Python qui doit être vraie.
+6. Lance `npm test`, puis `npm run dev`.
+
+Les règles d'écriture détaillées sont dans `.claude/skills/`. Claude Code les lit tout seul quand on lui demande une leçon ou une fiche.
+
+## Ce qui n'est pas testé automatiquement
+
+Les tests utilisent Chromium et WebKit, le moteur de Safari, au format Mac et au format iPhone. Ils ne remplacent pas un vrai téléphone. Restent à valider à la main sur l'iPhone : le clavier, la mémoire avec scikit-learn, l'installation, et le mode avion.
+
+## Logiciels utilisés
+
+[Pyodide](https://pyodide.org) (licence MPL 2.0) et ses bibliothèques Python, distribués sans modification ; React, CodeMirror, KaTeX, Vite et Workbox (licence MIT) ; polices Atkinson Hyperlegible et Bricolage Grotesque (licence OFL).

@@ -1,0 +1,62 @@
+# Notations uniques à toute l'app. Chaque symbole est enseigné par une seule fiche.
+# Dans une formule : \sym{identifiant}{ce qui s'affiche}
+indice:
+  latex: 'i'
+  nom: Indice
+  lecture: "i"
+  definition: "Un numéro qui désigne une valeur dans une liste. Il avance de 1 en 1."
+  fiche: m1
+valeur-indicee:
+  latex: 'x_i'
+  nom: Valeur numéro i
+  lecture: "x indice i"
+  definition: "La valeur qui porte le numéro i. Le petit nombre en bas est un numéro de place, pas un calcul."
+  fiche: m1
+nombre:
+  latex: 'n'
+  nom: Nombre de valeurs
+  lecture: "n"
+  definition: "Combien il y a de valeurs en tout. C'est aussi le numéro de la dernière."
+  fiche: m1
+somme:
+  latex: '\sum'
+  nom: Somme
+  lecture: "somme de"
+  definition: "La lettre grecque sigma majuscule. Elle dit : additionne tout ce qui suit, une fois pour chaque numéro."
+  fiche: m1
+total:
+  latex: 'S'
+  nom: Résultat de la somme
+  lecture: "S"
+  definition: "Le nom donné au total une fois toutes les valeurs additionnées."
+  fiche: m1
+produit:
+  latex: '\prod'
+  nom: Produit
+  lecture: "produit de"
+  definition: "La lettre grecque pi majuscule. Elle dit : multiplie tout ce qui suit, une fois pour chaque numéro."
+  fiche: m1
+facteur:
+  latex: 'p_i'
+  nom: Facteur numéro i
+  lecture: "p indice i"
+  definition: "La valeur numéro i d'une liste que l'on multiplie."
+  fiche: m1
+total-produit:
+  latex: 'P'
+  nom: Résultat du produit
+  lecture: "P"
+  definition: "Le nom donné au résultat une fois toutes les valeurs multipliées."
+  fiche: m1
+constante:
+  latex: 'a'
+  nom: Constante
+  lecture: "a"
+  definition: "Un nombre fixe, qui ne change pas quand i avance."
+  fiche: m1
+seconde-valeur:
+  latex: 'y_i'
+  nom: Valeur numéro i d'une seconde liste
+  lecture: "y indice i"
+  definition: "La valeur numéro i d'une autre liste, rangée dans le même ordre que la première."
+  fiche: m1

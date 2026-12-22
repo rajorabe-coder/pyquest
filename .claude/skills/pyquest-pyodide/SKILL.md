@@ -1,0 +1,45 @@
+---
+name: pyquest-pyodide
+description: Modifier l'exécution de Python dans PyQuest - Pyodide, Web Worker, délai de 10 secondes, bibliothèques numpy, pandas, matplotlib ou scikit-learn, erreurs traduites, cache hors ligne, service worker, éditeur CodeMirror et clavier de l'iPhone. À charger aussi pour changer de version de Pyodide, pour un problème de mémoire ou de lenteur, et pour toute panne « Python ne démarre pas ».
+---
+
+# Python dans l'app
+
+## Qui fait quoi
+
+- `scripts/preparer-pyodide.mjs` copie Pyodide et ses bibliothèques dans `public/pyodide/v<version>/`, avec contrôle d'empreinte, et écrit `manifeste.json`.
+- `src/horsligne/cache.ts` télécharge un groupe (python, numpy…) dans le cache `pyquest-python-<version>`. Le service worker sert ce même cache.
+- `src/python/atelier.ts` pilote le worker : une exécution à la fois, arrêt, relance.
+- `src/python/atelier.worker.ts` charge Pyodide et appelle le harnais.
+- `src/python/harnais.py` exécute le code dans un espace neuf, capture la sortie et lance les tests. Les tests automatiques utilisent ce même fichier.
+- `src/python/erreurs.ts` traduit les erreurs. Le message original reste toujours affiché.
+
+## Règles
+
+- Le délai de 10 s démarre au message `debut`, **après** le chargement et l'import des bibliothèques. scikit-learn demande à lui seul environ 11 s de chargement sur la machine de test.
+- Arrêter = `worker.terminate()`, puis relancer un worker neuf. GitHub Pages ne permet pas les en-têtes qu'exige `SharedArrayBuffer`, donc pas d'interruption douce.
+- Une bibliothèque se charge seulement si la leçon la cite dans `bibliotheques`.
+- L'app installée sur iPhone a peu de mémoire. Ordre de grandeur mesuré sous Node : 30 Mo pour Python seul, 224 Mo avec scikit-learn. Garder des données de moins de 2 000 lignes et des calculs de moins de 3 s.
+- PyTorch n'existe pas dans Pyodide : ces sujets vont dans un notebook, jamais dans une imitation.
+- Toute lecture du cache passe `ignoreVary: true`. Sans cela, un fichier présent peut sembler absent.
+
+## Éditeur et iPhone
+
+- Police de 16 px au minimum dans toute zone de saisie, sinon Safari zoome.
+- Le texte de l'éditeur part vers React, qui le renvoie en retard. `Editeur.tsx` reconnaît ce retour (`envoyes`) et ne le réécrit pas : sinon les dernières lettres tapées vite disparaissent.
+- La barre de signes disparaît 300 ms après la perte du curseur. Plus tôt, le menu du bas revient sous le doigt et prend l'appui destiné au bouton.
+- Les boutons de la barre bloquent `pointerdown` et `mousedown` pour garder le clavier ouvert.
+- Un appareil simulé n'a pas de vrai clavier : tout changement ici se valide sur un vrai iPhone.
+
+## Changer de version de Pyodide
+
+1. Lire le journal des versions : versions d'iOS et de Safari prises en charge, versions des bibliothèques.
+2. Changer `pyodide` dans `package.json`, `npm install`, puis `npm run verifier`.
+3. Faire passer la page Diagnostic sur un vrai iPhone avant de publier.
+L'ancien cache est supprimé tout seul. L'apprenant retélécharge environ 50 Mo au plus.
+
+## Pièges rencontrés
+
+- `cdn.jsdelivr.net` peut être bloqué. Mettre alors les fichiers dans un dossier et le donner avec `PYODIDE_SOURCE=/chemin`.
+- `input()` est désactivé et expliqué : une page web ne peut pas attendre une réponse au clavier dans un worker.
+- Les 100 premières lignes affichées partent tout de suite, les suivantes par paquets. Sinon, un programme bloqué ne montre rien.

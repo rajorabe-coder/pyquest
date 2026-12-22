@@ -17,6 +17,8 @@ jobs:
   construire:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      playwright: ${{ steps.versions.outputs.playwright }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,6 +31,8 @@ jobs:
           key: pyodide-${{ hashFiles('package-lock.json', 'scripts/preparer-pyodide.mjs') }}
           restore-keys: pyodide-
       - run: npm ci
+      - id: versions
+        run: echo "playwright=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - run: npm run build
       - run: npm test
       # Les tests de navigateur et la mise en ligne utilisent exactement ces fichiers.
@@ -40,6 +44,12 @@ jobs:
     needs: construire
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Image officielle de Playwright : les navigateurs y sont déjà, dans la version attendue par les tests.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.construire.outputs.playwright }}-noble
+      options: --ipc=host
+    env:
+      HOME: /root
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +61,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ endsWith(matrix.projet, 'webkit') && 'webkit' || 'chromium' }}
       - uses: actions/download-artifact@v8
         with:
           name: github-pages

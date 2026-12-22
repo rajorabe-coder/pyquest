@@ -1,6 +1,6 @@
 // Affiche les textes du contenu. Mise en forme acceptée : paragraphes, listes « - » ou « 1. »,
-// **gras**, `code`, $formule$ et $$formule centrée$$.
-import { Fragment, type ReactNode } from 'react';
+// **gras**, `code`, $formule$, $$formule centrée$$ et blocs de code entre deux lignes de ```.
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { Formule } from './Formule.tsx';
 import { typographie } from './typographie.ts';
 
@@ -14,9 +14,20 @@ export function EnLigne({ children }: { children: string }) {
   });
 }
 
+/** Lignes de code à lire. Une ligne trop longue passe à la suite sous son propre décalage. */
+export function Lignes({ children }: { children: string }) {
+  return children.split('\n').map((l, i) => (
+    <code key={i} className="ligne" style={{ '--retrait': `${/^ */.exec(l)![0].length + 2}ch` } as CSSProperties}>
+      {l || ' '}
+    </code>
+  ));
+}
+
 export function Texte({ children }: { children: string }) {
-  const blocs = children.trim().split(/\n\s*\n/);
+  // Un bloc de code peut contenir des lignes vides : on le met de côté avant de couper en paragraphes.
+  const blocs = children.trim().split(/^(```\n[\s\S]*?\n```)$/m).flatMap((m) => (m.startsWith('```') ? [m] : m.trim().split(/\n\s*\n/))).filter(Boolean);
   return blocs.map((bloc, i) => {
+    if (bloc.startsWith('```')) return <pre key={i} className="extrait"><Lignes>{bloc.slice(4, -4)}</Lignes></pre>;
     const centree = /^\$\$([\s\S]+)\$\$$/.exec(bloc.trim());
     if (centree) return <Formule key={i} latex={centree[1]!} bloc />;
     const lignes = bloc.split('\n');

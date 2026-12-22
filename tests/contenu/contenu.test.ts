@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ExerciceCode } from '../../src/schemas/contenu.ts';
-import { etapes, fiches, lecons, notions, parcours, rang, symboles } from './lire.ts';
+import { melanger } from '../../src/contenu/melange.ts';
+import type { ExerciceCode, ExerciceOrdre } from '../../src/schemas/contenu.ts';
+import { badges, etapes, fiches, lecons, lesBoss, notions, parcours, rang, symboles } from './lire.ts';
 import { demarrer } from './python.ts';
 
 let python: Awaited<ReturnType<typeof demarrer>>;
@@ -22,22 +23,57 @@ function nonEnseignes(id: string, code: string) {
   return python.elements(code).filter((e) => !permis.has(e));
 }
 
-function verifierExerciceCode(id: string, exercice: ExerciceCode) {
-  const solution = python.executer(exercice.solution, exercice.tests);
+type Fichiers = Record<string, string>;
+
+/** La solution doit rester loin des 10 secondes, car un iPhone est plus lent que cette machine. */
+const DUREE_MAX = 3000;
+
+function verifierExerciceCode(id: string, exercice: ExerciceCode, fichiers: Fichiers = {}) {
+  const debut = performance.now();
+  const solution = python.executer(exercice.solution, exercice.tests, fichiers);
+  expect(performance.now() - debut, 'durée de la solution').toBeLessThan(DUREE_MAX);
   expect(solution.erreur, 'la solution ne doit pas lever d’erreur').toBeNull();
   exercice.tests.forEach((t, i) => expect(solution.tests[i], `solution, test « ${t.verifie} »`).toBe(true));
-  const depart = python.executer(exercice.depart, exercice.tests);
+  const depart = python.executer(exercice.depart, exercice.tests, fichiers);
   expect(depart.tests.every(Boolean), 'le code de départ doit échouer').toBe(false);
   expect(nonEnseignes(id, exercice.solution), 'éléments pas encore enseignés').toEqual([]);
+}
+
+function verifierExerciceOrdre(id: string, exercice: ExerciceOrdre, fichiers: Fichiers) {
+  const { lignes, tests } = exercice;
+  const bon = python.executer(lignes.join('\n'), tests, fichiers);
+  expect(bon.erreur, 'le bon ordre ne doit pas lever d’erreur').toBeNull();
+  tests.forEach((t, i) => expect(bon.tests[i], `bon ordre, test « ${t.verifie} »`).toBe(true));
+  const melange = melanger(exercice.id, lignes.length).map((i) => lignes[i]);
+  const desordre = python.executer(melange.join('\n'), tests, fichiers);
+  expect(desordre.tests.every(Boolean), 'les lignes mélangées doivent échouer').toBe(false);
+  expect(nonEnseignes(id, lignes.join('\n')), 'éléments pas encore enseignés').toEqual([]);
+}
+
+/** Chaque notion enseignée a ses questions, et chaque réponse est vérifiée en lançant le code. */
+function verifierRevision(id: string, revision: (typeof lecons)[number]['lecon']['revision']) {
+  const enseigne = etapes.find((e) => e.id === id)!.enseigne;
+  for (const n of enseigne) {
+    expect(revision.filter((q) => q.notion === n).length, `questions sur ${n}`).toBeGreaterThanOrEqual(2);
+  }
+  expect(revision.filter((q) => !enseigne.includes(q.notion))).toEqual([]);
+  for (const q of revision) {
+    if (q.verification) expect(python.evaluer(q.verification), q.question).toBe(true);
+    if (!q.code) continue;
+    const r = python.executer(q.code);
+    const attendu = r.erreur ? 'une erreur' : r.sortie.trim();
+    expect(attendu, q.question).toBe(q.choix[q.bonne]);
+    expect(nonEnseignes(id, q.code), `${q.question} : éléments pas encore enseignés`).toEqual([]);
+  }
 }
 
 describe('parcours', () => {
   it('n’a que des identifiants uniques', () => {
     expect(rang.size).toBe(etapes.length);
   });
-  it('compte 56 leçons, 42 fiches et 6 notebooks', () => {
+  it('compte 56 leçons, 42 fiches, 6 notebooks et 6 boss', () => {
     const compte = (type: string) => etapes.filter((e) => e.type === type).length;
-    expect([compte('lecon'), compte('fiche'), compte('notebook')]).toEqual([56, 42, 6]);
+    expect([compte('lecon'), compte('fiche'), compte('notebook'), compte('boss')]).toEqual([56, 42, 6, 6]);
   });
   it('n’introduit chaque notion qu’une fois, et toutes existent', () => {
     const enseignees = etapes.flatMap((e) => e.enseigne);
@@ -60,6 +96,21 @@ describe('parcours', () => {
   });
 });
 
+describe('badges', () => {
+  it('reposent sur des notions ou des boss du parcours', () => {
+    const enseignees = new Set(etapes.flatMap((e) => e.enseigne));
+    for (const b of badges) {
+      expect(b.notions.filter((n) => !enseignees.has(n)), b.id).toEqual([]);
+      if (b.boss) expect(etapes.find((e) => e.id === b.boss)?.type, b.id).toBe('boss');
+    }
+  });
+  it('couvrent toutes les notions des étapes écrites, une seule fois', () => {
+    const ecrites = new Set([...lecons.map((l) => l.lecon.id), ...fiches.map((f) => f.fiche.id)]);
+    const attendues = etapes.filter((e) => ecrites.has(e.id)).flatMap((e) => e.enseigne);
+    expect(badges.flatMap((b) => b.notions).sort()).toEqual(attendues.sort());
+  });
+});
+
 describe('symboles', () => {
   it('sont tous rattachés à une fiche du parcours', () => {
     for (const [id, s] of Object.entries(symboles)) {
@@ -77,7 +128,7 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
   });
   it('a un exemple qui s’exécute, avec des éléments déjà enseignés', async () => {
     if (lecon.bibliotheques.length) await python.charger([...lecon.bibliotheques]);
-    const r = python.executer(lecon.exemple.code);
+    const r = python.executer(lecon.exemple.code, [], lecon.fichiers);
     expect(r.erreur).toBeNull();
     expect(r.sortie).not.toBe('');
     expect(nonEnseignes(lecon.id, lecon.exemple.code)).toEqual([]);
@@ -88,17 +139,23 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
     expect(nonEnseignes(lecon.id, code!)).toEqual([]);
   });
   it.each(lecon.exercices)('exercice $id : la solution passe, le départ échoue', (exercice) => {
-    verifierExerciceCode(lecon.id, exercice);
+    if (exercice.type === 'ordre') verifierExerciceOrdre(lecon.id, exercice, lecon.fichiers);
+    else verifierExerciceCode(lecon.id, exercice, lecon.fichiers);
   });
-  it('a une question de révision juste pour chaque notion enseignée', () => {
-    const enseigne = etapes.find((e) => e.id === lecon.id)!.enseigne;
-    expect(new Set(lecon.revision.map((q) => q.notion))).toEqual(new Set(enseigne));
-    for (const q of lecon.revision) {
-      if (!q.code) continue;
-      const r = python.executer(q.code);
-      const attendu = r.erreur ? 'une erreur' : r.sortie.trim();
-      expect(attendu, q.question).toBe(q.choix[q.bonne]);
-    }
+  it('a des exercices aux identifiants uniques', () => {
+    expect(new Set(lecon.exercices.map((e) => e.id)).size).toBe(lecon.exercices.length);
+  });
+  it('a au moins deux questions de révision justes par notion', () => verifierRevision(lecon.id, lecon.revision));
+});
+
+describe.each(lesBoss)('boss $boss.id', ({ boss, monde }) => {
+  it('termine son monde', () => {
+    expect(boss.id).toBe(`boss-${monde}`);
+    expect(parcours.mondes[monde - 1]!.etapes.at(-1)!.id).toBe(boss.id);
+    expect(prerequisAvant(boss.id, boss.prerequis)).toEqual([]);
+  });
+  it.each(boss.exercices)('étape $id : la solution passe, le départ échoue', (exercice) => {
+    verifierExerciceCode(boss.id, exercice, boss.fichiers);
   });
 });
 
@@ -133,6 +190,7 @@ describe.each(fiches)('fiche $fiche.id', ({ fiche }) => {
     expect(r.sortie.trim()).toBe(fiche.python.sortie.trim());
     expect(nonEnseignes(fiche.id, fiche.python.code)).toEqual([]);
   });
+  it('a au moins deux questions de révision justes par notion', () => verifierRevision(fiche.id, fiche.revision));
   it('mène à des étapes qui existent', () => {
     expect(fiche.utilite.filter((u) => !rang.has(u.vers))).toEqual([]);
   });

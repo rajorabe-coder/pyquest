@@ -109,8 +109,15 @@ export function interrompre() {
   if (enCours) couper({ type: 'interrompu', sortie: enCours.sortie });
 }
 
+export interface Programme {
+  code: string;
+  tests?: { code: string }[];
+  bibliotheques?: Bibliotheque[];
+  fichiers?: Record<string, string>;
+}
+
 export function executer(
-  demande: { code: string; tests?: { code: string }[]; bibliotheques?: Bibliotheque[] },
+  demande: Programme,
   surSortie?: (sortie: string) => void,
 ): Promise<Issue> {
   if (enCours) couper({ type: 'interrompu', sortie: enCours.sortie });
@@ -129,6 +136,7 @@ export function executer(
       code: demande.code,
       tests: (demande.tests ?? []).map(({ code }) => ({ code })),
       bibliotheques: demande.bibliotheques ?? [],
+      fichiers: demande.fichiers ?? {},
     };
     ouvrier!.postMessage(message);
   });

@@ -4,11 +4,10 @@ mondes:
   - numero: 1
     titre: Bases
     promesse: Écrire et comprendre un petit programme Python.
-    boss: Tenir le stock d'un dépôt
     etapes:
       - { id: 1-01, type: lecon, titre: "Variables et calculs", enseigne: [variables, calculs, affichage] }
       - { id: 1-02, type: lecon, titre: "Types et textes", enseigne: [types, textes] }
-      - { id: 1-03, type: lecon, titre: "Conditions", enseigne: [conditions] }
+      - { id: 1-03, type: lecon, titre: "Conditions", enseigne: [division-entiere, conditions] }
       - { id: 1-04, type: lecon, titre: "Boucles", enseigne: [boucles] }
       - { id: 1-05, type: lecon, titre: "Listes", enseigne: [listes] }
       - { id: 1-06, type: lecon, titre: "Dictionnaires", enseigne: [dictionnaires] }
@@ -20,10 +19,10 @@ mondes:
       - { id: 1-12, type: lecon, titre: "Modules", enseigne: [modules] }
       - { id: 1-13, type: lecon, titre: "Objets : classes et attributs", enseigne: [classes] }
       - { id: 1-14, type: lecon, titre: "Objets : méthodes", enseigne: [methodes] }
+      - { id: boss-1, type: boss, titre: "Tenir le stock d'un dépôt" }
   - numero: 2
     titre: Data
     promesse: Nettoyer, croiser et montrer des données.
-    boss: Tableau de bord des commandes
     etapes:
       - { id: 2-01, type: lecon, titre: "Tableaux numpy", enseigne: [numpy-tableaux] }
       - { id: 2-02, type: lecon, titre: "Indexation et masques", enseigne: [numpy-masques] }
@@ -37,10 +36,10 @@ mondes:
       - { id: 2-10, type: lecon, titre: "Jointures", enseigne: [pandas-jointures] }
       - { id: 2-11, type: lecon, titre: "Graphiques : barres et courbes", enseigne: [graphiques-bases] }
       - { id: 2-12, type: lecon, titre: "Graphiques : distributions et nuages", enseigne: [graphiques-distributions] }
+      - { id: boss-2, type: boss, titre: "Tableau de bord des commandes" }
   - numero: 3
     titre: Socle mathématique
     promesse: Lire une formule et savoir la recalculer.
-    boss: Calculer un stock de sécurité
     etapes:
       - { id: m1, type: fiche, titre: "Indices, somme et produit", enseigne: [somme, produit] }
       - { id: m2, type: fiche, titre: "Fonctions, log et exponentielle", enseigne: [log-exponentielle] }
@@ -59,10 +58,10 @@ mondes:
       - { id: m15, type: fiche, titre: "Corrélation", enseigne: [correlation] }
       - { id: m16, type: fiche, titre: "Échantillonnage et intervalle de confiance", enseigne: [echantillonnage] }
       - { id: m17, type: fiche, titre: "Vraisemblance", enseigne: [vraisemblance] }
+      - { id: boss-3, type: boss, titre: "Calculer un stock de sécurité" }
   - numero: 4
     titre: Machine learning
     promesse: Entraîner un modèle et savoir s'il est fiable.
-    boss: Prévoir les ventes
     etapes:
       - { id: 4-01, type: lecon, titre: "Entraînement, test et modèle de référence" }
       - { id: t4-1, type: fiche, titre: "Coût et moindres carrés" }
@@ -88,10 +87,10 @@ mondes:
       - { id: t4-10, type: fiche, titre: "ACP" }
       - { id: 4-13, type: lecon, titre: "Réduire les dimensions" }
       - { id: 4-14, type: lecon, titre: "Séries temporelles" }
+      - { id: boss-4, type: boss, titre: "Prévoir les ventes" }
   - numero: 5
     titre: Deep learning
     promesse: Construire un réseau de neurones, calcul par calcul.
-    boss: Prédire les retards de livraison
     etapes:
       - { id: t5-1, type: fiche, titre: "Neurone, couche et dimensions" }
       - { id: 5-01, type: lecon, titre: "Un neurone en numpy" }
@@ -113,10 +112,10 @@ mondes:
       - { id: n2, type: notebook, titre: "Réseau à convolution" }
       - { id: t5-9, type: fiche, titre: "Récurrence" }
       - { id: n3, type: notebook, titre: "Séquences" }
+      - { id: boss-5, type: boss, titre: "Prédire les retards de livraison" }
   - numero: 6
     titre: IA
     promesse: Comprendre ce que fait un modèle de langue, et ses limites.
-    boss: Chercher dans des procédures logistiques
     etapes:
       - { id: 6-01, type: lecon, titre: "Du texte aux nombres" }
       - { id: t6-1, type: fiche, titre: "Embeddings et similarité cosinus" }
@@ -135,3 +134,4 @@ mondes:
       - { id: n6, type: notebook, titre: "Un agent avec des outils" }
       - { id: 6-07, type: lecon, titre: "Évaluer un système d'IA" }
       - { id: 6-08, type: lecon, titre: "Limites et confidentialité" }
+      - { id: boss-6, type: boss, titre: "Chercher dans des procédures logistiques" }

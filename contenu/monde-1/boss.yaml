@@ -1,0 +1,564 @@
+id: boss-1
+prerequis: [1-14]
+duree_min: 45
+
+fichiers:
+  stock.csv: |
+    produit;quantite
+    ciment;120
+    platre;35
+    sable;60
+    parpaing;300
+  mouvements.csv: |
+    produit;sens;quantite
+    ciment;sortie;50
+    platre;entree;40
+    sable;sortie;80
+    parpaing;sortie;280
+    ciment;sortie;?
+    gravier;entree;20
+    sable;sortie;25
+
+mission: |
+  Il est 18 h au dépôt. Le stock du matin est dans `stock.csv`, et la journée dans `mouvements.csv`. Demain matin, le responsable veut trouver un rapport : ce qui reste, ce qu'il faut commander, et ce qui a été refusé.
+
+  Les données ne sont pas propres : une quantité est illisible, un produit est inconnu, et une sortie dépasse le stock. Ton programme doit le voir et **continuer**.
+
+  Tu vas le construire en 6 étapes. Chaque étape repart d'une version juste de la précédente, tu peux donc t'arrêter et revenir quand tu veux. C'est plus confortable sur ordinateur.
+
+exercices:
+  - id: lire-csv
+    type: libre
+    titre: Lire un fichier CSV
+    consigne: |
+      Les deux fichiers ont la même forme : une ligne de titres, puis des lignes séparées par des `;`. Une seule fonction suffira.
+
+      Écris `lire_csv(nom)`. Elle rend une liste, avec une petite liste de textes par ligne, **sans les titres**. Pour `stock.csv`, la première est `["ciment", "120"]`.
+    depart: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          # Écris la suite ici
+
+          return []
+
+
+      print(lire_csv("stock.csv"))
+    solution: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      print(lire_csv("stock.csv"))
+    explication: |
+      `[1:]` saute les titres, et la compréhension coupe chaque ligne au point-virgule. Le nom du fichier est un paramètre : la même fonction servira pour les mouvements.
+    indices:
+      - "Relis la leçon sur les fichiers. Quelles sont les deux étapes avant de couper les colonnes ?"
+      - "Ouvre `nom` avec `with open(...)`, puis range dans `lignes` le résultat de `f.read().strip().split(\"\\n\")`."
+      - "Il reste à parcourir `lignes[1:]` et à garder `ligne.split(\";\")` pour chacune, avec une boucle et `append` ou une compréhension."
+    tests:
+      - verifie: "Le stock est lu, sans les titres"
+        code: |
+          assert lire_csv("stock.csv") == [["ciment", "120"], ["platre", "35"], ["sable", "60"], ["parpaing", "300"]]
+        aide: "On attend 4 petites listes de 2 textes. La ligne des titres ne doit pas y être."
+      - verifie: "La même fonction lit les mouvements"
+        code: |
+          m = lire_csv("mouvements.csv")
+          assert len(m) == 7 and m[0] == ["ciment", "sortie", "50"]
+        aide: "Pour `mouvements.csv`, on attend 7 lignes. Ouvre bien le fichier reçu dans `nom`."
+
+  - id: creer-depot
+    type: libre
+    titre: Créer le dépôt
+    consigne: |
+      Écris une classe `Depot`. À la création, elle reçoit les lignes lues et remplit son attribut `stock` : un dictionnaire qui associe chaque produit à sa quantité, **en nombre entier**.
+    depart: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              # Remplis le dictionnaire ici
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      print(depot.stock)
+    solution: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      print(depot.stock)
+    explication: |
+      Chaque ligne contient deux textes, que la boucle range dans `produit` et `quantite`. `int` convertit la quantité, car un fichier ne donne que du texte.
+    indices:
+      - "Chaque ligne est une petite liste de deux textes. Comment les prendre tous les deux dans une boucle ?"
+      - "Écris `for produit, quantite in lignes:`, puis range une valeur dans `self.stock`."
+      - "Dans la boucle : `self.stock[produit] = ...`, avec la quantité convertie par `int`."
+    tests:
+      - verifie: "Le stock du matin est complet"
+        code: |
+          assert depot.stock == {"ciment": 120, "platre": 35, "sable": 60, "parpaing": 300}
+        aide: "On attend 4 produits, avec des nombres entiers et non des textes."
+      - verifie: "On peut créer un autre dépôt"
+        code: |
+          assert Depot([["vis", "8"]]).stock == {"vis": 8}
+        aide: "Utilise le paramètre `lignes`, pas la variable `depot` du programme."
+
+  - id: mouvement
+    type: libre
+    titre: Enregistrer un mouvement
+    consigne: |
+      Ajoute à la classe la méthode `mouvement(produit, sens, quantite)` :
+
+      1. si le produit n'est pas dans le stock, elle déclenche `ValueError("Produit inconnu")` ;
+      2. pour une `"sortie"` plus grande que le stock, elle déclenche `ValueError("Stock insuffisant")` ;
+      3. sinon, elle ajoute la quantité pour une `"entree"`, et la retire pour une `"sortie"`.
+    depart: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          # Écris la méthode ici
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      depot.mouvement("ciment", "sortie", 50)
+      print(depot.stock)
+    solution: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      depot.mouvement("ciment", "sortie", 50)
+      print(depot.stock)
+    explication: |
+      Les refus sont testés avant de changer quoi que ce soit : après une erreur, le stock est intact. Le produit inconnu passe en premier, sinon `self.stock[produit]` déclencherait une `KeyError` moins claire.
+    indices:
+      - "Il y a deux cas à refuser et deux cas à traiter. Lequel faut-il tester en premier ?"
+      - "La méthode commence par `def mouvement(self, produit, sens, quantite):`, au même décalage que `__init__`. Son premier test est `if produit not in self.stock:`."
+      - "Continue avec `if sens == \"entree\":` pour ajouter, `elif quantite > self.stock[produit]:` pour refuser, et `else:` pour retirer."
+    tests:
+      - verifie: "La sortie de 50 sacs de ciment est faite"
+        code: |
+          assert depot.stock["ciment"] == 70
+        aide: "Après la sortie, il devrait rester 70 sacs de ciment."
+      - verifie: "Une entrée s'ajoute, une sortie se retire"
+        code: |
+          d = Depot([["vis", "10"]])
+          d.mouvement("vis", "entree", 5)
+          d.mouvement("vis", "sortie", 15)
+          assert d.stock["vis"] == 0
+        aide: "Avec 10, plus 5, moins 15, on attend 0. Vider complètement le stock est permis."
+      - verifie: "Une sortie trop grande est refusée, et le stock ne change pas"
+        code: |
+          d = Depot([["vis", "10"]])
+          message = ""
+          try:
+              d.mouvement("vis", "sortie", 11)
+          except ValueError as e:
+              message = str(e)
+          assert message == "Stock insuffisant" and d.stock["vis"] == 10
+        aide: "On attend `ValueError(\"Stock insuffisant\")`, déclenchée avant de retirer la quantité."
+      - verifie: "Un produit inconnu est refusé"
+        code: |
+          message = ""
+          try:
+              Depot([]).mouvement("gravier", "entree", 5)
+          except ValueError as e:
+              message = str(e)
+          assert message == "Produit inconnu"
+        aide: "On attend `ValueError(\"Produit inconnu\")`, même pour une entrée."
+
+  - id: journee
+    type: libre
+    titre: Passer la journée
+    consigne: |
+      Applique tous les mouvements de `mouvements.csv`. Trois lignes posent problème : elles ne doivent pas arrêter le programme.
+
+      Pour chaque ligne refusée, ajoute **le nom du produit** à la liste `refus`.
+    depart: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      refus = []
+      # Parcours les mouvements ici
+
+      print(depot.stock)
+      print("Refus :", refus)
+    solution: |
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      refus = []
+      for produit, sens, quantite in lire_csv("mouvements.csv"):
+          try:
+              depot.mouvement(produit, sens, int(quantite))
+          except ValueError as e:
+              refus.append(produit)
+              print(produit, ":", e)
+
+      print(depot.stock)
+      print("Refus :", refus)
+    explication: |
+      Un seul `except ValueError` attrape les trois problèmes : tes deux messages, et l'échec de `int("?")`, qui est aussi une `ValueError`. Le `try` est **dans** la boucle, donc chaque ligne a sa chance.
+    indices:
+      - "Chaque mouvement a trois colonnes. Et souviens-toi : où doit se placer le `try` pour ne pas arrêter la boucle ?"
+      - "Écris `for produit, sens, quantite in lire_csv(\"mouvements.csv\"):`, puis un `try` à l'intérieur."
+      - "Dans le `try` : `depot.mouvement(produit, sens, int(quantite))`. Dans `except ValueError:`, ajoute le produit à `refus`."
+    tests:
+      - verifie: "Le stock du soir est juste"
+        code: |
+          assert depot.stock == {"ciment": 70, "platre": 75, "sable": 35, "parpaing": 20}
+        aide: "On attend ciment 70, platre 75, sable 35 et parpaing 20. Convertis la quantité avec `int` dans le `try`."
+      - verifie: "Les trois refus sont notés"
+        code: |
+          assert refus == ["sable", "ciment", "gravier"]
+        aide: "On attend `sable`, `ciment` puis `gravier`, dans l'ordre du fichier."
+
+  - id: commander
+    type: libre
+    titre: Calculer les palettes à commander
+    consigne: |
+      Ajoute la méthode `a_commander(seuil=100, par_palette=40)`. Elle rend un dictionnaire : pour chaque produit **sous** le seuil, le nombre de palettes **entières** qui permet de remonter au seuil.
+
+      Le parpaing est à 20 : il manque 80, soit 2 palettes de 40.
+    depart: |
+      import math
+
+
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+          # Écris la méthode a_commander ici
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      refus = []
+      for produit, sens, quantite in lire_csv("mouvements.csv"):
+          try:
+              depot.mouvement(produit, sens, int(quantite))
+          except ValueError as e:
+              refus.append(produit)
+              print(produit, ":", e)
+
+      print(depot.a_commander())
+    solution: |
+      import math
+
+
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+          def a_commander(self, seuil=100, par_palette=40):
+              achats = {}
+              for produit, quantite in self.stock.items():
+                  if quantite < seuil:
+                      manque = seuil - quantite
+                      achats[produit] = math.ceil(manque / par_palette)
+              return achats
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      refus = []
+      for produit, sens, quantite in lire_csv("mouvements.csv"):
+          try:
+              depot.mouvement(produit, sens, int(quantite))
+          except ValueError as e:
+              refus.append(produit)
+              print(produit, ":", e)
+
+      print(depot.a_commander())
+    explication: |
+      Il manque 65 sacs de sable : 65 / 40 = 1.625, donc 2 palettes. Pour le parpaing, 80 / 40 tombe juste, et `math.ceil` donne 2, sans palette de trop. Les valeurs par défaut rendent l'appel simple, mais on peut les changer.
+    indices:
+      - "C'est la recette « dictionnaire vide, boucle, test, ajout ». Que faut-il parcourir ?"
+      - "Parcours `self.stock.items()`. Si la quantité est sous le seuil, calcule `manque = seuil - quantite`."
+      - "Le nombre de palettes est `math.ceil(manque / par_palette)`. Range-le sous le nom du produit, puis termine par `return`."
+    tests:
+      - verifie: "Les palettes du soir sont justes"
+        code: |
+          assert depot.a_commander() == {"ciment": 1, "platre": 1, "sable": 2, "parpaing": 2}
+        aide: "On attend ciment 1, platre 1, sable 2, parpaing 2. Arrondis au-dessus avec `math.ceil`."
+      - verifie: "Un produit au seuil n'est pas commandé"
+        code: |
+          d = Depot([["vis", "100"], ["clou", "99"]])
+          assert d.a_commander() == {"clou": 1}
+        aide: "À 100 pile, rien à commander. Le test est `<`."
+      - verifie: "Le seuil et la taille des palettes peuvent changer"
+        code: |
+          d = Depot([["vis", "10"]])
+          assert d.a_commander(seuil=50, par_palette=10) == {"vis": 4}
+        aide: "Utilise les paramètres `seuil` et `par_palette`, pas les nombres 100 et 40."
+
+  - id: rapport
+    type: libre
+    titre: Écrire le rapport
+    consigne: |
+      Dernière étape. Crée le fichier `rapport.txt`, avec une information par ligne :
+
+      1. pour chaque produit du stock : `ciment : 70 en stock` ;
+      2. pour chaque produit à commander : `ciment : 1 a commander` ;
+      3. pour finir, le nombre de refus : `Refus : 3`.
+    depart: |
+      import math
+
+
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+          def a_commander(self, seuil=100, par_palette=40):
+              achats = {}
+              for produit, quantite in self.stock.items():
+                  if quantite < seuil:
+                      manque = seuil - quantite
+                      achats[produit] = math.ceil(manque / par_palette)
+              return achats
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      refus = []
+      for produit, sens, quantite in lire_csv("mouvements.csv"):
+          try:
+              depot.mouvement(produit, sens, int(quantite))
+          except ValueError as e:
+              refus.append(produit)
+
+      # Écris le rapport ici
+    solution: |
+      import math
+
+
+      def lire_csv(nom):
+          """Rend les lignes du fichier, sans les titres."""
+          with open(nom, encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          return [ligne.split(";") for ligne in lignes[1:]]
+
+
+      class Depot:
+          def __init__(self, lignes):
+              self.stock = {}
+              for produit, quantite in lignes:
+                  self.stock[produit] = int(quantite)
+
+          def mouvement(self, produit, sens, quantite):
+              if produit not in self.stock:
+                  raise ValueError("Produit inconnu")
+              if sens == "entree":
+                  self.stock[produit] += quantite
+              elif quantite > self.stock[produit]:
+                  raise ValueError("Stock insuffisant")
+              else:
+                  self.stock[produit] -= quantite
+
+          def a_commander(self, seuil=100, par_palette=40):
+              achats = {}
+              for produit, quantite in self.stock.items():
+                  if quantite < seuil:
+                      manque = seuil - quantite
+                      achats[produit] = math.ceil(manque / par_palette)
+              return achats
+
+
+      depot = Depot(lire_csv("stock.csv"))
+      refus = []
+      for produit, sens, quantite in lire_csv("mouvements.csv"):
+          try:
+              depot.mouvement(produit, sens, int(quantite))
+          except ValueError as e:
+              refus.append(produit)
+
+      with open("rapport.txt", "w", encoding="utf-8") as f:
+          for produit, quantite in depot.stock.items():
+              f.write(f"{produit} : {quantite} en stock\n")
+          for produit, palettes in depot.a_commander().items():
+              f.write(f"{produit} : {palettes} a commander\n")
+          f.write(f"Refus : {len(refus)}\n")
+      print("Rapport écrit")
+    explication: |
+      Le rapport ne calcule rien lui-même : il demande au dépôt son stock et ses besoins, puis il écrit. Si une règle change, par exemple la taille des palettes, tu ne modifies qu'un seul endroit.
+    indices:
+      - "Un seul `with open(...)` suffit pour tout le rapport. Combien de boucles faut-il à l'intérieur ?"
+      - "Ouvre `rapport.txt` avec `\"w\"`. Fais une boucle sur `depot.stock.items()`, puis une autre sur `depot.a_commander().items()`."
+      - "Chaque ligne s'écrit comme `f.write(f\"{produit} : {quantite} en stock\\n\")`. La dernière utilise `len(refus)`."
+    tests:
+      - verifie: "Le stock du soir est dans le rapport"
+        code: |
+          with open("rapport.txt", encoding="utf-8") as f:
+              lignes_rapport = f.read().strip().split("\n")
+          assert lignes_rapport[:4] == ["ciment : 70 en stock", "platre : 75 en stock", "sable : 35 en stock", "parpaing : 20 en stock"]
+        aide: "Les 4 premières lignes doivent ressembler à `ciment : 70 en stock`, chacune suivie de `\\n`."
+      - verifie: "Les palettes à commander suivent"
+        code: |
+          with open("rapport.txt", encoding="utf-8") as f:
+              lignes_rapport = f.read().strip().split("\n")
+          assert lignes_rapport[4:8] == ["ciment : 1 a commander", "platre : 1 a commander", "sable : 2 a commander", "parpaing : 2 a commander"]
+        aide: "On attend ensuite 4 lignes comme `sable : 2 a commander`."
+      - verifie: "La dernière ligne compte les refus"
+        code: |
+          with open("rapport.txt", encoding="utf-8") as f:
+              assert f.read().strip().split("\n")[8:] == ["Refus : 3"]
+        aide: "Le rapport doit finir par `Refus : 3`."
+
+bilan: |
+  Tu as écrit un vrai programme : il lit des fichiers imparfaits, applique des règles, résiste aux erreurs et produit un rapport. Tout ce que tu as appris dans le Monde 1 y sert.
+
+  Pour aller plus loin, recopie-le dans VS Code sur ton ordinateur, avec les deux fichiers dans le même dossier. Dans le Monde 2, tu verras comment pandas fait la lecture et les calculs en quelques lignes.
+
+resume:
+  - "Un gros programme se construit par petits morceaux, testés un par un."
+  - "Les données réelles contiennent des erreurs : on les note et on continue."
+  - "Chaque règle est écrite à un seul endroit, dans une fonction ou une méthode."

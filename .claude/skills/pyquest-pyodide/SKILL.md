@@ -12,7 +12,7 @@ description: Modifier l'exécution de Python dans PyQuest - Pyodide, Web Worker,
 - `src/python/atelier.ts` pilote le worker : une exécution à la fois, arrêt, relance.
 - `src/python/atelier.worker.ts` charge Pyodide et appelle le harnais.
 - `src/python/harnais.py` exécute le code dans un espace neuf, capture la sortie et lance les tests. Les tests automatiques utilisent ce même fichier.
-- `src/python/erreurs.ts` traduit les erreurs. Le message original reste toujours affiché.
+- `src/python/erreurs.ts` traduit les erreurs. Le message original reste toujours affiché. Le conseil s'adapte à l'exercice : dans des lignes à remettre en ordre, on ne parle jamais d'espaces à corriger.
 
 ## Règles
 
@@ -20,6 +20,7 @@ description: Modifier l'exécution de Python dans PyQuest - Pyodide, Web Worker,
 - Arrêter = `worker.terminate()`, puis relancer un worker neuf. GitHub Pages ne permet pas les en-têtes qu'exige `SharedArrayBuffer`, donc pas d'interruption douce.
 - Une bibliothèque se charge seulement si la leçon la cite dans `bibliotheques`.
 - La mémoire est limitée sur iPhone. Mesuré par le diagnostic sur un vrai iPhone (iOS 27.3, décembre 2026), dans Safari comme dans l'app installée : 30 Mo pour Python seul, 187 Mo une fois scikit-learn chargé, sans plantage. Le stockage durable est accordé à l'app installée et refusé dans Safari. Garder des données de moins de 2 000 lignes et des calculs de moins de 3 s.
+- Chaque exécution a son dossier temporaire, avec les `fichiers` de la leçon. Il est effacé à la fin : un programme ne dépend jamais d'une exécution d'avant.
 - PyTorch n'existe pas dans Pyodide : ces sujets vont dans un notebook, jamais dans une imitation.
 - Toute lecture du cache passe `ignoreVary: true`. Sans cela, un fichier présent peut sembler absent.
 
@@ -27,6 +28,7 @@ description: Modifier l'exécution de Python dans PyQuest - Pyodide, Web Worker,
 
 - Police de 16 px au minimum dans toute zone de saisie, sinon Safari zoome.
 - Le texte de l'éditeur part vers React, qui le renvoie en retard. `Editeur.tsx` reconnaît ce retour (`envoyes`) et ne le réécrit pas : sinon les dernières lettres tapées vite disparaissent.
+- Une longue ligne passe à la suite sous son propre décalage (`suites` dans `Editeur.tsx`, `Lignes` dans `Texte.tsx`). Sinon, sur iPhone, la fin de la ligne semble sortir du bloc.
 - La barre de signes disparaît 300 ms après la perte du curseur. Plus tôt, le menu du bas revient sous le doigt et prend l'appui destiné au bouton.
 - Les boutons de la barre bloquent `pointerdown` et `mousedown` pour garder le clavier ouvert.
 - Un appareil simulé n'a pas de vrai clavier : tout changement ici se valide sur un vrai iPhone.

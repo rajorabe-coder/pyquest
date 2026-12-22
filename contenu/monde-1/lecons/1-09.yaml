@@ -1,0 +1,221 @@
+id: 1-09
+prerequis: [1-08]
+duree_min: 9
+
+situation: |
+  Ta fonction qui compte les palettes suppose 40 sacs par palette. C'est vrai neuf fois sur dix, mais les sacs de plâtre vont par 48. Faut-il une seconde fonction ? Non : donne une **valeur par défaut** au paramètre.
+
+  `def palettes(sacs, capacite=40):` veut dire : « si on ne précise rien, `capacite` vaut 40 ».
+
+  - `palettes(130)` utilise 40.
+  - `palettes(130, capacite=48)` utilise 48. On écrit le nom du paramètre pour que l'appel se lise tout seul.
+
+  Il faut aussi savoir **où vivent les variables**. Une fonction est un atelier avec ses propres casiers. Une variable créée dans la fonction est **locale** : elle disparaît quand la fonction se termine, et le reste du programme ne la voit pas. Un même nom dehors et dedans désigne donc deux casiers différents.
+
+  La règle à retenir : une fonction **reçoit** par ses paramètres et **rend** avec `return`.
+
+exemple:
+  intro: |
+    La même fonction est appelée deux fois, avec et sans la valeur par défaut. Le `n` du programme et le `n` de la fonction ne se mélangent pas.
+  code: |
+    def palettes(sacs, capacite=40):
+        n = sacs // capacite
+        if sacs % capacite > 0:
+            n += 1
+        return n
+
+    n = 99
+    print("Ciment :", palettes(130))
+    print("Plâtre :", palettes(130, capacite=48))
+    print("n vaut toujours", n)
+  a_essayer: |
+    Ajoute tout en bas `print(capacite)` et relance. Python ne connaît pas ce nom : `capacite` n'existe que dans la fonction.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    stock = 100
+
+    def vendre(quantite):
+        stock = 50
+        return stock - quantite
+
+    vendre(10)
+    print(stock)
+  choix: ["100", "90", "40"]
+  bonne: 0
+  explication: |
+    Dans la fonction, `stock = 50` crée un casier local. Le `stock` du programme n'est pas touché. De plus, la fonction rend 40, mais personne ne range ce résultat : il est perdu.
+
+exercices:
+  - id: prix-ttc
+    type: completer
+    titre: Deux taux de TVA
+    consigne: |
+      Le taux est presque toujours de 20 %. Fais-en la valeur par défaut. Le second appel concerne un produit à 10 % : précise-le.
+    depart: |
+      def prix_ttc(prix, taux=___):
+          return prix + prix * taux / 100
+
+      normal = prix_ttc(100)
+      reduit = prix_ttc(100, taux=___)
+      print(normal, reduit)
+    solution: |
+      def prix_ttc(prix, taux=20):
+          return prix + prix * taux / 100
+
+      normal = prix_ttc(100)
+      reduit = prix_ttc(100, taux=10)
+      print(normal, reduit)
+    explication: |
+      Le premier appel ne précise pas `taux`, donc Python prend 20 : 120. Le second remplace la valeur par défaut, pour cet appel seulement : 110.
+    indices:
+      - "Quel taux doit servir quand on ne précise rien ?"
+      - "Le premier trou est la valeur habituelle. Le second est la valeur particulière de cet appel."
+      - "Le trou de la ligne `def` vaut 20. L'autre est le taux réduit de la consigne."
+    tests:
+      - verifie: "Sans précision, le taux est de 20 %"
+        code: |
+          assert abs(prix_ttc(200) - 240) < 1e-9
+        aide: "`prix_ttc(200)` devrait rendre 240. La valeur par défaut se met dans la ligne `def`."
+      - verifie: "Le prix à taux réduit est juste"
+        code: |
+          assert abs(normal - 120) < 1e-9 and abs(reduit - 110) < 1e-9
+        aide: "`normal` devrait valoir 120 et `reduit` 110."
+
+  - id: sortie-perdue
+    type: bug
+    titre: La sortie de stock impossible
+    consigne: |
+      Ce programme doit retirer 30 sacs et afficher 70. Il s'arrête avec une erreur. Corrige la fonction pour qu'elle **reçoive** le stock et **rende** le nouveau, puis range le résultat dans `stock`.
+    depart: |
+      stock = 100
+
+      def sortir(quantite):
+          stock = stock - quantite
+
+      sortir(30)
+      print(stock)
+    solution: |
+      stock = 100
+
+      def sortir(stock, quantite):
+          return stock - quantite
+
+      stock = sortir(stock, 30)
+      print(stock)
+    explication: |
+      Dans la fonction, `stock = ...` annonce un casier local. Python refuse de le lire avant qu'il soit rempli. En passant le stock en paramètre et en rendant le résultat, la fonction ne dépend plus de rien d'autre : on peut la réutiliser pour n'importe quel dépôt.
+    indices:
+      - "Le `stock` de la fonction et celui du programme sont deux casiers différents. Comment faire entrer la valeur ?"
+      - "Ajoute `stock` devant `quantite` dans les parenthèses de `def`, et termine la fonction par `return`."
+      - "L'appel devient `stock = sortir(stock, 30)`. Dans la fonction, il ne reste que `return stock - ...`."
+    tests:
+      - verifie: "La fonction reçoit un stock et rend le nouveau"
+        code: |
+          assert sortir(100, 30) == 70 and sortir(12, 2) == 10
+        aide: "`sortir(100, 30)` devrait rendre 70. Il lui faut deux paramètres, dans cet ordre, et un `return`."
+      - verifie: "`stock` vaut 70 à la fin"
+        code: |
+          assert stock == 70
+        aide: "Range le résultat de l'appel : `stock = sortir(...)`."
+
+  - id: cout-livraison
+    type: libre
+    titre: Le coût d'une livraison
+    consigne: |
+      Écris une fonction `cout(distance, prix_km=0.5, minimum=40)`. Elle rend `distance` fois `prix_km`, mais **jamais moins** que `minimum`.
+
+      Affiche ensuite :
+
+      1. le coût pour 200 km ;
+      2. le coût pour 200 km avec un prix de 0.8 au kilomètre.
+    depart: |
+      # Écris ta fonction ici
+    solution: |
+      def cout(distance, prix_km=0.5, minimum=40):
+          total = distance * prix_km
+          if total < minimum:
+              return minimum
+          return total
+
+      print(cout(200))
+      print(cout(200, prix_km=0.8))
+    explication: |
+      200 × 0.5 = 100, au-dessus du minimum. Avec 0.8, on obtient 160. Pour 10 km, le calcul donnerait 5 €, donc la fonction rend 40. `return max(total, minimum)` ferait la même chose en une ligne.
+    indices:
+      - "Recopie d'abord la ligne `def` de la consigne. Que faut-il calculer en premier ?"
+      - "Range `distance * prix_km` dans une variable, puis compare-la au minimum avec un `if`."
+      - "Si le total est sous le minimum, rends `minimum`. Sinon, rends le total. Pour l'affichage : `print(cout(200))`, puis le même appel avec `prix_km=0.8`."
+    tests:
+      - verifie: "200 km coûtent 100 €"
+        code: |
+          assert abs(cout(200) - 100) < 1e-9
+        aide: "`cout(200)` devrait rendre 100. Vérifie la valeur par défaut de `prix_km`."
+      - verifie: "10 km coûtent le minimum"
+        code: |
+          assert abs(cout(10) - 40) < 1e-9
+        aide: "`cout(10)` devrait rendre 40, car 10 × 0.5 est sous le minimum."
+      - verifie: "On peut changer le prix et le minimum"
+        code: |
+          assert abs(cout(200, prix_km=0.8) - 160) < 1e-9
+          assert abs(cout(10, minimum=15) - 15) < 1e-9
+        aide: "Utilise les paramètres dans le calcul, pas les nombres 0.5 et 40."
+      - verifie: "Les deux coûts sont affichés"
+        code: |
+          assert "100" in sortie and "160" in sortie
+        aide: "Il faut deux `print`, un pour chaque appel."
+
+resume:
+  - "`def f(x, taux=20):` donne une valeur par défaut, que l'appel peut remplacer."
+  - "Une variable créée dans une fonction est locale : elle n'existe pas dehors."
+  - "Une fonction reçoit par ses paramètres et rend avec `return`."
+
+revision:
+  - notion: portee
+    question: "Que va afficher ce code ?"
+    code: |
+      def poids(sacs, kg=25):
+          return sacs * kg
+
+      print(poids(4))
+    choix: ["100", "4", "une erreur"]
+    bonne: 0
+    explication: "`kg` n'est pas précisé, il prend sa valeur par défaut : 4 × 25 = 100."
+  - notion: portee
+    question: "Que va afficher ce code ?"
+    code: |
+      def calcul():
+          resultat = 12
+          return resultat
+
+      calcul()
+      print(resultat)
+    choix: ["12", "None", "une erreur"]
+    bonne: 2
+    explication: "`resultat` n'existe que dans la fonction. Dehors, Python ne connaît pas ce nom. Il faudrait écrire `resultat = calcul()`."
+  - notion: portee
+    question: "Que va afficher ce code ?"
+    code: |
+      n = 5
+
+      def changer(n):
+          n = n + 1
+          return n
+
+      changer(n)
+      print(n)
+    choix: ["5", "6", "une erreur"]
+    bonne: 0
+    explication: "Le `n` de la fonction est local. Elle rend 6, mais ce résultat n'est rangé nulle part. Le `n` du programme reste à 5."
+  - notion: portee
+    question: "Que va afficher ce code ?"
+    code: |
+      def palettes(sacs, capacite=40):
+          return sacs // capacite
+
+      print(palettes(96, capacite=48))
+    choix: ["2", "2.4", "96"]
+    bonne: 0
+    explication: "L'appel remplace la valeur par défaut : 96 // 48 = 2."

@@ -1,0 +1,228 @@
+id: 1-03
+prerequis: [1-02]
+duree_min: 10
+
+situation: |
+  Un client commande 130 sacs. Une palette en porte 40. Combien de palettes faut-il préparer ? À la main : 3 palettes complètes, soit 120 sacs. Il en reste 10, donc il faut une 4e palette.
+
+  Deux opérations font ce partage :
+
+  - `130 // 40` donne **3** : c'est la **division entière**, le nombre de paquets complets.
+  - `130 % 40` donne **10** : c'est le **reste**. Rien à voir avec un pourcentage.
+
+  Il faut ensuite **décider** : s'il reste des sacs, ajouter une palette. « Si » s'écrit `if`. La ligne se termine par `:` et ce qui en dépend est décalé de 4 espaces.
+
+  - On compare avec `==` (égal), `!=` (différent), `<`, `<=`, `>` et `>=`. Une comparaison vaut `True` (vrai) ou `False` (faux).
+  - `elif` veut dire « sinon, si » et `else` « sinon ». Python prend le **premier** cas vrai et saute les suivants.
+  - `and` demande que les deux soient vrais, `or` qu'au moins un le soit, `not` inverse.
+
+exemple:
+  intro: |
+    Le programme calcule les palettes complètes et le reste, puis décide. Regarde bien le décalage : les deux lignes sous `if` ne sont lues que si la condition est vraie. La dernière ligne, non décalée, est toujours lue.
+  code: |
+    sacs = 130
+    palettes = sacs // 40
+    reste = sacs % 40
+    if reste > 0:
+        palettes = palettes + 1
+        print("Palette incomplète :", reste)
+    else:
+        print("Palettes complètes")
+    print("À préparer :", palettes)
+  a_essayer: |
+    Remplace 130 par 120 et relance. Le reste vaut 0 : Python prend l'autre chemin.
+
+prediction:
+  question: |
+    Un programme surveille le stock. Que va-t-il afficher ?
+  code: |
+    stock = 15
+    if stock < 50:
+        print("bas")
+    elif stock < 20:
+        print("critique")
+    else:
+        print("correct")
+  choix: ["critique", "bas", "correct"]
+  bonne: 1
+  explication: |
+    15 est plus petit que 50, donc la première condition est vraie. Python affiche `bas` et **ne regarde pas la suite**, même si `stock < 20` est vrai aussi. Pour repérer un stock critique, il faut tester le seuil le plus petit en premier.
+
+exercices:
+  - id: port
+    type: completer
+    titre: Les frais de port
+    consigne: |
+      Le port est gratuit **à partir de** 500 €. En dessous, il coûte 35 €. Complète la comparaison.
+    depart: |
+      montant = 620
+      if montant ___ 500:
+          port = 0
+      else:
+          port = 35
+      print(port)
+    solution: |
+      montant = 620
+      if montant >= 500:
+          port = 0
+      else:
+          port = 35
+      print(port)
+    explication: |
+      « À partir de 500 » veut dire que 500 compte aussi. Il faut donc `>=`, plus grand **ou égal**. Avec `>`, un client à 500 € pile paierait le port.
+    indices:
+      - "Un client dont la commande fait exactement 500 € paie-t-il le port ?"
+      - "Il faut une comparaison qui accepte aussi l'égalité."
+      - "Plus grand ou égal s'écrit avec deux signes collés, le `=` en second."
+    tests:
+      - verifie: "Une commande de 620 € a le port gratuit"
+        code: |
+          assert port == 0
+        aide: "Pour 620 €, `port` devrait valoir 0."
+      - verifie: "Une commande de 500 € pile aussi"
+        code: |
+          assert rejouer(montant=500)["port"] == 0
+        aide: "« À partir de 500 » inclut 500. Pense à la comparaison avec égalité."
+      - verifie: "Une commande de 120 € paie 35 €"
+        code: |
+          assert rejouer(montant=120)["port"] == 35
+        aide: "Sous 500 €, le port vaut 35. Vérifie le sens de la comparaison."
+
+  - id: feu-de-stock
+    type: ordre
+    titre: L'état du stock
+    consigne: |
+      Remets les lignes dans l'ordre. Le programme doit dire `rupture` si le stock est à zéro, `bas` s'il est sous 20, et `correct` sinon.
+    lignes:
+      - "stock = 12"
+      - "if stock == 0:"
+      - "    etat = \"rupture\""
+      - "elif stock < 20:"
+      - "    etat = \"bas\""
+      - "else:"
+      - "    etat = \"correct\""
+      - "print(etat)"
+    explication: |
+      `stock` doit exister avant d'être testé. Le cas `== 0` vient avant `< 20`, car zéro est aussi plus petit que 20 : dans l'autre ordre, la rupture ne serait jamais signalée.
+    indices:
+      - "Quelle ligne doit forcément venir avant toutes les autres ?"
+      - "L'ordre des mots est toujours `if`, puis `elif`, puis `else`. Chaque ligne décalée suit l'un d'eux."
+      - "Commence par `stock = 12`, puis le cas le plus grave. L'affichage vient en dernier."
+    tests:
+      - verifie: "Un stock de 12 est bas"
+        code: |
+          assert etat == "bas"
+        aide: "Avec 12, `etat` devrait valoir `bas`."
+      - verifie: "Un stock de 0 est en rupture"
+        code: |
+          assert rejouer(stock=0)["etat"] == "rupture"
+        aide: "Avec 0, `etat` devrait valoir `rupture`. Ce cas doit être testé en premier."
+      - verifie: "Un stock de 80 est correct"
+        code: |
+          assert rejouer(stock=80)["etat"] == "correct"
+        aide: "Avec 80, `etat` devrait valoir `correct`."
+
+  - id: camion
+    type: libre
+    titre: Choisir le camion
+    consigne: |
+      1. Range dans `camion` : `"petit"` jusqu'à 3 tonnes comprises, `"porteur"` jusqu'à 15 tonnes comprises, `"semi"` au-delà.
+      2. Range dans `deux_personnes` la valeur `True` si le chargement est fragile **et** pèse plus de 10 tonnes, sinon `False`.
+      3. Affiche les deux.
+    depart: |
+      poids = 12
+      fragile = True
+      # Écris la suite ici
+    solution: |
+      poids = 12
+      fragile = True
+      if poids <= 3:
+          camion = "petit"
+      elif poids <= 15:
+          camion = "porteur"
+      else:
+          camion = "semi"
+      deux_personnes = fragile and poids > 10
+      print(camion, deux_personnes)
+    explication: |
+      12 n'est pas inférieur ou égal à 3, mais il l'est à 15 : c'est un porteur. Une comparaison vaut déjà `True` ou `False`, donc `fragile and poids > 10` se range directement, sans `if`.
+    indices:
+      - "Il y a trois cas pour le camion. Quels mots servent à enchaîner plusieurs « si » ?"
+      - "Commence par le plus petit seuil : `if poids <= 3:`, puis `elif`, puis `else`."
+      - "Pour la seconde question, écris `deux_personnes = fragile and ...` avec une comparaison sur `poids`."
+    tests:
+      - verifie: "12 tonnes : un porteur"
+        code: |
+          assert camion == "porteur"
+        aide: "Pour 12 tonnes, `camion` devrait valoir `porteur`."
+      - verifie: "Les limites de 3 et 15 tonnes sont comprises"
+        code: |
+          assert rejouer(poids=3)["camion"] == "petit"
+          assert rejouer(poids=15)["camion"] == "porteur"
+          assert rejouer(poids=16)["camion"] == "semi"
+        aide: "3 tonnes pile vont dans le petit, 15 tonnes pile dans le porteur. Utilise `<=`."
+      - verifie: "`deux_personnes` est juste dans tous les cas"
+        code: |
+          assert deux_personnes == True
+          assert rejouer(fragile=False)["deux_personnes"] == False
+          assert rejouer(poids=10)["deux_personnes"] == False
+        aide: "Il faut les deux à la fois : fragile, et plus de 10 tonnes. À 10 tonnes pile, c'est `False`."
+
+resume:
+  - "`//` donne le nombre de paquets complets, `%` donne ce qui reste."
+  - "`if`, `elif`, `else` : Python suit le premier cas vrai et saute les autres."
+  - "`==` compare, `=` range. `and`, `or` et `not` combinent des conditions."
+
+revision:
+  - notion: division-entiere
+    question: "On met 95 pots dans des cartons de 20. Que va afficher ce code ?"
+    code: |
+      print(95 // 20)
+    choix: ["4", "4.75", "15", "5"]
+    bonne: 0
+    explication: "`//` compte les cartons complets : 4 cartons font 80 pots. Le cinquième ne serait pas plein."
+  - notion: division-entiere
+    question: "On met 95 pots dans des cartons de 20. Que va afficher ce code ?"
+    code: |
+      print(95 % 20)
+    choix: ["4", "19.0", "15", "0.95"]
+    bonne: 2
+    explication: "`%` donne le reste : 95 - 4 × 20 = 15 pots hors carton."
+  - notion: division-entiere
+    question: "Que va afficher ce code ?"
+    code: |
+      sacs = 80
+      print(sacs % 40 == 0)
+    choix: ["0", "True", "False", "2"]
+    bonne: 1
+    explication: "80 fait exactement 2 palettes de 40 : le reste vaut 0. La comparaison est vraie, donc Python affiche `True`."
+  - notion: conditions
+    question: "On commande dès que le stock n'est plus au-dessus de 20. Que va afficher ce code ?"
+    code: |
+      stock = 20
+      if stock > 20:
+          print("assez")
+      else:
+          print("commander")
+    choix: ["assez", "commander", "une erreur"]
+    bonne: 1
+    explication: "20 n'est pas strictement plus grand que 20. La condition est fausse, Python prend le `else`."
+  - notion: conditions
+    question: "Que va afficher ce code ?"
+    code: |
+      print(5 >= 3 and 2 > 4)
+    choix: ["True", "False", "une erreur"]
+    bonne: 1
+    explication: "`5 >= 3` est vrai, mais `2 > 4` est faux. Avec `and`, il faut que les deux soient vrais."
+  - notion: conditions
+    question: "Ce code utilise deux `if` de suite, sans `elif`. Que va-t-il afficher ?"
+    code: |
+      prix = 10
+      if prix == 10:
+          prix = 8
+      if prix == 8:
+          prix = 5
+      print(prix)
+    choix: ["10", "8", "5"]
+    bonne: 2
+    explication: "Les deux `if` sont indépendants. Le premier passe `prix` à 8, le second le voit donc à 8 et le passe à 5. Avec `elif`, Python se serait arrêté à 8."

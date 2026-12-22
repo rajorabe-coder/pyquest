@@ -1,0 +1,259 @@
+id: 1-14
+prerequis: [1-13]
+duree_min: 10
+
+situation: |
+  N'importe quelle ligne du programme peut écrire `a.stock = -50`. Un stock négatif n'a pas de sens. Il faudrait passer par un guichet qui vérifie : c'est le rôle d'une **méthode**.
+
+  Une méthode est une fonction écrite **dans** la classe. Elle travaille sur l'objet.
+
+  ```
+  def sortir(self, quantite):
+      self.stock -= quantite
+  ```
+
+  - Son premier paramètre est toujours `self`, l'objet sur lequel on travaille.
+  - On l'appelle avec un point : `a.sortir(20)`. Python donne `a` à `self`, et 20 à `quantite`.
+  - Elle peut changer l'objet, rendre une valeur avec `return`, ou refuser avec `raise`.
+
+  Tu en utilises depuis longtemps : `"ciment".upper()` et `stocks.append(60)` sont des méthodes des textes et des listes.
+
+exemple:
+  intro: |
+    Trois méthodes : une change l'objet, une autre vérifie avant de changer, la dernière répond à une question sans rien modifier.
+  code: |
+    class Article:
+        def __init__(self, nom, stock):
+            self.nom = nom
+            self.stock = stock
+
+        def entrer(self, quantite):
+            self.stock += quantite
+
+        def sortir(self, quantite):
+            if quantite > self.stock:
+                raise ValueError("Trop peu")
+            self.stock -= quantite
+
+        def est_bas(self, seuil=20):
+            return self.stock < seuil
+
+    a = Article("ciment", 30)
+    a.entrer(10)
+    a.sortir(25)
+    print(a.nom, a.stock, a.est_bas())
+  a_essayer: |
+    Ajoute tout en bas `a.sortir(100)`. La méthode refuse, et le stock reste juste. C'est mieux qu'un stock de -85.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    class Compteur:
+        def __init__(self):
+            self.total = 0
+
+        def ajouter(self, n):
+            self.total += n
+
+    c = Compteur()
+    c.ajouter(5)
+    c.ajouter(3)
+    print(c.total)
+  choix: ["3", "5", "8"]
+  bonne: 2
+  explication: |
+    `total` est rangé dans l'objet, pas dans la méthode. Il garde sa valeur d'un appel à l'autre : 0, puis 5, puis 8.
+
+exercices:
+  - id: poids-palette
+    type: ordre
+    titre: Le poids d'une palette
+    consigne: |
+      Remets les lignes dans l'ordre. Une palette connaît son nombre de sacs, et sa méthode `poids` rend son poids, à 25 kg par sac.
+    lignes:
+      - "class Palette:"
+      - "    def __init__(self, sacs):"
+      - "        self.sacs = sacs"
+      - "    def poids(self):"
+      - "        return self.sacs * 25"
+      - "p = Palette(40)"
+      - "print(p.poids())"
+    explication: |
+      Les deux `def` sont décalés sous `class`, et chacun a sa ligne en dessous. L'objet se crée après la classe. `p.poids()` prend des parenthèses, même vides : sans elles, la méthode n'est pas lancée. 40 × 25 = 1000.
+    indices:
+      - "Trois lignes ne sont pas dans la classe ou la commencent. Lesquelles ?"
+      - "Chaque ligne décalée de 8 espaces appartient au `def` placé juste au-dessus."
+      - "Commence par `class`, puis `__init__` et sa ligne. Termine par la création de `p` et l'affichage."
+    tests:
+      - verifie: "Une palette de 40 sacs pèse 1000 kg"
+        code: |
+          assert p.poids() == 1000
+        aide: "`p.poids()` devrait rendre 1000."
+      - verifie: "La méthode marche pour une autre palette"
+        code: |
+          assert Palette(10).poids() == 250
+        aide: "`Palette(10).poids()` devrait rendre 250."
+      - verifie: "Le poids est affiché"
+        code: |
+          assert "1000" in sortie
+        aide: "La ligne `print` vient en dernier."
+
+  - id: self-oublie
+    type: bug
+    titre: Le paramètre oublié
+    consigne: |
+      Ce programme doit afficher 70. Il s'arrête en disant que `sortir` reçoit trop d'informations. Corrige la méthode.
+    depart: |
+      class Article:
+          def __init__(self, stock):
+              self.stock = stock
+
+          def sortir(quantite):
+              self.stock -= quantite
+
+      a = Article(100)
+      a.sortir(30)
+      print(a.stock)
+    solution: |
+      class Article:
+          def __init__(self, stock):
+              self.stock = stock
+
+          def sortir(self, quantite):
+              self.stock -= quantite
+
+      a = Article(100)
+      a.sortir(30)
+      print(a.stock)
+    explication: |
+      `a.sortir(30)` donne **deux** valeurs à la méthode : l'objet `a`, puis 30. Il faut donc deux paramètres, et le premier est `self`. C'est l'oubli le plus courant quand on écrit une classe.
+    indices:
+      - "Le message compte 2 valeurs reçues. Tu n'en as écrit qu'une. Quelle est l'autre ?"
+      - "Compare la ligne `def sortir` avec la ligne `def __init__`."
+      - "Ajoute `self,` au début des parenthèses de `sortir`."
+    tests:
+      - verifie: "Le stock passe à 70"
+        code: |
+          assert a.stock == 70
+        aide: "`a.stock` devrait valoir 70 après la sortie."
+      - verifie: "Deux sorties de suite marchent aussi"
+        code: |
+          essai = Article(50)
+          essai.sortir(10)
+          essai.sortir(5)
+          assert essai.stock == 35
+        aide: "Deux sorties de 10 et 5 sur 50 devraient laisser 35."
+
+  - id: charger-camion
+    type: libre
+    titre: Charger un camion
+    consigne: |
+      Écris une classe `Camion` :
+
+      1. elle reçoit `capacite` à la création, et sa `charge` commence à 0 ;
+      2. `charger(poids)` ajoute le poids à la charge, ou déclenche une `ValueError` si la capacité serait dépassée ;
+      3. `remplissage()` rend le pourcentage de remplissage.
+
+      Crée ensuite un camion `c` de capacité 20, charge 8 puis 7, et affiche son remplissage.
+    depart: |
+      # Écris ta classe ici
+    solution: |
+      class Camion:
+          def __init__(self, capacite):
+              self.capacite = capacite
+              self.charge = 0
+
+          def charger(self, poids):
+              if self.charge + poids > self.capacite:
+                  raise ValueError("Camion plein")
+              self.charge += poids
+
+          def remplissage(self):
+              return self.charge / self.capacite * 100
+
+      c = Camion(20)
+      c.charger(8)
+      c.charger(7)
+      print(c.remplissage())
+    explication: |
+      On vérifie **avant** d'ajouter : si l'on refuse, l'objet reste intact. 8 + 7 = 15 sur 20, soit 75 %. Un camion plein à ras bord est accepté, car le test est `>` et non `>=`.
+    indices:
+      - "Commence par `__init__` avec deux attributs, puis écris les méthodes l'une après l'autre."
+      - "Dans `charger`, teste `self.charge + poids > self.capacite` avant de changer la charge."
+      - "`remplissage` tient en une ligne : `return self.charge / self.capacite * 100`. N'oublie pas `self` dans chaque `def`."
+    tests:
+      - verifie: "Le camion `c` est rempli à 75 %"
+        code: |
+          assert abs(c.remplissage() - 75) < 1e-9
+        aide: "Avec 8 puis 7 sur 20, `c.remplissage()` devrait rendre 75."
+      - verifie: "On peut remplir exactement la capacité"
+        code: |
+          t = Camion(10)
+          t.charger(10)
+          assert t.charge == 10
+        aide: "Charger 10 dans un camion de 10 est permis."
+      - verifie: "Un chargement de trop est refusé, sans rien changer"
+        code: |
+          t = Camion(10)
+          t.charger(6)
+          refuse = False
+          try:
+              t.charger(5)
+          except ValueError:
+              refuse = True
+          assert refuse and t.charge == 6
+        aide: "Déclenche `ValueError` **avant** de modifier `self.charge`."
+
+resume:
+  - "Une méthode est une fonction de la classe, et son premier paramètre est `self`."
+  - "`a.sortir(20)` donne `a` à `self` et 20 au paramètre suivant."
+  - "Une méthode peut vérifier avant de changer l'objet : il reste toujours juste."
+
+revision:
+  - notion: methodes
+    question: "Que va afficher ce code ?"
+    code: |
+      class Lot:
+          def __init__(self, n):
+              self.n = n
+
+          def double(self):
+              return self.n * 2
+
+      print(Lot(6).double())
+    choix: ["6", "12", "None"]
+    bonne: 1
+    explication: "L'objet garde 6 dans `n`. La méthode rend 6 × 2 = 12."
+  - notion: methodes
+    question: "Que va afficher ce code ?"
+    code: |
+      class Lot:
+          def __init__(self, n):
+              self.n = n
+
+          def vider(self):
+              self.n = 0
+
+      a = Lot(5)
+      b = Lot(9)
+      a.vider()
+      print(a.n + b.n)
+    choix: ["0", "9", "14"]
+    bonne: 1
+    explication: "`a.vider()` ne touche que `a`. Il reste 0 + 9 = 9."
+  - notion: methodes
+    question: "Que va afficher ce code ?"
+    code: |
+      class Lot:
+          def __init__(self, n):
+              self.n = n
+
+          def ajouter(self, x):
+              self.n += x
+
+      a = Lot(5)
+      print(a.ajouter(2))
+    choix: ["7", "None", "5"]
+    bonne: 1
+    explication: "La méthode change bien l'objet : `a.n` vaut 7. Mais elle n'a pas de `return`, donc l'appel rend `None`. Il fallait afficher `a.n`."

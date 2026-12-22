@@ -1,0 +1,197 @@
+id: 1-12
+prerequis: [1-11]
+duree_min: 9
+
+situation: |
+  Arrondir au-dessus, compter des jours entre deux dates, tirer un nombre au hasard : ces outils existent déjà. Ils sont rangés dans des **modules**, des boîtes à outils livrées avec Python. On ouvre la boîte avec `import`.
+
+  **`math`** : `math.ceil(3.25)` arrondit au-dessus et donne 4, `math.floor` arrondit au-dessous, `math.sqrt` donne la racine carrée.
+
+  **`datetime`** : `date(2027, 3, 1)` est le 1er mars 2027. Soustraire deux dates donne une durée, et `.days` son nombre de jours. `timedelta(days=10)` est une durée de 10 jours, que l'on peut ajouter à une date.
+
+  **`random`** : `random.randint(20, 60)` tire un entier entre 20 et 60 compris. Avec `random.seed(42)` avant, les tirages sont les mêmes à chaque lancement. C'est indispensable pour refaire une expérience, tu le retrouveras en machine learning.
+
+  Deux façons d'importer : `import math`, puis `math.ceil(...)` ; ou `from datetime import date`, puis `date(...)` directement.
+
+exemple:
+  intro: |
+    `math.ceil` remplace le calcul « division entière, puis une palette de plus s'il y a un reste ». Le format `%d/%m/%Y` écrit la date à la française.
+  code: |
+    import math
+    from datetime import date, timedelta
+
+    print("Palettes :", math.ceil(130 / 40))
+
+    commande = date(2027, 2, 24)
+    livraison = commande + timedelta(days=10)
+    print(livraison)
+    print(livraison.strftime("%d/%m/%Y"))
+    delai = date(2027, 3, 31) - commande
+    print("Jours restants :", delai.days)
+  a_essayer: |
+    Remplace l'année 2027 de `commande` par 2028 et relance. Python sait que février 2028 a 29 jours : la livraison tombe un jour plus tôt dans le mois.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    import math
+
+    print(math.ceil(4.0), math.floor(4.9))
+  choix: ["4 4", "5 4", "4 5", "5 5"]
+  bonne: 0
+  explication: |
+    `ceil` monte à l'entier du dessus, mais 4.0 est déjà entier : il reste à 4. `floor` descend toujours, donc 4.9 donne 4.
+
+exercices:
+  - id: cartons
+    type: completer
+    titre: Combien de palettes ?
+    consigne: |
+      205 sacs, 40 par palette. Complète avec le nom du module et la fonction qui arrondit **au-dessus**.
+    depart: |
+      import ___
+
+      sacs = 205
+      palettes = math.___(sacs / 40)
+      print(palettes)
+    solution: |
+      import math
+
+      sacs = 205
+      palettes = math.ceil(sacs / 40)
+      print(palettes)
+    explication: |
+      205 / 40 = 5.125. On ne peut pas expédier un huitième de palette, donc `math.ceil` monte à 6. Pour 200 sacs, il donnerait 5, sans palette de trop.
+    indices:
+      - "Quel nom est écrit devant le point, dans la ligne du calcul ?"
+      - "L'une des trois fonctions de la situation monte toujours à l'entier du dessus."
+      - "Le premier trou est `math`. Le second veut dire « plafond » en anglais et commence par `ce`."
+    tests:
+      - verifie: "205 sacs demandent 6 palettes"
+        code: |
+          assert palettes == 6
+        aide: "`palettes` devrait valoir 6."
+      - verifie: "200 sacs demandent 5 palettes, pas une de plus"
+        code: |
+          assert rejouer(sacs=200)["palettes"] == 5
+        aide: "Avec 200 sacs, la division tombe juste : on attend 5."
+
+  - id: delai
+    type: bug
+    titre: Un délai négatif
+    consigne: |
+      Une commande est passée le 20 février 2027 et reçue le 5 mars. Ce programme affiche `-13 days, 0:00:00`. Corrige la ligne du calcul pour obtenir le **nombre** 13.
+    depart: |
+      from datetime import date
+
+      commande = date(2027, 2, 20)
+      recu = date(2027, 3, 5)
+      delai = commande - recu
+      print(delai)
+    solution: |
+      from datetime import date
+
+      commande = date(2027, 2, 20)
+      recu = date(2027, 3, 5)
+      delai = (recu - commande).days
+      print(delai)
+    explication: |
+      Il y avait deux problèmes. La soustraction était à l'envers : la fin moins le début donne une durée positive. Et une durée n'est pas un nombre : `.days` en extrait le nombre de jours, utilisable dans une moyenne.
+    indices:
+      - "Une durée se calcule dans quel sens : début moins fin, ou fin moins début ?"
+      - "Inverse les deux dates. Il reste ensuite à extraire le nombre de jours de la durée."
+      - "Mets la soustraction entre parenthèses, puis ajoute `.days` après la parenthèse."
+    tests:
+      - verifie: "Le délai est le nombre 13"
+        code: |
+          assert delai == 13
+        aide: "`delai` devrait valoir 13. S'il affiche `13 days, 0:00:00`, il manque `.days`."
+      - verifie: "Le délai est calculé à partir des deux dates"
+        code: |
+          assert {"commande", "recu"} <= noms_dans("delai")
+        aide: "Utilise les deux variables `commande` et `recu` dans la ligne du calcul."
+
+  - id: ventes-au-hasard
+    type: libre
+    titre: Un mois de ventes fictives
+    consigne: |
+      Tu veux tester un calcul sans utiliser de vraies données. Fabrique-les.
+
+      1. Importe `random` et fixe le hasard avec la graine 42.
+      2. Range dans `ventes` une liste de 30 tirages entre 20 et 60.
+      3. Range dans `moyenne` la moyenne des ventes, puis affiche-la.
+    depart: |
+      # Commence par l'import
+    solution: |
+      import random
+
+      random.seed(42)
+      ventes = []
+      for jour in range(30):
+          ventes.append(random.randint(20, 60))
+      moyenne = sum(ventes) / len(ventes)
+      print(moyenne)
+    explication: |
+      La graine fixe la suite des tirages : relance, et tu obtiens exactement la même moyenne. Sans elle, le résultat changerait à chaque fois. Ces 30 nombres sont inventés : on s'en sert pour vérifier un programme, jamais pour conclure sur les ventes.
+    indices:
+      - "Tu connais déjà la recette : liste vide, boucle de 30 tours, `append`. Que faut-il ajouter à chaque tour ?"
+      - "`random.seed(42)` se place une seule fois, avant la boucle. Chaque tour ajoute `random.randint(20, 60)`."
+      - "La moyenne est `sum(ventes) / len(ventes)`, après la boucle."
+    tests:
+      - verifie: "Il y a 30 ventes, entre 20 et 60"
+        code: |
+          assert len(ventes) == 30 and min(ventes) >= 20 and max(ventes) <= 60
+        aide: "`ventes` devrait contenir 30 nombres entre 20 et 60."
+      - verifie: "Le hasard est fixé avec la graine 42"
+        code: |
+          import random
+          random.seed(42)
+          attendu = []
+          for i in range(30):
+              attendu.append(random.randint(20, 60))
+          assert ventes == attendu
+        aide: "Place `random.seed(42)` avant la boucle, une seule fois, et tire avec `random.randint(20, 60)`."
+      - verifie: "La moyenne est juste"
+        code: |
+          assert abs(moyenne - sum(ventes) / len(ventes)) < 1e-9
+        aide: "La moyenne est la somme divisée par le nombre de ventes."
+
+resume:
+  - "`import math` ouvre une boîte à outils, `math.ceil` en utilise un."
+  - "Deux dates se soustraient, et `.days` donne le nombre de jours."
+  - "`random.seed(42)` rend les tirages identiques à chaque lancement."
+
+revision:
+  - notion: modules
+    question: "Que va afficher ce code ?"
+    code: |
+      import math
+
+      print(math.ceil(81 / 40))
+    choix: ["2", "2.025", "3"]
+    bonne: 2
+    explication: "81 / 40 = 2.025. `ceil` monte à l'entier du dessus : 3."
+  - notion: modules
+    question: "Que va afficher ce code ?"
+    code: |
+      from datetime import date
+
+      d = date(2027, 5, 10) - date(2027, 5, 1)
+      print(d.days)
+    choix: ["9", "10", "9 days"]
+    bonne: 0
+    explication: "Entre le 1er et le 10 mai, il s'écoule 9 jours. `.days` donne le nombre seul."
+  - notion: modules
+    question: "Que va afficher ce code ?"
+    code: |
+      import random
+
+      random.seed(7)
+      a = random.randint(1, 100)
+      random.seed(7)
+      b = random.randint(1, 100)
+      print(a == b)
+    choix: ["True", "False", "On ne peut pas savoir"]
+    bonne: 0
+    explication: "Avec la même graine, la suite des tirages recommence à l'identique. Les deux nombres sont donc égaux."

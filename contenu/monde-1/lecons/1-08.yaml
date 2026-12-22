@@ -1,0 +1,208 @@
+id: 1-08
+prerequis: [1-07]
+duree_min: 10
+
+situation: |
+  Tu calcules le nombre de palettes dans dix programmes différents. Un jour, la palette passe de 40 à 42 sacs : dix endroits à corriger. Une **fonction** évite cela. C'est une petite machine qui a un nom : tu lui donnes une information, elle te rend un résultat.
+
+  ```
+  def palettes(sacs):
+      n = sacs // 40
+      return n
+  ```
+
+  - `def` crée la fonction. `sacs` est un **paramètre** : la place de l'information qu'elle recevra.
+  - `return` rend le résultat **et quitte la fonction**.
+  - Créer la fonction ne lance rien. Elle travaille quand on l'**appelle** : `palettes(130)`.
+
+  Ne confonds pas `return` et `print`. `print` montre une valeur à l'écran. `return` la **donne au programme**, qui peut la ranger, l'additionner, la comparer.
+
+exemple:
+  intro: |
+    La même fonction sert trois fois. La phrase entre triples guillemets explique ce qu'elle fait : c'est une **docstring**. Python ne l'exécute pas, elle est là pour celui qui lira le code.
+  code: |
+    def palettes(sacs):
+        """Nombre de palettes de 40 sacs."""
+        n = sacs // 40
+        if sacs % 40 > 0:
+            n += 1
+        return n
+
+    print(palettes(130))
+    print(palettes(80))
+    total = palettes(130) + palettes(80)
+    print("Total :", total)
+  a_essayer: |
+    Remplace `return n` par `print(n)` et relance. Les nombres s'affichent, mais l'addition échoue : la fonction ne rend plus rien. Python appelle ce « rien » `None`.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    def double(x):
+        return x * 2
+        print("fini")
+
+    print(double(5))
+  choix: ["10", "fini\n10", "10\nfini"]
+  bonne: 0
+  explication: |
+    `return` quitte la fonction tout de suite. La ligne `print("fini")` est écrite, mais jamais lue.
+
+exercices:
+  - id: remise
+    type: ordre
+    titre: Le prix remisé
+    consigne: |
+      Remets les lignes dans l'ordre. La fonction reçoit un prix et un taux de remise en pourcentage, et rend le prix final.
+    lignes:
+      - "def prix_remise(prix, taux):"
+      - "    remise = prix * taux / 100"
+      - "    final = prix - remise"
+      - "    return final"
+      - "print(prix_remise(80, 25))"
+    explication: |
+      Pour 80 € et 25 % : la remise vaut 80 × 25 / 100 = 20, donc le prix final est 60. `return` vient en dernier dans la fonction, car il en sort. L'appel vient après, sans décalage.
+    indices:
+      - "Quelle ligne crée la fonction ? Et laquelle s'en sert ?"
+      - "Le calcul de `final` a besoin de `remise` : elle doit donc exister avant."
+      - "Commence par `def`, termine par `print`. `return` est la dernière ligne décalée."
+    tests:
+      - verifie: "80 € avec 25 % de remise font 60 €"
+        code: |
+          assert abs(prix_remise(80, 25) - 60) < 1e-9
+        aide: "`prix_remise(80, 25)` devrait rendre 60."
+      - verifie: "200 € avec 10 % font 180 €"
+        code: |
+          assert abs(prix_remise(200, 10) - 180) < 1e-9
+        aide: "`prix_remise(200, 10)` devrait rendre 180."
+      - verifie: "Le résultat est affiché"
+        code: |
+          assert "60" in sortie
+        aide: "La ligne `print` doit venir après la fonction, pas dedans."
+
+  - id: valeur-lot
+    type: bug
+    titre: La fonction qui ne rend rien
+    consigne: |
+      Ce programme doit additionner la valeur de deux lots et afficher 90. Il affiche 50 et 40, puis s'arrête. Corrige la fonction.
+    depart: |
+      def valeur(quantite, prix):
+          print(quantite * prix)
+
+      total = valeur(10, 5) + valeur(2, 20)
+      print(total)
+    solution: |
+      def valeur(quantite, prix):
+          return quantite * prix
+
+      total = valeur(10, 5) + valeur(2, 20)
+      print(total)
+    explication: |
+      Avec `print`, la fonction montre 50 et 40, mais ne rend rien : `total` tentait d'additionner deux `None`. Avec `return`, les deux valeurs reviennent dans le calcul : 50 + 40 = 90.
+    indices:
+      - "Le message parle de `None`. Que rend la fonction au programme ?"
+      - "Montrer à l'écran et rendre au programme sont deux gestes différents."
+      - "Remplace `print(...)` par `return`, sans parenthèses autour du calcul."
+    tests:
+      - verifie: "La fonction rend une valeur"
+        code: |
+          assert valeur(10, 5) == 50
+        aide: "`valeur(10, 5)` devrait rendre 50. Utilise `return`."
+      - verifie: "`total` vaut 90"
+        code: |
+          assert total == 90
+        aide: "`total` devrait valoir 90. Garde la ligne qui additionne les deux appels."
+
+  - id: frais
+    type: libre
+    titre: Les frais de transport
+    consigne: |
+      Écris une fonction `frais(poids, distance)` qui rend le coût d'un transport :
+
+      - 0,50 € par kilomètre ;
+      - 50 € de plus si le poids dépasse 10 tonnes.
+
+      Affiche ensuite le coût pour 12 tonnes et 100 km.
+    depart: |
+      # Écris ta fonction ici
+    solution: |
+      def frais(poids, distance):
+          cout = distance * 0.5
+          if poids > 10:
+              cout += 50
+          return cout
+
+      print(frais(12, 100))
+    explication: |
+      Pour 100 km, on part de 50 €. 12 tonnes dépassent 10, donc on ajoute 50 € : 100 €. Le `return` n'est pas décalé sous le `if` : il doit être lu dans tous les cas.
+    indices:
+      - "Combien d'informations la fonction reçoit-elle ? Écris d'abord la ligne `def`."
+      - "Calcule le coût de la distance, puis ajoute le supplément avec un `if`."
+      - "Termine par `return cout`, au même niveau que le `if`. Puis appelle `frais(12, 100)` dans un `print`."
+    tests:
+      - verifie: "5 tonnes sur 100 km coûtent 50 €"
+        code: |
+          assert abs(frais(5, 100) - 50) < 1e-9
+        aide: "`frais(5, 100)` devrait rendre 50. Vérifie que `return` est lu même sans supplément."
+      - verifie: "12 tonnes sur 100 km coûtent 100 €"
+        code: |
+          assert abs(frais(12, 100) - 100) < 1e-9
+        aide: "`frais(12, 100)` devrait rendre 100 : 50 pour la route et 50 de supplément."
+      - verifie: "10 tonnes pile : pas de supplément"
+        code: |
+          assert abs(frais(10, 200) - 100) < 1e-9
+        aide: "« Dépasse 10 » veut dire strictement plus que 10."
+      - verifie: "Le coût est affiché"
+        code: |
+          assert "100" in sortie
+        aide: "Ajoute `print(frais(12, 100))` après la fonction, sans décalage."
+
+resume:
+  - "`def nom(parametres):` crée une fonction, `nom(valeurs)` la lance."
+  - "`return` rend le résultat et quitte la fonction. `print` ne fait que montrer."
+  - "Une fonction sans `return` rend `None`, c'est-à-dire rien."
+
+revision:
+  - notion: fonctions
+    question: "Que va afficher ce code ?"
+    code: |
+      def reste(stock, vendu):
+          return stock - vendu
+
+      print(reste(10, 3))
+    choix: ["7", "-7", "None"]
+    bonne: 0
+    explication: "Les valeurs suivent l'ordre des paramètres : `stock` reçoit 10 et `vendu` reçoit 3."
+  - notion: fonctions
+    question: "Que va afficher ce code ?"
+    code: |
+      def double(x):
+          x * 2
+
+      print(double(4))
+    choix: ["8", "None", "une erreur"]
+    bonne: 1
+    explication: "Le calcul est fait, puis perdu : il manque `return`. La fonction rend donc `None`."
+  - notion: fonctions
+    question: "Que va afficher ce code ?"
+    code: |
+      def cinq():
+          return 5
+
+      print(cinq() + cinq())
+    choix: ["55", "10", "une erreur"]
+    bonne: 1
+    explication: "Chaque appel rend le nombre 5. Le programme calcule donc 5 + 5."
+  - notion: fonctions
+    question: "Que va afficher ce code ?"
+    code: |
+      def alerte(stock):
+          if stock < 20:
+              return "bas"
+          return "correct"
+
+      print(alerte(12))
+    choix: ["bas", "correct", "bas correct"]
+    bonne: 0
+    explication: "12 est sous 20 : la fonction rend `bas` et s'arrête là. La dernière ligne n'est pas lue."

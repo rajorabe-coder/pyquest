@@ -184,6 +184,45 @@ resume:
   - "$\\sum$ additionne et $\\prod$ multiplie, du numéro écrit en bas à celui écrit en haut."
   - "En Python, c'est une boucle `for` : départ à 0 pour une somme, à 1 pour un produit."
 
+revision:
+  - notion: somme
+    question: |
+      Combien vaut cette somme, avec $x_1 = 5$, $x_2 = 3$ et $x_3 = 4$ ?
+
+      $$\sum_{i=1}^{3} x_i$$
+    choix: ["3", "12", "60"]
+    bonne: 1
+    verification: "sum([5, 3, 4]) == 12"
+    explication: "On additionne les trois valeurs : 5 + 3 + 4 = 12. Multiplier donnerait 60, ce serait un produit."
+  - notion: somme
+    question: |
+      Cette somme commence à 2. Combien de valeurs additionne-t-elle ?
+
+      $$\sum_{i=2}^{5} x_i$$
+    choix: ["3", "4", "5"]
+    bonne: 1
+    verification: "len(range(2, 5 + 1)) == 4"
+    explication: "Les numéros 2, 3, 4 et 5 sont visités, bornes comprises : cela fait 4 valeurs."
+  - notion: somme
+    question: "En maths, la liste commence à $x_1$. Comment s'écrit $x_1$ en Python, si les valeurs sont dans la liste `x` ?"
+    choix: ["x[1]", "x[0]", "x1"]
+    bonne: 1
+    explication: "Python numérote à partir de 0. La première valeur, $x_1$ en maths, est donc `x[0]`."
+  - notion: produit
+    question: |
+      Combien vaut ce produit, avec $p_1 = 2$, $p_2 = 5$ et $p_3 = 3$ ?
+
+      $$\prod_{i=1}^{3} p_i$$
+    choix: ["10", "30", "15"]
+    bonne: 1
+    verification: "2 * 5 * 3 == 30"
+    explication: "On multiplie les trois valeurs : 2 × 5 = 10, puis 10 × 3 = 30."
+  - notion: produit
+    question: "Pour calculer un produit avec une boucle, quelle valeur de départ faut-il donner au résultat ?"
+    choix: ["0", "1", "La première valeur, comptée deux fois"]
+    bonne: 1
+    explication: "On part de 1, car multiplier par 1 ne change rien. En partant de 0, le résultat resterait toujours 0."
+
 approfondir:
   - titre: On peut sortir une constante de la somme
     intro: |

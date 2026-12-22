@@ -18,6 +18,8 @@ Modèle à suivre : `contenu/monde-3/fiches/m1.yaml`. Les champs obligatoires so
 
 L'essentiel tient en 10 minutes. Démonstrations et cas généraux vont dans `approfondir`, qui reste facultatif.
 
+Après le résumé, `revision` contient au moins deux questions par notion de la fiche. Un choix qui donne un nombre porte une `verification`, comme les calculs.
+
 ## Règles d'écriture
 
 - Une ligne de calcul = une transformation, et `note` dit laquelle. Ne jamais écrire « il est évident que », « on montre facilement », « de même ».

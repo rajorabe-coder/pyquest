@@ -1,8 +1,11 @@
 // Carte du parcours : un bâtiment en coupe, un étage par monde, un bloc par étape.
-import { useEffect, useState } from 'react';
+import { BarreNiveau } from '../composants/Jauges.tsx';
 import { estEcrite, etapes, lienVers, parcours, trouverEtape, type Etape } from '../contenu/index.ts';
 import { typographie } from '../composants/typographie.ts';
-import { lireEtapes, type ProgressionEtape } from '../progression/base.ts';
+import { useProgression } from '../progression/magasin.ts';
+import { pointsTotal } from '../progression/regles.ts';
+import { useNombreARevoir } from './EcranRevision.tsx';
+import { pluriel } from './mots.ts';
 
 type Etat = 'finie' | 'commencee' | 'ouverte' | 'a-venir';
 const NOMS_ETAT: Record<Etat, string> = {
@@ -11,17 +14,18 @@ const NOMS_ETAT: Record<Etat, string> = {
   ouverte: 'disponible',
   'a-venir': 'à venir',
 };
-const NOMS_TYPE = { lecon: 'Leçon', fiche: 'Maths', notebook: 'Notebook' };
+const NOMS_TYPE = { lecon: 'Leçon', fiche: 'Maths', notebook: 'Notebook', boss: 'Projet boss' };
+
+const iphoneDansSafari =
+  /iPhone/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches && (navigator as { standalone?: boolean }).standalone !== true;
 
 export function Accueil() {
-  const [suivis, setSuivis] = useState<Map<string, ProgressionEtape> | null>(null);
-  useEffect(() => {
-    void lireEtapes().then((l) => setSuivis(new Map(l.map((e) => [e.id, e]))));
-  }, []);
-  if (!suivis) return null;
+  const p = useProgression();
+  const aRevoir = useNombreARevoir();
+  if (!p) return null;
 
   const etat = (id: string): Etat => {
-    const s = suivis.get(id);
+    const s = p.etapes[id];
     if (s?.terminee) return 'finie';
     if (!estEcrite(id)) return 'a-venir';
     return s ? 'commencee' : 'ouverte';
@@ -29,12 +33,21 @@ export function Accueil() {
   const ecrites = etapes.filter((e) => estEcrite(e.id));
   const suivante = ecrites.find((e) => etat(e.id) === 'commencee') ?? ecrites.find((e) => etat(e.id) === 'ouverte');
 
+  const points = pointsTotal(p);
+  const nouveau = Object.keys(p.etapes).length === 0;
   return (
     <div className="accueil">
       <header>
         <h1>PyQuest</h1>
         <p>De ta première ligne de Python jusqu’à l’IA, un étage à la fois.</p>
       </header>
+      {iphoneDansSafari && nouveau && (
+        <p className="carte">
+          <strong>Installe d’abord l’app.</strong> Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». L’app installée
+          garde mieux ta progression, et ne la partage pas avec Safari.
+        </p>
+      )}
+      {points > 0 && <BarreNiveau points={points} />}
       {suivante ? (
         <a className="reprendre" href={lienVers(suivante)}>
           <span>{etat(suivante.id) === 'commencee' ? 'Reprendre' : 'Commencer'}</span>
@@ -45,6 +58,18 @@ export function Accueil() {
         </a>
       ) : (
         <p className="reprendre fini">Tu as terminé tout ce qui est écrit pour l’instant.</p>
+      )}
+      {aRevoir > 0 && (
+        <a className="a-revoir" href="#/revision">
+          <strong>{pluriel(aRevoir, 'notion')} à revoir aujourd’hui</strong>
+          <span className="discret">Une question chacune, quelques minutes suffisent.</span>
+        </a>
+      )}
+      {nouveau && (
+        <p>
+          Tu connais déjà un peu Python ? <a href="#/positionnement">Passe le test de positionnement</a> pour commencer au bon
+          endroit.
+        </p>
       )}
       <Hachures />
       <section className="batiment" aria-label="Les six mondes">
@@ -66,7 +91,7 @@ export function Accueil() {
                 </span>
                 <span className="blocs" role="img" aria-label={`${finies} étapes terminées sur ${m.etapes.length}`}>
                   {m.etapes.map((e) => (
-                    <span key={e.id} className={`case ${etat(e.id)}`} />
+                    <span key={e.id} className={`case ${etat(e.id)} ${e.type}`} />
                   ))}
                 </span>
               </summary>
@@ -76,13 +101,6 @@ export function Accueil() {
                     <LigneEtape etape={e} etat={etat(e.id)} />
                   </li>
                 ))}
-                <li>
-                  <span className="ligne-etape a-venir">
-                    <span className="case a-venir" />
-                    <span>{typographie(`Projet boss : ${m.boss}`)}</span>
-                    <span className="discret">à venir</span>
-                  </span>
-                </li>
               </ul>
             </details>
           );

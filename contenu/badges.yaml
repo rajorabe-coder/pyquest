@@ -1,0 +1,34 @@
+# Badges. Chacun correspond à une vraie compétence : il s'obtient quand les exercices des notions
+# citées sont réussis sans avoir affiché la solution, puis il est « confirmé » par les révisions.
+- id: calculateur
+  nom: Calculateur
+  competence: Ranger des valeurs, calculer, et afficher un résultat lisible.
+  notions: [variables, calculs, affichage, types, textes]
+- id: aiguilleur
+  nom: Aiguilleur
+  competence: Faire décider et répéter un programme.
+  notions: [division-entiere, conditions, boucles]
+- id: magasinier
+  nom: Magasinier
+  competence: Ranger, retrouver et filtrer des données.
+  notions: [listes, dictionnaires, combinaisons]
+- id: outilleur
+  nom: Outilleur
+  competence: Écrire des fonctions réutilisables et se servir de modules.
+  notions: [fonctions, portee, modules]
+- id: depanneur
+  nom: Dépanneur
+  competence: Lire une erreur, la traiter, et travailler avec de vrais fichiers.
+  notions: [erreurs, fichiers]
+- id: concepteur
+  nom: Concepteur
+  competence: Regrouper des données et des règles dans un objet.
+  notions: [classes, methodes]
+- id: chef-de-depot
+  nom: Chef de dépôt
+  competence: Construire un programme complet, de la lecture des fichiers au rapport.
+  boss: boss-1
+- id: lecteur-de-formules
+  nom: Lecteur de formules
+  competence: Lire une somme ou un produit, et le recalculer à la main puis en Python.
+  notions: [somme, produit]

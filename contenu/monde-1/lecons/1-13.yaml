@@ -1,0 +1,227 @@
+id: 1-13
+prerequis: [1-12]
+duree_min: 10
+
+situation: |
+  Un article a un nom, un stock, un prix. Avec trois listes séparées, tout se décale dès qu'on oublie une ligne. Mieux vaut garder ensemble ce qui va ensemble : c'est le rôle d'un **objet**.
+
+  Une **classe** est un formulaire vierge : elle dit quelles cases existent. Un **objet** est un formulaire rempli.
+
+  ```
+  class Article:
+      def __init__(self, nom, stock):
+          self.nom = nom
+          self.stock = stock
+  ```
+
+  - `Article("ciment", 120)` crée un objet. Python lance alors `__init__`, avec deux tirets bas de chaque côté, pour remplir les cases.
+  - `self` désigne **l'objet en cours de remplissage**. Python le donne tout seul : on ne l'écrit pas à l'appel.
+  - `self.nom = nom` range la valeur reçue dans la case `nom` de l'objet. Cette case s'appelle un **attribut**.
+
+  On lit et on change un attribut avec un point : `a.stock`.
+
+exemple:
+  intro: |
+    Une seule classe, deux objets. Chacun garde ses propres valeurs : changer le stock du ciment ne touche pas le sable.
+  code: |
+    class Article:
+        def __init__(self, nom, stock):
+            self.nom = nom
+            self.stock = stock
+
+    a = Article("ciment", 120)
+    b = Article("sable", 30)
+    a.stock -= 20
+    print(a.nom, a.stock)
+    print(b.nom, b.stock)
+
+    for article in [a, b]:
+        if article.stock < 50:
+            print("Commander :", article.nom)
+  a_essayer: |
+    Ajoute un troisième article `c`, puis mets-le dans la liste de la boucle. La classe n'a pas besoin de changer.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    class Palette:
+        def __init__(self, sacs):
+            self.sacs = sacs
+
+    a = Palette(40)
+    b = Palette(40)
+    a.sacs = 25
+    print(b.sacs)
+  choix: ["40", "25", "une erreur"]
+  bonne: 0
+  explication: |
+    `Palette(...)` est appelé deux fois, donc deux objets existent. Ils ont les mêmes valeurs au départ, mais chacun a sa propre case `sacs`.
+
+exercices:
+  - id: camion-vide
+    type: completer
+    titre: Un camion vide
+    consigne: |
+      Un camion a un nom et une capacité, donnés à la création. Sa `charge` commence toujours à 0. Complète.
+    depart: |
+      class Camion:
+          def __init__(self, nom, capacite):
+              self.nom = nom
+              self.capacite = ___
+              self.charge = ___
+
+      c = Camion("porteur", 15)
+      print(c.nom, c.capacite, c.charge)
+    solution: |
+      class Camion:
+          def __init__(self, nom, capacite):
+              self.nom = nom
+              self.capacite = capacite
+              self.charge = 0
+
+      c = Camion("porteur", 15)
+      print(c.nom, c.capacite, c.charge)
+    explication: |
+      `capacite` est reçue à la création, on la range dans l'objet. `charge` n'est pas demandée : tout camion commence vide, donc on écrit 0 directement.
+    indices:
+      - "Quelle valeur vient des parenthèses ? Laquelle est la même pour tous les camions ?"
+      - "Regarde la ligne `self.nom = nom` : la capacité suit le même modèle."
+      - "Le premier trou est le paramètre `capacite`. Le second est un nombre."
+    tests:
+      - verifie: "Le camion a les bonnes valeurs"
+        code: |
+          assert c.capacite == 15 and c.charge == 0
+        aide: "On attend une capacité de 15 et une charge de 0."
+      - verifie: "La classe sert pour un autre camion"
+        code: |
+          autre = Camion("semi", 25)
+          assert autre.nom == "semi" and autre.capacite == 25 and autre.charge == 0
+        aide: "Utilise le paramètre `capacite`, pas le nombre 15."
+
+  - id: attribut-oublie
+    type: bug
+    titre: Le nom disparu
+    consigne: |
+      Ce programme doit afficher `vis 5`. Il s'arrête à la dernière ligne. Pourtant, l'erreur est plus haut. Trouve-la.
+    depart: |
+      class Article:
+          def __init__(self, nom, prix):
+              nom = nom
+              self.prix = prix
+
+      a = Article("vis", 5)
+      print(a.nom, a.prix)
+    solution: |
+      class Article:
+          def __init__(self, nom, prix):
+              self.nom = nom
+              self.prix = prix
+
+      a = Article("vis", 5)
+      print(a.nom, a.prix)
+    explication: |
+      Sans `self.`, la ligne `nom = nom` range la valeur dans une variable locale, oubliée dès la fin de `__init__`. Avec `self.nom`, elle est rangée dans l'objet et y reste.
+    indices:
+      - "Le message dit que l'objet n'a pas d'attribut `nom`. Où les attributs sont-ils créés ?"
+      - "Compare les deux lignes de `__init__`. Que manque-t-il à la première ?"
+      - "La première ligne doit commencer par `self.`, comme la seconde."
+    tests:
+      - verifie: "L'article garde son nom et son prix"
+        code: |
+          assert a.nom == "vis" and a.prix == 5
+        aide: "On attend `a.nom` égal à `vis` et `a.prix` égal à 5."
+      - verifie: "Chaque article a son propre nom"
+        code: |
+          assert Article("clou", 3).nom == "clou"
+        aide: "Range le paramètre `nom`, pas le texte `vis`."
+
+  - id: trois-depots
+    type: libre
+    titre: Trois dépôts
+    consigne: |
+      1. Écris une classe `Depot` avec les attributs `nom` et `stock`, reçus dans cet ordre.
+      2. Range dans `depots` une liste de trois objets : Nord avec 120, Sud avec 45, Est avec 80.
+      3. Calcule dans `total` la somme des stocks, puis affiche-la.
+    depart: |
+      # Écris la classe, puis la liste
+    solution: |
+      class Depot:
+          def __init__(self, nom, stock):
+              self.nom = nom
+              self.stock = stock
+
+      depots = [
+          Depot("Nord", 120),
+          Depot("Sud", 45),
+          Depot("Est", 80),
+      ]
+      total = 0
+      for d in depots:
+          total += d.stock
+      print(total)
+    explication: |
+      Une liste peut contenir des objets. À chaque tour, `d` est un dépôt entier, et `d.stock` en lit une case : 120 + 45 + 80 = 245. En une ligne : `sum([d.stock for d in depots])`.
+    indices:
+      - "Repars de la classe `Article` de l'exemple. Qu'est-ce qui change ?"
+      - "Seul le nom de la classe change. La liste contient trois appels, comme `Depot(\"Nord\", 120)`, séparés par des virgules."
+      - "Pour le total : `total = 0`, puis une boucle sur `depots` qui ajoute `d.stock`."
+    tests:
+      - verifie: "La classe range le nom et le stock"
+        code: |
+          d = Depot("Test", 7)
+          assert d.nom == "Test" and d.stock == 7
+        aide: "`Depot(\"Test\", 7)` devrait avoir `.nom` égal à `Test` et `.stock` égal à 7."
+      - verifie: "La liste contient les trois dépôts"
+        code: |
+          assert [(d.nom, d.stock) for d in depots] == [("Nord", 120), ("Sud", 45), ("Est", 80)]
+        aide: "On attend Nord 120, Sud 45 et Est 80, dans cet ordre."
+      - verifie: "Le total est juste et affiché"
+        code: |
+          assert total == 245 and "245" in sortie
+        aide: "`total` devrait valoir 245. Additionne les attributs `stock` dans une boucle."
+
+resume:
+  - "Une classe est le modèle, un objet est un exemplaire rempli."
+  - "`__init__` remplit l'objet, et `self.nom = nom` crée l'attribut."
+  - "Chaque objet garde ses propres valeurs, lues avec un point : `a.stock`."
+
+revision:
+  - notion: classes
+    question: "Que va afficher ce code ?"
+    code: |
+      class Vis:
+          def __init__(self, taille):
+              self.taille = taille
+
+      v = Vis(6)
+      print(v.taille + 2)
+    choix: ["8", "6", "une erreur"]
+    bonne: 0
+    explication: "L'attribut `taille` contient 6. Il s'utilise comme n'importe quel nombre."
+  - notion: classes
+    question: "Que va afficher ce code ?"
+    code: |
+      class Lot:
+          def __init__(self, stock):
+              self.stock = stock
+
+      a = Lot(10)
+      b = a
+      b.stock = 3
+      print(a.stock)
+    choix: ["10", "3", "une erreur"]
+    bonne: 1
+    explication: "`b = a` ne crée pas un second objet : c'est un second nom pour le même. `Lot(...)` n'a été appelé qu'une fois."
+  - notion: classes
+    question: "Que va afficher ce code ?"
+    code: |
+      class Sac:
+          def __init__(self, poids):
+              poids = poids
+
+      s = Sac(25)
+      print(s.poids)
+    choix: ["25", "poids", "une erreur"]
+    bonne: 2
+    explication: "Il manque `self.` : la valeur n'a jamais été rangée dans l'objet. Python signale une `AttributeError`."

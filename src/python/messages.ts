@@ -9,6 +9,8 @@ export interface Demande {
   code: string;
   tests: { code: string }[];
   bibliotheques: Bibliotheque[];
+  /** Fichiers posés à côté du programme avant son lancement : nom, puis contenu. */
+  fichiers: Record<string, string>;
 }
 
 export interface ResultatPython {
@@ -16,6 +18,8 @@ export interface ResultatPython {
   coupee: boolean;
   erreur: ErreurPython | null;
   images: string[];
+  /** Fichiers créés ou modifiés par le programme. */
+  fichiers: { nom: string; contenu: string }[];
   tests: boolean[];
 }
 

@@ -43,6 +43,12 @@ test('la leçon se suit du début à la fin', async ({ page }) => {
   await suivant(page);
   await expect(page.getByText('En trois lignes')).toBeVisible();
   await page.getByRole('link', { name: 'Terminer' }).click();
+  // Trois exercices à 10 XP, et 20 pour l'étape complète.
+  await expect(page.locator('.bilan')).toContainText('50 XP');
+  await expect(page.getByText('Prochaine révision : dans 7 jours')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Suite/ })).toHaveText(/Types et textes/);
+  await sansDebordement(page);
+  await page.getByRole('link', { name: 'Retour au parcours' }).click();
   await expect(page.getByRole('img', { name: /1 étapes? terminées? sur/ })).toBeVisible();
 });
 

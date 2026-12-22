@@ -2,6 +2,7 @@
 import type { Issue } from '../python/atelier.ts';
 import { traduireErreur } from '../python/erreurs.ts';
 import { useEtatPython } from '../python/usePython.ts';
+import { Fichiers } from './Fichiers.tsx';
 import { EnLigne } from './Texte.tsx';
 
 export function EtatPython() {
@@ -33,9 +34,10 @@ interface Props {
   direct: string;
   issue: Issue | null;
   code: string;
+  lignesFixes?: boolean;
 }
 
-export function Resultat({ enCours, direct, issue, code }: Props) {
+export function Resultat({ enCours, direct, issue, code, lignesFixes = false }: Props) {
   const resultat = issue?.type === 'termine' ? issue.resultat : null;
   const sortie = resultat?.sortie ?? (issue && 'sortie' in issue ? issue.sortie : direct);
   const erreur = resultat?.erreur ?? null;
@@ -45,14 +47,15 @@ export function Resultat({ enCours, direct, issue, code }: Props) {
       {vide && <p className="discret">Le résultat s’affichera ici.</p>}
       <div aria-live="polite">
         {sortie && <pre className="sortie">{sortie}</pre>}
-        {resultat && !sortie && !erreur && resultat.images.length === 0 && (
+        {resultat && !sortie && !erreur && resultat.images.length + resultat.fichiers.length === 0 && (
           <p className="discret">Le programme a tourné sans rien afficher. Ajoute un <code>print</code> pour voir une valeur.</p>
         )}
         {resultat?.coupee && <p className="discret">Affichage coupé : le programme écrit plus de 20 000 caractères.</p>}
         {resultat?.images.map((png, i) => (
           <img key={i} src={`data:image/png;base64,${png}`} alt={`Graphique ${i + 1} produit par ton code`} />
         ))}
-        {erreur && <Erreur erreur={erreur} code={code} />}
+        {resultat && <Fichiers titre="Fichier écrit :" fichiers={resultat.fichiers} ouverts />}
+        {erreur && <Erreur erreur={erreur} code={code} lignesFixes={lignesFixes} />}
         {issue?.type === 'delai' && (
           <div className="erreur">
             <h3>Arrêté après 10 secondes</h3>
@@ -69,14 +72,16 @@ export function Resultat({ enCours, direct, issue, code }: Props) {
   );
 }
 
-function Erreur({ erreur, code }: { erreur: NonNullable<Extract<Issue, { type: 'termine' }>['resultat']['erreur']>; code: string }) {
-  const { titre, explication } = traduireErreur(erreur, code);
+type ErreurRecue = NonNullable<Extract<Issue, { type: 'termine' }>['resultat']['erreur']>;
+
+function Erreur({ erreur, code, lignesFixes }: { erreur: ErreurRecue; code: string; lignesFixes: boolean }) {
+  const { titre, explication } = traduireErreur(erreur, code, lignesFixes);
   const original = erreur.message === 'PYQUEST_INPUT' ? null : erreur.original;
   return (
     <div className="erreur">
       <h3>
         {titre}
-        {erreur.ligne !== null && <span className="ligne"> (ligne {erreur.ligne})</span>}
+        {erreur.ligne !== null && <span className="ligne-erreur"> (ligne {erreur.ligne})</span>}
       </h3>
       <p>
         <EnLigne>{explication}</EnLigne>

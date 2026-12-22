@@ -1,0 +1,194 @@
+id: 1-07
+prerequis: [1-05, 1-06]
+duree_min: 10
+
+situation: |
+  Chaque soir, tu passes tout le stock en revue pour préparer la liste d'achats. Tu sais déjà le faire avec `for`, `if`, les listes et les dictionnaires. Voici trois raccourcis que tu verras partout.
+
+  **Clé et valeur ensemble.** `for produit, quantite in stock.items():` donne les deux à chaque tour. Plus besoin d'écrire `stock[produit]`.
+
+  **Deux listes en même temps.** `for depot, vente in zip(depots, ventes):` avance dans les deux listes à la fois : la première avec la première, la deuxième avec la deuxième.
+
+  **Fabriquer une liste en une ligne.** `[q * 2 for q in quantites if q > 0]` s'appelle une **compréhension de liste**. Elle se lit : « q fois 2, pour chaque q de quantites, si q est plus grand que 0 ». C'est la recette « liste vide, boucle, test, append » en plus court.
+
+exemple:
+  intro: |
+    Les trois raccourcis à la suite. Dans la compréhension, `p` est le produit et `q` sa quantité : on garde `p` seulement si `q` est sous 20.
+  code: |
+    stock = {"ciment": 120, "platre": 15, "sable": 8}
+    for produit, quantite in stock.items():
+        print(f"{produit} : {quantite}")
+
+    achats = [p for p, q in stock.items() if q < 20]
+    print("À commander :", achats)
+
+    depots = ["Nord", "Sud"]
+    ventes = [35, 50]
+    for depot, vente in zip(depots, ventes):
+        print(depot, "a vendu", vente)
+  a_essayer: |
+    Dans la compréhension, remplace `q < 20` par `q >= 20`. Un seul signe change, et tu obtiens les produits qui vont bien.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    prix = [10, 20, 30]
+    chers = [p + 1 for p in prix if p > 10]
+    print(chers)
+  choix: ["[11, 21, 31]", "[21, 31]", "[20, 30]"]
+  bonne: 1
+  explication: |
+    Le test passe d'abord : 10 n'est pas plus grand que 10, il est écarté. Puis chaque prix gardé reçoit 1 de plus : 20 donne 21, 30 donne 31.
+
+exercices:
+  - id: facture
+    type: completer
+    titre: Le total de la facture
+    consigne: |
+      Les quantités et les prix sont dans deux listes, dans le même ordre. Complète la boucle pour calculer le total.
+    depart: |
+      quantites = [3, 12, 5]
+      prix = [20, 2, 8]
+      total = 0
+      for q, p in ___(quantites, prix):
+          total += ___
+      print(total)
+    solution: |
+      quantites = [3, 12, 5]
+      prix = [20, 2, 8]
+      total = 0
+      for q, p in zip(quantites, prix):
+          total += q * p
+      print(total)
+    explication: |
+      `zip` donne les couples (3, 20), (12, 2) et (5, 8). On ajoute donc 60, puis 24, puis 40 : 124.
+    indices:
+      - "Quel raccourci avance dans deux listes à la fois ?"
+      - "Le premier trou est un mot de trois lettres, comme une fermeture éclair. Le second est un calcul avec `q` et `p`."
+      - "Le premier trou est `zip`. Le second multiplie la quantité par le prix."
+    tests:
+      - verifie: "Le total est juste"
+        code: |
+          assert total == 124
+        aide: "`total` devrait valoir 124 : 3 × 20 + 12 × 2 + 5 × 8."
+      - verifie: "Le calcul marche avec une autre facture"
+        code: |
+          assert rejouer(quantites=[1, 2], prix=[10, 100])["total"] == 210
+        aide: "Avec 1 à 10 € et 2 à 100 €, on attend 210. Utilise `q` et `p` dans la boucle."
+
+  - id: en-rupture
+    type: ordre
+    titre: Les produits en rupture
+    consigne: |
+      Remets les lignes dans l'ordre pour obtenir la liste des produits dont la quantité est nulle.
+    lignes:
+      - "stock = {\"vis\": 0, \"clou\": 90, \"joint\": 0}"
+      - "ruptures = []"
+      - "for produit, quantite in stock.items():"
+      - "    if quantite == 0:"
+      - "        ruptures.append(produit)"
+      - "print(ruptures)"
+    explication: |
+      `items()` donne le nom et la quantité ensemble. On teste la quantité, mais c'est le **nom** que l'on ajoute. En une ligne, cela s'écrirait `[p for p, q in stock.items() if q == 0]`.
+    indices:
+      - "Quelles sont les deux lignes qui préparent les données avant la boucle ?"
+      - "Tu reconnais la recette : liste vide, boucle, test, `append`."
+      - "Le `for` vient en troisième. Les deux lignes décalées le suivent, la moins décalée en premier."
+    tests:
+      - verifie: "Vis et joint sont en rupture"
+        code: |
+          assert ruptures == ["vis", "joint"]
+        aide: "`ruptures` devrait contenir `vis` et `joint`."
+      - verifie: "Le programme marche avec un autre stock"
+        code: |
+          assert rejouer(stock={"a": 1, "b": 0})["ruptures"] == ["b"]
+        aide: "Seuls les produits à zéro doivent entrer dans la liste."
+
+  - id: reappro
+    type: libre
+    titre: Préparer la commande
+    consigne: |
+      Chaque produit doit remonter à `seuil`.
+
+      1. Range dans `achats` un dictionnaire : pour chaque produit **sous** le seuil, la quantité qui manque.
+      2. Range dans `total` le nombre total de sacs à commander.
+      3. Affiche les deux.
+    depart: |
+      stock = {"ciment": 20, "sable": 70, "platre": 45}
+      seuil = 50
+      # Écris la suite ici
+    solution: |
+      stock = {"ciment": 20, "sable": 70, "platre": 45}
+      seuil = 50
+      achats = {}
+      total = 0
+      for produit, quantite in stock.items():
+          if quantite < seuil:
+              manque = seuil - quantite
+              achats[produit] = manque
+              total += manque
+      print(achats, total)
+    explication: |
+      Le ciment manque de 50 - 20 = 30, le plâtre de 50 - 45 = 5. Le sable est au-dessus du seuil : on l'ignore. Total : 35.
+    indices:
+      - "Il faut parcourir le stock en ayant à la fois le nom et la quantité."
+      - "Avant la boucle, crée `achats = {}` et `total = 0`. Dans la boucle, teste `quantite < seuil`."
+      - "Ce qui manque est `seuil - quantite`. Range-le avec `achats[produit] = ...`, puis ajoute-le au total."
+    tests:
+      - verifie: "`achats` contient les bons produits et les bonnes quantités"
+        code: |
+          assert achats == {"ciment": 30, "platre": 5}
+        aide: "On attend `{\"ciment\": 30, \"platre\": 5}`. Le sable dépasse le seuil, il ne doit pas apparaître."
+      - verifie: "`total` est juste"
+        code: |
+          assert total == 35
+        aide: "`total` devrait valoir 35, la somme de ce qui manque."
+      - verifie: "Le seuil peut changer"
+        code: |
+          r = rejouer(seuil=100)
+          assert r["achats"] == {"ciment": 80, "sable": 30, "platre": 55} and r["total"] == 165
+        aide: "Avec un seuil de 100, les trois produits manquent. Utilise la variable `seuil`, pas le nombre 50."
+
+resume:
+  - "`stock.items()` donne la clé et la valeur à chaque tour."
+  - "`zip(a, b)` avance dans deux listes en même temps."
+  - "`[p for p in prix if p > 10]` filtre ou transforme une liste en une ligne."
+
+revision:
+  - notion: combinaisons
+    question: "Que va afficher ce code ?"
+    code: |
+      total = 0
+      for a, b in zip([1, 2], [10, 20]):
+          total += a * b
+      print(total)
+    choix: ["30", "50", "90"]
+    bonne: 1
+    explication: "`zip` donne (1, 10) puis (2, 20). On ajoute 10, puis 40 : 50."
+  - notion: combinaisons
+    question: "Que va afficher ce code ?"
+    code: |
+      print([n * 2 for n in [1, 2, 3]])
+    choix: ["[1, 2, 3, 1, 2, 3]", "[2, 4, 6]", "12"]
+    bonne: 1
+    explication: "Chaque valeur est doublée, et les résultats forment une nouvelle liste."
+  - notion: combinaisons
+    question: "Que va afficher ce code ?"
+    code: |
+      stock = {"vis": 5, "clou": 20}
+      print([p for p, q in stock.items() if q > 10])
+    choix: ["[20]", "['clou']", "['vis', 'clou']"]
+    bonne: 1
+    explication: "On teste la quantité `q`, mais on garde le produit `p`. Seul `clou` dépasse 10."
+  - notion: combinaisons
+    question: "Que va afficher ce code ?"
+    code: |
+      ventes = {"Nord": 3, "Sud": 4}
+      n = 0
+      for depot, v in ventes.items():
+          n += v
+      print(n)
+    choix: ["2", "7", "NordSud"]
+    bonne: 1
+    explication: "La boucle additionne les valeurs : 3 + 4 = 7. `depot` reçoit la clé, mais on ne s'en sert pas."

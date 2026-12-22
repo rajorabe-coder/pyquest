@@ -4,18 +4,19 @@
 variables: { nom: "Variables", domaine: python, python: [Assign] }
 calculs: { nom: "Calculs", domaine: python, python: [BinOp, Add, Sub, Mult, Div, UnaryOp, USub] }
 affichage: { nom: "Affichage et commentaires", domaine: python, python: ["Call:print"] }
-types: { nom: "Types", domaine: python, python: ["Call:type", "Call:int", "Call:float", "Call:str", "Call:round", FloorDiv, Mod, Pow] }
+types: { nom: "Types et conversions", domaine: python, python: ["Call:type", "Call:int", "Call:float", "Call:str", "Call:round"] }
 textes: { nom: "Textes", domaine: python, python: [JoinedStr, FormattedValue, "Methode:upper", "Methode:lower", "Methode:strip", "Methode:replace"] }
-conditions: { nom: "Conditions", domaine: python, python: [If, Compare, Eq, NotEq, Lt, LtE, Gt, GtE, BoolOp, And, Or, Not, "Call:bool"] }
-boucles: { nom: "Boucles", domaine: python, python: [For, While, Break, Continue, AugAssign, "Call:range"] }
-listes: { nom: "Listes", domaine: python, python: [List, Subscript, Slice, In, NotIn, "Call:len", "Call:sum", "Call:min", "Call:max", "Call:sorted", "Methode:append", "Methode:remove", "Methode:sort"] }
-dictionnaires: { nom: "Dictionnaires", domaine: python, python: [Dict, "Methode:items", "Methode:keys", "Methode:values", "Methode:get"] }
-combinaisons: { nom: "Boucles et collections", domaine: python, python: [Tuple, ListComp, DictComp, comprehension, "Call:enumerate", "Call:zip"] }
+division-entiere: { nom: "Division entière et reste", domaine: python, python: [FloorDiv, Mod] }
+conditions: { nom: "Conditions", domaine: python, python: [If, Compare, Eq, NotEq, Lt, LtE, Gt, GtE, BoolOp, And, Or, Not] }
+boucles: { nom: "Boucles", domaine: python, python: [For, While, AugAssign, "Call:range"] }
+listes: { nom: "Listes", domaine: python, python: [List, Subscript, In, NotIn, "Call:len", "Call:sum", "Call:min", "Call:max", "Call:sorted", "Methode:append", "Methode:remove"] }
+dictionnaires: { nom: "Dictionnaires", domaine: python, python: [Dict, "Methode:get"] }
+combinaisons: { nom: "Boucles et collections", domaine: python, python: [Tuple, ListComp, comprehension, "Methode:items", "Call:zip"] }
 fonctions: { nom: "Fonctions", domaine: python, python: [FunctionDef, arguments, arg, Return] }
 portee: { nom: "Portée et valeurs par défaut", domaine: python, python: [keyword] }
-erreurs: { nom: "Erreurs", domaine: python, python: [Try, ExceptHandler, Raise] }
-fichiers: { nom: "Fichiers", domaine: python, python: [With, withitem, "Call:open", "Methode:read", "Methode:write", "Methode:split"] }
-modules: { nom: "Modules", domaine: python, python: [Import, ImportFrom, alias, Attribute, "Import:math", "Import:random", "Import:datetime"] }
+erreurs: { nom: "Erreurs", domaine: python, python: [Try, ExceptHandler, Raise, "Call:ValueError"] }
+fichiers: { nom: "Fichiers", domaine: python, python: [With, withitem, Slice, "Call:open", "Methode:read", "Methode:write", "Methode:split"] }
+modules: { nom: "Modules", domaine: python, python: [Import, ImportFrom, alias, Attribute, "Import:math", "Import:datetime", "Import:random", "Methode:ceil", "Methode:floor", "Methode:sqrt", "Methode:seed", "Methode:randint", "Methode:strftime"] }
 classes: { nom: "Classes et attributs", domaine: python, python: [ClassDef] }
 methodes: { nom: "Méthodes", domaine: python }
 numpy-tableaux: { nom: "Tableaux numpy", domaine: python }

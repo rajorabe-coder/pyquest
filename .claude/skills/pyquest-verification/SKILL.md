@@ -7,17 +7,26 @@ description: Vérifier PyQuest avant de dire qu'un travail est fini, avant de pu
 
 ## 1. Tests automatiques
 
-1. `npm test` : solutions qui passent, codes de départ qui échouent, calculs et sorties justes, notions et symboles déjà enseignés.
+1. `npm test` : solutions qui passent, codes de départ qui échouent, calculs et sorties justes, notions et symboles déjà enseignés. Aussi les règles de progression : XP, révisions, badges, export et import.
 2. `npm run build` : contenu valide et types corrects.
-3. `npm run test:navigateur` : leçon et fiche complètes, boucle infinie, hors-ligne, clavier, contrastes, diagnostic. Formats Mac et iPhone.
+3. `npm run test:navigateur` : leçon, fiche et boss complets, révision, positionnement, export et import, boucle infinie, hors-ligne, clavier, contrastes, diagnostic. Formats Mac et iPhone.
 
 En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà installé. WebKit, le moteur de Safari, tourne dans GitHub Actions, dans l'image officielle de Playwright : l'installation classique s'y bloquait par moments. Après un échec, relancer seulement le test concerné : `npx playwright test fiche --project=iphone-chromium`.
 
 Un test qui échoue se comprend avant de se corriger. Sur le prototype, plusieurs échecs qui ressemblaient à des tests fragiles étaient de vrais défauts de l'app.
 
+### Ne jamais perdre une progression
+
+L'app est utilisée pour de vrai. Tout changement dans `src/progression/` garde les données déjà enregistrées :
+
+- Un nouveau champ est facultatif, et son absence a un sens.
+- Un nouveau tiroir IndexedDB = augmenter `VERSION` dans `base.ts`, sans toucher aux tiroirs existants.
+- Le test « la progression de l'étape 1 survit à la mise à jour » écrit des données au format d'origine. En ajouter un par changement de format, et ne jamais modifier les anciens.
+- Une progression importée se réunit avec celle de l'appareil : elle ne la remplace pas.
+
 ## 2. Regarder
 
-Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en sombre, avec un résultat, une erreur et un exercice réussi. Les tests ne voient pas une formule trop petite ni un résultat hors de l'écran.
+Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en sombre, avec un résultat, une erreur et un exercice réussi. Les tests ne voient pas une formule trop petite ni un résultat hors de l'écran, ni un style qui déteint sur un autre : donner à chaque classe CSS un nom unique dans `styles.css`.
 
 ## 3. Relire comme un débutant
 

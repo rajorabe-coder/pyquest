@@ -10,6 +10,7 @@ export interface Resultat {
   coupee: boolean;
   erreur: { type: string; message: string; ligne: number | null; original: string } | null;
   images: string[];
+  fichiers: { nom: string; contenu: string }[];
   tests: boolean[];
 }
 
@@ -24,7 +25,8 @@ export async function demarrer() {
   py.runPython(readFileSync(path.join(import.meta.dirname, 'elements.py'), 'utf8'), { globals: controle });
   return {
     charger: (noms: string[]) => py.loadPackage(noms, { messageCallback: () => {} }),
-    executer: (code: string, tests: object[] = []): Resultat => JSON.parse(lancer(code, JSON.stringify(tests))),
+    executer: (code: string, tests: object[] = [], fichiers: Record<string, string> = {}): Resultat =>
+      JSON.parse(lancer(code, JSON.stringify(tests), () => {}, JSON.stringify(fichiers))),
     evaluer: (expression: string): unknown => py.runPython(expression, { globals: py.toPy({}) }),
     elements: (code: string): string[] => JSON.parse(controle.get('elements')(code)),
   };

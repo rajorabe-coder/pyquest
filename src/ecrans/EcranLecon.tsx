@@ -1,26 +1,26 @@
 import { useState } from 'react';
 import { Atelier } from '../composants/Atelier.tsx';
-import { ChoixMultiple, PageExerciceCode, suiviVide } from '../composants/Exercices.tsx';
+import { ChoixMultiple, PageExercice } from '../composants/Exercices.tsx';
 import { EnLigne, Texte } from '../composants/Texte.tsx';
 import { EtatPython, Resultat } from '../composants/Resultat.tsx';
-import type { ProgressionEtape } from '../progression/base.ts';
-import { useEtape } from '../progression/useEtape.ts';
+import { useEtape, type Changement } from '../progression/magasin.ts';
+import { suiviVide, type ProgressionEtape, type SuiviExercice } from '../progression/regles.ts';
 import { useExecution } from '../python/usePython.ts';
 import type { Lecon } from '../schemas/contenu.ts';
 import { Deroule, type Page } from './Deroule.tsx';
 
-type Modifier = (f: (e: ProgressionEtape) => ProgressionEtape) => void;
-
 /** Raccourcis pour lire et écrire un brouillon ou le suivi d'un exercice. */
-export function outilsEtape(etape: ProgressionEtape, modifier: Modifier) {
-  return {
-    brouillon: (cle: string, depart: string) => etape.brouillons[cle] ?? depart,
-    surBrouillon: (cle: string) => (code: string) =>
-      modifier((e) => ({ ...e, brouillons: { ...e.brouillons, [cle]: code } })),
-    suivi: (cle: string) => etape.exercices[cle] ?? suiviVide,
-    surSuivi: (cle: string) => (s: typeof suiviVide) =>
-      modifier((e) => ({ ...e, exercices: { ...e.exercices, [cle]: s } })),
-  };
+export function outilsEtape(etape: ProgressionEtape, modifier: (f: Changement) => void) {
+  const brouillon = (cle: string) => etape.brouillons[cle] ?? null;
+  const surBrouillon = (cle: string) => (texte: string) =>
+    modifier((e) => ({ ...e, brouillons: { ...e.brouillons, [cle]: texte } }));
+  const suivi = (cle: string) => ({
+    suivi: etape.exercices[cle] ?? suiviVide,
+    surSuivi: (s: SuiviExercice) => modifier((e) => ({ ...e, exercices: { ...e.exercices, [cle]: s } })),
+  });
+  /** Tout ce qu'une page d'exercice de code attend. */
+  const exercice = (cle: string) => ({ brouillon: brouillon(cle), surBrouillon: surBrouillon(cle), ...suivi(cle) });
+  return { brouillon, surBrouillon, suivi, exercice };
 }
 
 export function EcranLecon({ lecon, titre, monde }: { lecon: Lecon; titre: string; monde: string }) {
@@ -40,10 +40,11 @@ export function EcranLecon({ lecon, titre, monde }: { lecon: Lecon; titre: strin
             <Texte>{lecon.exemple.intro}</Texte>
           </div>
           <Atelier
-            code={o.brouillon('exemple', exemple)}
+            code={o.brouillon('exemple') ?? exemple}
             depart={exemple}
             etiquette="Exemple à modifier"
             bibliotheques={lecon.bibliotheques}
+            fichiers={lecon.fichiers}
             surChangement={o.surBrouillon('exemple')}
           >
             {(issue) =>
@@ -59,24 +60,16 @@ export function EcranLecon({ lecon, titre, monde }: { lecon: Lecon; titre: strin
       ),
     },
     { id: 'predire', nom: 'Prédire', contenu: <Prediction lecon={lecon} /> },
-    ...lecon.exercices.map((exercice, i): Page => {
-      const depart = exercice.depart.trimEnd();
-      return {
+    ...lecon.exercices.map(
+      (exercice, i): Page => ({
         id: exercice.id,
         nom: `Exercice ${i + 1} sur ${lecon.exercices.length}`,
         exercice: exercice.id,
         contenu: (
-          <PageExerciceCode
-            exercice={exercice}
-            bibliotheques={lecon.bibliotheques}
-            code={o.brouillon(exercice.id, depart)}
-            surCode={o.surBrouillon(exercice.id)}
-            suivi={o.suivi(exercice.id)}
-            surSuivi={o.surSuivi(exercice.id)}
-          />
+          <PageExercice exercice={exercice} bibliotheques={lecon.bibliotheques} fichiers={lecon.fichiers} {...o.exercice(exercice.id)} />
         ),
-      };
-    }),
+      }),
+    ),
     {
       id: 'retenir',
       nom: 'Retenir',
@@ -94,7 +87,7 @@ export function EcranLecon({ lecon, titre, monde }: { lecon: Lecon; titre: strin
       ),
     },
   ];
-  return <Deroule titre={titre} monde={monde} pages={pages} etape={etape} modifier={modifier} />;
+  return <Deroule titre={titre} monde={monde} prerequis={lecon.prerequis} pages={pages} etape={etape} modifier={modifier} />;
 }
 
 function Prediction({ lecon }: { lecon: Lecon }) {

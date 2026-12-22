@@ -1,7 +1,9 @@
 import { expect, type Page } from '@playwright/test';
+import { etapeVide, type ProgressionEtape, type Reponse } from '../../src/progression/regles.ts';
 import { fiches, lecons } from '../contenu/lire.ts';
 
-export const lecon = lecons.find((l) => l.lecon.id === '1-01')!.lecon;
+export const trouverLecon = (id: string) => lecons.find((l) => l.lecon.id === id)!.lecon;
+export const lecon = trouverLecon('1-01');
 export const fiche = fiches.find((f) => f.fiche.id === 'm1')!.fiche;
 
 export const estMobile = (page: Page) => page.viewportSize()!.width < 500;
@@ -13,13 +15,20 @@ export const editeur = (page: Page) => page.locator('.atelier .cm-content');
 export async function ecrire(page: Page, code: string) {
   const e = editeur(page);
   await e.focus();
-  await e.selectText();
+  // Un long programme n'est pas entièrement affiché : l'éditeur doit tout sélectionner lui-même.
+  await page.keyboard.press('ControlOrMeta+a');
   // L'éditeur apprend la sélection un instant plus tard.
   await page.waitForTimeout(100);
   if (code) await page.keyboard.insertText(code.trimEnd());
   else await page.keyboard.press('Backspace');
   const attendu = code.trimEnd().replace(/[“”]/g, '"');
-  await expect.poll(async () => (await e.locator('.cm-line').allInnerTexts()).map((l) => l.replace(/\n$/, '')).join('\n')).toBe(attendu);
+  await expect
+    .poll(async () => {
+      const affiche = (await e.locator('.cm-line').allInnerTexts()).map((l) => l.replace(/\n$/, '')).join('\n');
+      // « .cm-gap » : l'éditeur n'affiche qu'une partie d'un long programme.
+      return (await e.locator('.cm-gap').count()) > 0 && attendu.includes(affiche) ? attendu : affiche;
+    })
+    .toBe(attendu);
 }
 
 export const executer = (page: Page) => page.locator('.commandes').getByRole('button', { name: /^Exécuter/ }).click();
@@ -32,3 +41,54 @@ export async function sansDebordement(page: Page) {
   const largeurs = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(largeurs[0], 'la page déborde en largeur').toBeLessThanOrEqual(largeurs[1]!);
 }
+
+const JOUR = 86_400_000;
+export const ilYA = (jours: number) => new Date(Date.now() - jours * JOUR).toISOString();
+/** Une étape terminée sans difficulté, il y a quelques jours. */
+export const terminee = (id: string, jours: number, plus: Partial<ProgressionEtape> = {}): ProgressionEtape => ({
+  ...etapeVide(id),
+  terminee: ilYA(jours),
+  exercices: { a: { reussi: ilYA(jours), indices: 0, solutionVue: false } },
+  ...plus,
+});
+
+/** Écrit une progression sur l'appareil avant d'ouvrir l'app, au format d'une version donnée. */
+export async function semer(page: Page, etapes: object[], reponses: Reponse[] = [], version: 1 | 2 = 2) {
+  await page.route('**/vide.html', (r) => r.fulfill({ contentType: 'text/html', body: '<title>vide</title>' }));
+  await page.goto('vide.html');
+  await page.evaluate(
+    ({ etapes, reponses, version }) =>
+      new Promise<void>((fin, non) => {
+        const o = indexedDB.open('pyquest', version);
+        o.onerror = () => non(o.error);
+        o.onupgradeneeded = () => {
+          o.result.createObjectStore('etapes', { keyPath: 'id' });
+          o.result.createObjectStore('reglages');
+          if (version > 1) o.result.createObjectStore('reponses', { keyPath: 'id' });
+        };
+        o.onsuccess = () => {
+          const t = o.result.transaction([...o.result.objectStoreNames], 'readwrite');
+          for (const e of etapes) t.objectStore('etapes').put(e);
+          for (const r of reponses) t.objectStore('reponses').put(r);
+          t.oncomplete = () => (o.result.close(), fin());
+          t.onerror = () => non(t.error);
+        };
+      }),
+    { etapes, reponses, version },
+  );
+}
+
+/** Ce qui est réellement enregistré sur l'appareil. */
+export const lireAppareil = (page: Page, tiroir: string) =>
+  page.evaluate(
+    (tiroir) =>
+      new Promise<Record<string, unknown>[]>((fin, non) => {
+        const o = indexedDB.open('pyquest');
+        o.onerror = () => non(o.error);
+        o.onsuccess = () => {
+          const r = o.result.transaction(tiroir).objectStore(tiroir).getAll();
+          r.onsuccess = () => (o.result.close(), fin(r.result));
+        };
+      }),
+    tiroir,
+  );

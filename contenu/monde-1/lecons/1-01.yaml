@@ -180,3 +180,54 @@ revision:
     choix: ["12", "sacs", "une erreur"]
     bonne: 1
     explication: "Entre guillemets, `\"sacs\"` est un texte. Sans guillemets, `print(sacs)` afficherait 12."
+  - notion: variables
+    question: "Que va afficher ce code ?"
+    code: |
+      palettes = 6
+      palettes = palettes + 4
+      print(palettes)
+    choix: ["6", "10", "palettes + 4", "une erreur"]
+    bonne: 1
+    explication: "Python calcule la partie droite avec l'ancienne valeur : 6 + 4 = 10. Il range ensuite 10 sous le même nom."
+  - notion: variables
+    question: "Pourquoi ce code s'arrête-t-il ?"
+    code: |
+      total = prix * 3
+      prix = 12
+      print(total)
+    choix: ["36", "0", "une erreur"]
+    bonne: 2
+    explication: "Python lit de haut en bas. À la première ligne, `prix` n'existe pas encore : c'est une erreur `NameError`. Il faut donner sa valeur à `prix` avant de s'en servir."
+  - notion: calculs
+    question: "Que va afficher ce code ?"
+    code: |
+      print((4 + 8) / 2)
+    choix: ["8.0", "6.0", "6"]
+    bonne: 1
+    explication: "Les parenthèses passent d'abord : 12, puis 12 / 2. Le signe `/` donne toujours un nombre à virgule, donc `6.0`."
+  - notion: calculs
+    question: "Un sac pèse 25 kg. Que va afficher ce code ?"
+    code: |
+      sacs = 80
+      print(sacs * 25 / 1000)
+    choix: ["2000", "2.0", "0.002"]
+    bonne: 1
+    explication: "80 × 25 = 2 000 kg, puis 2 000 / 1 000 = 2 tonnes. Avec `/`, Python affiche `2.0`."
+  - notion: affichage
+    question: "Que va afficher ce code ?"
+    code: |
+      depot = "Lille"
+      # print("Lyon")
+      print("Dépôt :", depot)
+    choix: ["Lyon", "Dépôt : Lille", "Dépôt : depot"]
+    bonne: 1
+    explication: "La ligne qui commence par `#` est ignorée. `print` affiche le texte, une espace, puis la valeur rangée dans `depot`."
+  - notion: affichage
+    question: "Que va afficher ce code ?"
+    code: |
+      a = 3
+      b = 4
+      print(a, b, a * b)
+    choix: ["3 4 12", "3412", "a b a * b"]
+    bonne: 0
+    explication: "`print` sépare chaque valeur par une espace. Le calcul est fait avant l'affichage."

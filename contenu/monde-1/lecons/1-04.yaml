@@ -1,0 +1,194 @@
+id: 1-04
+prerequis: [1-03]
+duree_min: 10
+
+situation: |
+  Tu charges 5 palettes dans un camion, une par une, en notant le total des sacs. Tu ne vas pas écrire cinq fois la même ligne : une **boucle** répète le travail.
+
+  **Tu sais combien de fois ?** Utilise `for`. Avec `for i in range(5):`, le bloc décalé est lu 5 fois. `i` vaut 0, puis 1, 2, 3 et 4. Python compte à partir de 0 et s'arrête **avant** 5. `range(1, 6)` va de 1 à 5.
+
+  **Tu ne sais pas combien de fois ?** Utilise `while`, « tant que ». Avec `while stock > 20:`, le bloc est relu tant que la condition reste vraie.
+
+  Dans une boucle, on ajoute souvent à un total. `total += 40` est un raccourci de `total = total + 40`. De même, `stock -= 30` retire 30.
+
+  Attention : si rien dans le bloc ne change la condition d'un `while`, il ne s'arrête jamais. C'est une **boucle infinie**. L'app la coupe après 10 secondes.
+
+exemple:
+  intro: |
+    La première boucle charge 5 palettes de 40 sacs. La seconde compte les jours avant que le stock passe à 20 ou moins, à raison de 30 sacs vendus par jour.
+  code: |
+    sacs = 0
+    for i in range(1, 6):
+        sacs += 40
+        print("Palette", i, ":", sacs, "sacs")
+
+    stock = 100
+    jours = 0
+    while stock > 20:
+        stock -= 30
+        jours += 1
+    print("Stock bas après", jours, "jours")
+  a_essayer: |
+    Remplace `range(1, 6)` par `range(5)`. Il y a toujours 5 tours et le total est le même, mais les numéros commencent à 0.
+
+prediction:
+  question: |
+    Que va afficher ce code ? Suis la valeur de `total` à chaque tour, sur un papier si besoin.
+  code: |
+    total = 0
+    for i in range(4):
+        total += i
+    print(total)
+  choix: ["4", "6", "10"]
+  bonne: 1
+  explication: |
+    `i` vaut 0, 1, 2 puis 3, jamais 4. Le total devient 0, puis 1, puis 3, puis 6.
+
+exercices:
+  - id: quai
+    type: completer
+    titre: Les colis du quai
+    consigne: |
+      Un quai reçoit 1 colis la première heure, 2 la deuxième, et ainsi de suite jusqu'à 8 la huitième heure. Complète la boucle pour obtenir le total de la journée.
+    depart: |
+      total = 0
+      for heure in range(___):
+          total += heure
+      print(total)
+    solution: |
+      total = 0
+      for heure in range(1, 9):
+          total += heure
+      print(total)
+    explication: |
+      `range(1, 9)` donne 1, 2, … jusqu'à 8, car la fin n'est jamais comprise. Le total vaut 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 = 36. `range(9)` marche aussi : il ajoute juste un 0 au début.
+    indices:
+      - "`heure` doit prendre les valeurs 1, 2, 3, jusqu'à 8. Où doit s'arrêter `range` ?"
+      - "La fin donnée à `range` n'est jamais atteinte : pour aller jusqu'à 8, il faut écrire un de plus."
+      - "Mets deux nombres séparés par une virgule : le premier, puis celui qui suit le dernier."
+    tests:
+      - verifie: "Le total de la journée est juste"
+        code: |
+          assert total == 36
+        aide: "`total` devrait valoir 36. Si tu trouves 28, ta boucle s'arrête à 7."
+      - verifie: "Le calcul est fait par la boucle"
+        code: |
+          assert "for heure in range(" in code
+        aide: "Garde la ligne `for` et complète seulement les parenthèses de `range`."
+
+  - id: compteur
+    type: bug
+    titre: Le compteur qui oublie
+    consigne: |
+      Trois camions déposent chacun 1000 sacs. Ce programme affiche 1000 au lieu de 3000. Trouve pourquoi et corrige-le.
+    depart: |
+      camions = 3
+      for i in range(camions):
+          sacs = 0
+          sacs += 1000
+      print(sacs)
+    solution: |
+      camions = 3
+      sacs = 0
+      for i in range(camions):
+          sacs += 1000
+      print(sacs)
+    explication: |
+      `sacs = 0` était dans la boucle : le compteur repartait de zéro à chaque camion. Placé avant la boucle, il n'est lu qu'une fois, et les 1000 s'ajoutent : 1000, 2000, 3000.
+    indices:
+      - "Suis la valeur de `sacs` ligne par ligne, pendant deux tours. Que se passe-t-il au début du deuxième ?"
+      - "Une ligne décalée sous `for` est relue à chaque tour. Laquelle ne devrait être lue qu'une fois ?"
+      - "Déplace `sacs = 0` au-dessus de la ligne `for`, sans décalage."
+    tests:
+      - verifie: "Trois camions donnent 3000 sacs"
+        code: |
+          assert sacs == 3000
+        aide: "`sacs` devrait valoir 3000. Regarde quelle ligne remet le compteur à zéro."
+      - verifie: "Le calcul suit le nombre de camions"
+        code: |
+          assert rejouer(camions=5)["sacs"] == 5000
+        aide: "Avec 5 camions, on attend 5000. Garde la boucle et la variable `camions`."
+
+  - id: semaines
+    type: libre
+    titre: Tenir jusqu'à quand ?
+    consigne: |
+      Un dépôt a 500 sacs et en vend 60 par semaine. Compte dans `semaines` le nombre de semaines avant que le stock passe **sous** 100 sacs, puis affiche-le.
+
+      Utilise une boucle `while`.
+    depart: |
+      stock = 500
+      ventes = 60
+      # Écris la suite ici
+    solution: |
+      stock = 500
+      ventes = 60
+      semaines = 0
+      while stock >= 100:
+          stock -= ventes
+          semaines += 1
+      print(semaines)
+    explication: |
+      Tant que le stock est de 100 ou plus, on vend et on compte une semaine. Après 6 semaines, il reste 500 - 360 = 140. Après 7, il reste 80 : la condition devient fausse et la boucle s'arrête.
+    indices:
+      - "Quelle phrase commence par « tant que » dans ce problème ?"
+      - "Avant la boucle, crée le compteur à 0. Dans la boucle, fais baisser le stock **et** augmente le compteur."
+      - "La condition est `while stock >= 100:`. Il reste à écrire les deux lignes décalées."
+    tests:
+      - verifie: "Le stock passe sous 100 après 7 semaines"
+        code: |
+          assert semaines == 7
+        aide: "`semaines` devrait valoir 7. Vérifie la condition du `while` et le départ à 0."
+      - verifie: "Un stock de 100 pile tient encore une semaine"
+        code: |
+          assert rejouer(stock=100)["semaines"] == 1
+        aide: "100 n'est pas sous 100 : la boucle doit encore tourner une fois. Pense à `>=`."
+      - verifie: "Un stock déjà bas donne 0 semaine"
+        code: |
+          assert rejouer(stock=90)["semaines"] == 0
+        aide: "Avec 90 sacs, la boucle ne doit pas tourner du tout. Le compteur démarre à 0."
+
+resume:
+  - "`for i in range(5)` fait 5 tours : `i` va de 0 à 4. La fin n'est jamais comprise."
+  - "`while` répète tant que la condition est vraie : le bloc doit finir par la rendre fausse."
+  - "Un compteur se met à zéro **avant** la boucle, puis grossit avec `+=` dedans."
+
+revision:
+  - notion: boucles
+    question: "Combien de tours fait cette boucle ?"
+    code: |
+      n = 0
+      for i in range(2, 5):
+          n += 1
+      print(n)
+    choix: ["2", "3", "4", "5"]
+    bonne: 1
+    explication: "`i` vaut 2, 3 puis 4. La fin, 5, n'est pas comprise : cela fait 3 tours."
+  - notion: boucles
+    question: "Que va afficher ce code ?"
+    code: |
+      stock = 10
+      while stock > 3:
+          stock -= 4
+      print(stock)
+    choix: ["3", "2", "6", "-2"]
+    bonne: 1
+    explication: "10 devient 6, puis 2. À 2, la condition `stock > 3` est fausse et la boucle s'arrête."
+  - notion: boucles
+    question: "Que va afficher ce code ?"
+    code: |
+      for i in range(3):
+          print(i)
+    choix: ["0\n1\n2", "1\n2\n3", "0\n1\n2\n3"]
+    bonne: 0
+    explication: "`range(3)` donne trois valeurs en partant de 0 : 0, 1 et 2."
+  - notion: boucles
+    question: "Que va afficher ce code ?"
+    code: |
+      total = 0
+      for i in range(3):
+          total += 10
+      print(total)
+    choix: ["10", "3", "30", "33"]
+    bonne: 2
+    explication: "On ajoute 10 à chacun des 3 tours. La valeur de `i` n'est pas utilisée, elle sert seulement à compter."

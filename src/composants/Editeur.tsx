@@ -70,6 +70,22 @@ const trous = ViewPlugin.fromClass(
   { decorations: (p) => p.decorations },
 );
 
+/** Une ligne trop longue passe à la suite sous son propre décalage : la structure du code reste lisible sur iPhone. */
+function decalerSuites(etat: EditorState) {
+  const lignes = [];
+  for (let n = 1; n <= etat.doc.lines; n++) {
+    const ligne = etat.doc.line(n);
+    const retrait = /^ */.exec(ligne.text)![0].length + 2;
+    lignes.push(Decoration.line({ attributes: { style: `--retrait: ${retrait}ch` } }).range(ligne.from));
+  }
+  return Decoration.set(lignes);
+}
+const suites = StateField.define<DecorationSet>({
+  create: decalerSuites,
+  update: (deco, tr) => (tr.docChanged ? decalerSuites(tr.state) : deco),
+  provide: (f) => EditorView.decorations.from(f),
+});
+
 /** Texte remplacé par l'app (« code de départ »), et non tapé par l'apprenant. */
 const remplacement = Annotation.define<boolean>();
 
@@ -105,6 +121,7 @@ export function Editeur({ code, etiquette, lectureSeule = false, erreurLigne = n
           EditorState.tabSize.of(4),
           trous,
           EditorView.lineWrapping,
+          suites,
           EditorView.contentAttributes.of({
             'aria-label': etiquette,
             autocapitalize: 'off',
@@ -138,6 +155,8 @@ export function Editeur({ code, etiquette, lectureSeule = false, erreurLigne = n
       }),
     });
     vue.current = v;
+    // La police arrive parfois après le premier affichage : on remesure les lignes, sinon les numéros se décalent.
+    void document.fonts.ready.then(() => v.requestMeasure());
     return () => {
       quitterEditeur(v);
       v.destroy();

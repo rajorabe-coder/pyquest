@@ -57,7 +57,7 @@ a { color: var(--cordeau); text-underline-offset: 0.15em; }
 h1:focus, main:focus { outline: none; }
 button, input { font: inherit; color: inherit; }
 code, pre { font-family: var(--mono); font-size: 0.95em; }
-:not(pre) > code { background: var(--creux); padding: 0.1em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
+:where(:not(pre)) > code:where(:not(.ligne)) { background: var(--creux); padding: 0.1em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
 .discret { color: var(--encre-douce); font-size: 0.95rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .evitement { position: fixed; top: -4rem; left: 1rem; z-index: 30; background: var(--surface); padding: 0.75rem 1rem; }
@@ -87,6 +87,11 @@ code, pre { font-family: var(--mono); font-size: 0.95em; }
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
   padding: 0.45rem 0; min-height: 3.25rem; color: var(--encre-douce);
   font-size: 0.8rem; font-weight: 600; text-decoration: none; border-top: 3px solid transparent;
+}
+.navigation a { position: relative; }
+.compteur {
+  position: absolute; top: 0.25rem; left: calc(50% + 0.45rem); min-width: 1.25rem; padding: 0 0.3rem;
+  background: var(--cordeau); color: var(--sur-cordeau); border-radius: 1rem; font: 700 0.8rem/1.25rem var(--corps); text-align: center;
 }
 .navigation a[aria-current] { color: var(--encre); border-color: var(--signal); }
 .navigation svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
@@ -131,6 +136,7 @@ main {
 .etage .titre span { color: var(--encre-douce); font-size: 0.95rem; }
 .blocs { grid-column: 2; display: flex; flex-wrap: wrap; gap: 3px; padding: 0.4rem 0 0.7rem; }
 .case { flex: none; width: 0.95rem; height: 0.6rem; border: 1.5px solid var(--trait); }
+.case.boss { width: 1.5rem; }
 .case.a-venir { border-style: dashed; }
 .case.ouverte { border-color: var(--cordeau); }
 .case.commencee { border-color: var(--encre); background: var(--signal); }
@@ -146,6 +152,43 @@ a.ligne-etape { font-weight: 650; }
 .etage li + li { border-top: 1px solid var(--creux); }
 .sol { height: 0.9rem; margin: 0 -0.5rem; border-top: 3px solid var(--encre);
   background: repeating-linear-gradient(135deg, var(--trait) 0 1.5px, transparent 1.5px 8px); }
+
+.a-revoir { display: grid; padding: 0.8rem 1.2rem; background: var(--surface); border-left: 5px solid var(--cordeau); border-radius: 4px; color: var(--encre); text-decoration: none; }
+.carte { background: var(--surface); padding: 0.9rem 1rem; border-radius: 4px; }
+section.carte, div.carte { display: grid; gap: 0.6rem; justify-items: start; }
+
+/* Progression : une seule teinte, la longueur porte l'information. */
+.niveau { display: grid; gap: 0.4rem; }
+.niveau p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; align-items: baseline; }
+.jauge { display: flex; gap: 2px; height: 0.8rem; background: var(--creux); border: 1.5px solid var(--trait); border-radius: 4px; overflow: hidden; }
+.jauge span { display: block; }
+.jauge .pleine { background: var(--cordeau); }
+.jauge .legere { background: repeating-linear-gradient(135deg, var(--cordeau) 0 2px, transparent 2px 6px); }
+.jauges { display: grid; gap: 1.25rem; }
+.jauge-domaine { display: grid; gap: 0.35rem; }
+.jauge-domaine p { color: var(--encre-douce); font-size: 0.95rem; }
+.progres { gap: 1.25rem; }
+.progres section { display: grid; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.progres .bouton { justify-self: start; }
+.semaine { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 24rem; }
+.semaine li { margin: 0 !important; padding: 0.55rem 0; text-align: center; font-weight: 650; border: 1.5px solid var(--trait); color: var(--encre-douce); }
+.semaine .fait { background: var(--signal); color: var(--sur-signal); border-color: var(--encre); }
+.liste-notions { list-style: none; padding: 0 !important; }
+.liste-notions li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; margin: 0 !important; min-height: 2.75rem; border-bottom: 1px solid var(--trait); }
+.liste-notions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.plaques { list-style: none; padding: 0 !important; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.plaque { display: grid; grid-template-columns: 3.25rem 1fr; gap: 0.8rem; margin: 0 !important; align-items: start; }
+.plaque svg { width: 3.25rem; height: 3.25rem; fill: none; stroke: var(--encre-douce); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plaque strong { font: 700 1.05rem/1.2 var(--titre); }
+.plaque .etat { display: block; font-size: 0.95rem; font-weight: 600; }
+.plaque.a-gagner .fond { stroke-dasharray: 5 4; }
+.plaque.obtenu .fond, .plaque.confirme .fond { fill: var(--signal); stroke: var(--encre); }
+.plaque.obtenu .signe, .plaque.confirme .signe { stroke: var(--sur-signal); stroke-width: 4; }
+.plaque .double { stroke: var(--sur-signal); stroke-width: 1.2; }
+.gain, .gain-total strong { font-weight: 650; }
+.gain { justify-self: start; padding: 0.1rem 0.6rem; background: var(--signal); color: var(--sur-signal); border-radius: 3px; }
+.gain-total strong { font: 750 1.9rem/1.2 var(--titre); }
+.bilan { gap: 1.2rem; }
 
 /* Leçons et fiches */
 .deroule { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
@@ -169,6 +212,29 @@ a.ligne-etape { font-weight: 650; }
 .suite { display: flex; justify-content: space-between; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--trait); }
 .suite > :last-child { margin-left: auto; }
 
+.prerequis { padding: 0.7rem 0.9rem; border-left: 5px solid var(--trait); background: var(--surface); max-width: 44rem; }
+.extrait, .fichier pre { background: var(--creux); padding: 0.75rem 0.9rem; border-radius: 4px; }
+.fichier { min-width: 0; background: var(--surface); border-radius: 4px; padding: 0 0.9rem; }
+.fichier summary { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; font-weight: 600; }
+.fichier[open] { padding-bottom: 0.9rem; }
+.fichier pre { max-height: 16rem; overflow: auto; }
+
+/* Lignes à remettre en ordre */
+.reserve { display: grid; gap: 0.4rem; }
+.ligne { display: block; padding-left: var(--retrait) !important; text-indent: calc(-1 * var(--retrait)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ligne-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0.7rem; text-align: left; background: var(--surface); border: 1.5px solid var(--trait); border-radius: 4px; cursor: pointer; touch-action: manipulation; }
+.ligne-code[aria-pressed='true'] { background: var(--creux); border-style: dashed; color: var(--encre-douce); }
+.ligne-code .ligne, .programme .ligne { background: none; padding-block: 0; }
+.rang { min-width: 1.6rem; text-align: center; background: var(--signal); color: var(--sur-signal); border-radius: 3px; font-weight: 700; }
+.programme { display: grid; gap: 0.5rem; padding: 0.7rem; border: 1.5px solid var(--encre); border-radius: 4px; background: var(--surface); min-height: 5rem; align-content: start; justify-items: start; }
+.programme ol { list-style: none; margin: 0; padding: 0; width: 100%; }
+.programme li { display: grid; grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem; align-items: center; border-bottom: 1px solid var(--creux); }
+.fleche { min-height: 2.75rem; border: 0; background: none; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.fleche::before { content: ''; width: 0.6rem; height: 0.6rem; border: solid var(--cordeau); border-width: 2.5px 0 0 2.5px; transform: translateY(0.15rem) rotate(45deg); }
+.fleche.bas::before { transform: translateY(-0.15rem) rotate(225deg); }
+.fleche:disabled { cursor: default; }
+.fleche:disabled::before { border-color: var(--trait); }
+
 /* Éditeur : 16 px au minimum, sinon l'iPhone zoome quand on y touche. */
 .editeur { border: 1.5px solid var(--encre); border-radius: 4px; background: var(--surface); overflow: hidden; }
 .editeur.lecture { border-color: var(--trait); background: var(--creux); display: block; }
@@ -176,6 +242,7 @@ a.ligne-etape { font-weight: 650; }
 .editeur .cm-editor.cm-focused { outline: 3px solid var(--cordeau); outline-offset: -1px; }
 .editeur .cm-scroller { font-family: var(--mono); line-height: 1.6; }
 .editeur .cm-content { padding: 0.6rem 0; caret-color: var(--encre); }
+.editeur .cm-line { padding-left: calc(6px + var(--retrait, 0ch)); text-indent: calc(-1 * var(--retrait, 0ch)); }
 .editeur .cm-cursor { border-left: 2px solid var(--encre); }
 .editeur .cm-gutters { background: transparent; color: var(--encre-douce); border: 0; }
 .editeur .cm-selectionBackground, .editeur .cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--cordeau) 28%, transparent) !important; }
@@ -194,7 +261,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .sortie { background: var(--creux); padding: 0.75rem 0.9rem; border-radius: 4px; max-height: 24rem; overflow: auto; }
 .erreur { display: grid; gap: 0.5rem; padding: 0.9rem; border-left: 5px solid var(--minium); background: var(--surface); }
 .erreur h3 { color: var(--minium); }
-.erreur .ligne { font-weight: 500; }
+.ligne-erreur { font-weight: 500; }
 .erreur pre { font-size: 0.9rem; }
 
 .controles { display: grid; gap: 0.5rem; }
@@ -217,7 +284,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .choix legend { padding: 0; margin-bottom: 0.9rem; }
 .options { display: grid; gap: 0.5rem; }
 .option { min-height: 2.75rem; padding: 0.5rem 0.9rem; text-align: left; background: var(--surface); border: 1.5px solid var(--trait); border-radius: 4px; cursor: pointer; }
-.option code { background: none; padding: 0; }
+.option code { background: none; padding: 0; white-space: pre-wrap; }
+.option:disabled { cursor: default; color: inherit; }
 .option.ok { border-color: var(--valide); box-shadow: inset 5px 0 var(--valide); }
 .option.non { border-color: var(--minium); box-shadow: inset 5px 0 var(--minium); }
 .verdict:empty { display: none; }
@@ -280,7 +348,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Diagnostic et réglages */
 .essais .discret, .groupes .discret { display: block; }
 .essais li.non strong { color: var(--minium); }
-.diagnostic .bouton { justify-self: start; }
+.diagnostic .bouton, .seule > .bouton { justify-self: start; }
 .rapport { background: var(--creux); padding: 0.9rem; font-size: 0.85rem; border-radius: 4px; user-select: all; -webkit-user-select: all; }
 .segments { display: flex; border: 1.5px solid var(--encre); border-radius: 4px; overflow: hidden; }
 .segments button { flex: 1; min-height: 2.75rem; border: 0; background: var(--surface); cursor: pointer; }
@@ -299,6 +367,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .etage summary { --mur: 5rem; grid-template-columns: var(--mur) 1fr minmax(0, 15rem); min-height: 5rem; }
   .etage .titre { padding: 0; }
   .blocs { grid-column: 3; padding: 0; }
+  .compteur { position: static; }
+  .jauges { grid-template-columns: 1fr 1fr; gap: 2rem; }
   .definition { inset: auto 2rem 2rem auto; width: 26rem; border: 1.5px solid var(--encre); border-top: 5px solid var(--signal); padding: 1.2rem; }
   .mise-a-jour { inset: auto auto 2rem 2rem; border: 1.5px solid var(--encre); padding: 1rem; }
   .raccourci { font-size: 0.9rem; }

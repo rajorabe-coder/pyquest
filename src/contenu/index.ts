@@ -1,15 +1,24 @@
 // Accès au contenu validé. Les leçons et les fiches sont chargées une par une.
+import brutBadges from '../../contenu/badges.yaml';
 import brutNotions from '../../contenu/notions.yaml';
 import brutParcours from '../../contenu/parcours.yaml';
 import brutSymboles from '../../contenu/symboles.yaml';
-import type { Fiche, Lecon, Notions, Parcours, Symboles } from '../schemas/contenu.ts';
+import type { QuestionNotion } from '../progression/positionnement.ts';
+import type { Badges, Boss, Fiche, Lecon, Notions, Parcours, Symboles } from '../schemas/contenu.ts';
 
+export const badges = brutBadges as Badges;
 export const parcours = brutParcours as Parcours;
 export const notions = brutNotions as Notions;
 export const symboles = brutSymboles as Symboles;
 
-const fichiers = import.meta.glob<{ default: unknown }>('../../contenu/monde-*/{lecons,fiches}/*.yaml');
-const parId = new Map(Object.entries(fichiers).map(([chemin, charger]) => [/([^/]+)\.yaml$/.exec(chemin)![1]!, charger]));
+const fichiers = import.meta.glob<{ default: unknown }>([
+  '../../contenu/monde-*/{lecons,fiches}/*.yaml',
+  '../../contenu/monde-*/boss.yaml',
+]);
+/** monde-1/lecons/1-02.yaml donne 1-02, monde-1/boss.yaml donne boss-1. */
+const identifiant = (chemin: string) =>
+  chemin.replace(/^.*monde-(\d)\/boss\.yaml$/, 'boss-$1').replace(/^.*\/([^/]+)\.yaml$/, '$1');
+const parId = new Map(Object.entries(fichiers).map(([chemin, charger]) => [identifiant(chemin), charger]));
 
 export type Etape = Parcours['mondes'][number]['etapes'][number];
 export const etapes = parcours.mondes.flatMap((m) => m.etapes.map((e) => ({ ...e, monde: m.numero })));
@@ -24,3 +33,10 @@ async function charger(id: string) {
 }
 export const chargerLecon = (id: string) => charger(id) as Promise<Lecon>;
 export const chargerFiche = (id: string) => charger(id) as Promise<Fiche>;
+export const chargerBoss = (id: string) => charger(id) as Promise<Boss>;
+/** Questions de révision d'une leçon ou d'une fiche. */
+export const chargerQuestions = async (id: string): Promise<QuestionNotion[]> => ((await charger(id)) as Lecon | Fiche).revision;
+
+/** Les étapes qui enseignent quelque chose et qui sont écrites. */
+export const etapesEcrites = etapes.filter((e) => estEcrite(e.id));
+export const etapeDe = new Map(etapes.flatMap((e) => e.enseigne.map((n) => [n, e])));

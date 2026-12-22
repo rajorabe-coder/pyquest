@@ -1,0 +1,220 @@
+id: 1-10
+prerequis: [1-09]
+duree_min: 10
+
+situation: |
+  Un fichier de 500 lignes contient une quantité écrite « dix ». Ton programme s'arrête, et les 499 autres lignes ne sont pas traitées. Une erreur n'est pas une catastrophe : c'est un message. Encore faut-il le lire, puis décider quoi faire.
+
+  **Lire.** La dernière ligne d'une erreur donne son **type** et la raison : `ValueError: invalid literal for int()`. Le numéro de ligne dit où regarder.
+
+  Les types que tu connais déjà :
+
+  - `NameError` : nom inconnu ; `KeyError` : clé absente ; `IndexError` : place absente ;
+  - `TypeError` : mauvais type ; `ValueError` : bon type, mais valeur impossible.
+
+  **Traiter.** Place dans `try` ce qui peut échouer, et dans `except` ce qu'il faut faire alors. Le programme continue ensuite.
+
+  **Signaler.** Dans tes fonctions, `raise ValueError("Stock insuffisant")` déclenche une erreur avec ton propre message. Mieux vaut un arrêt clair qu'un résultat faux.
+
+exemple:
+  intro: |
+    `int(texte)` échoue sur `"dix"`. Python saute alors dans le bloc `except`, la fonction rend 0, et la boucle continue.
+  code: |
+    def lire_quantite(texte):
+        try:
+            return int(texte)
+        except ValueError:
+            print("Illisible :", texte)
+            return 0
+
+    total = 0
+    for t in ["12", "dix", "8"]:
+        total += lire_quantite(t)
+    print("Total :", total)
+  a_essayer: |
+    Remplace `ValueError` par `KeyError` et relance. L'erreur n'est plus rattrapée : `except` ne prend que le type que tu nommes. C'est voulu, pour ne pas cacher les autres erreurs.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    try:
+        print("A")
+        n = int("dix")
+        print("B")
+    except ValueError:
+        print("C")
+    print("D")
+  choix: ["A\nB\nC\nD", "A\nC\nD", "A\nC", "C\nD"]
+  bonne: 1
+  explication: |
+    `A` s'affiche, puis `int("dix")` échoue. Python quitte le `try` sur-le-champ : `B` n'est jamais lu. Il fait le `except`, puis reprend la suite normalement.
+
+exercices:
+  - id: cle-absente
+    type: completer
+    titre: Un produit inconnu
+    consigne: |
+      Si le produit n'est pas dans le stock, la quantité doit valoir 0. Complète avec le type d'erreur de la clé absente.
+    depart: |
+      stock = {"vis": 40}
+      produit = "clou"
+      try:
+          quantite = stock[produit]
+      except ___:
+          quantite = 0
+      print(quantite)
+    solution: |
+      stock = {"vis": 40}
+      produit = "clou"
+      try:
+          quantite = stock[produit]
+      except KeyError:
+          quantite = 0
+      print(quantite)
+    explication: |
+      Demander une clé absente déclenche `KeyError`. Le `except` la rattrape et donne 0. Pour ce cas simple, `stock.get(produit, 0)` suffit. `try` devient utile quand il faut faire plus.
+    indices:
+      - "Relance le programme et lis le type d'erreur dans le message original."
+      - "« Clé » se dit « key » en anglais. Le nom est dans la liste de la situation."
+      - "Le mot commence par `Key` et finit par `Error`, sans espace."
+    tests:
+      - verifie: "Un produit absent donne 0"
+        code: |
+          assert quantite == 0
+        aide: "`quantite` devrait valoir 0."
+      - verifie: "Un produit présent garde sa quantité"
+        code: |
+          assert rejouer(produit="vis")["quantite"] == 40
+        aide: "Pour `vis`, on attend 40."
+      - verifie: "Seule l'erreur de clé absente est rattrapée"
+        code: |
+          assert "except KeyError" in code
+        aide: "Nomme l'erreur précise. Un `except` trop large cacherait d'autres erreurs."
+
+  - id: boucle-interrompue
+    type: bug
+    titre: Une ligne illisible arrête tout
+    consigne: |
+      Une vente est illisible. Il faut l'ignorer et additionner **toutes** les autres, soit 24. Ce programme affiche 19. Trouve pourquoi et corrige-le.
+    depart: |
+      ventes = ["12", "7", "?", "5"]
+      total = 0
+      try:
+          for v in ventes:
+              total += int(v)
+      except ValueError:
+          print("Vente ignorée")
+      print(total)
+    solution: |
+      ventes = ["12", "7", "?", "5"]
+      total = 0
+      for v in ventes:
+          try:
+              total += int(v)
+          except ValueError:
+              print("Vente ignorée")
+      print(total)
+    explication: |
+      Le `try` entourait toute la boucle. Au premier `?`, Python en sortait, et le 5 n'était jamais lu. Placé **dans** la boucle, il ne protège qu'une vente à la fois : 12 + 7 + 5 = 24.
+    indices:
+      - "Quand `int(\"?\")` échoue, où Python continue-t-il ? La boucle reprend-elle ?"
+      - "Le `try` doit protéger une seule vente, pas toute la boucle."
+      - "Mets `for` en premier, sans décalage. `try` et `except` passent dessous, décalés de 4 espaces, et leur contenu de 8."
+    tests:
+      - verifie: "Toutes les ventes lisibles sont comptées"
+        code: |
+          assert total == 24
+        aide: "`total` devrait valoir 24. Si tu trouves 19, la boucle s'arrête encore au `?`."
+      - verifie: "Le programme marche avec d'autres ventes"
+        code: |
+          assert rejouer(ventes=["?", "3", "x", "4"])["total"] == 7
+        aide: "Avec deux ventes illisibles, on attend 7. Le `try` doit être dans la boucle."
+
+  - id: stock-insuffisant
+    type: libre
+    titre: Refuser une sortie
+    consigne: |
+      1. Écris `sortir(stock, quantite)`. Si la quantité dépasse le stock, elle déclenche une `ValueError` avec le message `Stock insuffisant`. Sinon, elle rend le stock restant.
+      2. Appelle `sortir(10, 25)` dans un `try`. Si l'erreur arrive, affiche `Commande refusée`.
+    depart: |
+      # Écris ta fonction, puis l'appel protégé
+    solution: |
+      def sortir(stock, quantite):
+          if quantite > stock:
+              raise ValueError("Stock insuffisant")
+          return stock - quantite
+
+      try:
+          print(sortir(10, 25))
+      except ValueError as e:
+          print("Commande refusée")
+          print("Raison :", e)
+    explication: |
+      `raise` arrête la fonction et envoie l'erreur à celui qui l'a appelée. Le programme choisit alors quoi faire. Avec `except ValueError as e`, le nom `e` contient l'erreur, et l'afficher donne ton message.
+    indices:
+      - "Dans la fonction, teste d'abord le cas à refuser. Que faut-il écrire pour déclencher une erreur ?"
+      - "La fonction contient un `if`, un `raise ValueError(...)`, puis un `return`."
+      - "Pour l'appel : `try:` puis `print(sortir(10, 25))`, et `except ValueError:` puis l'affichage du refus."
+    tests:
+      - verifie: "Une sortie possible rend le reste"
+        code: |
+          assert sortir(10, 4) == 6 and sortir(10, 10) == 0
+        aide: "`sortir(10, 4)` devrait rendre 6. Tout vendre est permis : `sortir(10, 10)` rend 0."
+      - verifie: "Une sortie trop grande déclenche l'erreur"
+        code: |
+          refus = ""
+          try:
+              sortir(10, 25)
+          except ValueError as e:
+              refus = str(e)
+          assert "Stock insuffisant" in refus
+        aide: "On attend `raise ValueError(\"Stock insuffisant\")`, avec ce message exact."
+      - verifie: "Le refus est affiché"
+        code: |
+          assert "Commande refusée" in sortie
+        aide: "Dans le `except`, affiche `Commande refusée`."
+
+resume:
+  - "La dernière ligne d'une erreur donne son type et sa raison, le numéro dit où regarder."
+  - "`try` protège, `except` nomme l'erreur à traiter, et le programme continue."
+  - "`raise ValueError(\"message\")` signale un cas impossible au lieu de rendre un résultat faux."
+
+revision:
+  - notion: erreurs
+    question: "Que va afficher ce code ?"
+    code: |
+      try:
+          print(10 / 0)
+      except ZeroDivisionError:
+          print("impossible")
+    choix: ["0", "impossible", "une erreur"]
+    bonne: 1
+    explication: "La division par zéro échoue, mais son type est nommé dans `except` : l'erreur est rattrapée."
+  - notion: erreurs
+    question: "Que va afficher ce code ?"
+    code: |
+      stocks = [4, 8]
+      try:
+          print(stocks[5])
+      except KeyError:
+          print("absent")
+    choix: ["absent", "8", "une erreur"]
+    bonne: 2
+    explication: "Une place absente dans une liste est une `IndexError`, pas une `KeyError`. Le `except` ne la prend pas, donc le programme s'arrête."
+  - notion: erreurs
+    question: "Que va afficher ce code ?"
+    code: |
+      def prix(p):
+          if p < 0:
+              raise ValueError("négatif")
+          return p
+
+      try:
+          prix(-5)
+          print("bon")
+      except ValueError as e:
+          print(e)
+    choix: ["bon", "négatif", "-5"]
+    bonne: 1
+    explication: "`raise` déclenche l'erreur, donc `print(\"bon\")` est sauté. `e` contient le message, que l'on affiche."

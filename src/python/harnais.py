@@ -10,13 +10,17 @@ import builtins
 import io
 import json
 import linecache
+import os
+import shutil
 import sys
+import tempfile
 import time
 import traceback
 
 FICHIER = "ton_code.py"
 LIMITE_SORTIE = 20_000  # caractères affichés au maximum
 INTERVALLE = 0.05  # secondes entre deux envois à l'écran
+LIMITE_FICHIER = 4_000  # caractères montrés pour un fichier créé par le programme
 LIGNES_DIRECTES = 100  # premières lignes envoyées tout de suite, pour les voir même si le code se bloque
 
 
@@ -101,6 +105,19 @@ def _figures():
     return images
 
 
+def _fichiers_ecrits(fournis):
+    """Contenu des fichiers créés ou modifiés par le programme dans son dossier."""
+    ecrits = []
+    for nom in sorted(os.listdir()):
+        if not os.path.isfile(nom):
+            continue
+        with open(nom, encoding="utf-8", errors="replace") as f:
+            contenu = f.read(LIMITE_FICHIER)
+        if fournis.get(nom) != contenu:
+            ecrits.append({"nom": nom, "contenu": contenu})
+    return ecrits
+
+
 def _outils(code):
     """Outils offerts aux tests, en plus des variables de l'apprenant."""
 
@@ -140,9 +157,19 @@ def _tester(test, espace, code, sortie):
     return True
 
 
-def executer(code, tests_json="[]", emettre=lambda texte: None):
-    """Exécute le code puis ses tests. Renvoie un résultat au format JSON."""
+def executer(code, tests_json="[]", emettre=lambda texte: None, fichiers_json="{}"):
+    """Exécute le code puis ses tests. Renvoie un résultat au format JSON.
+
+    Le programme tourne dans un dossier neuf, avec les fichiers fournis par la leçon.
+    """
     tests = json.loads(tests_json)
+    fournis = json.loads(fichiers_json)
+    depart = os.getcwd()
+    dossier = tempfile.mkdtemp()
+    os.chdir(dossier)
+    for nom, contenu in fournis.items():
+        with open(nom, "w", encoding="utf-8") as f:
+            f.write(contenu)
     espace = {"__name__": "__main__", "__builtins__": dict(vars(builtins), input=_input_indisponible)}
     sortie = _Sortie(emettre)
     ancienne = sys.stdout, sys.stderr
@@ -151,6 +178,7 @@ def executer(code, tests_json="[]", emettre=lambda texte: None):
     linecache.cache[FICHIER] = (len(code), None, code.splitlines(True), FICHIER)
     erreur = None
     images = []
+    ecrits = []
     reussis = []
     try:
         try:
@@ -162,11 +190,21 @@ def executer(code, tests_json="[]", emettre=lambda texte: None):
             erreur = _decrire(e)
         sortie.vider()
         texte = sortie.texte
+        ecrits = _fichiers_ecrits(fournis)
         sys.stdout = sys.stderr = _Sortie(lambda t: None)
         reussis = [erreur is None and _tester(t, espace, code, texte) for t in tests]
     finally:
         sys.stdout, sys.stderr = ancienne
         linecache.cache.pop(FICHIER, None)
+        os.chdir(depart)
+        shutil.rmtree(dossier, ignore_errors=True)
     return json.dumps(
-        {"sortie": texte, "coupee": sortie.coupee, "erreur": erreur, "images": images, "tests": reussis}
+        {
+            "sortie": texte,
+            "coupee": sortie.coupee,
+            "erreur": erreur,
+            "images": images,
+            "fichiers": ecrits,
+            "tests": reussis,
+        }
     )

@@ -11,13 +11,22 @@ def elements(code):
     trouves = set()
     methodes = set()
     arbre = ast.parse(code)
+    # Les méthodes écrites dans le code lui-même n'ont pas besoin d'être autorisées.
+    maison = {
+        f.name
+        for c in ast.walk(arbre)
+        if isinstance(c, ast.ClassDef)
+        for f in c.body
+        if isinstance(f, ast.FunctionDef)
+    }
     for noeud in ast.walk(arbre):
         if isinstance(noeud, ast.Call):
             if isinstance(noeud.func, ast.Name):
                 if hasattr(builtins, noeud.func.id):
                     trouves.add(f"Call:{noeud.func.id}")
             elif isinstance(noeud.func, ast.Attribute):
-                trouves.add(f"Methode:{noeud.func.attr}")
+                if noeud.func.attr not in maison:
+                    trouves.add(f"Methode:{noeud.func.attr}")
                 methodes.add(id(noeud.func))
     for noeud in ast.walk(arbre):
         nom = type(noeud).__name__

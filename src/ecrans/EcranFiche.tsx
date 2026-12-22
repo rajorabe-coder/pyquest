@@ -7,7 +7,7 @@ import { GraphiqueSomme } from '../composants/GraphiqueSomme.tsx';
 import { EnLigne, Texte } from '../composants/Texte.tsx';
 import { typographie } from '../composants/typographie.ts';
 import { estEcrite, lienVers, symboles, trouverEtape } from '../contenu/index.ts';
-import { useEtape } from '../progression/useEtape.ts';
+import { useEtape } from '../progression/magasin.ts';
 import type { Calcul, Fiche } from '../schemas/contenu.ts';
 import { Deroule, type Page } from './Deroule.tsx';
 import { outilsEtape } from './EcranLecon.tsx';
@@ -75,7 +75,7 @@ export function EcranFiche({ fiche, titre, monde }: { fiche: Fiche; titre: strin
             {fiche.python.remarque && <Texte>{fiche.python.remarque}</Texte>}
           </div>
           <Atelier
-            code={o.brouillon('python', code)}
+            code={o.brouillon('python') ?? code}
             depart={code}
             etiquette="Calcul à vérifier"
             bibliotheques={[]}
@@ -88,30 +88,23 @@ export function EcranFiche({ fiche, titre, monde }: { fiche: Fiche; titre: strin
       ? [{ id: 'graphique', nom: 'Manipuler', contenu: <GraphiqueSomme graphique={fiche.graphique} /> }]
       : []),
     ...fiche.exercices.map((exercice, i): Page => {
-      const suivi = { suivi: o.suivi(exercice.id), surSuivi: o.surSuivi(exercice.id) };
       return {
         id: exercice.id,
         nom: `Exercice ${i + 1} sur ${fiche.exercices.length}`,
         exercice: exercice.id,
         contenu:
           exercice.type === 'numerique' ? (
-            <PageExerciceNumerique exercice={exercice} {...suivi} />
+            <PageExerciceNumerique exercice={exercice} {...o.suivi(exercice.id)} />
           ) : 'choix' in exercice ? (
-            <PageExerciceChoix exercice={exercice} {...suivi} />
+            <PageExerciceChoix exercice={exercice} {...o.suivi(exercice.id)} />
           ) : (
-            <PageExerciceCode
-              exercice={exercice}
-              bibliotheques={[]}
-              code={o.brouillon(exercice.id, exercice.depart.trimEnd())}
-              surCode={o.surBrouillon(exercice.id)}
-              {...suivi}
-            />
+            <PageExerciceCode exercice={exercice} bibliotheques={[]} {...o.exercice(exercice.id)} />
           ),
       };
     }),
     { id: 'retenir', nom: 'Retenir', contenu: <Retenir fiche={fiche} /> },
   ];
-  return <Deroule titre={titre} monde={monde} pages={pages} etape={etape} modifier={modifier} />;
+  return <Deroule titre={titre} monde={monde} prerequis={fiche.prerequis} pages={pages} etape={etape} modifier={modifier} />;
 }
 
 /** Un calcul dont les lignes s'affichent une par une. */

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { allerA, executer, sortie } from './outils.ts';
+import { allerA, executer, semer, sortie, terminee } from './outils.ts';
 
 for (const theme of ['light', 'dark'] as const) {
   test(`contrastes et structure, thème ${theme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
@@ -9,9 +9,30 @@ for (const theme of ['light', 'dark'] as const) {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).slice(0, 5).join(' | ')}`), ou).toEqual([]);
     };
+    await semer(page, [terminee('1-02', 9), terminee('1-03', 1)]);
     await page.goto('#/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await verifier('accueil');
+    await page.goto('#/progres');
+    await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
+    await verifier('progrès');
+    await page.goto('#/bilan/1-02');
+    await expect(page.locator('.bilan')).toBeVisible();
+    await verifier('bilan');
+    await page.goto('#/revision');
+    await page.getByRole('button', { name: /^Commencer/ }).click();
+    await page.locator('.option').first().click();
+    await verifier('question de révision');
+    await page.goto('#/lecon/1-03');
+    await allerA(page, 'Exercice 2 sur 3');
+    await page.locator('.reserve button').first().click();
+    await page.locator('.reserve button').nth(1).click();
+    await verifier('lignes à remettre en ordre');
+    await page.goto('#/boss/boss-1');
+    await expect(page.getByText('mouvements.csv').first()).toBeVisible();
+    await verifier('boss');
+    await page.goto('#/positionnement');
+    await verifier('positionnement');
     await page.goto('#/lecon/1-01');
     await executer(page);
     await expect(sortie(page)).toContainText('360.0');

@@ -105,6 +105,13 @@ const REGLES: Record<string, Regle[]> = {
       }),
     ],
     [
+      /(\w+)\.(\w+)\(\) takes (.+?) positional arguments? but (\d+) (?:was|were) given/,
+      (m) => ({
+        titre: 'Trop d’informations pour cette méthode',
+        explication: `\`${m[2]}\` a reçu ${m[4]} valeurs, en comptant l’objet que Python donne tout seul. Vérifie que \`self\` est bien le premier paramètre de sa ligne \`def\`, puis compte les autres.`,
+      }),
+    ],
+    [
       /(.+?)\(\) takes (.+?) positional arguments? but (\d+) (?:was|were) given/,
       (m) => ({
         titre: 'Trop d’informations',
@@ -165,10 +172,16 @@ const REGLES: Record<string, Regle[]> = {
   AttributeError: [
     [
       /'(.+?)' object has no attribute '(.+?)'/,
-      (m) => ({
-        titre: 'Action inconnue pour cet objet',
-        explication: `\`.${m[2]}\` n’existe pas pour ${nommer(m[1]!)}. Vérifie l’orthographe, et que la variable contient bien ce que tu crois.`,
-      }),
+      (m, code) =>
+        new RegExp(`^\\s*class ${m[1]}\\b`, 'm').test(code)
+          ? {
+              titre: 'Attribut absent de l’objet',
+              explication: `Cet objet \`${m[1]}\` n’a pas de \`.${m[2]}\`. Un attribut se crée dans \`__init__\`, avec \`self.${m[2]} = ...\`. Une méthode s’écrit dans la classe, avec \`def ${m[2]}(self):\`.`,
+            }
+          : {
+              titre: 'Action inconnue pour cet objet',
+              explication: `\`.${m[2]}\` n’existe pas pour ${nommer(m[1]!)}. Vérifie l’orthographe, et que la variable contient bien ce que tu crois.`,
+            },
     ],
     [
       /module '(.+?)' has no attribute '(.+?)'/,
@@ -336,7 +349,25 @@ function nomProche(nom: string, code: string) {
     .sort((x, y) => x.d - y.d)[0]?.c;
 }
 
-export function traduireErreur(erreur: ErreurPython, code: string): Traduction {
+/** Message que l'apprenant a écrit lui-même avec raise. */
+function messageMaison(erreur: ErreurPython, code: string): Traduction | null {
+  if (!erreur.message || !new RegExp(`raise ${erreur.type}\\(`).test(code) || !code.includes(erreur.message)) return null;
+  return {
+    titre: 'Ton programme a signalé un problème',
+    explication: `C’est ton \`raise\` qui s’est déclenché, avec le message « ${erreur.message} ». Pour que le programme continue, place l’appel dans un \`try\` et traite l’erreur dans \`except ${erreur.type}\`.`,
+  };
+}
+
+/** `lignesFixes` : l'exercice donne les lignes toutes faites, seul leur ordre se change. */
+export function traduireErreur(erreur: ErreurPython, code: string, lignesFixes = false): Traduction {
+  const maison = messageMaison(erreur, code);
+  if (maison) return maison;
+  if (lignesFixes && ['IndentationError', 'TabError', 'SyntaxError'].includes(erreur.type)) {
+    return {
+      titre: 'Ligne mal placée',
+      explication: 'Chaque ligne est bien écrite, espaces du début compris. C’est la place de cette ligne qui ne va pas : cherche celle qui doit venir juste avant.',
+    };
+  }
   for (const [motif, traduire] of REGLES[erreur.type] ?? []) {
     const m = motif.exec(erreur.message);
     if (m) return traduire(m, code);

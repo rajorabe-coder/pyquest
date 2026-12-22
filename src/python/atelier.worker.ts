@@ -16,7 +16,7 @@ const IMPORTS: Record<Bibliotheque, string> = {
 };
 const chargees = new Set<Bibliotheque>();
 
-type Executer = (code: string, tests: string, emettre: (texte: string) => void) => string;
+type Executer = (code: string, tests: string, emettre: (texte: string) => void, fichiers: string) => string;
 
 async function demarrer(): Promise<{ py: PyodideInterface; executer: Executer }> {
   const { loadPyodide } = (await import(/* @vite-ignore */ `${dossier}pyodide.mjs`)) as typeof import('pyodide');
@@ -33,7 +33,7 @@ atelier.then(
 );
 
 self.onmessage = async ({ data }: MessageEvent<Demande>) => {
-  const { id, code, tests, bibliotheques } = data;
+  const { id, code, tests, bibliotheques, fichiers } = data;
   try {
     const { py, executer } = await atelier;
     for (const b of bibliotheques) {
@@ -46,7 +46,7 @@ self.onmessage = async ({ data }: MessageEvent<Demande>) => {
     envoyer({ type: 'debut', id });
     const debut = performance.now();
     const resultat = JSON.parse(
-      executer(code, JSON.stringify(tests), (texte) => envoyer({ type: 'sortie', id, texte })),
+      executer(code, JSON.stringify(tests), (texte) => envoyer({ type: 'sortie', id, texte }), JSON.stringify(fichiers)),
     );
     const memoire = (py as unknown as { _module: { HEAPU8: Uint8Array } })._module.HEAPU8.length;
     envoyer({ type: 'fin', id, resultat, memoireMo: memoire / 2 ** 20, dureeMs: performance.now() - debut });

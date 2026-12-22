@@ -51,3 +51,23 @@ test('le bouton sous l’éditeur répond du premier coup, clavier ouvert', asyn
   await page.getByRole('button', { name: 'Exécuter et vérifier' }).click();
   await expect(sortie(page)).toHaveText('ok\n');
 });
+
+test('Safari invite à installer l’app avant de commencer', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)' }));
+  await page.goto('#/');
+  await expect(page.getByText('Installe d’abord l’app.')).toBeVisible();
+});
+
+test('une longue ligne de code passe à la suite sous son décalage', async ({ page }) => {
+  await page.goto('#/lecon/1-01');
+  await ecrire(page, 'def f():\n    resultat = "un texte vraiment trop long pour cet écran"');
+  const { debut, suite } = await editeur(page).locator('.cm-line').last().evaluate((ligne) => {
+    const zone = document.createRange();
+    zone.selectNodeContents(ligne);
+    const rangs = [...zone.getClientRects()].filter((r) => r.width > 0);
+    const haut = Math.min(...rangs.map((r) => r.top));
+    const gauche = (l: DOMRect[]) => Math.min(...l.map((r) => r.left));
+    return { debut: gauche(rangs.filter((r) => r.top < haut + 5)), suite: gauche(rangs.filter((r) => r.top > haut + 5)) };
+  });
+  expect(suite).toBeGreaterThan(debut + 30);
+});

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { nettoyer, telecharger } from '../horsligne/cache.ts';
-import { abonner, executer, interrompre, lireEtat, preparer, type Etat, type Issue } from './atelier.ts';
-import type { Bibliotheque } from './messages.ts';
+import { abonner, executer, interrompre, lireEtat, preparer, type Etat, type Issue, type Programme } from './atelier.ts';
 
 let progres = 0;
 let demarrage: Promise<void> | null = null;
@@ -43,7 +42,7 @@ export function useExecution() {
     };
   }, []);
   const lancer = useCallback(
-    async (demande: { code: string; tests?: { code: string }[]; bibliotheques?: Bibliotheque[] }) => {
+    async (demande: Programme) => {
       setEnCours(true);
       setDirect('');
       setIssue(null);

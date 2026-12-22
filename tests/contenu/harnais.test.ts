@@ -23,6 +23,12 @@ describe('harnais', () => {
     expect(r.coupee).toBe(true);
     expect(r.sortie.length).toBe(20_000);
   });
+  it('dans un exercice de lignes à remettre en ordre, conseille de déplacer la ligne, pas de changer ses espaces', () => {
+    const code = 'x = 1\n    y = 2';
+    const e = python.executer(code).erreur!;
+    expect(traduireErreur(e, code, true).titre).toBe('Ligne mal placée');
+    expect(traduireErreur(e, code).titre).toBe('Décalage inattendu');
+  });
   it('ne lance pas les tests après une erreur', () => {
     const r = python.executer('x = 1\nx / 0', [{ code: 'assert x == 1' }]);
     expect(r.tests).toEqual([false]);
@@ -75,7 +81,8 @@ describe('erreurs en français', () => {
     expect(e.original).toContain(type);
   });
   it('explique aussi une erreur inconnue, sans l’inventer', () => {
-    const e = erreur('raise BufferError("surprise")');
+    const e = erreur('donnees = bytearray(b"x")\nvue = memoryview(donnees)\ndonnees.append(1)');
+    expect(e.type).toBe('BufferError');
     expect(e.explication).toMatch(/message original/);
   });
 });

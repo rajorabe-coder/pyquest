@@ -1,0 +1,181 @@
+id: 1-06
+prerequis: [1-05]
+duree_min: 9
+
+situation: |
+  Au comptoir, on te demande « combien de ciment ? », jamais « combien à la place 3 ? ». Dans une liste, on cherche par **place**. Dans un **dictionnaire**, on cherche par **nom**.
+
+  `stock = {"ciment": 120, "platre": 45}` associe des **clés** (`"ciment"`, `"platre"`) à des **valeurs** (120, 45).
+
+  - `stock["ciment"]` donne 120.
+  - `stock["sable"] = 30` ajoute la clé si elle manque, ou remplace sa valeur.
+  - `"sable" in stock` dit si la clé existe.
+  - `for produit in stock:` parcourt les clés.
+
+  Si la clé n'existe pas, `stock["gravier"]` arrête le programme. Quand l'absence est normale, écris `stock.get("gravier", 0)` : Python rend la valeur, ou 0 si la clé manque.
+
+exemple:
+  intro: |
+    On ajoute du sable, on sort 20 sacs de ciment, on demande un produit absent, puis on affiche tout. Dans la boucle, `produit` prend chaque clé, et `stock[produit]` va chercher sa quantité.
+  code: |
+    stock = {"ciment": 120, "platre": 45}
+    stock["sable"] = 30
+    stock["ciment"] = stock["ciment"] - 20
+    print(stock)
+    print("Gravier :", stock.get("gravier", 0))
+
+    for produit in stock:
+        print(produit, ":", stock[produit])
+  a_essayer: |
+    Remplace `stock.get("gravier", 0)` par `stock["gravier"]` et relance. Tu obtiens une `KeyError`, l'erreur de la clé absente.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    prix = {"vis": 5, "clou": 3}
+    prix["vis"] = 6
+    print(len(prix))
+  choix: ["3", "2", "6"]
+  bonne: 1
+  explication: |
+    Une clé est unique. `prix["vis"] = 6` ne crée pas une seconde entrée : il remplace 5 par 6. Le dictionnaire a toujours 2 clés.
+
+exercices:
+  - id: entree
+    type: completer
+    titre: Une entrée de stock
+    consigne: |
+      Le dépôt reçoit 40 sacs du produit rangé dans `produit`. Complète la ligne qui met le stock à jour.
+    depart: |
+      stock = {"ciment": 80, "sable": 25}
+      produit = "sable"
+      recu = 40
+      stock[___] = stock[___] + recu
+      print(stock)
+    solution: |
+      stock = {"ciment": 80, "sable": 25}
+      produit = "sable"
+      recu = 40
+      stock[produit] = stock[produit] + recu
+      print(stock)
+    explication: |
+      À droite, `stock[produit]` lit la quantité actuelle, 25. On ajoute 40, et le résultat 65 est rangé sous la même clé. `produit` s'écrit sans guillemets, car c'est une variable qui **contient** la clé.
+    indices:
+      - "Quelle clé faut-il lire, puis écrire ? Dans quelle variable est-elle rangée ?"
+      - "Les deux trous reçoivent la même chose : un nom de variable, sans guillemets."
+      - "Écris `produit` dans les deux crochets."
+    tests:
+      - verifie: "Le sable passe à 65"
+        code: |
+          assert stock == {"ciment": 80, "sable": 65}
+        aide: "On attend 65 pour le sable et 80 pour le ciment."
+      - verifie: "La même ligne marche pour un autre produit"
+        code: |
+          assert rejouer(produit="ciment")["stock"] == {"ciment": 120, "sable": 25}
+        aide: "Utilise la variable `produit`, pas le texte `\"sable\"`."
+
+  - id: compter
+    type: bug
+    titre: Compter les commandes
+    consigne: |
+      Ce programme doit compter combien de fois chaque produit a été commandé. Il s'arrête au premier tour. Lis le message, puis corrige la ligne fautive.
+    depart: |
+      commandes = ["vis", "clou", "vis"]
+      compte = {}
+      for c in commandes:
+          compte[c] = compte[c] + 1
+      print(compte)
+    solution: |
+      commandes = ["vis", "clou", "vis"]
+      compte = {}
+      for c in commandes:
+          compte[c] = compte.get(c, 0) + 1
+      print(compte)
+    explication: |
+      Au premier tour, `compte` est vide : la clé `"vis"` n'existe pas encore, donc `compte["vis"]` échoue. `compte.get(c, 0)` répond 0 la première fois, et la vraie valeur ensuite. Résultat : 2 vis et 1 clou.
+    indices:
+      - "Que contient `compte` au moment où la boucle lit `compte[\"vis\"]` pour la première fois ?"
+      - "Il faut lire la valeur sans planter si la clé manque. Une méthode de l'énoncé fait cela."
+      - "À droite du `=`, remplace `compte[c]` par `compte.get(c, 0)`."
+    tests:
+      - verifie: "Les vis et les clous sont bien comptés"
+        code: |
+          assert compte == {"vis": 2, "clou": 1}
+        aide: "On attend 2 vis et 1 clou. À la première rencontre, le compte doit partir de 0."
+      - verifie: "Le comptage marche avec d'autres commandes"
+        code: |
+          assert rejouer(commandes=["a", "a", "a"])["compte"] == {"a": 3}
+        aide: "Avec trois fois le même produit, on attend 3."
+
+  - id: valeur-totale
+    type: libre
+    titre: La valeur du dépôt
+    consigne: |
+      Deux dictionnaires ont les mêmes clés : les quantités et les prix. Calcule dans `valeur` la valeur totale du stock, puis affiche-la.
+    depart: |
+      stock = {"ciment": 10, "sable": 4}
+      prix = {"ciment": 7.5, "sable": 3}
+      # Écris la suite ici
+    solution: |
+      stock = {"ciment": 10, "sable": 4}
+      prix = {"ciment": 7.5, "sable": 3}
+      valeur = 0
+      for produit in stock:
+          valeur += stock[produit] * prix[produit]
+      print(valeur)
+    explication: |
+      La même clé ouvre les deux dictionnaires. Pour le ciment : 10 × 7.5 = 75. Pour le sable : 4 × 3 = 12. Total : 87.
+    indices:
+      - "Il faut passer sur chaque produit et ajouter sa valeur à un total. Quelle boucle parcourt les clés ?"
+      - "Commence par `valeur = 0`, puis `for produit in stock:`."
+      - "Dans la boucle, multiplie `stock[produit]` par le prix du même produit, et ajoute avec `+=`."
+    tests:
+      - verifie: "La valeur totale est juste"
+        code: |
+          assert abs(valeur - 87) < 1e-9
+        aide: "`valeur` devrait valoir 87 : 10 × 7.5 + 4 × 3."
+      - verifie: "Le calcul suit les quantités"
+        code: |
+          assert abs(rejouer(stock={"ciment": 2, "sable": 1})["valeur"] - 18) < 1e-9
+        aide: "Avec 2 ciments et 1 sable, on attend 18. Fais le calcul avec une boucle sur `stock`."
+
+resume:
+  - "Un dictionnaire associe des clés à des valeurs : `stock[\"ciment\"]`."
+  - "Écrire `stock[cle] = valeur` ajoute la clé, ou remplace sa valeur si elle existe."
+  - "`stock.get(cle, 0)` évite l'erreur quand la clé peut manquer."
+
+revision:
+  - notion: dictionnaires
+    question: "Que va afficher ce code ?"
+    code: |
+      stock = {"vis": 40}
+      print(stock.get("clou", 0))
+    choix: ["40", "0", "une erreur"]
+    bonne: 1
+    explication: "La clé `\"clou\"` n'existe pas. `get` rend alors la valeur de secours, 0."
+  - notion: dictionnaires
+    question: "Que va afficher ce code ?"
+    code: |
+      stock = {"vis": 40, "clou": 15}
+      print(40 in stock)
+    choix: ["True", "False", "vis"]
+    bonne: 1
+    explication: "`in` cherche parmi les **clés**, pas parmi les valeurs. 40 n'est pas une clé."
+  - notion: dictionnaires
+    question: "Que va afficher ce code ?"
+    code: |
+      prix = {"vis": 2}
+      prix["clou"] = 5
+      print(prix["vis"] + prix["clou"])
+    choix: ["7", "5", "une erreur"]
+    bonne: 0
+    explication: "La deuxième ligne ajoute la clé `\"clou\"`. Ensuite, 2 + 5 = 7."
+  - notion: dictionnaires
+    question: "Que va afficher ce code ?"
+    code: |
+      stock = {"ciment": 12}
+      print(stock["Ciment"])
+    choix: ["12", "0", "une erreur"]
+    bonne: 2
+    explication: "Python distingue majuscules et minuscules. La clé `\"Ciment\"` n'existe pas : c'est une `KeyError`."

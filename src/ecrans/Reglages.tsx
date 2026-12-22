@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { demanderStockageDurable, estDisponible, poids, telecharger, type Groupe } from '../horsligne/cache.ts';
-import { toutEffacer } from '../progression/base.ts';
+import { effacer } from '../progression/magasin.ts';
 import { appliquerTheme, THEMES, useTheme } from '../theme.ts';
+import { Transfert } from './Transfert.tsx';
 
 const GROUPES: { groupe: Groupe; nom: string; usage: string }[] = [
   { groupe: 'python', nom: 'Python', usage: 'toutes les leçons' },
@@ -31,10 +32,12 @@ export function Reglages() {
           <LigneGroupe key={g.groupe} {...g} />
         ))}
       </ul>
+      <Transfert />
       <h2>Installer l’app</h2>
       <p>
         <strong>iPhone :</strong> dans Safari, touche les trois points à côté de l’adresse, puis Partager, puis « Sur
-        l’écran d’accueil ». Fais-le avant de commencer : l’app installée et Safari ne partagent pas la progression.
+        l’écran d’accueil ». Fais-le avant de commencer : l’app installée et Safari ne partagent pas la progression. Si tu
+        as commencé dans Safari, exporte ta progression, puis importe-la dans l’app.
       </p>
       <p>
         <strong>Mac :</strong> dans Safari, menu Fichier, puis « Ajouter au Dock ». Dans Chrome, utilise l’icône
@@ -43,6 +46,11 @@ export function Reglages() {
       <h2>Tes données</h2>
       <p>Ta progression reste sur cet appareil. Rien n’est envoyé ailleurs.</p>
       <Effacer />
+      <h2>Un problème avec Python ?</h2>
+      <p>Le diagnostic teste Python et ses bibliothèques sur cet appareil, puis te donne un rapport à copier.</p>
+      <a className="bouton secondaire" href="#/diagnostic">
+        Ouvrir le diagnostic
+      </a>
       <p className="discret">
         PyQuest {__VERSION_APP__}, Pyodide {__VERSION_PYODIDE__}
       </p>
@@ -103,7 +111,7 @@ function Effacer() {
   return (
     <div className="commandes" role="alert">
       <span>Tout effacer sur cet appareil ? C’est définitif.</span>
-      <button type="button" className="bouton arreter" onClick={() => void toutEffacer().then(() => setEtape('fait'))}>
+      <button type="button" className="bouton arreter" onClick={() => void effacer().then(() => setEtape('fait'))}>
         Oui, effacer
       </button>
       <button type="button" className="bouton secondaire" onClick={() => setEtape('repos')}>

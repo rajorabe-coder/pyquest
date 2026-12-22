@@ -1,0 +1,194 @@
+id: 1-05
+prerequis: [1-04]
+duree_min: 10
+
+situation: |
+  Tu suis le stock de 4 dépôts. Quatre variables, ça passe encore. Avec 200 dépôts, c'est impossible. Une **liste** range plusieurs valeurs, dans l'ordre, sous un seul nom : `stocks = [120, 80, 45, 160]`.
+
+  **Prendre une valeur.** `stocks[0]` donne la première, `stocks[1]` la deuxième. Les places commencent à 0. `stocks[-1]` donne la dernière, quelle que soit la longueur.
+
+  **Modifier la liste.**
+
+  - `stocks[1] = 95` remplace la deuxième valeur.
+  - `stocks.append(60)` ajoute 60 à la fin.
+  - `stocks.remove(45)` retire la première valeur égale à 45.
+
+  **Interroger la liste.** `len` donne le nombre de valeurs. `sum`, `min`, `max` et `sorted` font la somme, trouvent la plus petite, la plus grande, et trient. `45 in stocks` dit si 45 est présent.
+
+  **Parcourir.** `for s in stocks:` prend les valeurs une par une, sans s'occuper des places.
+
+exemple:
+  intro: |
+    On ajoute un dépôt, on calcule la moyenne, puis on garde les stocks trop bas dans une nouvelle liste. Cette dernière recette sert tout le temps : partir d'une liste vide, parcourir, tester, ajouter.
+  code: |
+    stocks = [120, 80, 45, 160]
+    print("Premier dépôt :", stocks[0])
+    stocks.append(60)
+    print("Dépôts :", len(stocks))
+    print("Moyenne :", sum(stocks) / len(stocks))
+
+    bas = []
+    for s in stocks:
+        if s < 100:
+            bas.append(s)
+    print("À réapprovisionner :", bas)
+  a_essayer: |
+    Remplace `stocks[0]` par `stocks[5]` et lis le message. À cet endroit, il n'y a que 4 valeurs : les places vont de 0 à 3.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    a = [10, 20]
+    b = a
+    b.append(30)
+    print(len(a))
+  choix: ["2", "3", "une erreur"]
+  bonne: 1
+  explication: |
+    `b = a` ne copie pas la liste : il lui donne un **second nom**. En ajoutant 30 par `b`, on change la seule liste qui existe, donc `a` a aussi 3 valeurs. Pour une vraie copie, on écrit `b = a.copy()`.
+
+exercices:
+  - id: extremes
+    type: completer
+    titre: Le plus bas et le dernier
+    consigne: |
+      Range dans `plus_bas` le plus petit stock, et dans `dernier` le stock du dernier dépôt. Le programme doit rester juste si on ajoute des dépôts.
+    depart: |
+      stocks = [75, 30, 110, 52]
+      plus_bas = ___(stocks)
+      dernier = stocks[___]
+      print(plus_bas, dernier)
+    solution: |
+      stocks = [75, 30, 110, 52]
+      plus_bas = min(stocks)
+      dernier = stocks[-1]
+      print(plus_bas, dernier)
+    explication: |
+      `min` parcourt la liste et rend la plus petite valeur. La place -1 désigne toujours la dernière. `stocks[3]` donnerait 52 aujourd'hui, mais plus demain si un dépôt s'ajoute.
+    indices:
+      - "Python a une fonction toute faite pour la plus petite valeur. Et quelle place désigne toujours la fin ?"
+      - "La fonction a trois lettres, comme « minimum ». La place est un nombre négatif."
+      - "Le premier trou est `min`. Pour le second, compte à partir de la fin : la dernière place est -1."
+    tests:
+      - verifie: "`plus_bas` est le plus petit stock"
+        code: |
+          assert plus_bas == 30
+        aide: "`plus_bas` devrait valoir 30. Cherche la fonction du minimum."
+      - verifie: "`dernier` est le dernier stock"
+        code: |
+          assert dernier == 52
+        aide: "`dernier` devrait valoir 52."
+      - verifie: "Le programme marche avec une autre liste"
+        code: |
+          r = rejouer(stocks=[9, 4, 7])
+          assert r["plus_bas"] == 4 and r["dernier"] == 7
+        aide: "Avec trois dépôts, la place 3 n'existe pas. Utilise la place -1, qui marche toujours."
+
+  - id: ruptures
+    type: ordre
+    titre: Compter les ruptures
+    consigne: |
+      Remets les lignes dans l'ordre pour compter combien de dépôts ont un stock à zéro.
+    lignes:
+      - "stocks = [0, 12, 0, 40, 7]"
+      - "ruptures = 0"
+      - "for s in stocks:"
+      - "    if s == 0:"
+      - "        ruptures += 1"
+      - "print(ruptures)"
+    explication: |
+      Le compteur part de 0 avant la boucle. À chaque stock, on teste, et on ajoute 1 seulement si le stock est nul. Deux dépôts sont à zéro. Le `print` n'est pas décalé : il s'affiche une seule fois, à la fin.
+    indices:
+      - "Quelles lignes ne sont pas décalées ? Lesquelles préparent le travail, laquelle le termine ?"
+      - "Le décalage t'aide : une ligne décalée de 8 espaces vient après un `if` placé dans une boucle."
+      - "Commence par la liste et le compteur, puis `for`, puis `if`."
+    tests:
+      - verifie: "Il y a 2 ruptures"
+        code: |
+          assert ruptures == 2
+        aide: "`ruptures` devrait valoir 2."
+      - verifie: "Le comptage marche avec une autre liste"
+        code: |
+          assert rejouer(stocks=[0, 0, 0])["ruptures"] == 3
+        aide: "Avec trois zéros, on attend 3. Le compteur doit être mis à zéro avant la boucle."
+
+  - id: grosses-commandes
+    type: libre
+    titre: Les grosses commandes
+    consigne: |
+      1. Range dans `grosses` les commandes d'**au moins** 30 sacs, dans le même ordre.
+      2. Range dans `total` la somme de ces grosses commandes.
+      3. Affiche les deux.
+    depart: |
+      commandes = [12, 45, 8, 60, 30]
+      # Écris la suite ici
+    solution: |
+      commandes = [12, 45, 8, 60, 30]
+      grosses = []
+      for c in commandes:
+          if c >= 30:
+              grosses.append(c)
+      total = sum(grosses)
+      print(grosses, total)
+    explication: |
+      On part d'une liste vide et on y ajoute chaque commande qui passe le test : 45, 60 et 30. `sum` fait ensuite 45 + 60 + 30 = 135.
+    indices:
+      - "Relis la fin de l'exemple : comment a-t-on gardé seulement les stocks bas ?"
+      - "Il faut une liste vide, une boucle `for`, un `if` et un `.append(...)`."
+      - "La condition est `if c >= 30:`. La somme se calcule après la boucle, avec `sum(grosses)`."
+    tests:
+      - verifie: "`grosses` contient les bonnes commandes"
+        code: |
+          assert grosses == [45, 60, 30]
+        aide: "`grosses` devrait contenir `[45, 60, 30]`. 30 compte, car on demande au moins 30."
+      - verifie: "`total` est juste"
+        code: |
+          assert total == 135
+        aide: "`total` devrait valoir 135. Fais la somme de `grosses`, pas de `commandes`."
+      - verifie: "Le programme marche avec d'autres commandes"
+        code: |
+          r = rejouer(commandes=[5, 30, 99])
+          assert r["grosses"] == [30, 99] and r["total"] == 129
+        aide: "Avec `[5, 30, 99]`, on attend `[30, 99]` et 129. Pars bien de la liste `commandes`."
+
+resume:
+  - "Une liste garde l'ordre. La première place est 0, la dernière est -1."
+  - "`append` ajoute, `len` compte, `sum`, `min`, `max` et `sorted` répondent en un mot."
+  - "Pour filtrer : une liste vide, une boucle, un test, un `append`."
+
+revision:
+  - notion: listes
+    question: "Que va afficher ce code ?"
+    code: |
+      stocks = [4, 8, 15]
+      print(stocks[1])
+    choix: ["4", "8", "15"]
+    bonne: 1
+    explication: "Les places commencent à 0. La place 1 est donc la deuxième valeur, 8."
+  - notion: listes
+    question: "Que va afficher ce code ?"
+    code: |
+      poids = [3, 1, 2]
+      poids.append(5)
+      print(len(poids), max(poids))
+    choix: ["3 3", "4 5", "5 4"]
+    bonne: 1
+    explication: "`append` ajoute 5 : la liste a 4 valeurs, et la plus grande est 5."
+  - notion: listes
+    question: "Que va afficher ce code ?"
+    code: |
+      stocks = [10, 20, 30]
+      print(stocks[3])
+    choix: ["30", "0", "une erreur"]
+    bonne: 2
+    explication: "Il y a trois valeurs, aux places 0, 1 et 2. La place 3 n'existe pas : c'est une `IndexError`."
+  - notion: listes
+    question: "Que va afficher ce code ?"
+    code: |
+      stocks = [5, 9, 5]
+      stocks.remove(5)
+      print(stocks)
+    choix: ["[9]", "[9, 5]", "[5, 9]"]
+    bonne: 1
+    explication: "`remove` retire seulement la première valeur égale à 5. L'autre reste."

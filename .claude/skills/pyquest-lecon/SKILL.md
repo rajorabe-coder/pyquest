@@ -1,6 +1,6 @@
 ---
 name: pyquest-lecon
-description: Écrire, modifier ou relire une leçon de code PyQuest (fichier contenu/monde-X/lecons/*.yaml), ses exercices, ses tests, ses indices ou ses questions de révision. À charger dès qu'on ajoute une leçon, qu'on corrige un énoncé, un code de départ ou une solution, ou qu'on change parcours.yaml ou notions.yaml pour une leçon.
+description: Écrire, modifier ou relire une leçon de code PyQuest (fichier contenu/monde-X/lecons/*.yaml), ses exercices, ses tests, ses indices, ses questions de révision, un projet boss (boss.yaml) ou un badge (badges.yaml). À charger dès qu'on ajoute une leçon ou un boss, qu'on corrige un énoncé, un code de départ ou une solution, ou qu'on change parcours.yaml ou notions.yaml pour une leçon.
 ---
 
 # Écrire une leçon
@@ -19,11 +19,11 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 - **situation** : un besoin concret d'entrepôt, puis l'idée. Une seule notion nouvelle à la fois. Dire à quoi elle sert avant de dire comment elle s'écrit.
 - **exemple** : un programme court qui marche, et une seule modification à essayer.
 - **prédiction** : un code dont la sortie surprend un peu. Les mauvais choix sont de vraies erreurs de débutant, pas des réponses absurdes.
-- **exercices** : 2 ou 3, de types différents (`completer`, `bug`, `libre`), du plus guidé au plus libre.
+- **exercices** : 2 ou 3, de types différents (`completer`, `bug`, `ordre`, `libre`), du plus guidé au plus libre.
 - **indices** : trois. Le premier pose une question, le deuxième nomme l'outil, le troisième donne presque la ligne. Aucun ne donne la solution entière.
 - **explication** : pourquoi la solution marche, avec les nombres intermédiaires.
 - **résumé** : trois lignes que l'on peut relire seules.
-- **révision** : au moins une question par notion enseignée, avec un autre exemple que la leçon.
+- **révision** : au moins **deux** questions par notion enseignée, avec d'autres exemples que la leçon. Elles servent aux révisions et au test de positionnement, donc elles n'utilisent que ce qui est enseigné jusque-là. Si la question a un `code`, `npm test` l'exécute et compare la sortie au bon choix (`une erreur` si le code plante).
 
 ## Tests d'un exercice
 
@@ -34,7 +34,33 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 - Comparer les nombres à virgule avec une tolérance : `abs(x - 9) < 1e-9`.
 - `sortie` contient tout ce que le programme a affiché.
 
+## Lignes à remettre en ordre (`type: ordre`)
+
+- `lignes` donne le programme juste, dans l'ordre. L'app le mélange toujours de la même façon, et jamais dans le bon ordre.
+- Chaque ligne garde ses espaces du début : ils servent d'indice.
+- Éviter deux lignes que l'on peut échanger sans rien changer. Si c'est possible, les tests acceptent les deux ordres.
+- 5 à 8 lignes : au-delà, c'est de la patience, pas du Python.
+
+## Fichiers fournis
+
+- `fichiers` associe un nom à son contenu. L'app le montre et le dépose à côté du programme avant chaque exécution.
+- Les fichiers que le programme écrit s'affichent dans le résultat. Rien ne reste d'une exécution à l'autre.
+
+## Projet boss (`contenu/monde-X/boss.yaml`)
+
+- Il n'enseigne rien de nouveau : il rassemble les notions du monde sur un besoin réel, avec des données un peu sales.
+- 5 à 7 étapes de code libre. Chaque étape repart d'une version juste de la précédente, donc une étape ratée ne bloque pas la suite.
+- Les tests recalculent le résultat attendu depuis les fichiers, avec d'autres données que celles montrées si possible.
+
+## Badges (`contenu/badges.yaml`)
+
+- Un badge nomme une vraie compétence, avec les notions qui la prouvent. Il s'obtient quand leurs exercices sont réussis sans avoir affiché la solution, et se confirme quand les révisions tiennent.
+- Toute notion citée doit être enseignée dans le parcours.
+
 ## Pièges rencontrés
+
+- `*mot*` ne fait pas d'italique dans l'app : utiliser `**mot**` ou l'accent grave. Un bloc de code dans un texte s'écrit entre deux lignes de trois accents graves.
+- Changer un `id` déjà publié (leçon, exercice, notion) fait perdre la progression qui y est attachée. Corriger le contenu, jamais l'identifiant.
 
 - En YAML, un texte qui contient `: `, `#` ou qui commence par un accent grave se met entre guillemets.
 - Un trou s'écrit `___`. Python le lit comme un nom inconnu, donc le départ échoue avec un message clair.

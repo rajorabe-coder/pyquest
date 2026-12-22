@@ -1,0 +1,211 @@
+id: 1-11
+prerequis: [1-10]
+duree_min: 10
+
+fichiers:
+  stock.csv: |
+    produit;quantite;prix
+    ciment;120;7.5
+    platre;35;8.2
+    sable;30;3
+    parpaing;300;1.6
+
+situation: |
+  Chaque soir, le logiciel du dépôt dépose un fichier `stock.csv`. Un **CSV** est un simple texte : une ligne par produit, et un séparateur entre les colonnes. En France, c'est souvent le point-virgule.
+
+  **Ouvrir et lire.** `with open("stock.csv", encoding="utf-8") as f:` ouvre le fichier et le referme tout seul à la fin du bloc. `encoding="utf-8"` protège les accents. `f.read()` donne tout le contenu, sous forme d'**un seul texte**.
+
+  **Découper.** `.split(";")` coupe un texte à chaque `;` et rend une liste. Pour couper en lignes, on utilise `"\n"`, le code du retour à la ligne.
+
+  **Sauter les titres.** `lignes[1:]` prend la liste à partir de la place 1.
+
+  **Écrire.** Avec `"w"`, comme « write », `open` crée le fichier. **S'il existait, son contenu est effacé.** `f.write(texte)` y écrit, et c'est à toi d'ajouter `"\n"` à la fin de chaque ligne.
+
+exemple:
+  intro: |
+    Le fichier `stock.csv` est fourni, tu peux le consulter sous l'éditeur. Ici `.strip()` retire le dernier retour à la ligne, qui donnerait une ligne vide. Tout ce qui sort d'un fichier est du texte : pense à `int` et `float`.
+  code: |
+    with open("stock.csv", encoding="utf-8") as f:
+        lignes = f.read().strip().split("\n")
+    print("Titres :", lignes[0])
+
+    valeur = 0
+    for ligne in lignes[1:]:
+        produit, quantite, prix = ligne.split(";")
+        valeur += int(quantite) * float(prix)
+        print(produit, quantite)
+
+    with open("rapport.txt", "w", encoding="utf-8") as f:
+        f.write(f"Valeur : {valeur:.2f} euros\n")
+  a_essayer: |
+    Remplace `lignes[1:]` par `lignes` et relance. Python tente de convertir le titre `quantite` en nombre, et s'arrête.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    ligne = "vis;40;0.5"
+    morceaux = ligne.split(";")
+    print(morceaux[1] + morceaux[1])
+  choix: ["80", "4040", "une erreur"]
+  bonne: 1
+  explication: |
+    `split` rend des **textes**. Le `+` colle donc `"40"` et `"40"`. Pour obtenir 80, il faut `int(morceaux[1])` des deux côtés.
+
+exercices:
+  - id: total-sacs
+    type: completer
+    titre: Additionner une colonne
+    consigne: |
+      Complète la lecture de `stock.csv` pour additionner la colonne des quantités, sans la ligne de titres.
+    depart: |
+      with open("stock.csv", encoding="utf-8") as f:
+          lignes = f.read().strip().split("\n")
+
+      total = 0
+      for ligne in lignes[___]:
+          morceaux = ligne.split("___")
+          total += int(morceaux[1])
+      print(total)
+    solution: |
+      with open("stock.csv", encoding="utf-8") as f:
+          lignes = f.read().strip().split("\n")
+
+      total = 0
+      for ligne in lignes[1:]:
+          morceaux = ligne.split(";")
+          total += int(morceaux[1])
+      print(total)
+    explication: |
+      `lignes[1:]` saute les titres. Chaque ligne est coupée au point-virgule, et la place 1 est la quantité : 120 + 35 + 30 + 300 = 485.
+    indices:
+      - "Ouvre `stock.csv` sous l'éditeur. Quelle ligne ne contient pas de quantité ? Quel signe sépare les colonnes ?"
+      - "Le premier trou dit « à partir de la place 1 ». Le second est le séparateur."
+      - "Le premier trou est un nombre suivi de deux-points. Le second est le point-virgule."
+    tests:
+      - verifie: "Le total est juste"
+        code: |
+          assert total == 485
+        aide: "`total` devrait valoir 485."
+      - verifie: "Le programme marche avec un autre fichier"
+        code: |
+          with open("stock.csv", "w", encoding="utf-8") as f:
+              f.write("produit;quantite;prix\na;1;1\nb;2;1\n")
+          assert rejouer()["total"] == 3
+        aide: "Avec un fichier plus court, on attend 3. Lis bien le fichier au lieu d'écrire les nombres."
+
+  - id: liste-produits
+    type: ordre
+    titre: Écrire la liste des produits
+    consigne: |
+      Remets les lignes dans l'ordre. Le programme lit `stock.csv` et crée `noms.txt`, avec un nom de produit par ligne.
+    lignes:
+      - "with open(\"stock.csv\", encoding=\"utf-8\") as f:"
+      - "    lignes = f.read().strip().split(\"\\n\")"
+      - "with open(\"noms.txt\", \"w\", encoding=\"utf-8\") as f:"
+      - "    for ligne in lignes[1:]:"
+      - "        nom = ligne.split(\";\")[0]"
+      - "        f.write(nom + \"\\n\")"
+      - "print(\"Fichier écrit\")"
+    explication: |
+      On lit d'abord tout, le premier fichier se ferme, puis on ouvre le second en écriture. `split(";")[0]` coupe la ligne et prend la première case. Le `"\n"` passe à la ligne suivante : sans lui, tous les noms seraient collés.
+    indices:
+      - "Un fichier est lu, l'autre est écrit. Lequel doit venir en premier ?"
+      - "Le fichier ouvert avec `\"w\"` vient en second. La boucle est à l'intérieur de son bloc."
+      - "Dans la boucle, il faut d'abord trouver `nom`, puis l'écrire. `print` vient à la fin."
+    tests:
+      - verifie: "`noms.txt` contient les quatre produits"
+        code: |
+          with open("noms.txt", encoding="utf-8") as f:
+              contenu = f.read()
+          assert contenu == "ciment\nplatre\nsable\nparpaing\n"
+        aide: "On attend quatre lignes : ciment, platre, sable, parpaing."
+      - verifie: "Le message de fin est affiché une fois"
+        code: |
+          assert sortie.count("Fichier écrit") == 1
+        aide: "`print` doit être la dernière ligne."
+
+  - id: a-commander
+    type: libre
+    titre: Le fichier des achats
+    consigne: |
+      Chaque produit doit avoir au moins `seuil` unités. Lis `stock.csv` et crée `achats.csv` :
+
+      1. une première ligne de titres : `produit;manque` ;
+      2. une ligne par produit **sous** le seuil, avec la quantité qui manque.
+    depart: |
+      seuil = 50
+      with open("stock.csv", encoding="utf-8") as f:
+          lignes = f.read().strip().split("\n")
+
+      # Écris la suite ici
+    solution: |
+      seuil = 50
+      with open("stock.csv", encoding="utf-8") as f:
+          lignes = f.read().strip().split("\n")
+
+      with open("achats.csv", "w", encoding="utf-8") as f:
+          f.write("produit;manque\n")
+          for ligne in lignes[1:]:
+              produit, quantite, prix = ligne.split(";")
+              manque = seuil - int(quantite)
+              if manque > 0:
+                  f.write(f"{produit};{manque}\n")
+    explication: |
+      Les titres sont écrits une seule fois, avant la boucle. Pour chaque produit, `manque` est positif seulement si le stock est sous le seuil : 15 pour le plâtre, 20 pour le sable. Ce fichier s'ouvre dans un tableur.
+    indices:
+      - "Il y a trois parties : ouvrir le nouveau fichier, écrire les titres, puis parcourir les produits."
+      - "Ouvre avec `open(\"achats.csv\", \"w\", encoding=\"utf-8\")`. Dans la boucle, coupe la ligne et calcule `seuil - int(quantite)`."
+      - "Si `manque > 0`, écris `f\"{produit};{manque}\\n\"` avec `f.write`. N'oublie pas le `\\n`."
+    tests:
+      - verifie: "`achats.csv` existe et commence par les titres"
+        code: |
+          with open("achats.csv", encoding="utf-8") as f:
+              assert f.read().split("\n")[0] == "produit;manque"
+        aide: "La première ligne de `achats.csv` doit être `produit;manque`, suivie d'un retour à la ligne."
+      - verifie: "Les bons produits y sont, avec ce qui manque"
+        code: |
+          with open("achats.csv", encoding="utf-8") as f:
+              assert f.read().strip().split("\n")[1:] == ["platre;15", "sable;20"]
+        aide: "On attend `platre;15` puis `sable;20`, une ligne chacun."
+      - verifie: "Le programme marche avec un autre seuil"
+        code: |
+          rejouer(seuil=130)
+          with open("achats.csv", encoding="utf-8") as f:
+              assert f.read().strip().split("\n")[1:] == ["ciment;10", "platre;95", "sable;100"]
+        aide: "Utilise la variable `seuil`, pas le nombre 50."
+
+resume:
+  - "`with open(nom, encoding=\"utf-8\") as f:` ouvre et referme le fichier. `\"w\"` écrit et efface l'ancien."
+  - "`f.read().strip().split(\"\\n\")` donne la liste des lignes, `ligne.split(\";\")` celle des colonnes."
+  - "Tout ce qui vient d'un fichier est du texte : convertis avec `int` ou `float`."
+
+revision:
+  - notion: fichiers
+    question: "Que va afficher ce code ?"
+    code: |
+      ligne = "sable;30;3"
+      print(ligne.split(";")[0])
+    choix: ["sable", "30", "s"]
+    bonne: 0
+    explication: "`split` donne `[\"sable\", \"30\", \"3\"]`. La place 0 est `sable`."
+  - notion: fichiers
+    question: "Que va afficher ce code ?"
+    code: |
+      lignes = ["titre", "a", "b", "c"]
+      print(lignes[1:])
+    choix: ["['titre', 'a', 'b', 'c']", "['a', 'b', 'c']", "['a']"]
+    bonne: 1
+    explication: "`[1:]` prend tout à partir de la place 1. Le titre, à la place 0, est laissé de côté."
+  - notion: fichiers
+    question: "Le fichier `note.txt` est écrit deux fois. Que va afficher ce code ?"
+    code: |
+      with open("note.txt", "w") as f:
+          f.write("lundi")
+      with open("note.txt", "w") as f:
+          f.write("mardi")
+      with open("note.txt") as f:
+          print(f.read())
+    choix: ["lundi", "mardi", "lundimardi"]
+    bonne: 1
+    explication: "Ouvrir avec `\"w\"` efface l'ancien contenu. Seul le dernier texte reste."

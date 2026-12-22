@@ -1,0 +1,213 @@
+id: 1-02
+prerequis: [1-01]
+duree_min: 9
+
+situation: |
+  On te dicte une commande : « 130 sacs de ciment à 7,50 € ». Cette phrase contient trois sortes de valeurs. Python les distingue aussi : chaque valeur a un **type**.
+
+  - `130` est un nombre entier, de type `int`. Il sert à compter.
+  - `7.5` est un nombre à virgule, de type `float`. Il sert à mesurer.
+  - `"ciment"` est un texte, de type `str`. Il s'écrit entre guillemets.
+
+  Le type change le sens des opérations. `2 + 3` donne 5, mais `"2" + "3"` donne `"23"` : entre deux textes, `+` **colle**.
+
+  Or un nombre tapé dans un formulaire ou lu dans un fichier arrive sous forme de texte. Il faut le convertir : `int("130")` donne l'entier 130, `float("7.5")` donne 7.5.
+
+  Pour écrire une phrase avec des valeurs, mets un `f` devant le texte et les noms entre accolades : `f"{sacs} sacs"`. Python remplace chaque accolade par sa valeur.
+
+exemple:
+  intro: |
+    La quantité arrive ici sous forme de texte, et le nom du produit est mal saisi. Un texte a ses propres outils, que l'on appelle avec un point :
+
+    - `.strip()` retire les espaces autour ;
+    - `.upper()` met en majuscules, `.lower()` en minuscules ;
+    - `.replace("-", " ")` remplace un morceau par un autre.
+
+    Dans la dernière ligne, `:.2f` affiche deux chiffres après la virgule. Pour arrondir vraiment un nombre, il y a `round(total, 2)`.
+  code: |
+    produit = "  ciment "
+    quantite = "130"
+    prix = 7.5
+
+    nom = produit.strip().upper()
+    sacs = int(quantite)
+    total = sacs * prix
+    print(type(quantite), type(sacs))
+    print(f"{sacs} sacs de {nom}")
+    print(f"Total : {total:.2f} euros")
+  a_essayer: |
+    Remplace `int(quantite)` par `quantite` et relance. Lis le message : Python refuse de multiplier un texte par 7.5.
+
+prediction:
+  question: |
+    Deux quantités sont lues dans un formulaire. Que va afficher ce code ?
+  code: |
+    a = "12"
+    b = "5"
+    print(a + b)
+  choix: ["17", "125", "une erreur"]
+  bonne: 1
+  explication: |
+    Les guillemets font de `a` et `b` des textes. Le `+` les colle : `"12"` suivi de `"5"` donne `125`. Pour obtenir 17, il faut écrire `int(a) + int(b)`.
+
+exercices:
+  - id: etiquette
+    type: completer
+    titre: Une étiquette de palette
+    consigne: |
+      Complète la phrase pour que l'étiquette soit `Palette 7 : 40 sacs`. Utilise les deux variables.
+    depart: |
+      numero = 7
+      sacs = 40
+      etiquette = f"Palette {___} : {___} sacs"
+      print(etiquette)
+    solution: |
+      numero = 7
+      sacs = 40
+      etiquette = f"Palette {numero} : {sacs} sacs"
+      print(etiquette)
+    explication: |
+      Grâce au `f`, Python remplace `{numero}` par 7 et `{sacs}` par 40. Le reste de la phrase est recopié tel quel.
+    indices:
+      - "Quelles variables contiennent le numéro et le nombre de sacs ?"
+      - "Entre les accolades, on écrit un nom de variable, sans guillemets."
+      - "Le premier trou reçoit `numero`. Fais pareil pour le second."
+    tests:
+      - verifie: "L'étiquette est juste"
+        code: |
+          assert etiquette == "Palette 7 : 40 sacs"
+        aide: "On attend exactement `Palette 7 : 40 sacs`. Vérifie l'ordre des deux noms."
+      - verifie: "Elle s'adapte à une autre palette"
+        code: |
+          assert rejouer(numero=12, sacs=35)["etiquette"] == "Palette 12 : 35 sacs"
+        aide: "Mets les noms des variables entre les accolades, pas les nombres 7 et 40."
+
+  - id: livraisons
+    type: bug
+    titre: Deux livraisons mal additionnées
+    consigne: |
+      Deux livraisons de 120 et 80 sacs sont lues dans un fichier, donc sous forme de texte. Ce programme affiche `12080` au lieu de 200. Corrige le calcul, sans toucher aux deux premières lignes.
+    depart: |
+      livraison_1 = "120"
+      livraison_2 = "80"
+      total = livraison_1 + livraison_2
+      print(total)
+    solution: |
+      livraison_1 = "120"
+      livraison_2 = "80"
+      total = int(livraison_1) + int(livraison_2)
+      print(total)
+    explication: |
+      Les deux livraisons sont des textes, donc `+` les collait. `int(...)` les transforme en entiers, et `+` redevient une addition : 120 + 80 = 200.
+    indices:
+      - "Regarde les guillemets des deux premières lignes. De quel type sont ces valeurs ?"
+      - "Il faut convertir chaque texte en nombre entier avant d'additionner."
+      - "Entoure chaque variable avec `int(...)` dans la ligne du calcul."
+    tests:
+      - verifie: "Le total est un nombre juste"
+        code: |
+          assert total == 200
+        aide: "`total` devrait valoir 200. Convertis chaque texte avec `int(...)` avant le `+`."
+      - verifie: "Le calcul marche avec d'autres livraisons"
+        code: |
+          assert rejouer(livraison_1="15", livraison_2="7")["total"] == 22
+        aide: "Garde les guillemets des deux premières lignes : les données arrivent toujours en texte. La conversion se fait dans le calcul."
+
+  - id: etiquette-prix
+    type: libre
+    titre: Une étiquette de prix propre
+    consigne: |
+      Les deux premières lignes viennent d'un vieux logiciel.
+
+      1. Range dans `nom` le produit sans espaces autour et en minuscules.
+      2. Range dans `prix_ttc` le prix converti en nombre, puis multiplié par 1.2.
+      3. Range dans `phrase` le texte `platre : 10.20 euros`, construit avec les deux variables.
+      4. Affiche la phrase.
+    depart: |
+      produit = "  PLATRE "
+      prix_ht = "8.50"
+      # Écris la suite ici
+    solution: |
+      produit = "  PLATRE "
+      prix_ht = "8.50"
+      nom = produit.strip().lower()
+      prix_ttc = float(prix_ht) * 1.2
+      phrase = f"{nom} : {prix_ttc:.2f} euros"
+      print(phrase)
+    explication: |
+      `.strip()` retire les espaces, puis `.lower()` passe en minuscules. `float` et non `int`, car le prix a une virgule. 8.5 × 1.2 = 10.2, et `:.2f` l'affiche avec deux chiffres : `10.20`.
+    indices:
+      - "Avance une ligne à la fois : d'abord le nom, puis le prix, puis la phrase."
+      - "Pour le nom : `.strip()` et `.lower()`. Pour le prix : `float(...)`, car il a une virgule."
+      - "La phrase commence par `f\"{nom} : `. Pour deux chiffres après la virgule, ajoute `:.2f` après le nom de la variable, dans l'accolade."
+    tests:
+      - verifie: "`nom` est propre"
+        code: |
+          assert nom == "platre"
+        aide: "`nom` devrait contenir `platre`, sans espace et en minuscules."
+      - verifie: "`prix_ttc` est juste"
+        code: |
+          assert abs(prix_ttc - 10.2) < 1e-9
+        aide: "`prix_ttc` devrait valoir 10.2. Convertis `prix_ht` avec `float`, puis multiplie par 1.2."
+      - verifie: "La phrase est complète"
+        code: |
+          assert phrase == "platre : 10.20 euros"
+        aide: "On attend `platre : 10.20 euros`. Le format `:.2f` se place dans l'accolade du prix."
+      - verifie: "La phrase est affichée"
+        code: |
+          assert "platre : 10.20 euros" in sortie
+        aide: "Termine par `print(phrase)`."
+
+resume:
+  - "Un entier (`int`) compte, un nombre à virgule (`float`) mesure, un texte (`str`) s'écrit entre guillemets."
+  - "`int(...)` et `float(...)` changent un texte en nombre. Sans eux, `+` colle les textes."
+  - "`f\"{nom} : {prix:.2f} euros\"` écrit une phrase avec des valeurs."
+
+revision:
+  - notion: types
+    question: "Que va afficher ce code ?"
+    code: |
+      recu = "7"
+      print(int(recu) + 1)
+    choix: ["71", "8", "une erreur"]
+    bonne: 1
+    explication: "`int` transforme le texte `\"7\"` en nombre 7, puis 7 + 1 = 8."
+  - notion: types
+    question: "Que va afficher ce code ?"
+    code: |
+      print(type(3.0))
+    choix: ["<class 'int'>", "<class 'float'>", "<class 'str'>"]
+    bonne: 1
+    explication: "Le point suffit : `3.0` est un nombre à virgule, donc un `float`, même si sa valeur est ronde."
+  - notion: types
+    question: "Que va afficher ce code ?"
+    code: |
+      prix = "4.5"
+      print(int(prix))
+    choix: ["4", "5", "une erreur"]
+    bonne: 2
+    explication: "`int` n'accepte qu'un texte fait de chiffres. Pour un texte avec un point, il faut `float(prix)`."
+  - notion: textes
+    question: "Que va afficher ce code ?"
+    code: |
+      stock = 12
+      print("{stock} sacs")
+    choix: ["12 sacs", "{stock} sacs", "une erreur"]
+    bonne: 1
+    explication: "Il manque le `f` devant le guillemet. Sans lui, les accolades sont un texte comme un autre."
+  - notion: textes
+    question: "Que va afficher ce code ?"
+    code: |
+      code = " a-12 "
+      print(code.strip().upper())
+    choix: ["a-12", "A-12", "A12"]
+    bonne: 1
+    explication: "`.strip()` retire les espaces, `.upper()` met en majuscules. Le tiret reste : seul `.replace(\"-\", \"\")` l'enlèverait."
+  - notion: textes
+    question: "Que va afficher ce code ?"
+    code: |
+      total = 3
+      print(f"Total : {total:.2f}")
+    choix: ["Total : 3", "Total : 3.00", "Total : 3.2"]
+    bonne: 1
+    explication: "`:.2f` demande deux chiffres après la virgule, même s'ils valent zéro."

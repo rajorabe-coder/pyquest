@@ -8,7 +8,7 @@ Pas de compte, pas de traqueur. La progression reste sur l'appareil. Toutes les 
 
 ## Où en est le projet
 
-Prototype (étape 1 sur 7) : une leçon de code, « Variables et calculs », et une fiche de maths, « Indices, somme et produit ». La carte montre déjà les 56 leçons et 42 fiches prévues, marquées « à venir ».
+Étape 2 sur 7 : le Monde 1 est complet, avec 14 leçons et un projet boss, « Tenir le stock d'un dépôt ». S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, le test de positionnement Python, et l'export de la progression. Une fiche de maths, « Indices, somme et produit », sert de modèle. La carte montre déjà toute la suite, marquée « à venir ».
 
 ## Installer l'app
 
@@ -23,7 +23,19 @@ Installe-la **avant** de commencer : l'app installée et le navigateur ne partag
 
 **Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
 
-La page **Diagnostic** vérifie en deux minutes environ que Python, les bibliothèques et le hors-ligne marchent sur l'appareil. Elle télécharge environ 50 Mo.
+## Passer du Mac à l'iPhone
+
+Dans **Réglages**, partie « Passer d'un appareil à l'autre » :
+
+1. Sur le premier appareil, touche **Exporter ma progression**. Tu obtiens un fichier `pyquest-progression-….json`.
+2. Envoie-le sur l'autre appareil, par AirDrop ou iCloud Drive.
+3. Sur le second appareil, touche **Importer un fichier**, choisis ce fichier, puis **Réunir les deux**.
+
+Rien n'est écrasé : l'app garde le meilleur des deux progressions. Exporter de temps en temps sert aussi de copie de secours.
+
+## Vérifier que tout marche sur l'appareil
+
+La page **Diagnostic**, en bas des Réglages, vérifie en deux minutes environ que Python, les bibliothèques et le hors-ligne marchent sur l'appareil. Elle télécharge environ 50 Mo.
 
 ## Lancer le projet sur son Mac
 
@@ -75,9 +87,13 @@ Les leçons sont de simples fichiers texte au format YAML, dans `contenu/`. Aucu
 
 1. Trouve son identifiant dans `contenu/parcours.yaml`, par exemple `1-02`.
 2. Copie `contenu/monde-1/lecons/1-01.yaml` sous le nom `contenu/monde-1/lecons/1-02.yaml`.
-3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests.
+3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests. Pour des lignes à remettre en ordre, regarde `1-03.yaml`. Pour une leçon avec un fichier à lire, regarde `1-11.yaml`.
 4. Lance `npm test`. S'il manque quelque chose, le message dit quoi et dans quel fichier. Le test refuse aussi un code qui utilise une notion pas encore enseignée.
 5. Lance `npm run dev` et suis la leçon en entier.
+
+Un projet boss s'écrit de la même façon, dans `contenu/monde-X/boss.yaml`. Un badge s'ajoute dans `contenu/badges.yaml`.
+
+Ne change jamais un identifiant déjà publié, comme `1-02` : la progression enregistrée y est attachée.
 
 ## Ajouter une fiche de théorie
 
@@ -92,7 +108,7 @@ Les règles d'écriture détaillées sont dans `.claude/skills/`. Claude Code le
 
 ## Ce qui n'est pas testé automatiquement
 
-Les tests utilisent Chromium et WebKit, le moteur de Safari, au format Mac et au format iPhone. Ils ne remplacent pas un vrai téléphone. Restent à valider à la main sur l'iPhone : le clavier, la mémoire avec scikit-learn, l'installation, et le mode avion.
+Les tests utilisent Chromium et WebKit, le moteur de Safari, au format Mac et au format iPhone. Ils ne remplacent pas un vrai téléphone. Restent à valider à la main sur l'iPhone : le clavier, la mémoire avec scikit-learn, l'installation, le mode avion, et l'envoi du fichier de progression par le menu Partager.
 
 ## Logiciels utilisés
 

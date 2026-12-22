@@ -15,19 +15,20 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 
 ## Arborescence
 
-- `contenu/` : tout ce que l'apprenant lit. `parcours.yaml` (ordre et notions enseignées), `notions.yaml`, `symboles.yaml`, puis `monde-X/lecons/` et `monde-X/fiches/`
+- `contenu/` : tout ce que l'apprenant lit. `parcours.yaml` (ordre et notions enseignées), `notions.yaml`, `symboles.yaml`, `badges.yaml`, puis `monde-X/lecons/`, `monde-X/fiches/` et `monde-X/boss.yaml`
 - `src/schemas/contenu.ts` : règles de validation du contenu
 - `src/python/` : atelier Python (Web Worker), harnais d'exécution, traduction des erreurs
 - `src/ecrans/`, `src/composants/`, `src/styles.css` : interface
-- `src/horsligne/`, `src/progression/` : cache de Python, sauvegarde sur l'appareil
-- `tests/contenu/` : solutions, formules, prérequis. `tests/navigateur/` : parcours réels
+- `src/horsligne/` : cache de Python
+- `src/progression/` : règles du jeu et des révisions (`regles.ts`, sans interface), sauvegarde sur l'appareil, export et import, positionnement
+- `tests/contenu/` : solutions, formules, prérequis. `tests/progression/` : règles. `tests/navigateur/` : parcours réels
 - `scripts/`, `outils/` : préparation de Pyodide, lecture du contenu à la construction
 
 ## Quel skill charger
 
 | Tâche | Skill |
 |---|---|
-| Écrire ou corriger une leçon de code | `pyquest-lecon` |
+| Écrire ou corriger une leçon de code, un projet boss, un badge | `pyquest-lecon` |
 | Écrire ou corriger une fiche de théorie, un symbole, une formule | `pyquest-maths` |
 | Toucher à l'exécution Python, aux bibliothèques, au cache, au hors-ligne, à l'éditeur | `pyquest-pyodide` |
 | Finir une étape, publier, répondre « c'est prêt » | `pyquest-verification` |
@@ -38,6 +39,7 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 - Jamais de résultat simulé ni recopié à la main : tout nombre affiché est calculé ou vérifié par un test.
 - Ne jamais utiliser une notion ou un symbole avant l'étape qui l'enseigne.
 - Rien ne bloque l'apprenant : ni vie, ni échec définitif, ni page verrouillée.
+- Ne jamais perdre une progression enregistrée : voir `pyquest-verification` avant de toucher à `src/progression/` ou à un identifiant publié.
 - Dépôt public : aucune donnée réelle, aucun nom d'entreprise ou de personne, aucune clé, aucun traqueur, aucun compte.
 - Données fictives, sur le thème de la logistique et des matériaux.
 - Identité propre au projet : ne pas appliquer de charte graphique d'entreprise.

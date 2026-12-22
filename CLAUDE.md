@@ -41,6 +41,6 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 - Dépôt public : aucune donnée réelle, aucun nom d'entreprise ou de personne, aucune clé, aucun traqueur, aucun compte.
 - Données fictives, sur le thème de la logistique et des matériaux.
 - Identité propre au projet : ne pas appliquer de charte graphique d'entreprise.
-- Ne pas installer de skill ou de dépendance externe sans l'avoir lu et sans accord.
+- Ne pas installer de skill externe sans l'avoir lu en entier et sans accord. Préférer le code du projet à une nouvelle dépendance.
 - Avancer étape par étape. À la fin de chacune : tester, montrer comment vérifier, mettre à jour les skills, puis attendre l'accord.
 - Dire clairement ce qui n'a pas été testé, surtout sur un vrai iPhone.

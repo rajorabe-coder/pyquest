@@ -23,6 +23,7 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 - **indices** : trois. Le premier pose une question, le deuxième nomme l'outil, le troisième donne presque la ligne. Aucun ne donne la solution entière.
 - **explication** : pourquoi la solution marche, avec les nombres intermédiaires.
 - **résumé** : trois lignes que l'on peut relire seules.
+- **réponses au choix** : elles sont mélangées à chaque affichage. Une explication cite la réponse, jamais sa place (« la deuxième »).
 - **révision** : au moins **deux** questions par notion enseignée, avec d'autres exemples que la leçon. Elles servent aux révisions et au test de positionnement, donc elles n'utilisent que ce qui est enseigné jusque-là. Si la question a un `code`, `npm test` l'exécute et compare la sortie au bon choix (`une erreur` si le code plante).
 
 ## Tests d'un exercice
@@ -75,5 +76,5 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 
 - En YAML, un texte qui contient `: `, `#` ou qui commence par un accent grave se met entre guillemets.
 - Un trou s'écrit `___`. Python le lit comme un nom inconnu, donc le départ échoue avec un message clair.
-- Sur iPhone, une ligne de code de plus de 33 caractères passe à la ligne suivante. Garder des noms courts mais parlants.
+- Sur iPhone, une ligne de code de plus de 33 caractères passe à la ligne suivante. Garder des noms courts mais parlants. Un morceau sans espace, comme `liste.append(math.ceil(valeur))`, se coupe au milieu d'un mot : passer par une variable.
 - Les espaces insécables et les apostrophes courbes sont ajoutés à l'affichage : taper des caractères simples.

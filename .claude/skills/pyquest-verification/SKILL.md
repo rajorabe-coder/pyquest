@@ -15,6 +15,8 @@ En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà inst
 
 Les tests au format iPhone avec WebKit ne tournent que sur GitHub : un raccourci clavier y vaut Cmd, pas Ctrl. Passer par `ecrire` dans `tests/navigateur/outils.ts`, qui choisit la bonne touche.
 
+Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
+
 Un test qui échoue se comprend avant de se corriger. Sur le prototype, plusieurs échecs qui ressemblaient à des tests fragiles étaient de vrais défauts de l'app.
 
 ### Ne jamais perdre une progression
@@ -24,7 +26,7 @@ L'app est utilisée pour de vrai. Tout changement dans `src/progression/` garde 
 - Un nouveau champ est facultatif, et son absence a un sens.
 - Un nouveau tiroir IndexedDB = augmenter `VERSION` dans `base.ts`, sans toucher aux tiroirs existants.
 - Le test « la progression de l'étape 1 survit à la mise à jour » écrit des données au format d'origine. En ajouter un par changement de format, et ne jamais modifier les anciens.
-- Une nouvelle leçon ne change pas le format, mais la suite proposée : « après le Monde 1, l'app propose le Monde 2 sans rien perdre ». En écrire un par monde.
+- Une nouvelle leçon ne change pas le format, mais la suite proposée : « après le Monde 1, l'app propose le Monde 2 sans rien perdre », puis « après le Monde 2… ». En écrire un par monde.
 - Une progression importée se réunit avec celle de l'appareil : elle ne la remplace pas.
 
 ## 2. Regarder

@@ -17,11 +17,12 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 
 - `contenu/` : tout ce que l'apprenant lit. `parcours.yaml` (ordre et notions enseignées), `notions.yaml`, `symboles.yaml`, `badges.yaml`, puis `monde-X/lecons/`, `monde-X/fiches/` et `monde-X/boss.yaml`
 - `src/schemas/contenu.ts` : règles de validation du contenu
+- `src/graphiques/` : calculs des graphiques à curseurs, sans interface, comparés à Python par les tests
 - `src/python/` : atelier Python (Web Worker), harnais d'exécution, traduction des erreurs
 - `src/ecrans/`, `src/composants/`, `src/styles.css` : interface
 - `src/horsligne/` : cache de Python
 - `src/progression/` : règles du jeu et des révisions (`regles.ts`, sans interface), sauvegarde sur l'appareil, export et import, positionnement
-- `tests/contenu/` : solutions, formules, prérequis. `tests/progression/` : règles. `tests/navigateur/` : parcours réels
+- `tests/contenu/` : solutions, formules, graphiques, prérequis. `tests/progression/` : règles. `tests/navigateur/` : parcours réels
 - `scripts/`, `outils/` : préparation de Pyodide, lecture du contenu à la construction
 
 ## Quel skill charger

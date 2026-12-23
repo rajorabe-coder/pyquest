@@ -4,7 +4,7 @@ duree_min: 9
 bibliotheques: [pandas]
 
 situation: |
-  Un tableau numpy ne contient que des nombres sans nom. Au dépôt, tes données ressemblent plutôt à une feuille Excel : des colonnes qui ont un titre, avec du texte dans l'une et des nombres dans l'autre. C'est le rôle de **pandas**.
+  Un tableau numpy ne contient qu'un seul type de valeurs, et ses colonnes n'ont pas de titre. Au dépôt, tes données ressemblent plutôt à une feuille Excel : des colonnes qui ont un titre, avec du texte dans l'une et des nombres dans l'autre. C'est le rôle de **pandas**.
 
   **DataFrame.** C'est un tableau avec des colonnes nommées. On peut le créer avec un dictionnaire : chaque clé est un titre, chaque liste est une colonne. On l'appelle souvent `df`.
 

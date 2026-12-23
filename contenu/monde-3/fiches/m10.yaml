@@ -1,0 +1,228 @@
+id: m10
+prerequis: [m8]
+duree_min: 10
+
+intuition: |
+  Une commande contient 3 colis. Un colis demande 2 minutes de préparation. Combien de minutes pour une commande de plus ? Tu réponds 6, sans réfléchir : 3 × 2.
+
+  Tu viens d'appliquer la **règle de la chaîne**. Quand deux machines se suivent, leurs effets se **multiplient** :
+
+  - la première transforme $\sym{variable}{x}$ en une valeur intermédiaire $\sym{intermediaire}{u}$ ;
+  - la seconde transforme $\sym{intermediaire}{u}$ en résultat $\sym{image}{y}$.
+
+  Si $u$ bouge 3 fois plus vite que $x$, et $y$ 2 fois plus vite que $u$, alors $y$ bouge 6 fois plus vite que $x$.
+
+  Un réseau de neurones est une longue suite de machines. Pour savoir comment un réglage du début change l'erreur à la fin, on multiplie les effets de chaque étage.
+
+formules:
+  - nom: Règle de la chaîne
+    latex: '\frac{\sym{petite-variation}{d}\sym{image}{y}}{\sym{petite-variation}{d}\sym{variable}{x}} = \frac{\sym{petite-variation}{d}\sym{image}{y}}{\sym{petite-variation}{d}\sym{intermediaire}{u}} \times \frac{\sym{petite-variation}{d}\sym{intermediaire}{u}}{\sym{petite-variation}{d}\sym{variable}{x}}'
+    lecture: "d y sur d x égale d y sur d u, fois d u sur d x. L'effet total est le produit des effets de chaque étape."
+    symboles: [petite-variation, image, variable, intermediaire]
+
+calculs:
+  - intro: |
+      **Découper, puis multiplier.** On veut la dérivée de $y = (3 \times x + 1)^2$ en $x = 1$. On voit deux machines : d'abord $\sym{intermediaire}{u} = 3 \times x + 1$, puis $\sym{image}{y} = u^2$.
+    etapes:
+      - latex: '\frac{du}{dx} = 3'
+        note: "La première machine est une droite : u avance de 3 quand x avance de 1."
+        verification: 'derivee_juste(lambda x: 3 * x + 1, lambda x: 3)'
+      - latex: '\frac{dy}{du} = 2 \times u'
+        note: "La seconde machine est un carré. On dérive par rapport à u."
+        verification: 'derivee_juste(lambda u: u ** 2, lambda u: 2 * u)'
+      - latex: 'u = 3 \times 1 + 1 = 4'
+        note: "En x = 1, la valeur intermédiaire est 4."
+        verification: '3 * 1 + 1 == 4'
+      - latex: '\frac{dy}{dx} = 2 \times 4 \times 3 = 24'
+        note: "On multiplie les deux effets, en prenant bien u = 4."
+        verification: 'proche(pente(lambda x: (3 * x + 1) ** 2, 1), 2 * 4 * 3, 1e-6) and 2 * 4 * 3 == 24'
+  - intro: |
+      **Avec une exponentielle.** Prenons $y = e^{2 \times x}$, en $x = 0$. Les machines sont $u = 2 \times x$, puis $y = e^u$.
+    etapes:
+      - latex: '\frac{du}{dx} = 2'
+        verification: 'derivee_juste(lambda x: 2 * x, lambda x: 2)'
+      - latex: '\frac{dy}{du} = e^u'
+        note: "L'exponentielle est sa propre dérivée."
+        verification: 'derivee_juste(lambda u: math.exp(u), lambda u: math.exp(u))'
+      - latex: '\frac{dy}{dx} = e^u \times 2 = 2 \times e^{2 \times x}'
+        note: "On remet 2 × x à la place de u."
+        verification: 'derivee_juste(lambda x: math.exp(2 * x), lambda x: 2 * math.exp(2 * x), (-1.0, 0.0, 0.5, 1.0))'
+      - latex: '\frac{dy}{dx} = 2 \times e^0 = 2'
+        note: "En x = 0. Un nombre à la puissance 0 vaut 1."
+        verification: 'proche(pente(lambda x: math.exp(2 * x), 0), 2, 1e-6) and math.exp(0) == 1'
+
+python:
+  intro: |
+    On calcule d'abord les valeurs dans l'ordre, de $x$ vers $y$ : c'est l'**aller**. Puis on multiplie les effets en remontant, de $y$ vers $x$ : c'est le **retour**. Un réseau de neurones fait exactement ces deux trajets.
+  code: |
+    x = 1
+
+    # Aller : les valeurs
+    u = 3 * x + 1
+    y = u ** 2
+    print(u, y)
+
+    # Retour : les effets
+    dy_du = 2 * u
+    du_dx = 3
+    print(dy_du * du_dx)
+
+    # Contrôle par une pente mesurée
+    def f(x):
+        return (3 * x + 1) ** 2
+
+    h = 0.0001
+    print(round((f(x + h) - f(x)) / h, 2))
+  sortie: |
+    4 16
+    24
+    24.0
+  remarque: |
+    Le retour utilise `u`, calculé pendant l'aller. C'est pour cela qu'un réseau de neurones garde en mémoire toutes ses valeurs intermédiaires pendant l'apprentissage.
+
+utilite:
+  - vers: t5-4
+    pourquoi: "La rétropropagation est la règle de la chaîne, appliquée couche après couche en partant de la fin."
+  - vers: t4-4
+    pourquoi: "La dérivée de la sigmoïde, au cœur de la régression logistique, se trouve avec cette règle."
+  - vers: t5-5
+    pourquoi: "Multiplier beaucoup de petits effets donne presque 0 : c'est le problème du gradient qui disparaît."
+
+hypotheses:
+  - "Chaque machine est lisse et a une dérivée au point étudié."
+  - "Ici, $x$ n'agit sur $y$ que par un seul chemin. S'il y en a plusieurs, on additionne les effets de chaque chemin : c'est dans « Approfondir »."
+
+exercices:
+  - id: trois-machines
+    type: numerique
+    titre: Trois machines à la suite
+    consigne: |
+      Un camion livre 5 clients. Un client reçoit 4 palettes. Une palette demande 3 minutes de déchargement.
+
+      Un camion de plus ajoute combien de minutes de déchargement ?
+    reponse: 60
+    verification: '5 * 4 * 3 == 60'
+    indices:
+      - "Combien de machines se suivent, du camion jusqu'aux minutes ?"
+      - "L'effet total est le produit des effets de chaque étape."
+      - "5 clients par camion, 4 palettes par client, 3 minutes par palette."
+    explication: |
+      5 × 4 × 3 = 60 minutes. La règle marche avec autant de machines que l'on veut : on ajoute un facteur par étape.
+
+  - id: facteur-oublie
+    type: erreur
+    titre: Le facteur oublié
+    question: |
+      On dérive $y = (5 \times x)^2$. Quelle est la **première** ligne fausse ?
+    code: |
+      Ligne 1 :  u = 5 × x
+      Ligne 2 :  y = u²
+      Ligne 3 :  dérivée de u² : 2 × u
+      Ligne 4 :  dérivée de y par rapport à x : 2 × 5 × x = 10 × x
+    choix: ["Ligne 1", "Ligne 2", "Ligne 3", "Ligne 4"]
+    bonne: 3
+    verification: 'derivee_juste(lambda x: (5 * x) ** 2, lambda x: 50 * x) and not derivee_juste(lambda x: (5 * x) ** 2, lambda x: 10 * x)'
+    indices:
+      - "Les deux machines sont-elles bien découpées ?"
+      - "La ligne 3 dérive par rapport à u. Que faut-il encore pour revenir à x ?"
+      - "Il manque un facteur : la dérivée de u par rapport à x."
+    explication: |
+      La ligne 4 oublie $\frac{du}{dx} = 5$. Le bon résultat est $2 \times (5 \times x) \times 5 = 50 \times x$. Contrôle : $(5 \times x)^2 = 25 \times x^2$, dont la dérivée est bien $50 \times x$. C'est l'oubli le plus fréquent.
+
+  - id: retour
+    type: completer
+    titre: Le trajet du retour
+    consigne: |
+      Voici une mini-chaîne à trois étapes, comme dans un réseau de neurones : $u = 2 \times x$, puis $v = u + 3$, puis $y = v^2$.
+
+      Les trois effets sont déjà calculés. Complète la ligne qui donne l'effet total.
+    depart: |
+      x = 4
+
+      # Aller
+      u = 2 * x
+      v = u + 3
+      y = v ** 2
+
+      # Retour
+      dy_dv = 2 * v
+      dv_du = 1
+      du_dx = 2
+      dy_dx = ___
+      print(dy_dx)
+    solution: |
+      x = 4
+
+      # Aller
+      u = 2 * x
+      v = u + 3
+      y = v ** 2
+
+      # Retour
+      dy_dv = 2 * v
+      dv_du = 1
+      du_dx = 2
+      dy_dx = dy_dv * dv_du * du_dx
+      print(dy_dx)
+    explication: |
+      À l'aller, $u = 8$ et $v = 11$. Au retour, 22 × 1 × 2 = 44. Ajouter 3 ne change pas la vitesse : son effet vaut 1.
+    indices:
+      - "Que fait-on des effets de plusieurs machines qui se suivent ?"
+      - "On ne les additionne pas."
+      - "Multiplie les trois variables du retour."
+    tests:
+      - verifie: "L'effet total est juste"
+        code: |
+          assert dy_dx == 44
+        aide: "Tu devrais trouver 44. Multiplie les trois effets."
+      - verifie: "Le calcul marche avec un autre départ"
+        code: |
+          assert rejouer(x=0)["dy_dx"] == 12
+        aide: "Utilise les variables `dy_dv`, `dv_du` et `du_dx`."
+
+resume:
+  - "Quand deux machines se suivent, leurs dérivées se multiplient."
+  - "On découpe avec une valeur intermédiaire $u$, on dérive chaque morceau, puis on multiplie."
+  - "Aller : les valeurs, de $x$ vers $y$. Retour : les effets, de $y$ vers $x$."
+
+revision:
+  - notion: regle-chaine
+    question: |
+      On a $y = u^2$ et $u = x + 1$. Combien vaut $\frac{dy}{dx}$ en $x = 2$ ?
+    choix: ["4", "6", "9"]
+    bonne: 1
+    verification: 'proche(pente(lambda x: (x + 1) ** 2, 2), 6, 1e-6)'
+    explication: "u vaut 3. L'effet du carré est 2 × 3 = 6, l'effet de x + 1 est 1. Donc 6 × 1 = 6. La réponse 9 est la valeur de y, pas sa pente."
+  - notion: regle-chaine
+    question: "y bouge 4 fois plus vite que u, et u bouge 0,5 fois plus vite que x. Si x augmente un tout petit peu, que fait y ?"
+    choix: ["Il bouge 4,5 fois plus vite que x", "Il bouge 2 fois plus vite que x", "Il bouge 8 fois plus vite que x"]
+    bonne: 1
+    verification: '4 * 0.5 == 2'
+    explication: "Les effets se multiplient : 4 × 0,5 = 2."
+  - notion: regle-chaine
+    question: |
+      Quelle est la dérivée de $y = e^{3 \times x}$ ?
+    choix: ['$e^{3 \times x}$', '$3 \times e^{3 \times x}$', '$3 \times e^{x}$']
+    bonne: 1
+    verification: 'derivee_juste(lambda x: math.exp(3 * x), lambda x: 3 * math.exp(3 * x), (-1.0, 0.0, 0.5))'
+    explication: "L'exponentielle est sa propre dérivée, multipliée par l'effet de l'intérieur : 3."
+
+approfondir:
+  - titre: Quand il y a deux chemins
+    intro: |
+      Parfois, $x$ agit sur $y$ par **deux** chemins. Exemple : $y = u \times v$, avec $u = x^2$ et $v = 3 \times x$. On calcule l'effet de chaque chemin, puis on **additionne**. Contrôle en $x = 2$, donc $u = 4$ et $v = 6$.
+    etapes:
+      - latex: '\text{chemin par } u : v \times 2 \times x = 6 \times 4 = 24'
+        note: "Quand seul u bouge, y varie de v fois plus. Et u varie de 2 × x."
+        verification: 'proche(pente(lambda x: x ** 2 * 6, 2), 24, 1e-6)'
+      - latex: '\text{chemin par } v : u \times 3 = 4 \times 3 = 12'
+        note: "Quand seul v bouge, y varie de u fois plus. Et v varie de 3."
+        verification: 'proche(pente(lambda x: 4 * (3 * x), 2), 12, 1e-6)'
+      - latex: '\frac{dy}{dx} = 24 + 12 = 36'
+        note: "Les deux chemins s'ajoutent."
+        verification: 'proche(pente(lambda x: x ** 2 * (3 * x), 2), 36, 1e-6)'
+      - latex: 'y = 3 \times x^3 \;\Rightarrow\; \frac{dy}{dx} = 9 \times x^2 = 36'
+        note: "Contrôle direct : x² × 3 × x = 3 × x³."
+        verification: 'derivee_juste(lambda x: 3 * x ** 3, lambda x: 9 * x ** 2) and 9 * 2 ** 2 == 36'
+    conclusion: |
+      Le long d'un chemin, on multiplie. Entre deux chemins, on additionne. Un neurone reçoit souvent un signal de plusieurs neurones : la rétropropagation utilise ces deux règles, et rien d'autre.

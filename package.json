@@ -1,7 +1,7 @@
 {
   "name": "pyquest",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "PyQuest : jeu d'apprentissage en français, des bases de Python à l'IA",
   "scripts": {

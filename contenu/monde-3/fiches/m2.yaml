@@ -1,0 +1,255 @@
+id: m2
+prerequis: [m1, 1-09, 1-12]
+duree_min: 10
+
+intuition: |
+  Une **fonction** est une machine : un nombre entre, un nombre sort. Le prix d'une livraison, par exemple : 20 € de prise en charge, puis 2 € par kilomètre. Tu donnes la distance, la machine rend le prix. Tu connais déjà ça, c'est un `def`.
+
+  Certaines machines **ajoutent** : chaque kilomètre coûte 2 € de plus. D'autres **multiplient** : un volume de commandes qui double chaque année passe de 1 à 2, puis 4, 8, 16. Au début c'est calme, puis ça explose. C'est une croissance **exponentielle**.
+
+  Le **logarithme** est la machine inverse. Elle ne demande pas « combien à la fin ? » mais « combien d'étapes pour y arriver ? ». De 1 à 8 en doublant, il faut 3 étapes.
+
+  En maths, on prend presque toujours la même base, un nombre appelé $\sym{exponentielle}{e}$, qui vaut environ 2,718. Il rend les calculs de pente très simples, tu le verras avec la dérivée.
+
+formules:
+  - nom: Fonction
+    latex: '\sym{image}{y} = \sym{fonction}{f}(\sym{variable}{x})'
+    lecture: "y égale f de x. Les parenthèses contiennent ce qui entre dans la machine, elles ne multiplient rien."
+    symboles: [image, fonction, variable]
+  - nom: Le logarithme défait l'exponentielle
+    latex: '\sym{logarithme}{\ln}(\sym{exponentielle}{e}^{\sym{variable}{x}}) = \sym{variable}{x}'
+    lecture: "Le logarithme de e puissance x égale x."
+    symboles: [logarithme, exponentielle, variable]
+  - nom: Le logarithme change un produit en somme
+    latex: '\sym{logarithme}{\ln}(\sym{constante}{a} \times \sym{seconde-constante}{b}) = \sym{logarithme}{\ln}(\sym{constante}{a}) + \sym{logarithme}{\ln}(\sym{seconde-constante}{b})'
+    lecture: "Le logarithme de a fois b égale le logarithme de a, plus le logarithme de b."
+    symboles: [logarithme, constante, seconde-constante]
+
+calculs:
+  - intro: |
+      **Une fonction.** Le prix d'une livraison est $\sym{fonction}{f}(\sym{variable}{x}) = 20 + 2 \times \sym{variable}{x}$, avec $x$ en kilomètres. Combien coûtent 15 km ?
+    etapes:
+      - latex: 'f(15) = 20 + 2 \times 15'
+        note: "On remplace x par 15, partout où il apparaît."
+        verification: '(lambda x: 20 + 2 * x)(15) == 20 + 2 * 15'
+      - latex: 'f(15) = 20 + 30'
+        note: "La multiplication passe avant l'addition."
+        verification: '2 * 15 == 30'
+      - latex: 'f(15) = 50'
+        verification: '20 + 30 == 50'
+  - intro: |
+      **Une puissance.** $2^3$ se lit « 2 puissance 3 ». Le petit nombre en haut dit combien de fois 2 apparaît dans la multiplication.
+    etapes:
+      - latex: '2^3 = 2 \times 2 \times 2'
+        note: "Trois fois le nombre 2."
+        verification: '2 ** 3 == 2 * 2 * 2'
+      - latex: '2^3 = 4 \times 2'
+        note: "2 × 2 = 4"
+        verification: '2 * 2 == 4 and 4 * 2 == 2 ** 3'
+      - latex: '2^3 = 8'
+        verification: '2 ** 3 == 8'
+  - intro: |
+      **Un logarithme.** On sait que $\ln(2) \approx 0{,}693$. Sans calculatrice, combien vaut $\ln(8)$ ?
+    etapes:
+      - latex: '\ln(8) = \ln(2 \times 2 \times 2)'
+        note: "On vient de voir que 8 = 2 × 2 × 2."
+        verification: '2 * 2 * 2 == 8'
+      - latex: '\ln(8) = \ln(2) + \ln(2) + \ln(2)'
+        note: "Le logarithme change chaque multiplication en addition."
+        verification: 'proche(math.log(8), math.log(2) + math.log(2) + math.log(2))'
+      - latex: '\ln(8) = 3 \times \ln(2)'
+        note: "Trois fois le même nombre. L'exposant 3 est descendu devant le logarithme."
+        verification: 'proche(math.log(2 ** 3), 3 * math.log(2))'
+      - latex: '\ln(8) \approx 3 \times 0{,}693'
+        verification: 'round(math.log(2), 3) == 0.693'
+      - latex: '\ln(8) \approx 2{,}079'
+        note: "0,693 × 3 = 2,079"
+        verification: 'round(3 * 0.693, 3) == 2.079 and round(math.log(8), 3) == 2.079'
+
+python:
+  intro: |
+    La puissance s'écrit avec deux étoiles : `2 ** 3`. Le module `math` donne $e^x$ avec `math.exp(x)` et $\ln(x)$ avec `math.log(x)`.
+  code: |
+    import math
+
+    def f(x):
+        return 20 + 2 * x
+
+    print(f(15))
+    print(2 ** 3)
+
+    # Le log défait l'exponentielle
+    print(math.log(math.exp(3)))
+
+    # Un produit devient une somme
+    print(round(math.log(8), 3))
+    print(round(3 * math.log(2), 3))
+  sortie: |
+    50
+    8
+    3.0
+    2.079
+    2.079
+  remarque: |
+    Attention au nom : `math.log` calcule le logarithme naturel, celui de base $e$. Une calculatrice l'appelle souvent « ln », et garde « log » pour la base 10.
+
+graphique:
+  type: exponentielle
+  consigne: |
+    Déplace $x$. Le premier point monte sur la courbe de l'exponentielle, le second reste sur celle du logarithme. Regarde le pointillé qui les relie : les deux courbes sont le reflet l'une de l'autre.
+
+utilite:
+  - vers: m17
+    pourquoi: "Un produit de centaines de probabilités devient une somme, que l'ordinateur calcule sans erreur."
+  - vers: t4-4
+    pourquoi: "La régression logistique transforme un score en probabilité avec une exponentielle."
+  - vers: t5-3
+    pourquoi: "Le softmax, à la sortie d'un réseau de neurones, utilise des exponentielles, et son erreur un logarithme."
+
+hypotheses:
+  - "Le logarithme n'existe que pour les nombres strictement positifs. En Python, `math.log(0)` lève une erreur."
+  - "Dans PyQuest, $\\ln$ est toujours le logarithme de base $e$. Un article en anglais l'écrit souvent « log » : c'est le même."
+
+exercices:
+  - id: doublement
+    type: numerique
+    titre: Des commandes qui doublent
+    consigne: |
+      Un site reçoit 50 commandes par jour, et ce nombre double chaque année. Après $\sym{variable}{x}$ années, il vaut :
+
+      $$\sym{fonction}{f}(\sym{variable}{x}) = 50 \times 2^{\sym{variable}{x}}$$
+
+      Combien de commandes par jour dans 4 ans ?
+    reponse: 800
+    verification: '50 * 2 ** 4 == 800'
+    indices:
+      - "Que vaut x ici ? Remplace-le dans la formule."
+      - "La puissance passe avant la multiplication. Commence par 2 puissance 4."
+      - "2 × 2 × 2 × 2 = 16. Il reste une multiplication par 50."
+    explication: |
+      On remplace $x$ par 4. D'abord la puissance : 2 × 2 × 2 × 2 = 16. Ensuite la multiplication : 50 × 16 = 800. En ajoutant 50 par an, on n'aurait que 250 commandes : multiplier va bien plus vite qu'ajouter.
+
+  - id: lire-log
+    type: lecture
+    titre: Un logarithme sans calculatrice
+    question: |
+      On connaît $\ln(2) \approx 0{,}69$ et $\ln(5) \approx 1{,}61$. Combien vaut $\ln(10)$ ?
+    choix: ["Environ 1,11, car 0,69 × 1,61 = 1,11", "Environ 2,30, car 0,69 + 1,61 = 2,30", "Environ 0,92, car 1,61 - 0,69 = 0,92"]
+    bonne: 1
+    verification: 'round(math.log(10), 2) == 2.30 and round(0.69 + 1.61, 2) == 2.30'
+    indices:
+      - "Comment obtenir 10 à partir de 2 et de 5 ?"
+      - "10 = 2 × 5. Relis la troisième formule de la fiche."
+      - "Le logarithme change la multiplication en addition."
+    explication: |
+      10 = 2 × 5, donc $\ln(10) = \ln(2) + \ln(5)$, soit 0,69 + 1,61 = 2,30. Multiplier les deux logarithmes est l'erreur la plus courante.
+
+  - id: annees
+    type: completer
+    titre: Combien d'années pour tripler ?
+    consigne: |
+      Un volume augmente de 10 % par an : chaque année, il est multiplié par 1,1. On cherche le nombre d'années $\sym{variable}{x}$ pour qu'il soit multiplié par 3 :
+
+      $$1{,}1^{\sym{variable}{x}} = 3$$
+
+      On prend le logarithme des deux côtés, et l'exposant descend devant : $x \times \ln(1{,}1) = \ln(3)$. Complète le code pour trouver $x$.
+    depart: |
+      import math
+
+      annees = math.log(3) / ___
+      print(round(annees, 1))
+    solution: |
+      import math
+
+      annees = math.log(3) / math.log(1.1)
+      print(round(annees, 1))
+    explication: |
+      On divise les deux côtés par $\ln(1{,}1)$, et $x$ reste seul. Il faut environ 11,5 années. Le logarithme sert justement à cela : retrouver un exposant.
+    indices:
+      - "Dans l'égalité, par quoi x est-il multiplié ?"
+      - "Pour laisser x seul, on divise par le nombre qui le multiplie."
+      - "C'est le logarithme de 1.1. En Python, le logarithme s'écrit `math.log(...)`."
+    tests:
+      - verifie: "Le nombre d'années est juste"
+        code: |
+          import math
+          assert abs(annees - math.log(3) / math.log(1.1)) < 1e-9
+        aide: "Tu devrais trouver environ 11,5. Divise par le logarithme de 1.1."
+      - verifie: "Le volume a bien triplé au bout de ce temps"
+        code: |
+          assert abs(1.1 ** annees - 3) < 1e-9
+        aide: "1.1 puissance `annees` devrait donner 3."
+
+resume:
+  - "$f(x)$ est ce qui sort de la machine $f$ quand $x$ y entre."
+  - "L'exponentielle multiplie à chaque étape, le logarithme compte les étapes : ils se défont l'un l'autre."
+  - "Le logarithme change un produit en somme. En Python : `math.exp` et `math.log`."
+
+revision:
+  - notion: log-exponentielle
+    question: |
+      Une fonction est définie par $f(x) = 3 \times x + 1$. Combien vaut $f(4)$ ?
+    choix: ["8", "13", "35"]
+    bonne: 1
+    verification: '3 * 4 + 1 == 13'
+    explication: "On remplace x par 4 : 3 × 4 = 12, puis 12 + 1 = 13."
+  - notion: log-exponentielle
+    question: |
+      Combien vaut $\ln(e^{7})$ ?
+    choix: ["1", "7", "On ne peut pas savoir sans calculatrice"]
+    bonne: 1
+    verification: 'proche(math.log(math.exp(7)), 7)'
+    explication: "Le logarithme défait l'exponentielle : on retrouve l'exposant de départ, 7."
+  - notion: log-exponentielle
+    question: |
+      Que devient $\ln(a \times b)$ ?
+    choix: ['$\ln(a) \times \ln(b)$', '$\ln(a) + \ln(b)$', '$\ln(a + b)$']
+    bonne: 1
+    verification: 'proche(math.log(4 * 9), math.log(4) + math.log(9)) and not proche(math.log(4 * 9), math.log(4) * math.log(9)) and not proche(math.log(4 * 9), math.log(4 + 9))'
+    explication: "Le logarithme change un produit en somme. C'est sa propriété la plus utile en machine learning."
+  - notion: log-exponentielle
+    question: "Qu'affiche ce code ?"
+    code: |
+      stock = 5
+      print(stock * 2 ** 3)
+    choix: ["40", "1000", "30"]
+    bonne: 0
+    explication: "La puissance passe en premier : 2 ** 3 = 8, puis 5 × 8 = 40."
+
+approfondir:
+  - titre: Pourquoi le logarithme change un produit en somme
+    intro: |
+      Tout vient de l'exponentielle. Multiplier deux puissances de $e$ revient à **additionner** les exposants : $e^2 \times e^3 = (e \times e) \times (e \times e \times e) = e^5$.
+    etapes:
+      - latex: 'a \times b = e^{\ln(a)} \times e^{\ln(b)}'
+        note: "Le logarithme et l'exponentielle se défont : a est égal à e puissance ln(a), et b à e puissance ln(b)."
+        verification: 'proche(2 * 5, math.exp(math.log(2)) * math.exp(math.log(5)))'
+      - latex: 'a \times b = e^{\ln(a) + \ln(b)}'
+        note: "On additionne les exposants."
+        verification: 'proche(2 * 5, math.exp(math.log(2) + math.log(5)))'
+      - latex: '\ln(a \times b) = \ln\left(e^{\ln(a) + \ln(b)}\right)'
+        note: "On prend le logarithme des deux côtés."
+        verification: 'proche(math.log(2 * 5), math.log(math.exp(math.log(2) + math.log(5))))'
+      - latex: '\ln(a \times b) = \ln(a) + \ln(b)'
+        note: "À droite, le logarithme défait l'exponentielle."
+        verification: 'proche(math.log(2 * 5), math.log(2) + math.log(5))'
+    conclusion: |
+      Les nombres $a$ et $b$ doivent être strictement positifs, sinon leur logarithme n'existe pas.
+  - titre: D'où vient le nombre e
+    intro: |
+      Un placement à 100 % par an double en un an. Si l'on verse les intérêts en plusieurs fois, ils rapportent à leur tour. Avec $n$ versements, 1 € devient $\left(1 + \frac{1}{n}\right)^n$ euros.
+    etapes:
+      - latex: '\left(1 + \frac{1}{1}\right)^1 = 2'
+        note: "Un seul versement, en fin d'année."
+        verification: '(1 + 1/1) ** 1 == 2'
+      - latex: '\left(1 + \frac{1}{12}\right)^{12} \approx 2{,}613'
+        note: "Un versement par mois."
+        verification: 'round((1 + 1/12) ** 12, 3) == 2.613'
+      - latex: '\left(1 + \frac{1}{365}\right)^{365} \approx 2{,}715'
+        note: "Un versement par jour."
+        verification: 'round((1 + 1/365) ** 365, 3) == 2.715'
+      - latex: 'e \approx 2{,}718'
+        note: "Avec toujours plus de versements, on s'approche de ce nombre sans jamais le dépasser."
+        verification: 'round(math.e, 3) == 2.718 and 2.718 < (1 + 1/1000000) ** 1000000 < math.e'
+    conclusion: |
+      $e$ est donc le résultat d'une croissance continue, sans pause entre deux versements.

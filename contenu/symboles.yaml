@@ -60,3 +60,441 @@ seconde-valeur:
   lecture: "y indice i"
   definition: "La valeur numéro i d'une autre liste, rangée dans le même ordre que la première."
   fiche: m1
+variable:
+  latex: 'x'
+  nom: Variable
+  lecture: "x"
+  definition: "Le nombre que l'on fait entrer dans une fonction. On peut le changer librement."
+  fiche: m2
+image:
+  latex: 'y'
+  nom: Résultat d'une fonction
+  lecture: "y"
+  definition: "Le nombre qui sort de la fonction quand x y est entré."
+  fiche: m2
+fonction:
+  latex: 'f'
+  nom: Fonction
+  lecture: "f"
+  definition: "Une règle qui transforme un nombre en un autre. f(x) se lit « f de x » : ce n'est pas une multiplication."
+  fiche: m2
+exponentielle:
+  latex: 'e'
+  nom: Nombre e, base de l'exponentielle
+  lecture: "e"
+  definition: "Un nombre fixe, environ 2,718. Il sert de base à l'exponentielle, qui s'écrit e avec un exposant."
+  fiche: m2
+logarithme:
+  latex: '\ln'
+  nom: Logarithme naturel
+  lecture: "logarithme de"
+  definition: "Répond à la question : à quelle puissance faut-il mettre e pour obtenir ce nombre ? En Python : math.log."
+  fiche: m2
+seconde-constante:
+  latex: 'b'
+  nom: Seconde constante
+  lecture: "b"
+  definition: "Un autre nombre fixe, à côté de a."
+  fiche: m2
+vecteur-u:
+  latex: '\mathbf{u}'
+  nom: Vecteur u
+  lecture: "vecteur u"
+  definition: "Une liste ordonnée de nombres, que l'on peut dessiner comme une flèche. Le caractère gras signale un vecteur."
+  fiche: m3
+composante:
+  latex: 'u_i'
+  nom: Composante numéro i de u
+  lecture: "u indice i"
+  definition: "Le nombre rangé à la place i dans le vecteur u."
+  fiche: m3
+norme:
+  latex: '\lVert \mathbf{u} \rVert'
+  nom: Norme, longueur à vol d'oiseau
+  lecture: "norme de u"
+  definition: "La longueur de la flèche u, mesurée en ligne droite. On l'appelle aussi norme 2 ou L2."
+  fiche: m3
+norme-1:
+  latex: '\lVert \mathbf{u} \rVert_1'
+  nom: Norme 1, longueur par les allées
+  lecture: "norme 1 de u"
+  definition: "La distance parcourue en suivant les allées, sans couper en diagonale. On l'appelle aussi L1."
+  fiche: m3
+vecteur-v:
+  latex: '\mathbf{v}'
+  nom: Vecteur v
+  lecture: "vecteur v"
+  definition: "Un second vecteur, avec autant de nombres que u."
+  fiche: m4
+composante-v:
+  latex: 'v_i'
+  nom: Composante numéro i de v
+  lecture: "v indice i"
+  definition: "Le nombre rangé à la place i dans le vecteur v."
+  fiche: m4
+produit-scalaire:
+  latex: '\cdot'
+  nom: Produit scalaire
+  lecture: "scalaire"
+  definition: "Entre deux vecteurs, ce point dit : multiplie les composantes deux à deux, puis additionne. Le résultat est un seul nombre."
+  fiche: m4
+cosinus:
+  latex: '\cos'
+  nom: Cosinus
+  lecture: "cosinus de"
+  definition: "Un nombre entre -1 et 1 qui compare deux directions : 1 pour la même, 0 pour un angle droit, -1 pour l'opposée."
+  fiche: m4
+angle:
+  latex: '\theta'
+  nom: Angle entre deux vecteurs
+  lecture: "thêta"
+  definition: "La lettre grecque thêta. Ici, l'ouverture entre les flèches u et v."
+  fiche: m4
+coefficient-projection:
+  latex: 'c'
+  nom: Coefficient de projection
+  lecture: "c"
+  definition: "Combien de fois il faut prendre u pour arriver au pied de l'ombre de v."
+  fiche: m5
+projection:
+  latex: '\hat{\mathbf{v}}'
+  nom: Projection de v sur u
+  lecture: "v chapeau"
+  definition: "L'ombre de v sur la droite de u : le point de cette droite le plus proche de v. Le chapeau signale une approximation."
+  fiche: m5
+matrice-a:
+  latex: '\mathbf{A}'
+  nom: Matrice A
+  lecture: "matrice A"
+  definition: "Un tableau de nombres rangés en lignes et en colonnes. Le caractère gras majuscule signale une matrice."
+  fiche: m6
+matrice-b:
+  latex: '\mathbf{B}'
+  nom: Matrice B
+  lecture: "matrice B"
+  definition: "Une seconde matrice, qui a autant de lignes que A a de colonnes."
+  fiche: m6
+case-c:
+  latex: 'c_{ij}'
+  nom: Case de la matrice C
+  lecture: "c indice i j"
+  definition: "La case de la ligne i et de la colonne j dans la matrice C. La ligne vient toujours en premier."
+  fiche: m6
+case-a:
+  latex: 'a_{ik}'
+  nom: Case de la matrice A
+  lecture: "a indice i k"
+  definition: "La case de la ligne i et de la colonne k dans la matrice A."
+  fiche: m6
+case-b:
+  latex: 'b_{kj}'
+  nom: Case de la matrice B
+  lecture: "b indice k j"
+  definition: "La case de la ligne k et de la colonne j dans la matrice B."
+  fiche: m6
+matrice-c:
+  latex: '\mathbf{C}'
+  nom: Matrice C, le résultat
+  lecture: "matrice C"
+  definition: "Le tableau obtenu en multipliant A par B."
+  fiche: m6
+parcours-k:
+  latex: 'k'
+  nom: Numéro commun
+  lecture: "k"
+  definition: "Il avance en même temps le long d'une ligne de A et le long d'une colonne de B."
+  fiche: m6
+transposee:
+  latex: '\mathbf{A}^\top'
+  nom: Transposée de A
+  lecture: "A transposée"
+  definition: "La matrice A dont les lignes sont devenues des colonnes. En Python : A.T."
+  fiche: m6
+valeur-propre:
+  latex: '\lambda'
+  nom: Valeur propre
+  lecture: "lambda"
+  definition: "La lettre grecque lambda. Le nombre qui dit combien de fois la matrice allonge un vecteur propre."
+  fiche: m7
+identite:
+  latex: '\mathbf{I}'
+  nom: Matrice identité
+  lecture: "identité"
+  definition: "La matrice qui ne change rien : des 1 sur la diagonale, des 0 ailleurs."
+  fiche: m7
+determinant:
+  latex: '\det'
+  nom: Déterminant
+  lecture: "déterminant de"
+  definition: "Un nombre calculé à partir d'une matrice carrée. S'il vaut 0, la matrice écrase au moins une direction."
+  fiche: m7
+derivee:
+  latex: "f'"
+  nom: Dérivée
+  lecture: "f prime"
+  definition: "La pente de la courbe en un point. L'apostrophe après le nom d'une fonction signale sa dérivée."
+  fiche: m8
+ecart:
+  latex: 'h'
+  nom: Petit écart
+  lecture: "h"
+  definition: "La distance entre deux points voisins. On la rend de plus en plus petite."
+  fiche: m8
+limite:
+  latex: '\lim'
+  nom: Limite
+  lecture: "limite"
+  definition: "La valeur dont on s'approche autant que l'on veut quand h se rapproche de 0."
+  fiche: m8
+exposant:
+  latex: 'n'
+  nom: Exposant
+  lecture: "n"
+  definition: "Ici, la puissance : le nombre de fois où x apparaît dans la multiplication."
+  fiche: m8
+derivee-partielle:
+  latex: '\partial'
+  nom: Dérivée partielle
+  lecture: "d rond"
+  definition: "Une dérivée où une seule variable bouge. Les autres sont tenues fixes, comme de simples nombres."
+  fiche: m9
+gradient:
+  latex: '\nabla f'
+  nom: Gradient
+  lecture: "gradient de f"
+  definition: "Le vecteur qui range toutes les dérivées partielles de f. Il montre la direction où f monte le plus vite."
+  fiche: m9
+premiere-variable:
+  latex: 'x_1'
+  nom: Première variable
+  lecture: "x indice 1"
+  definition: "Le premier nombre qui entre dans une fonction à plusieurs variables."
+  fiche: m9
+deuxieme-variable:
+  latex: 'x_2'
+  nom: Deuxième variable
+  lecture: "x indice 2"
+  definition: "Le deuxième nombre qui entre dans une fonction à plusieurs variables."
+  fiche: m9
+intermediaire:
+  latex: 'u'
+  nom: Valeur intermédiaire
+  lecture: "u"
+  definition: "Le nombre qui sort de la première machine et entre dans la seconde. Sans gras : ce n'est pas un vecteur."
+  fiche: m10
+petite-variation:
+  latex: 'd'
+  nom: Petite variation
+  lecture: "d"
+  definition: "Devant une variable, d veut dire « une toute petite variation de ». dy sur dx est donc la dérivée de y par rapport à x."
+  fiche: m10
+minimum:
+  latex: 'x^*'
+  nom: Point du minimum
+  lecture: "x étoile"
+  definition: "La valeur de x où la fonction est la plus basse. L'étoile signale la meilleure valeur, ce n'est pas une multiplication."
+  fiche: m11
+derivee-seconde:
+  latex: "f''"
+  nom: Dérivée seconde
+  lecture: "f seconde"
+  definition: "La dérivée de la dérivée. Elle dit si la pente augmente ou diminue, donc si la courbe se creuse vers le haut."
+  fiche: m11
+moyenne:
+  latex: '\bar{x}'
+  nom: Moyenne observée
+  lecture: "x barre"
+  definition: "La somme des valeurs divisée par leur nombre. La barre signale une moyenne calculée sur des données."
+  fiche: m12
+variance:
+  latex: '\sigma^2'
+  nom: Variance
+  lecture: "sigma deux"
+  definition: "La moyenne des écarts au carré. Elle mesure la dispersion, dans l'unité au carré."
+  fiche: m12
+ecart-type:
+  latex: '\sigma'
+  nom: Écart-type
+  lecture: "sigma"
+  definition: "La lettre grecque sigma minuscule. La racine carrée de la variance : l'écart habituel à la moyenne, dans l'unité de départ."
+  fiche: m12
+esperance:
+  latex: '\mathbb{E}'
+  nom: Espérance
+  lecture: "espérance de"
+  definition: "La moyenne que l'on obtiendrait en répétant l'expérience un très grand nombre de fois."
+  fiche: m12
+variable-aleatoire:
+  latex: 'X'
+  nom: Variable aléatoire
+  lecture: "grand X"
+  definition: "Une quantité que l'on ne connaît pas encore, car elle dépend du hasard. La demande de demain, par exemple."
+  fiche: m12
+probabilite-valeur:
+  latex: 'p_i'
+  nom: Probabilité de la valeur i
+  lecture: "p indice i"
+  definition: "La part de chances d'observer la valeur numéro i, entre 0 et 1. Même lettre que le facteur de la fiche 1, autre sens."
+  fiche: m12
+proba:
+  latex: 'P'
+  nom: Probabilité
+  lecture: "probabilité de"
+  definition: "Un nombre entre 0 (impossible) et 1 (certain). P est suivi d'une parenthèse : ce n'est pas le résultat d'un produit."
+  fiche: m13
+succes:
+  latex: 'k'
+  nom: Nombre de succès
+  lecture: "k"
+  definition: "Combien de fois l'événement que l'on compte s'est produit."
+  fiche: m13
+essais:
+  latex: 'n'
+  nom: Nombre d'essais
+  lecture: "n"
+  definition: "Combien de fois on a essayé en tout. C'est le même rôle que le nombre de valeurs : on compte tout."
+  fiche: m13
+proba-succes:
+  latex: 'p'
+  nom: Probabilité de succès
+  lecture: "p"
+  definition: "La probabilité que l'événement se produise à un seul essai."
+  fiche: m13
+combinaisons:
+  latex: '\binom{n}{k}'
+  nom: Nombre de façons
+  lecture: "k parmi n"
+  definition: "Le nombre de façons de choisir k essais parmi n, sans tenir compte de l'ordre. En Python : math.comb(n, k)."
+  fiche: m13
+esperance-theorique:
+  latex: '\mu'
+  nom: Moyenne théorique
+  lecture: "mu"
+  definition: "La lettre grecque mu. La vraie moyenne d'une loi, celle que l'on estime avec x barre."
+  fiche: m13
+cote:
+  latex: 'z'
+  nom: Cote, ou valeur centrée réduite
+  lecture: "z"
+  definition: "À combien d'écarts-types de la moyenne se trouve une valeur. Positive au-dessus, négative en dessous."
+  fiche: m13
+taux:
+  latex: '\lambda'
+  nom: Nombre moyen d'événements
+  lecture: "lambda"
+  definition: "Combien d'événements on attend en moyenne sur une période. Même lettre que la valeur propre, autre sens."
+  fiche: m13
+evenement-a:
+  latex: 'A'
+  nom: Événement A
+  lecture: "A"
+  definition: "Quelque chose qui se produit ou non, par exemple « ce colis est abîmé ». Sans gras : ce n'est pas une matrice."
+  fiche: m14
+evenement-b:
+  latex: 'B'
+  nom: Événement B
+  lecture: "B"
+  definition: "Un second événement, par exemple « le contrôle a donné l'alerte »."
+  fiche: m14
+proba-a:
+  latex: 'P(A)'
+  nom: Probabilité de A
+  lecture: "probabilité de A"
+  definition: "La probabilité de A avant d'avoir la moindre information. On dit aussi probabilité a priori."
+  fiche: m14
+proba-b:
+  latex: 'P(B)'
+  nom: Probabilité de B
+  lecture: "probabilité de B"
+  definition: "La probabilité de B, toutes causes confondues."
+  fiche: m14
+proba-b-sachant-a:
+  latex: 'P(B \mid A)'
+  nom: Probabilité de B sachant A
+  lecture: "probabilité de B sachant A"
+  definition: "La probabilité de B quand on sait déjà que A est vrai. La barre se lit « sachant »."
+  fiche: m14
+proba-a-sachant-b:
+  latex: 'P(A \mid B)'
+  nom: Probabilité de A sachant B
+  lecture: "probabilité de A sachant B"
+  definition: "La probabilité de A mise à jour, une fois que l'on a observé B. On dit aussi probabilité a posteriori."
+  fiche: m14
+non-a:
+  latex: '\bar{A}'
+  nom: Contraire de A
+  lecture: "non A"
+  definition: "L'événement « A ne se produit pas ». Au-dessus d'un événement, la barre veut dire non, et pas moyenne."
+  fiche: m14
+moyenne-y:
+  latex: '\bar{y}'
+  nom: Moyenne de la seconde liste
+  lecture: "y barre"
+  definition: "La somme des y divisée par leur nombre."
+  fiche: m15
+covariance:
+  latex: '\operatorname{cov}'
+  nom: Covariance
+  lecture: "covariance"
+  definition: "La moyenne des produits d'écarts. Positive si les deux listes montent ensemble, négative si l'une monte quand l'autre descend."
+  fiche: m15
+correlation:
+  latex: 'r'
+  nom: Coefficient de corrélation
+  lecture: "r"
+  definition: "La covariance ramenée entre -1 et 1. Il mesure si les points s'alignent sur une droite."
+  fiche: m15
+ecart-type-x:
+  latex: '\sigma_x'
+  nom: Écart-type de x
+  lecture: "sigma indice x"
+  definition: "La dispersion de la première liste."
+  fiche: m15
+ecart-type-y:
+  latex: '\sigma_y'
+  nom: Écart-type de y
+  lecture: "sigma indice y"
+  definition: "La dispersion de la seconde liste."
+  fiche: m15
+ecart-type-estime:
+  latex: 's'
+  nom: Écart-type estimé
+  lecture: "s"
+  definition: "L'écart-type calculé sur un échantillon, en divisant par n moins 1. Il sert à deviner celui de tout le monde."
+  fiche: m16
+ecart-type-total:
+  latex: '\sigma_S'
+  nom: Écart-type d'un total
+  lecture: "sigma indice S"
+  definition: "La dispersion d'une somme de plusieurs valeurs indépendantes, par exemple la demande de toute une semaine."
+  fiche: m16
+erreur-type:
+  latex: '\operatorname{SE}'
+  nom: Erreur type
+  lecture: "erreur type"
+  definition: "L'écart habituel entre la moyenne d'un échantillon et la vraie moyenne. SE vient de l'anglais standard error."
+  fiche: m16
+intervalle:
+  latex: '\operatorname{IC}'
+  nom: Intervalle de confiance
+  lecture: "intervalle de confiance"
+  definition: "Deux bornes calculées sur un échantillon. À 95 %, la méthode attrape la vraie valeur environ 95 fois sur 100."
+  fiche: m16
+vraisemblance:
+  latex: 'L'
+  nom: Vraisemblance
+  lecture: "vraisemblance de"
+  definition: "La probabilité d'observer exactement nos données, si le réglage essayé était le bon. L vient de l'anglais likelihood."
+  fiche: m17
+log-vraisemblance:
+  latex: '\ell'
+  nom: Log-vraisemblance
+  lecture: "log-vraisemblance de"
+  definition: "Le logarithme de la vraisemblance. Il transforme le grand produit en une somme, plus facile à calculer."
+  fiche: m17
+estimation:
+  latex: '\hat{p}'
+  nom: Estimation de p
+  lecture: "p chapeau"
+  definition: "La valeur de p qui rend nos données les plus probables. Le chapeau signale une estimation."
+  fiche: m17

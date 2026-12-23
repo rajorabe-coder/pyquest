@@ -23,6 +23,7 @@ export async function demarrer() {
   const lancer = module.get('executer');
   const controle = py.toPy({ __name__: 'controle' });
   py.runPython(readFileSync(path.join(import.meta.dirname, 'elements.py'), 'utf8'), { globals: controle });
+  let outils: ReturnType<typeof py.toPy> | undefined;
   return {
     charger: async (noms: readonly string[]) => {
       await py.loadPackage([...noms], { messageCallback: () => {} });
@@ -30,7 +31,15 @@ export async function demarrer() {
     },
     executer: (code: string, tests: object[] = [], fichiers: Record<string, string> = {}): Resultat =>
       JSON.parse(lancer(code, JSON.stringify(tests), () => {}, JSON.stringify(fichiers))),
-    evaluer: (expression: string): unknown => py.runPython(expression, { globals: py.toPy({}) }),
+    /** Évalue une vérification, avec les outils de calculs.py (demande numpy). */
+    evaluer: (expression: string): unknown => {
+      if (!outils) {
+        outils = py.toPy({ __name__: 'calculs' });
+        py.runPython(readFileSync(path.join(import.meta.dirname, 'calculs.py'), 'utf8'), { globals: outils });
+      }
+      return py.runPython(`est_vrai(${expression})`, { globals: outils });
+    },
+    calculer: (code: string): string => py.runPython(code, { globals: py.toPy({}) }) as string,
     elements: (code: string): string[] => JSON.parse(controle.get('elements')(code)),
   };
 }

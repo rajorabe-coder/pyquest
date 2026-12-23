@@ -9,11 +9,9 @@ import { modifierEtapes, useProgression } from '../progression/magasin.ts';
 import { avancer, choisirQuestions, debut, type EtapeAQuestions } from '../progression/positionnement.ts';
 import { pluriel } from './mots.ts';
 
-/** En dessous, un test n'apprendrait rien. */
-const MINIMUM = 3;
 const TESTS = [
-  { type: 'lecon', nom: 'Python', attente: '' },
-  { type: 'fiche', nom: 'Mathématiques', attente: 'Ce test arrivera avec les fiches du monde 3. Il n’y en a pas encore assez.' },
+  { type: 'lecon', nom: 'Python' },
+  { type: 'fiche', nom: 'Mathématiques' },
 ] as const;
 type Test = (typeof TESTS)[number];
 
@@ -31,14 +29,11 @@ export function EcranPositionnement() {
         terminée. Rien n’est noté, et le test s’arrête quand la suite devient trop nouvelle.
       </p>
       {TESTS.map((t) => {
-        const ecrites = etapesEcrites.filter((e) => e.type === t.type).length;
         const n = restantes(t).length;
         return (
           <section key={t.type} className="carte">
             <h2>{t.nom}</h2>
-            {ecrites < MINIMUM ? (
-              <p className="discret">{t.attente}</p>
-            ) : n === 0 ? (
+            {n === 0 ? (
               <p className="discret">Tu as déjà terminé toutes les étapes écrites.</p>
             ) : (
               <>

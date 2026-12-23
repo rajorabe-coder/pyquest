@@ -4,6 +4,7 @@ import { allerA, executer, semer, sortie, terminee } from './outils.ts';
 
 for (const theme of ['light', 'dark'] as const) {
   test(`contrastes et structure, thème ${theme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
+    test.setTimeout(120_000);
     await page.emulateMedia({ colorScheme: theme });
     const verifier = async (ou: string) => {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -53,6 +54,18 @@ for (const theme of ['light', 'dark'] as const) {
     await allerA(page, 'La formule');
     await page.getByRole('button', { name: /nombre/i }).first().click();
     await verifier('fiche');
+    for (const id of ['m4', 'm6', 'm9', 'm14', 'm16']) {
+      await page.goto(`#/fiche/${id}`);
+      await allerA(page, 'Manipuler');
+      await expect(page.locator('.planche')).toBeVisible();
+      await verifier(`graphique à curseurs de ${id}`);
+    }
+    await page.goto('#/formules');
+    await expect(page.locator('.carte-formule').first()).toBeVisible();
+    await verifier('formulaire');
+    await page.getByRole('button', { name: /symboles$/ }).click();
+    await expect(page.locator('.carte-symbole').first()).toBeVisible();
+    await verifier('glossaire');
     await page.goto('#/reglages');
     await verifier('réglages');
   });

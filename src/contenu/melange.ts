@@ -17,3 +17,15 @@ export function melanger(id: string, nombre: number): number[] {
   if (ordre.every((v, i) => v === i)) ordre.reverse();
   return ordre;
 }
+
+/** Positions des réponses dans un ordre neuf à chaque affichage : on retient la réponse, pas sa place. */
+export function melangerChoix(choix: string[], hasard: () => number = Math.random): number[] {
+  const ordre = choix.map((_, i) => i);
+  // « Ligne 1, Ligne 2, Ligne 3 » se lit dans l'ordre.
+  if (choix.every((c) => /^Ligne \d+$/.test(c))) return ordre;
+  for (let i = ordre.length - 1; i > 0; i--) {
+    const j = Math.floor(hasard() * (i + 1));
+    [ordre[i], ordre[j]] = [ordre[j]!, ordre[i]!];
+  }
+  return ordre;
+}

@@ -1,0 +1,239 @@
+id: m6
+prerequis: [m4, 2-03]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Une **matrice** est un tableau de nombres, avec des lignes et des colonnes. Tu en manipules depuis longtemps : une feuille de calcul en est une.
+
+  Deux commandes, trois produits. Le premier tableau dit **combien** : une ligne par commande, une colonne par produit. Le second dit **ce que vaut un produit** : une ligne par produit, avec son prix et son poids en colonnes.
+
+  Pour connaître le prix total et le poids total de chaque commande, tu fais une facture, puis une autre, puis une autre. Chaque facture est un produit scalaire. Le **produit matriciel** les fait toutes d'un coup, et range les résultats dans un nouveau tableau.
+
+  La règle des tailles vient de là : chaque commande a 3 quantités, donc il faut 3 lignes de produits en face. On écrit les tailles « lignes × colonnes » :
+
+  $$(2 \times 3) \text{ fois } (3 \times 2) \text{ donne } (2 \times 2)$$
+
+  Les deux nombres **du milieu** doivent être égaux. Ils disparaissent, et il reste ceux des bords.
+
+formules:
+  - nom: Produit matriciel
+    latex: '\sym{matrice-c}{\mathbf{C}} = \sym{matrice-a}{\mathbf{A}}\,\sym{matrice-b}{\mathbf{B}}'
+    lecture: "C égale A fois B. On écrit les deux matrices l'une contre l'autre, sans signe."
+    symboles: [matrice-c, matrice-a, matrice-b]
+  - nom: Une case du produit matriciel
+    latex: '\sym{case-c}{c_{ij}} = \sym{somme}{\sum}_{\sym{parcours-k}{k}=1}^{\sym{nombre}{n}} \sym{case-a}{a_{ik}} \times \sym{case-b}{b_{kj}}'
+    lecture: "c indice i j égale la somme, pour k allant de 1 à n, des a indice i k fois b indice k j. C'est la ligne i de A avec la colonne j de B."
+    symboles: [case-c, somme, parcours-k, nombre, case-a, case-b]
+
+calculs:
+  - intro: |
+      **D'abord les tailles.** On les vérifie toujours avant de calculer. $\sym{matrice-a}{\mathbf{A}}$ contient les quantités, $\sym{matrice-b}{\mathbf{B}}$ les prix (première colonne) et les poids (seconde colonne).
+    etapes:
+      - latex: '\mathbf{A} = \begin{pmatrix} 2 & 0 & 1 \\ 1 & 3 & 2 \end{pmatrix}'
+        note: "2 commandes, 3 produits : taille 2 × 3."
+        verification: 'np.array([[2, 0, 1], [1, 3, 2]]).shape == (2, 3)'
+      - latex: '\mathbf{B} = \begin{pmatrix} 5 & 20 \\ 4 & 10 \\ 8 & 30 \end{pmatrix}'
+        note: "3 produits, 2 informations : taille 3 × 2."
+        verification: 'np.array([[5, 20], [4, 10], [8, 30]]).shape == (3, 2)'
+      - latex: '(2 \times 3) \text{ fois } (3 \times 2) \text{ donne } (2 \times 2)'
+        note: "Les deux 3 du milieu sont égaux : le produit existe, et il a 4 cases."
+        verification: '(np.ones((2, 3)) @ np.ones((3, 2))).shape == (2, 2)'
+  - intro: |
+      **Une case.** Le prix total de la première commande : ligne 1 de $\sym{matrice-a}{\mathbf{A}}$, colonne 1 de $\sym{matrice-b}{\mathbf{B}}$.
+    etapes:
+      - latex: 'c_{11} = 2 \times 5 + 0 \times 4 + 1 \times 8'
+        note: "On avance dans la ligne et dans la colonne en même temps."
+        verification: 'np.dot([2, 0, 1], [5, 4, 8]) == 2 * 5 + 0 * 4 + 1 * 8'
+      - latex: 'c_{11} = 10 + 0 + 8 = 18'
+        note: "La commande 1 coûte 18 €."
+        verification: '10 + 0 + 8 == 18'
+      - latex: 'c_{12} = 2 \times 20 + 0 \times 10 + 1 \times 30 = 70'
+        note: "Même ligne, colonne des poids : la commande 1 pèse 70 kg."
+        verification: 'np.dot([2, 0, 1], [20, 10, 30]) == 70'
+  - intro: |
+      **Le tableau complet.** La deuxième ligne se calcule de la même façon, avec les quantités 1, 3 et 2.
+    etapes:
+      - latex: 'c_{21} = 1 \times 5 + 3 \times 4 + 2 \times 8 = 33'
+        verification: '1 * 5 + 3 * 4 + 2 * 8 == 33'
+      - latex: 'c_{22} = 1 \times 20 + 3 \times 10 + 2 \times 30 = 110'
+        verification: '1 * 20 + 3 * 10 + 2 * 30 == 110'
+      - latex: '\mathbf{C} = \begin{pmatrix} 18 & 70 \\ 33 & 110 \end{pmatrix}'
+        note: "Une ligne par commande, une colonne par information."
+        verification: '(np.array([[2, 0, 1], [1, 3, 2]]) @ np.array([[5, 20], [4, 10], [8, 30]])).tolist() == [[18, 70], [33, 110]]'
+
+python:
+  intro: |
+    numpy utilise le même signe `@` que pour le produit scalaire. `shape` donne la taille : lignes, puis colonnes.
+  code: |
+    import numpy as np
+
+    A = np.array([[2, 0, 1], [1, 3, 2]])
+    B = np.array([[5, 20], [4, 10], [8, 30]])
+
+    print(A.shape, B.shape)
+    C = A @ B
+    print(C.shape)
+    print(C)
+  sortie: |
+    (2, 3) (3, 2)
+    (2, 2)
+    [[ 18  70]
+     [ 33 110]]
+  remarque: |
+    Attention : `A * B` n'est pas le produit matriciel. L'étoile multiplie case par case, et demande deux tableaux de tailles compatibles. Ici, elle lève une erreur.
+
+graphique:
+  type: produit-matriciel
+  consigne: |
+    Choisis une ligne de $\mathbf{A}$ et une colonne de $\mathbf{B}$. Avant de lire le résultat, essaie de faire le calcul de tête.
+
+utilite:
+  - vers: t5-1
+    pourquoi: "Une couche de neurones est un produit matriciel : une ligne par exemple, une colonne par neurone."
+  - vers: t6-2
+    pourquoi: "L'attention des modèles de langage est une suite de produits matriciels."
+  - vers: t4-10
+    pourquoi: "L'ACP commence par multiplier un tableau de données par lui-même, retourné."
+
+hypotheses:
+  - "La ligne vient toujours en premier, la colonne en second : $c_{12}$ est à la ligne 1, colonne 2. Python compte à partir de 0 : `C[0, 1]`."
+  - "L'ordre compte. $\\mathbf{A}\\,\\mathbf{B}$ et $\\mathbf{B}\\,\\mathbf{A}$ sont presque toujours différents, et parfois un seul des deux existe."
+
+exercices:
+  - id: une-case
+    type: numerique
+    titre: Une case, à la main
+    consigne: |
+      Combien vaut la case ligne 2, colonne 1 du produit suivant ?
+
+      $$\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}$$
+    reponse: 43
+    verification: '(np.array([[1, 2], [3, 4]]) @ np.array([[5, 6], [7, 8]]))[1, 0] == 43'
+    indices:
+      - "Quelle ligne de la première matrice, et quelle colonne de la seconde ?"
+      - "La ligne 2 contient 3 et 4. La colonne 1 contient 5 et 7."
+      - "3 × 5, plus 4 × 7."
+    explication: |
+      3 × 5 + 4 × 7 = 15 + 28 = 43. Une erreur courante est de prendre la **ligne** 1 de la seconde matrice (5 et 6) au lieu de sa colonne : on trouverait 39.
+
+  - id: tailles
+    type: dimensions
+    titre: Quelle taille à la sortie ?
+    question: |
+      Un tableau de données a 100 lignes et 4 colonnes. On le multiplie par une matrice de 4 lignes et 3 colonnes. Quelle est la taille du résultat ?
+    choix: ["100 × 3", "4 × 4", "100 × 4", "Le produit n'existe pas"]
+    bonne: 0
+    verification: '(np.ones((100, 4)) @ np.ones((4, 3))).shape == (100, 3)'
+    indices:
+      - "Écris les deux tailles l'une à côté de l'autre."
+      - "(100 × 4) fois (4 × 3) : compare les deux nombres du milieu."
+      - "Ils sont égaux, donc ils disparaissent. Que reste-t-il aux bords ?"
+    explication: |
+      Les deux 4 du milieu sont égaux, donc le produit existe. Il reste les bords : 100 × 3. C'est exactement ce que fait une couche de 3 neurones sur 100 exemples à 4 informations.
+
+  - id: fournisseurs
+    type: completer
+    titre: Comparer deux fournisseurs
+    consigne: |
+      `quantites` a une ligne par chantier et une colonne par produit. `prix` a une ligne par produit et une colonne par fournisseur.
+
+      Complète le programme pour obtenir le coût de chaque chantier chez chaque fournisseur.
+    depart: |
+      import numpy as np
+
+      quantites = np.array([[10, 5], [4, 20], [0, 8]])
+      prix = np.array([[7, 8], [3, 2]])
+
+      couts = ___
+      print(couts)
+    solution: |
+      import numpy as np
+
+      quantites = np.array([[10, 5], [4, 20], [0, 8]])
+      prix = np.array([[7, 8], [3, 2]])
+
+      couts = quantites @ prix
+      print(couts)
+    explication: |
+      (3 × 2) fois (2 × 2) donne (3 × 2) : 3 chantiers, 2 fournisseurs. Le premier chantier coûte 10 × 7 + 5 × 3 = 85 € chez le premier fournisseur et 10 × 8 + 5 × 2 = 90 € chez le second.
+    indices:
+      - "Quelles sont les tailles des deux tableaux ? Dans quel ordre les nombres du milieu sont-ils égaux ?"
+      - "Il faut un produit matriciel, pas une multiplication case par case."
+      - "Le signe est `@`. Les quantités viennent en premier."
+    tests:
+      - verifie: "Le résultat a 3 lignes et 2 colonnes"
+        code: |
+          assert couts.shape == (3, 2)
+        aide: "Il faut une ligne par chantier et une colonne par fournisseur. Vérifie l'ordre des deux tableaux."
+      - verifie: "Les coûts sont justes"
+        code: |
+          assert couts.tolist() == [[85, 90], [88, 72], [24, 16]]
+        aide: "Le premier chantier devrait coûter 85 et 90. Utilise `@`, pas `*`."
+      - verifie: "Le calcul suit les prix"
+        code: |
+          import numpy as np
+          assert rejouer(prix=np.array([[1, 0], [0, 1]]))["couts"].tolist() == [[10, 5], [4, 20], [0, 8]]
+        aide: "Utilise les variables `quantites` et `prix`, pas des nombres écrits à la main."
+
+resume:
+  - "Une matrice est un tableau, et sa taille se lit lignes × colonnes."
+  - "Chaque case du produit est un produit scalaire : une ligne de la première avec une colonne de la seconde."
+  - "Tailles : les deux nombres du milieu doivent être égaux, et le résultat garde ceux des bords. En Python : `A @ B`."
+
+revision:
+  - notion: matrices
+    question: "Une matrice de taille 5 × 2 multipliée par une matrice de taille 2 × 7 donne quelle taille ?"
+    choix: ["5 × 7", "2 × 2", "10 × 14"]
+    bonne: 0
+    verification: '(np.ones((5, 2)) @ np.ones((2, 7))).shape == (5, 7)'
+    explication: "Les deux 2 du milieu sont égaux et disparaissent. Il reste les bords : 5 × 7."
+  - notion: matrices
+    question: "Peut-on calculer A @ B si A a la taille 3 × 4 et B la taille 3 × 4 ?"
+    choix: ["Oui, le résultat a la taille 3 × 4", "Non, 4 et 3 ne sont pas égaux au milieu", "Oui, le résultat a la taille 4 × 4"]
+    bonne: 1
+    explication: "On compare le nombre de colonnes de A, 4, et le nombre de lignes de B, 3. Ils sont différents, donc le produit matriciel n'existe pas. La multiplication case par case, elle, marcherait."
+  - notion: matrices
+    question: "Qu'affiche ce code ?"
+    code: |
+      import numpy as np
+      A = np.array([[1, 2], [0, 3]])
+      v = np.array([10, 1])
+      print(A @ v)
+    choix: ["[12  3]", "[[10  2] [ 0  3]]", "15"]
+    bonne: 0
+    explication: "Une matrice fois un vecteur : un produit scalaire par ligne. 1 × 10 + 2 × 1 = 12, puis 0 × 10 + 3 × 1 = 3."
+  - notion: matrices
+    question: "Dans le produit de A par B, comment obtient-on la case de la ligne 2 et de la colonne 3 ?"
+    choix: ["Ligne 2 de A avec colonne 3 de B", "Colonne 2 de A avec ligne 3 de B", "Case (2, 3) de A fois case (2, 3) de B"]
+    bonne: 0
+    explication: "Toujours une ligne de la première matrice avec une colonne de la seconde. Multiplier la case (2, 3) de A par celle de B, c'est la multiplication case par case, avec l'étoile."
+
+approfondir:
+  - titre: L'ordre change le résultat
+    intro: |
+      Avec des nombres, 3 × 5 = 5 × 3. Avec des matrices, ce n'est plus vrai. Prenons la matrice $\mathbf{B}$ ci-dessous, qui ne contient que des 0 et des 1.
+    etapes:
+      - latex: '\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}'
+        note: "À droite, B échange les deux colonnes."
+        verification: '(np.array([[1, 2], [3, 4]]) @ np.array([[0, 1], [1, 0]])).tolist() == [[2, 1], [4, 3]]'
+      - latex: '\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} = \begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}'
+        note: "À gauche, B échange les deux lignes."
+        verification: '(np.array([[0, 1], [1, 0]]) @ np.array([[1, 2], [3, 4]])).tolist() == [[3, 4], [1, 2]]'
+    conclusion: |
+      Les deux résultats sont différents. Écris toujours les matrices dans l'ordre de la formule.
+  - titre: Transposer, ou échanger lignes et colonnes
+    intro: |
+      Parfois, les tailles ne collent pas parce que le tableau est rangé dans l'autre sens. La **transposée** $\sym{transposee}{\mathbf{A}^\top}$ transforme les lignes en colonnes. En numpy : `A.T`.
+    etapes:
+      - latex: '\mathbf{A} = \begin{pmatrix} 2 & 0 & 1 \\ 1 & 3 & 2 \end{pmatrix}'
+        note: "Taille 2 × 3."
+        verification: 'np.array([[2, 0, 1], [1, 3, 2]]).shape == (2, 3)'
+      - latex: '\mathbf{A}^\top = \begin{pmatrix} 2 & 1 \\ 0 & 3 \\ 1 & 2 \end{pmatrix}'
+        note: "Taille 3 × 2. La ligne 1 est devenue la colonne 1."
+        verification: 'np.array([[2, 0, 1], [1, 3, 2]]).T.tolist() == [[2, 1], [0, 3], [1, 2]]'
+      - latex: '\mathbf{A}\,\mathbf{A}^\top = \begin{pmatrix} 5 & 4 \\ 4 & 14 \end{pmatrix}'
+        note: "(2 × 3) fois (3 × 2) donne (2 × 2) : chaque ligne de A est comparée à toutes les autres."
+        verification: '(np.array([[2, 0, 1], [1, 3, 2]]) @ np.array([[2, 0, 1], [1, 3, 2]]).T).tolist() == [[5, 4], [4, 14]]'
+    conclusion: |
+      Une matrice multipliée par sa transposée existe toujours. Le résultat est **symétrique** : la case (1, 2) est égale à la case (2, 1).

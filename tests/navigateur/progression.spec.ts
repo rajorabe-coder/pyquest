@@ -88,7 +88,6 @@ test('passer des exercices ne bloque rien, mais programme une révision dès dem
 test('le test de positionnement valide ce qui est su, et s’arrête au bon endroit', async ({ page }) => {
   await semer(page, [terminee('1-01', 3)]);
   await page.goto('#/positionnement');
-  await expect(page.getByText('Ce test arrivera avec les fiches du monde 3.')).toBeVisible();
   await page.getByRole('button', { name: 'Commencer le test : Python' }).click();
   const { revision } = trouverLecon('1-02');
   for (const q of [revision[0]!, revision.findLast((x) => x.notion !== revision[0]!.notion)!]) {

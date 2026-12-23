@@ -1,0 +1,229 @@
+id: m13
+prerequis: [m12, m2]
+duree_min: 10
+
+intuition: |
+  Le hasard a des habitudes. Lance mille fois la même situation, compte les résultats, dessine les barres : la forme revient toujours. Cette forme s'appelle une **loi**. Trois lois couvrent la plupart des besoins d'un entrepôt :
+
+  - **La loi binomiale** compte des succès. « Sur 20 colis, combien seront abîmés, si chacun a 2 chances sur 100 de l'être ? »
+  - **La loi de Poisson** compte des arrivées. « Il arrive 4 camions par heure en moyenne. Combien dans l'heure qui vient ? »
+  - **La loi normale**, ou courbe en cloche, décrit une mesure qui additionne beaucoup de petites causes. « Quelle sera la demande de demain ? »
+
+  Pour la cloche, une seule question compte : **à combien d'écarts-types de la moyenne suis-je ?** Ce nombre s'appelle la cote, notée $\sym{cote}{z}$. Avec elle, un délai en jours et un poids en kilos se lisent de la même façon.
+
+formules:
+  - nom: Loi binomiale
+    latex: '\sym{proba}{P}(\sym{variable-aleatoire}{X} = \sym{succes}{k}) = \sym{combinaisons}{\binom{n}{k}} \times \sym{proba-succes}{p}^{\sym{succes}{k}} \times (1 - \sym{proba-succes}{p})^{\sym{essais}{n} - \sym{succes}{k}}'
+    lecture: "La probabilité d'avoir k succès égale k parmi n, fois p puissance k, fois 1 moins p puissance n moins k."
+    symboles: [proba, variable-aleatoire, succes, combinaisons, proba-succes, essais]
+  - nom: Loi de Poisson
+    latex: '\sym{proba}{P}(\sym{variable-aleatoire}{X} = \sym{succes}{k}) = \frac{\sym{taux}{\lambda}^{\sym{succes}{k}} \times \sym{exponentielle}{e}^{-\sym{taux}{\lambda}}}{\sym{succes}{k}!}'
+    lecture: "La probabilité d'avoir k arrivées égale lambda puissance k, fois e puissance moins lambda, divisé par factorielle k. Factorielle 3, notée 3 !, vaut 3 × 2 × 1."
+    symboles: [proba, variable-aleatoire, succes, taux, exponentielle]
+  - nom: Cote d'une valeur, pour la loi normale
+    latex: '\sym{cote}{z} = \frac{\sym{variable}{x} - \sym{esperance-theorique}{\mu}}{\sym{ecart-type}{\sigma}}'
+    lecture: "z égale x moins mu, divisé par sigma."
+    symboles: [cote, variable, esperance-theorique, ecart-type]
+
+calculs:
+  - intro: |
+      **Binomiale.** On ouvre 3 colis. Chacun a une probabilité $\sym{proba-succes}{p} = 0{,}1$ d'être abîmé. Quelle est la probabilité d'en trouver exactement 1 ?
+    etapes:
+      - latex: '\binom{3}{1} = 3'
+        note: "Trois façons : le premier, le deuxième ou le troisième colis."
+        verification: 'math.comb(3, 1) == 3'
+      - latex: 'P(X = 1) = 3 \times 0{,}1^1 \times 0{,}9^2'
+        note: "Un colis abîmé, deux intacts."
+        verification: 'proche(1 - 0.1, 0.9)'
+      - latex: 'P(X = 1) = 3 \times 0{,}1 \times 0{,}81'
+        note: "0,9 × 0,9 = 0,81"
+        verification: 'proche(0.9 ** 2, 0.81)'
+      - latex: 'P(X = 1) = 0{,}243'
+        note: "Environ 24 chances sur 100."
+        verification: 'proche(math.comb(3, 1) * 0.1 ** 1 * 0.9 ** 2, 0.243)'
+  - intro: |
+      **Poisson.** Il arrive $\sym{taux}{\lambda} = 2$ camions par heure en moyenne. Quelle est la probabilité qu'il n'en arrive aucun ? Par convention, $2^0 = 1$ et $0! = 1$.
+    etapes:
+      - latex: 'P(X = 0) = \frac{2^0 \times e^{-2}}{0!} = \frac{1 \times e^{-2}}{1}'
+        verification: '2 ** 0 == 1 and math.factorial(0) == 1'
+      - latex: 'P(X = 0) = e^{-2} \approx 0{,}135'
+        note: "Environ 14 heures sur 100 seront sans camion."
+        verification: 'round(math.exp(-2), 3) == 0.135'
+  - intro: |
+      **Normale.** La demande quotidienne a pour moyenne $\sym{esperance-theorique}{\mu} = 100$ et pour écart-type $\sym{ecart-type}{\sigma} = 10$. J'ai 120 unités en stock.
+    etapes:
+      - latex: 'z = \frac{120 - 100}{10} = \frac{20}{10} = 2'
+        note: "Mon stock est à 2 écarts-types au-dessus de la moyenne."
+        verification: '(120 - 100) / 10 == 2'
+      - latex: 'P(X \le 120) \approx 0{,}977'
+        note: "Ce nombre vient d'une table ou de Python : il n'y a pas de calcul à la main. Le stock suffit environ 98 jours sur 100."
+        verification: 'round(NormalDist(100, 10).cdf(120), 3) == 0.977'
+
+python:
+  intro: |
+    `math.comb` compte les façons, `math.factorial` calcule la factorielle. Pour la loi normale, le module `statistics` fournit `NormalDist` : on lui donne la moyenne et l'écart-type.
+
+    `cdf(x)` donne la probabilité d'être **sous** x. `inv_cdf(p)` fait le chemin inverse : quel x faut-il pour couvrir une part p des jours ?
+  code: |
+    import math
+    from statistics import NormalDist
+
+    # Binomiale : 1 colis abîmé sur 3
+    print(round(math.comb(3, 1) * 0.1 ** 1 * 0.9 ** 2, 3))
+
+    # Poisson : aucun camion en une heure
+    print(round(2 ** 0 * math.exp(-2) / math.factorial(0), 3))
+
+    # Normale : la demande reste sous 120
+    demande = NormalDist(100, 10)
+    print(round(demande.cdf(120), 3))
+
+    # Quel stock pour suffire 95 jours sur 100 ?
+    seuil = demande.inv_cdf(0.95)
+    print(round(seuil, 1))
+  sortie: |
+    0.243
+    0.135
+    0.977
+    116.4
+  remarque: |
+    Retiens la règle **68, 95, 99,7** : environ 68 % des valeurs sont à moins de 1 écart-type de la moyenne, 95 % à moins de 2, et 99,7 % à moins de 3. Elle suffit pour juger un chiffre de tête.
+
+graphique:
+  type: loi-normale
+  consigne: |
+    La surface colorée est la probabilité d'être sous le seuil. Place le seuil sur la moyenne, puis éloigne-le d'un écart-type, et encore d'un. Que se passe-t-il si tu élargis la cloche ?
+
+utilite:
+  - vers: boss-3
+    pourquoi: "Le stock de sécurité est une cote multipliée par un écart-type."
+  - vers: m16
+    pourquoi: "La cote 1,96 donne les intervalles de confiance à 95 %."
+  - vers: t4-4
+    pourquoi: "La régression logistique suppose une loi binomiale : oui ou non, avec une probabilité à trouver."
+
+hypotheses:
+  - "Binomiale : les essais sont indépendants, avec la même probabilité à chaque fois. Un camion renversé abîme tous ses colis d'un coup, et la loi ne marche plus."
+  - "Poisson : les arrivées sont indépendantes et leur rythme moyen ne change pas pendant la période."
+  - "Normale : c'est un modèle, pas une vérité. Elle autorise même des demandes négatives. Une demande faible, avec beaucoup de zéros, ne suit pas une cloche : regarde toujours l'histogramme."
+
+exercices:
+  - id: calculer-cote
+    type: numerique
+    titre: Une livraison très lente ?
+    consigne: |
+      Les délais ont une moyenne de 6 jours et un écart-type de 2 jours. Un colis a mis 11 jours. Combien vaut sa cote $\sym{cote}{z}$ ?
+    reponse: 2.5
+    verification: '(11 - 6) / 2 == 2.5'
+    indices:
+      - "De combien de jours ce colis dépasse-t-il la moyenne ?"
+      - "Il dépasse de 5 jours. Combien d'écarts-types cela fait-il ?"
+      - "Divise 5 par l'écart-type."
+    explication: |
+      (11 - 6) ÷ 2 = 2,5. Ce colis est à 2,5 écarts-types au-dessus de la moyenne. Avec une loi normale, moins de 1 colis sur 100 est aussi lent : il mérite qu'on regarde pourquoi.
+
+  - id: quelle-loi
+    type: lecture
+    titre: Quelle loi choisir ?
+    question: |
+      Un standard reçoit 12 appels par heure en moyenne. Tu veux la probabilité d'en recevoir plus de 20 dans la prochaine heure. Quelle loi prends-tu ?
+    choix: ["Binomiale", "Poisson", "Aucune, c'est impossible à prévoir"]
+    bonne: 1
+    indices:
+      - "Compte-t-on des succès sur un nombre d'essais connu, ou des arrivées pendant une durée ?"
+      - "On ne sait pas combien de personnes pourraient appeler : il n'y a pas de nombre d'essais."
+      - "On connaît seulement un rythme moyen."
+    explication: |
+      Poisson : on compte des arrivées pendant une durée, avec un rythme moyen connu, $\lambda = 12$. Pour une binomiale, il faudrait un nombre d'essais fixé, par exemple « 20 colis contrôlés ».
+
+  - id: au-moins-un
+    type: completer
+    titre: Au moins un colis abîmé
+    consigne: |
+      On contrôle 20 colis, chacun a une probabilité de 0,02 d'être abîmé. Quelle est la probabilité d'en trouver **au moins un** ?
+
+      Il est plus simple de calculer d'abord la probabilité de n'en trouver **aucun**, puis de l'enlever à 1. Complète la fonction de la loi binomiale.
+    depart: |
+      import math
+
+      def binomiale(k, n, p):
+          return math.comb(n, k) * p ** k * ___
+
+      aucun = binomiale(0, 20, 0.02)
+      au_moins_un = 1 - aucun
+      print(round(aucun, 3), round(au_moins_un, 3))
+    solution: |
+      import math
+
+      def binomiale(k, n, p):
+          return math.comb(n, k) * p ** k * (1 - p) ** (n - k)
+
+      aucun = binomiale(0, 20, 0.02)
+      au_moins_un = 1 - aucun
+      print(round(aucun, 3), round(au_moins_un, 3))
+    explication: |
+      Il manquait la part des colis intacts : chacun a une probabilité $1 - p$ d'être intact, et il y en a $n - k$. On trouve 0,332 : même avec 2 % de casse, un contrôle de 20 colis en trouve au moins un une fois sur trois.
+    indices:
+      - "Regarde le dernier morceau de la formule de la loi binomiale."
+      - "C'est la probabilité qu'un colis soit intact, répétée pour tous les colis intacts."
+      - "Un colis est intact avec la probabilité `1 - p`, et il y a `n - k` colis intacts. Pense aux parenthèses."
+    tests:
+      - verifie: "La fonction retrouve le calcul fait à la main"
+        code: |
+          assert abs(binomiale(1, 3, 0.1) - 0.243) < 1e-9
+        aide: "Pour 1 succès sur 3 avec p = 0.1, on doit trouver 0.243."
+      - verifie: "Toutes les probabilités s'additionnent à 1"
+        code: |
+          assert abs(sum(binomiale(k, 20, 0.02) for k in range(21)) - 1) < 1e-9
+        aide: "La somme de 0 à 20 succès doit faire 1. Vérifie l'exposant du dernier morceau."
+      - verifie: "La probabilité d'au moins un colis abîmé est juste"
+        code: |
+          assert abs(au_moins_un - (1 - 0.98 ** 20)) < 1e-9
+        aide: "Tu devrais trouver environ 0,332."
+
+resume:
+  - "Binomiale : des succès sur un nombre d'essais connu. Poisson : des arrivées pendant une durée. Normale : une mesure en forme de cloche."
+  - "La cote $z$ dit à combien d'écarts-types de la moyenne on se trouve."
+  - "Règle 68, 95, 99,7 pour 1, 2 et 3 écarts-types. En Python : `NormalDist(mu, sigma).cdf(x)` et `inv_cdf(p)`."
+
+revision:
+  - notion: lois
+    question: "La demande suit une loi normale de moyenne 50 et d'écart-type 5. Environ quelle part des jours se trouve entre 40 et 60 ?"
+    choix: ["68 %", "95 %", "99,7 %"]
+    bonne: 1
+    verification: 'round(NormalDist(50, 5).cdf(60) - NormalDist(50, 5).cdf(40), 2) == 0.95'
+    explication: "40 et 60 sont à 2 écarts-types de la moyenne, de chaque côté. La règle donne environ 95 %."
+  - notion: lois
+    question: "Tu contrôles 50 palettes et tu comptes celles qui sont mal filmées. Quelle loi décrit ce nombre ?"
+    choix: ["Binomiale", "Poisson", "Normale"]
+    bonne: 0
+    explication: "50 essais, chacun avec deux issues possibles et la même probabilité : c'est la loi binomiale."
+  - notion: lois
+    question: "Une valeur a une cote de -1. Où se trouve-t-elle ?"
+    choix: ["Un écart-type sous la moyenne", "Une unité sous la moyenne", "Sa probabilité est négative"]
+    bonne: 0
+    explication: "La cote se compte en écarts-types, pas en unités. Le signe moins indique le côté : en dessous. Une probabilité n'est jamais négative."
+
+approfondir:
+  - titre: La courbe en cloche, morceau par morceau
+    intro: |
+      La hauteur de la cloche au point $x$ est donnée par cette formule. Elle paraît longue, mais chaque morceau a un rôle.
+
+      $$f(x) = \frac{1}{\sigma \times \sqrt{2 \times \pi}} \times e^{-\frac{z^2}{2}}$$
+
+      Contrôle avec $\mu = 100$ et $\sigma = 10$. Le nombre $\pi$ vaut environ 3,1416.
+    etapes:
+      - latex: 'z = 0 \;\Rightarrow\; e^{-\frac{0}{2}} = 1'
+        note: "À la moyenne, l'exponentielle vaut 1 : c'est le sommet."
+        verification: 'math.exp(-0 / 2) == 1'
+      - latex: 'z = 1 \;\Rightarrow\; e^{-\frac{1}{2}} \approx 0{,}607'
+        note: "À un écart-type, la hauteur a baissé à 61 % du sommet."
+        verification: 'round(math.exp(-1 / 2), 3) == 0.607'
+      - latex: 'z = -1 \;\Rightarrow\; e^{-\frac{1}{2}} \approx 0{,}607'
+        note: "Le carré efface le signe : la cloche est symétrique."
+        verification: 'math.exp(-((-1) ** 2) / 2) == math.exp(-(1 ** 2) / 2)'
+      - latex: 'f(100) = \frac{1}{10 \times \sqrt{2 \times \pi}} \approx 0{,}0399'
+        note: "La fraction de devant règle la hauteur, pour que la surface totale fasse exactement 1."
+        verification: 'round(1 / (10 * math.sqrt(2 * math.pi)), 4) == 0.0399 and proche(NormalDist(100, 10).pdf(100), 1 / (10 * math.sqrt(2 * math.pi)))'
+    conclusion: |
+      La hauteur n'est **pas** une probabilité : seule la surface en est une. Il n'existe pas de formule simple pour cette surface, c'est pourquoi on utilise une table ou `cdf`.

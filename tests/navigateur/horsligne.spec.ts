@@ -58,4 +58,9 @@ test('sans réseau, la leçon, Python et les formules marchent encore', async ({
   await expect(coupee.locator('.carte-formule .katex').first()).toBeVisible();
   const police = await coupee.evaluate(async () => (await document.fonts.load('16px KaTeX_Main')).length);
   expect(police).toBeGreaterThan(0);
+
+  // Le formulaire entier se cherche sans réseau.
+  await coupee.goto(`${adresse}#/formules`);
+  await coupee.getByLabel('Chercher une formule ou un symbole').fill('gradient');
+  await expect(coupee.locator('.carte-formule').first()).toContainText('Dérivées partielles et gradient');
 });

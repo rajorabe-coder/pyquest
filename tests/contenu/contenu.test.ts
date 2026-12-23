@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { melanger } from '../../src/contenu/melange.ts';
+import { melanger, melangerChoix } from '../../src/contenu/melange.ts';
 import type { ExerciceCode, ExerciceOrdre } from '../../src/schemas/contenu.ts';
 import { badges, etapes, fiches, lecons, lesBoss, notions, parcours, rang, symboles } from './lire.ts';
 import { demarrer } from './python.ts';
@@ -7,6 +7,7 @@ import { demarrer } from './python.ts';
 let python: Awaited<ReturnType<typeof demarrer>>;
 beforeAll(async () => {
   python = await demarrer();
+  await python.charger(['numpy']);
 }, 60_000);
 
 const estCode = (e: { type: string }): e is ExerciceCode => ['completer', 'bug', 'libre'].includes(e.type);
@@ -21,6 +22,13 @@ function autorises(id: string) {
 function nonEnseignes(id: string, code: string) {
   const permis = autorises(id);
   return python.elements(code).filter((e) => !permis.has(e));
+}
+
+/** Une bibliothèque utilisée sans être annoncée ne serait pas chargée dans l'app. */
+const PAQUETS: Record<string, string> = { numpy: 'numpy', pandas: 'pandas', matplotlib: 'matplotlib', sklearn: 'scikit-learn' };
+function nonAnnoncees(codes: (string | undefined)[], bibliotheques: string[]) {
+  const importees = codes.flatMap((c) => [...(c ?? '').matchAll(/^\s*(?:import|from)\s+(\w+)/gm)].map((m) => PAQUETS[m[1]!]));
+  return importees.filter((p) => p && !bibliotheques.includes(p));
 }
 
 type Fichiers = Record<string, string>;
@@ -51,6 +59,11 @@ function verifierExerciceOrdre(id: string, exercice: ExerciceOrdre, fichiers: Fi
 }
 
 /** Chaque notion enseignée a ses questions, et chaque réponse est vérifiée en lançant le code. */
+/** Les réponses sont mélangées à l'écran : une explication ne peut pas dire « la deuxième réponse ». */
+function sansPlaceDeReponse(q: { explication: string }) {
+  expect(q.explication).not.toMatch(/(premi|deuxi|second|troisi|quatri|derni)\S+ (réponse|choix|proposition)/i);
+}
+
 function verifierRevision(id: string, revision: (typeof lecons)[number]['lecon']['revision']) {
   const enseigne = etapes.find((e) => e.id === id)!.enseigne;
   for (const n of enseigne) {
@@ -58,6 +71,7 @@ function verifierRevision(id: string, revision: (typeof lecons)[number]['lecon']
   }
   expect(revision.filter((q) => !enseigne.includes(q.notion))).toEqual([]);
   for (const q of revision) {
+    sansPlaceDeReponse(q);
     if (q.verification) expect(python.evaluer(q.verification), q.question).toBe(true);
     if (!q.code) continue;
     const r = python.executer(q.code);
@@ -98,6 +112,19 @@ describe('parcours', () => {
   });
 });
 
+describe('réponses mélangées', () => {
+  it('garde chaque réponse une seule fois et change l’ordre', () => {
+    const choix = ['a', 'b', 'c', 'd'];
+    const ordres = Array.from({ length: 200 }, () => melangerChoix(choix));
+    for (const o of ordres) expect(o.toSorted()).toEqual([0, 1, 2, 3]);
+    // Chaque réponse passe par chaque place.
+    for (const place of [0, 1, 2, 3]) expect(new Set(ordres.map((o) => o[place])).size).toBe(4);
+  });
+  it('laisse les numéros de ligne dans l’ordre', () => {
+    expect(melangerChoix(['Ligne 1', 'Ligne 2', 'Ligne 3'], () => 0)).toEqual([0, 1, 2]);
+  });
+});
+
 describe('badges', () => {
   it('reposent sur des notions ou des boss du parcours', () => {
     const enseignees = new Set(etapes.flatMap((e) => e.enseigne));
@@ -125,6 +152,10 @@ const prerequisAvant = (id: string, prerequis: string[]) =>
   prerequis.filter((p) => !(rang.has(p) && rang.get(p)! < rang.get(id)!));
 
 describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
+  it('annonce les bibliothèques qu’elle utilise', () => {
+    const codes = [lecon.exemple.code, lecon.prediction.code, ...lecon.exercices.map((e) => (e.type === 'ordre' ? e.lignes.join('\n') : e.solution)), ...lecon.revision.map((q) => q.code)];
+    expect(nonAnnoncees(codes, lecon.bibliotheques)).toEqual([]);
+  });
   beforeAll(() => python.charger(lecon.bibliotheques), 60_000);
   it('a ses prérequis plus tôt dans le parcours', () => {
     expect(prerequisAvant(lecon.id, lecon.prerequis)).toEqual([]);
@@ -136,6 +167,7 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
     expect(nonEnseignes(lecon.id, lecon.exemple.code)).toEqual([]);
   });
   it('a une prédiction égale à la vraie sortie', () => {
+    sansPlaceDeReponse(lecon.prediction);
     const { code, choix, bonne } = lecon.prediction;
     expect(python.executer(code!).sortie.trim()).toBe(choix[bonne]);
     expect(nonEnseignes(lecon.id, code!)).toEqual([]);
@@ -162,9 +194,21 @@ describe.each(lesBoss)('boss $boss.id', ({ boss, monde }) => {
   });
 });
 
-const REPERE = /\\sym\{([a-z0-9-]+)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g;
+const REPERE = /\\sym\{([a-z0-9-]+)\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g;
+/** Mise en forme et signes déjà connus. Tout le reste doit être un symbole expliqué. */
+const NEUTRES = /\\text\{[^{}]*\}|\\(?:begin|end)\{aligned\}|\\\\|\\(times|frac|sqrt|dots|left|right|to|Rightarrow|mid|pm|approx|neq|le|ge|qquad|quad|[,;%{} ])/g;
 
 describe.each(fiches)('fiche $fiche.id', ({ fiche }) => {
+  beforeAll(() => python.charger(fiche.bibliotheques), 60_000);
+  it('annonce les bibliothèques qu’elle utilise', () => {
+    const codes = [fiche.python.code, ...fiche.exercices.flatMap((e) => (estCode(e) ? [e.solution] : [])), ...fiche.revision.map((q) => q.code)];
+    expect(nonAnnoncees(codes, fiche.bibliotheques)).toEqual([]);
+  });
+  it('explique chaque symbole qu’elle introduit', () => {
+    const tout = JSON.stringify(fiche).replaceAll('\\\\', '\\');
+    const cites = new Set([...tout.matchAll(REPERE)].map((m) => m[1]!));
+    expect(Object.entries(symboles).filter(([id, s]) => s.fiche === fiche.id && !cites.has(id)).map(([id]) => id)).toEqual([]);
+  });
   it('a ses prérequis plus tôt dans le parcours', () => {
     expect(prerequisAvant(fiche.id, fiche.prerequis)).toEqual([]);
   });
@@ -172,7 +216,7 @@ describe.each(fiches)('fiche $fiche.id', ({ fiche }) => {
     for (const f of fiche.formules) {
       const utilises = [...f.latex.matchAll(REPERE)].map((m) => m[1]!);
       expect(new Set(utilises), f.latex).toEqual(new Set(f.symboles));
-      const reste = f.latex.replace(REPERE, '').replace(/\\(times|cdot|frac|left|right|text|,|;|quad)/g, '');
+      const reste = f.latex.replace(REPERE, '').replace(NEUTRES, '');
       expect(reste.match(/[a-zA-Z\\]+/g) ?? [], `lettres sans définition dans ${f.latex}`).toEqual([]);
     }
   });
@@ -201,6 +245,7 @@ describe.each(fiches)('fiche $fiche.id', ({ fiche }) => {
     if (estCode(exercice)) {
       verifierExerciceCode(fiche.id, exercice);
     } else {
+      sansPlaceDeReponse(exercice);
       if (exercice.verification) expect(python.evaluer(exercice.verification)).toBe(true);
       if (exercice.type === 'numerique') {
         expect(exercice.verification, 'la vérification doit contenir la réponse').toContain(String(exercice.reponse));

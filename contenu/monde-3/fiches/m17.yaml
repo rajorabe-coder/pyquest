@@ -1,0 +1,229 @@
+id: m17
+prerequis: [m2, m8, m13]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un transporteur a livré à l'heure 7 fois sur 10. Quelle est sa **vraie** fiabilité ? Tu ne la connaîtras jamais, mais tu peux tester des hypothèses.
+
+  « Il est fiable à 10 % » : alors 7 réussites sur 10 seraient presque un miracle. « À 95 % » : alors 3 retards seraient bien étonnants. « À 70 % » : ces 10 livraisons n'ont plus rien de surprenant.
+
+  La **vraisemblance** met un nombre sur cette idée. Pour chaque hypothèse, elle répond à la question : **si c'était vrai, quelle serait la probabilité d'observer exactement mes données ?** On garde l'hypothèse qui donne le plus grand nombre.
+
+  C'est ainsi qu'apprennent la plupart des modèles, de la régression logistique aux modèles de langage : ils cherchent les réglages qui rendent les données observées les moins surprenantes.
+
+formules:
+  - nom: Vraisemblance de k succès sur n essais
+    latex: '\sym{vraisemblance}{L}(\sym{proba-succes}{p}) = \sym{proba-succes}{p}^{\sym{succes}{k}} \times (1 - \sym{proba-succes}{p})^{\sym{essais}{n} - \sym{succes}{k}}'
+    lecture: "La vraisemblance de p égale p puissance k, fois 1 moins p, puissance n moins k. C'est le produit des probabilités de chaque livraison observée."
+    symboles: [vraisemblance, proba-succes, succes, essais]
+  - nom: Log-vraisemblance
+    latex: '\sym{log-vraisemblance}{\ell}(\sym{proba-succes}{p}) = \sym{succes}{k} \times \sym{logarithme}{\ln}(\sym{proba-succes}{p}) + (\sym{essais}{n} - \sym{succes}{k}) \times \sym{logarithme}{\ln}(1 - \sym{proba-succes}{p})'
+    lecture: "La log-vraisemblance de p égale k fois le logarithme de p, plus n moins k fois le logarithme de 1 moins p."
+    symboles: [log-vraisemblance, proba-succes, succes, logarithme, essais]
+  - nom: Meilleure estimation de p
+    latex: '\sym{estimation}{\hat{p}} = \frac{\sym{succes}{k}}{\sym{essais}{n}}'
+    lecture: "p chapeau égale k sur n : la part de succès observée est l'hypothèse la plus vraisemblable."
+    symboles: [estimation, succes, essais]
+
+calculs:
+  - intro: |
+      **Comparer deux hypothèses.** Prenons un cas plus petit : 3 livraisons à l'heure, puis 1 retard. Première hypothèse : $\sym{proba-succes}{p} = 0{,}5$.
+    etapes:
+      - latex: 'L(0{,}5) = 0{,}5 \times 0{,}5 \times 0{,}5 \times (1 - 0{,}5)'
+        note: "Une probabilité par livraison, dans l'ordre observé : trois succès, un échec."
+        verification: 'proche(0.5 ** 3 * (1 - 0.5) ** 1, 0.5 * 0.5 * 0.5 * (1 - 0.5))'
+      - latex: 'L(0{,}5) = 0{,}5^4 = 0{,}0625'
+        verification: '0.5 ** 4 == 0.0625'
+  - intro: |
+      Seconde hypothèse : $\sym{proba-succes}{p} = 0{,}75$, la part de succès observée.
+    etapes:
+      - latex: 'L(0{,}75) = 0{,}75^3 \times 0{,}25'
+        verification: 'proche(1 - 0.75, 0.25)'
+      - latex: 'L(0{,}75) \approx 0{,}4219 \times 0{,}25'
+        note: "0,75 × 0,75 × 0,75"
+        verification: 'round(0.75 ** 3, 4) == 0.4219'
+      - latex: 'L(0{,}75) \approx 0{,}1055'
+        note: "Plus grand que 0,0625 : l'hypothèse 0,75 explique mieux ces quatre livraisons."
+        verification: 'round(0.75 ** 3 * 0.25, 4) == 0.1055 and 0.1055 > 0.0625'
+  - intro: |
+      **Avec le logarithme.** Le produit devient une somme, et le classement des hypothèses ne change pas.
+    etapes:
+      - latex: '\ell(0{,}5) = 3 \times \ln(0{,}5) + 1 \times \ln(0{,}5) \approx -2{,}77'
+        note: "Le logarithme d'un nombre plus petit que 1 est négatif."
+        verification: 'round(3 * math.log(0.5) + 1 * math.log(0.5), 2) == -2.77'
+      - latex: '\ell(0{,}75) = 3 \times \ln(0{,}75) + 1 \times \ln(0{,}25) \approx -2{,}25'
+        note: "-2,25 est plus grand que -2,77 : c'est encore 0,75 qui gagne."
+        verification: 'round(3 * math.log(0.75) + 1 * math.log(0.25), 2) == -2.25 and -2.25 > -2.77'
+
+python:
+  intro: |
+    `np.arange(0.05, 1, 0.05)` fabrique la liste des hypothèses, de 0,05 à 0,95 par pas de 0,05. On calcule la log-vraisemblance de chacune, et `argmax` donne la place de la meilleure.
+  code: |
+    import numpy as np
+
+    k = 7
+    n = 10
+    p = np.arange(0.05, 1, 0.05)
+    log_vraisemblance = k * np.log(p) + (n - k) * np.log(1 - p)
+    meilleur = log_vraisemblance.argmax()
+    print(round(p[meilleur], 2))
+
+    # Pourquoi le logarithme : 2 000 livraisons, p = 0.5
+    print(0.5 ** 2000)
+    print(round(2000 * np.log(0.5), 1))
+  sortie: |
+    0.7
+    0.0
+    -1386.3
+  remarque: |
+    `0.5 ** 2000` n'est pas nul, mais il est trop petit pour l'ordinateur, qui affiche 0.0. Toutes les hypothèses deviendraient égales. Avec le logarithme, il n'y a plus de problème.
+
+graphique:
+  type: vraisemblance
+  consigne: |
+    Choisis le nombre de livraisons à l'heure sur 10, puis déplace l'hypothèse $p$ jusqu'au sommet. Où se trouve-t-il toujours ?
+
+utilite:
+  - vers: t4-4
+    pourquoi: "La régression logistique s'entraîne en rendant ses données les plus vraisemblables. Son erreur, la log-loss, est la log-vraisemblance changée de signe."
+  - vers: t5-3
+    pourquoi: "L'entropie croisée des réseaux de neurones est la même idée, avec plus de deux réponses possibles."
+  - vers: t6-4
+    pourquoi: "Un modèle de langage apprend à rendre vraisemblable le mot qui suit vraiment dans le texte."
+
+hypotheses:
+  - "Les livraisons sont indépendantes, avec la même fiabilité à chaque fois. C'est ce qui permet de multiplier les probabilités."
+  - "On regarde les livraisons dans l'ordre observé. Le nombre de façons de placer les retards, $\\binom{n}{k}$, ne dépend pas de $p$ : il ne change pas le sommet, on l'oublie."
+  - "Avec peu de données, la meilleure hypothèse peut être absurde : 3 livraisons à l'heure sur 3 donnent « fiable à 100 % »."
+
+exercices:
+  - id: estimer
+    type: numerique
+    titre: La meilleure hypothèse
+    consigne: |
+      Sur 40 palettes contrôlées, 6 sont mal filmées. Quelle valeur de $\sym{proba-succes}{p}$, la probabilité qu'une palette soit mal filmée, rend ces données les plus vraisemblables ?
+    reponse: 0.15
+    verification: '6 / 40 == 0.15 and max([q / 1000 for q in range(1, 1000)], key=lambda p: 6 * math.log(p) + 34 * math.log(1 - p)) == 0.15'
+    indices:
+      - "Le mot « succès » désigne l'événement que l'on compte, même s'il est désagréable. Que compte-t-on ici ?"
+      - "Relis la troisième formule."
+      - "Divise 6 par 40."
+    explication: |
+      $\hat{p} = \frac{6}{40} = 0{,}15$. La part observée est toujours l'hypothèse la plus vraisemblable. Le résultat paraît simple, mais la même méthode marche pour des modèles à des millions de réglages, où l'intuition ne donne plus rien.
+
+  - id: sens-vraisemblance
+    type: lecture
+    titre: Ce que dit la vraisemblance
+    question: |
+      On trouve $L(0{,}7) = 0{,}0022$. Que veut dire ce nombre ?
+    choix: ["Il y a 0,22 % de chances que la fiabilité soit de 70 %", "Si la fiabilité était de 70 %, on aurait 0,22 % de chances d'observer exactement ces livraisons, dans cet ordre", "L'hypothèse 0,7 est mauvaise, car 0,0022 est très petit"]
+    bonne: 1
+    verification: 'round(0.7 ** 7 * 0.3 ** 3, 4) == 0.0022'
+    indices:
+      - "La vraisemblance part d'une hypothèse supposée vraie. Laquelle ?"
+      - "Elle donne la probabilité des données, pas celle de l'hypothèse."
+      - "Un nombre très petit est normal : il y a beaucoup de suites possibles. Seule la comparaison compte."
+    explication: |
+      La vraisemblance donne la probabilité **des données sachant l'hypothèse**, pas l'inverse. C'est le même piège que dans la fiche sur Bayes. Et sa taille ne veut rien dire toute seule : on compare seulement les hypothèses entre elles.
+
+  - id: trouver-sommet
+    type: completer
+    titre: Trouver le sommet
+    consigne: |
+      Voici 12 livraisons : 1 pour à l'heure, 0 pour en retard. Complète la fonction de log-vraisemblance pour trouver la meilleure hypothèse.
+    depart: |
+      import numpy as np
+
+      livraisons = np.array([1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1])
+      k = livraisons.sum()
+      n = len(livraisons)
+
+      def log_vraisemblance(p):
+          return k * np.log(p) + ___
+
+      p = np.arange(0.05, 1, 0.05)
+      sommet = log_vraisemblance(p).argmax()
+      meilleur = p[sommet]
+      print(k, n, round(meilleur, 2))
+    solution: |
+      import numpy as np
+
+      livraisons = np.array([1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1])
+      k = livraisons.sum()
+      n = len(livraisons)
+
+      def log_vraisemblance(p):
+          return k * np.log(p) + (n - k) * np.log(1 - p)
+
+      p = np.arange(0.05, 1, 0.05)
+      sommet = log_vraisemblance(p).argmax()
+      meilleur = p[sommet]
+      print(k, n, round(meilleur, 2))
+    explication: |
+      9 livraisons à l'heure sur 12 : le sommet est à 0,75, qui est bien 9 ÷ 12. Le second morceau de la formule compte les retards : sans lui, la meilleure hypothèse serait toujours la plus grande, car rien ne pénaliserait un $p$ trop optimiste.
+    indices:
+      - "Le premier morceau compte les livraisons à l'heure. Que manque-t-il ?"
+      - "Il faut les retards : combien y en a-t-il, et quelle est leur probabilité ?"
+      - "Il y a `n - k` retards, chacun de probabilité `1 - p`. Prends le logarithme avec `np.log`."
+    tests:
+      - verifie: "La meilleure hypothèse est 0,75"
+        code: |
+          assert abs(meilleur - 0.75) < 1e-9
+        aide: "Il y a 9 succès sur 12, le sommet devrait être à 0,75. As-tu ajouté la part des retards ?"
+      - verifie: "La fonction est juste en un autre point"
+        code: |
+          import numpy as np
+          assert abs(log_vraisemblance(0.5) - 12 * np.log(0.5)) < 1e-9
+        aide: "Pour p = 0.5, on doit trouver 12 fois le logarithme de 0.5."
+
+resume:
+  - "La vraisemblance répond à : si ce réglage était le bon, quelle serait la probabilité d'observer mes données ?"
+  - "On garde le réglage qui donne le plus grand résultat. Pour une proportion, c'est la part observée, $k$ sur $n$."
+  - "On calcule avec le logarithme : le produit devient une somme, et le sommet ne bouge pas."
+
+revision:
+  - notion: vraisemblance
+    question: "Sur 20 colis, 5 sont en retard. Quelle probabilité de retard rend ces données les plus vraisemblables ?"
+    choix: ["0,05", "0,25", "0,5"]
+    bonne: 1
+    verification: '5 / 20 == 0.25'
+    explication: "La part observée : 5 sur 20, soit 0,25."
+  - notion: vraisemblance
+    question: "Pourquoi calcule-t-on presque toujours le logarithme de la vraisemblance ?"
+    choix: ["Pour obtenir une probabilité", "Parce qu'un produit de nombreuses probabilités devient trop petit pour l'ordinateur", "Pour changer la meilleure hypothèse"]
+    bonne: 1
+    verification: '0.5 ** 2000 == 0.0 and 2000 * math.log(0.5) < -1000'
+    explication: "Des milliers de nombres plus petits que 1, multipliés entre eux, finissent par afficher 0.0. Leur somme de logarithmes reste calculable, et le sommet est au même endroit."
+  - notion: vraisemblance
+    question: "Deux hypothèses ont pour log-vraisemblance -120 et -95. Laquelle explique le mieux les données ?"
+    choix: ["-120", "-95", "Impossible à dire, ce sont des nombres négatifs"]
+    bonne: 1
+    verification: '-95 > -120'
+    explication: "On garde la plus grande valeur : -95 est plus grand que -120. Une log-vraisemblance est presque toujours négative, c'est normal."
+
+approfondir:
+  - titre: Pourquoi le sommet est à k sur n
+    intro: |
+      On cherche le point où la dérivée de la log-vraisemblance est nulle. Contrôle avec $k = 7$ et $n = 10$, donc un sommet attendu à 0,7.
+    etapes:
+      - latex: "\\ell(p) = k \\times \\ln(p) + (n - k) \\times \\ln(1 - p)"
+        note: "Le point de départ."
+        verification: 'proche(math.log(0.7 ** 7 * 0.3 ** 3), 7 * math.log(0.7) + 3 * math.log(0.3))'
+      - latex: "\\ell'(p) = \\frac{k}{p} - \\frac{n - k}{1 - p}"
+        note: "Le logarithme donne 1 sur p. Pour ln(1 - p), la règle de la chaîne ajoute un facteur -1, car 1 - p diminue quand p augmente."
+        verification: 'derivee_juste(lambda p: 7 * math.log(p) + 3 * math.log(1 - p), lambda p: 7 / p - 3 / (1 - p), (0.2, 0.5, 0.7, 0.9))'
+      - latex: '\frac{k}{p} = \frac{n - k}{1 - p}'
+        note: "Au sommet, la dérivée est nulle : les deux morceaux sont égaux."
+        verification: 'proche(7 / 0.7, 3 / (1 - 0.7))'
+      - latex: 'k \times (1 - p) = (n - k) \times p'
+        note: "On multiplie les deux côtés par p et par 1 - p."
+        verification: 'proche(7 * (1 - 0.7), (10 - 7) * 0.7)'
+      - latex: 'k - k \times p = n \times p - k \times p'
+        note: "On développe."
+        verification: 'proche(7 - 7 * 0.7, 10 * 0.7 - 7 * 0.7)'
+      - latex: 'k = n \times p \;\Rightarrow\; p = \frac{k}{n}'
+        note: "On ajoute k × p des deux côtés, puis on divise par n."
+        verification: 'proche(10 * 0.7, 7) and 7 / 10 == 0.7'
+    conclusion: |
+      C'est bien un maximum : la dérivée est positive avant ce point, et négative après. On suppose que $k$ n'est ni 0 ni $n$, sinon le sommet est au bord, en 0 ou en 1.

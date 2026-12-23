@@ -1,0 +1,242 @@
+id: m12
+prerequis: [m1, m3, 2-01]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Deux transporteurs livrent en 10 jours **en moyenne**. Le premier livre toujours en 10 jours. Le second livre parfois en 2 jours, parfois en 18. Même moyenne, mais tu ne travailles pas du tout de la même façon avec les deux.
+
+  Il faut donc deux nombres pour décrire des données :
+
+  - la **moyenne**, qui dit où se trouve le centre ;
+  - l'**écart-type**, qui dit à quelle distance du centre on se trouve d'habitude.
+
+  Pour l'écart-type, on ne peut pas simplement faire la moyenne des écarts : les écarts négatifs et positifs s'annulent toujours. On les met donc au carré, et la moyenne des carrés s'appelle la **variance**. Une racine carrée à la fin ramène à des jours.
+
+  Et pour l'avenir ? L'**espérance** est la moyenne que l'on obtiendrait si l'on pouvait répéter la même journée des milliers de fois.
+
+formules:
+  - nom: Moyenne
+    latex: '\sym{moyenne}{\bar{x}} = \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{valeur-indicee}{x_i}'
+    lecture: "x barre égale 1 sur n, fois la somme des x indice i."
+    symboles: [moyenne, nombre, somme, indice, valeur-indicee]
+  - nom: Variance
+    latex: '\sym{variance}{\sigma^2} = \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{valeur-indicee}{x_i} - \sym{moyenne}{\bar{x}})^2'
+    lecture: "Sigma deux égale 1 sur n, fois la somme des écarts à la moyenne, mis au carré."
+    symboles: [variance, nombre, somme, indice, valeur-indicee, moyenne]
+  - nom: Écart-type
+    latex: '\sym{ecart-type}{\sigma} = \sqrt{\sym{variance}{\sigma^2}}'
+    lecture: "Sigma égale la racine carrée de la variance."
+    symboles: [ecart-type, variance]
+  - nom: Espérance
+    latex: '\sym{esperance}{\mathbb{E}}(\sym{variable-aleatoire}{X}) = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{probabilite-valeur}{p_i} \times \sym{valeur-indicee}{x_i}'
+    lecture: "L'espérance de grand X égale la somme de chaque valeur possible, multipliée par sa probabilité."
+    symboles: [esperance, variable-aleatoire, somme, indice, nombre, probabilite-valeur, valeur-indicee]
+
+calculs:
+  - intro: |
+      **Moyenne et dispersion.** Cinq livraisons ont pris 8, 9, 10, 11 et 12 jours.
+    etapes:
+      - latex: '\bar{x} = \frac{8 + 9 + 10 + 11 + 12}{5} = \frac{50}{5} = 10'
+        note: "La moyenne : 10 jours."
+        verification: 'np.mean([8, 9, 10, 11, 12]) == 50 / 5 == 10'
+      - latex: '-2 \quad -1 \quad 0 \quad 1 \quad 2'
+        note: "Les écarts à la moyenne. Leur somme vaut 0 : elle ne dit rien de la dispersion."
+        verification: '[x - 10 for x in [8, 9, 10, 11, 12]] == [-2, -1, 0, 1, 2] and sum([-2, -1, 0, 1, 2]) == 0'
+      - latex: '4 \quad 1 \quad 0 \quad 1 \quad 4'
+        note: "Les mêmes, au carré. Il n'y a plus de signe moins."
+        verification: '[e ** 2 for e in [-2, -1, 0, 1, 2]] == [4, 1, 0, 1, 4]'
+      - latex: '\sigma^2 = \frac{4 + 1 + 0 + 1 + 4}{5} = \frac{10}{5} = 2'
+        note: "La variance. Son unité est le jour au carré, qui ne parle à personne."
+        verification: 'np.var([8, 9, 10, 11, 12]) == 10 / 5 == 2'
+      - latex: '\sigma = \sqrt{2} \approx 1{,}41'
+        note: "L'écart-type : une livraison s'écarte d'habitude d'environ 1,4 jour de la moyenne."
+        verification: 'round(float(np.std([8, 9, 10, 11, 12])), 2) == 1.41'
+  - intro: |
+      **Une espérance.** Demain, un client commandera 0 palette avec une probabilité de 0,5, 10 palettes avec 0,3, ou 20 palettes avec 0,2. Les probabilités s'additionnent toujours à 1.
+    etapes:
+      - latex: '\mathbb{E}(X) = 0{,}5 \times 0 + 0{,}3 \times 10 + 0{,}2 \times 20'
+        note: "Chaque valeur, multipliée par sa probabilité."
+        verification: 'proche(0.5 + 0.3 + 0.2, 1) and proche(np.dot([0.5, 0.3, 0.2], [0, 10, 20]), 0.5 * 0 + 0.3 * 10 + 0.2 * 20)'
+      - latex: '\mathbb{E}(X) = 0 + 3 + 4 = 7'
+        note: "7 palettes par jour en moyenne, alors que le client n'en commandera jamais exactement 7."
+        verification: 'proche(0.5 * 0 + 0.3 * 10 + 0.2 * 20, 7)'
+
+python:
+  intro: |
+    On refait la variance étape par étape, puis avec les fonctions de numpy : `var` pour la variance, `std` pour l'écart-type (« standard deviation » en anglais).
+  code: |
+    import numpy as np
+
+    delais = np.array([8, 9, 10, 11, 12])
+
+    moyenne = delais.mean()
+    ecarts = delais - moyenne
+    variance = (ecarts ** 2).mean()
+    print(moyenne, variance)
+
+    print(delais.var())
+    print(round(delais.std(), 2))
+
+    # Espérance : un produit scalaire
+    valeurs = np.array([0, 10, 20])
+    probas = np.array([0.5, 0.3, 0.2])
+    print(probas @ valeurs)
+  sortie: |
+    10.0 2.0
+    2.0
+    1.41
+    7.0
+  remarque: |
+    Piège : `std` de **pandas** divise par $n - 1$ au lieu de $n$, et donne un résultat un peu plus grand. Tu verras pourquoi dans la fiche sur l'échantillonnage. Avec beaucoup de lignes, la différence disparaît.
+
+graphique:
+  type: dispersion
+  consigne: |
+    Cinq livraisons, sur une ligne de temps. Déplace le centre, puis écarte les valeurs. Lequel des deux curseurs change l'écart-type ?
+
+utilite:
+  - vers: m13
+    pourquoi: "La loi normale se décrit entièrement avec ces deux nombres : moyenne et écart-type."
+  - vers: 4-04
+    pourquoi: "Avant d'entraîner un modèle, on centre les colonnes sur leur moyenne et on les divise par leur écart-type."
+  - vers: boss-3
+    pourquoi: "Le stock de sécurité dépend surtout de l'écart-type de la demande, pas de sa moyenne."
+
+hypotheses:
+  - "Ici, on divise par $n$ : on décrit ces cinq livraisons, et rien d'autre. Pour deviner la dispersion de toutes les livraisons à partir de cinq, on divise par $n - 1$."
+  - "Une valeur aberrante pèse très lourd, car son écart est mis au carré. Regarde toujours les données avant de résumer."
+
+exercices:
+  - id: ecart-type-main
+    type: numerique
+    titre: L'écart-type à la main
+    consigne: |
+      Quatre préparateurs ont fait 4, 4, 10 et 10 lignes. Combien vaut l'écart-type ?
+    reponse: 3
+    verification: 'np.std([4, 4, 10, 10]) == 3'
+    indices:
+      - "Commence par la moyenne des quatre nombres."
+      - "La moyenne est 7. Calcule les écarts, puis leurs carrés."
+      - "Les carrés valent tous 9, donc la variance vaut 9. Il reste la racine carrée."
+    explication: |
+      Moyenne : 28 ÷ 4 = 7. Écarts : -3, -3, 3, 3. Carrés : 9, 9, 9, 9, de moyenne 9. L'écart-type vaut $\sqrt{9} = 3$. C'est logique : tout le monde est exactement à 3 du centre.
+
+  - id: ajouter
+    type: lecture
+    titre: Un jour de plus pour tout le monde
+    question: |
+      Une grève ajoute exactement 2 jours à **toutes** les livraisons. Que deviennent la moyenne et l'écart-type ?
+    choix: ["Les deux augmentent de 2", "La moyenne augmente de 2, l'écart-type ne change pas", "La moyenne ne change pas, l'écart-type augmente de 2"]
+    bonne: 1
+    verification: 'np.mean([10, 11, 12, 13, 14]) == np.mean([8, 9, 10, 11, 12]) + 2 and np.std([10, 11, 12, 13, 14]) == np.std([8, 9, 10, 11, 12])'
+    indices:
+      - "Dessine les cinq points, puis décale-les tous vers la droite."
+      - "Le centre se déplace. Et la distance entre les points et le centre ?"
+      - "Tu peux l'observer sur le graphique, avec le curseur « Centre »."
+    explication: |
+      Tout se décale d'un bloc. Le centre avance de 2, mais chaque livraison reste à la même distance de lui : la dispersion ne bouge pas.
+
+  - id: centrer-reduire
+    type: completer
+    titre: Mettre à la même échelle
+    consigne: |
+      Un modèle compare mal des kilos et des euros. On remplace donc chaque valeur par « à combien d'écarts-types de la moyenne se trouve-t-elle ? » :
+
+      $$\frac{x_i - \bar{x}}{\sigma}$$
+
+      Complète la fonction.
+    depart: |
+      import numpy as np
+
+      def mettre_a_echelle(x):
+          return ___
+
+      poids = np.array([10, 20, 30, 40])
+      resultat = mettre_a_echelle(poids)
+      print(resultat)
+      print(resultat.mean(), resultat.std())
+    solution: |
+      import numpy as np
+
+      def mettre_a_echelle(x):
+          return (x - x.mean()) / x.std()
+
+      poids = np.array([10, 20, 30, 40])
+      resultat = mettre_a_echelle(poids)
+      print(resultat)
+      print(resultat.mean(), resultat.std())
+    explication: |
+      On enlève la moyenne, puis on divise par l'écart-type. Le résultat a toujours une moyenne de 0 et un écart-type de 1, quelle que soit l'unité de départ. En anglais, cela s'appelle la « standardization ».
+    indices:
+      - "Quelles sont les deux opérations de la formule, et dans quel ordre ?"
+      - "Enlève d'abord la moyenne. La soustraction doit se faire avant la division : pense aux parenthèses."
+      - "La moyenne s'écrit `x.mean()` et l'écart-type `x.std()`."
+    tests:
+      - verifie: "Le résultat a une moyenne de 0 et un écart-type de 1"
+        code: |
+          assert abs(resultat.mean()) < 1e-9 and abs(resultat.std() - 1) < 1e-9
+        aide: "Enlève la moyenne, puis divise le tout par l'écart-type. As-tu mis les parenthèses ?"
+      - verifie: "La fonction marche avec d'autres valeurs"
+        code: |
+          import numpy as np
+          r = mettre_a_echelle(np.array([4, 4, 10, 10]))
+          assert abs(r - np.array([-1, -1, 1, 1])).max() < 1e-9
+        aide: "Pour 4, 4, 10 et 10, on doit trouver -1, -1, 1 et 1. Utilise `x`, pas `poids`."
+
+resume:
+  - "La moyenne donne le centre, l'écart-type la distance habituelle au centre."
+  - "Écart-type : écarts, carrés, moyenne, racine. En numpy : `std()`."
+  - "L'espérance est une moyenne pondérée par les probabilités : ce qu'on obtient en moyenne à long terme."
+
+revision:
+  - notion: esperance-variance
+    question: "Les valeurs sont 5, 5, 5 et 5. Combien vaut l'écart-type ?"
+    choix: ["0", "1", "5"]
+    bonne: 0
+    verification: 'np.std([5, 5, 5, 5]) == 0'
+    explication: "Toutes les valeurs sont égales à la moyenne : aucun écart, donc aucune dispersion."
+  - notion: esperance-variance
+    question: "Un colis arrive en retard avec une probabilité de 0,1, et coûte alors 50 € de pénalité. Quelle est l'espérance de la pénalité par colis ?"
+    choix: ["0,10 €", "5 €", "50 €"]
+    bonne: 1
+    verification: 'proche(0.1 * 50 + 0.9 * 0, 5)'
+    explication: "0,1 × 50 + 0,9 × 0 = 5. Aucun colis ne coûte 5 €, mais sur 1 000 colis, on paiera environ 5 000 €."
+  - notion: esperance-variance
+    question: "La variance d'un délai vaut 16. Combien vaut l'écart-type ?"
+    choix: ["4", "8", "256"]
+    bonne: 0
+    verification: 'math.sqrt(16) == 4'
+    explication: "L'écart-type est la racine carrée de la variance : 4 × 4 = 16. Si le délai est en jours, l'écart-type l'est aussi."
+  - notion: esperance-variance
+    question: "Qu'affiche ce code ?"
+    code: |
+      import numpy as np
+      x = np.array([1, 3])
+      print(x.std())
+    choix: ["2.0", "1.0", "1.4142135623730951"]
+    bonne: 1
+    explication: "La moyenne est 2, les écarts -1 et 1, leurs carrés 1 et 1. La variance vaut 1, l'écart-type aussi. 1.414… est ce que donnerait pandas, qui divise par n - 1."
+
+approfondir:
+  - titre: Une formule plus rapide pour la variance
+    intro: |
+      On peut calculer la variance sans calculer chaque écart : c'est la moyenne des carrés, moins le carré de la moyenne. Contrôle avec 8, 9, 10, 11 et 12.
+    etapes:
+      - latex: '\sigma^2 = \frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2'
+        note: "La définition."
+        verification: 'sum((x - 10) ** 2 for x in [8, 9, 10, 11, 12]) / 5 == 2'
+      - latex: '= \frac{1}{n} \sum_{i=1}^{n} \left( x_i^2 - 2 \times x_i \times \bar{x} + \bar{x}^2 \right)'
+        note: "On développe le carré."
+        verification: 'sum(x ** 2 - 2 * x * 10 + 10 ** 2 for x in [8, 9, 10, 11, 12]) / 5 == 2'
+      - latex: '= \frac{1}{n} \sum_{i=1}^{n} x_i^2 - 2 \times \bar{x} \times \frac{1}{n} \sum_{i=1}^{n} x_i + \bar{x}^2'
+        note: "On coupe la somme en trois, et on sort ce qui ne dépend pas de i."
+        verification: 'proche(sum(x ** 2 for x in [8, 9, 10, 11, 12]) / 5 - 2 * 10 * sum([8, 9, 10, 11, 12]) / 5 + 10 ** 2, 2)'
+      - latex: '= \frac{1}{n} \sum_{i=1}^{n} x_i^2 - 2 \times \bar{x}^2 + \bar{x}^2'
+        note: "Au milieu, on reconnaît la moyenne."
+        verification: 'proche(510 / 5 - 2 * 10 ** 2 + 10 ** 2, 2) and sum(x ** 2 for x in [8, 9, 10, 11, 12]) == 510'
+      - latex: '= \frac{1}{n} \sum_{i=1}^{n} x_i^2 - \bar{x}^2'
+        note: "102 - 100 = 2, on retrouve la variance."
+        verification: '510 / 5 == 102 and 102 - 10 ** 2 == 2'
+    conclusion: |
+      Cette forme permet de calculer la variance en lisant les données une seule fois. Attention avec de très grands nombres : soustraire deux nombres presque égaux fait perdre des chiffres à l'ordinateur.

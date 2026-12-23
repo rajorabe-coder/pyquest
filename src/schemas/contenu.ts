@@ -1,6 +1,7 @@
 // Règles de validation du contenu. Utilisées à la construction de l'app et par les tests :
 // un fichier de contenu qui ne les respecte pas bloque la publication.
 import { z } from 'zod';
+import { GRAPHIQUES, type NomGraphique } from '../graphiques/index.ts';
 
 const texte = z.string().trim().min(1);
 const identifiant = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'minuscules, chiffres et tirets seulement');
@@ -82,7 +83,7 @@ export const schemaBoss = z.strictObject({
 
 const verification = texte.describe('expression Python qui doit valoir True');
 
-const formule = z.strictObject({ latex: texte, lecture: texte, symboles: z.array(identifiant).min(1) });
+const formule = z.strictObject({ nom: texte.max(48), latex: texte, lecture: texte, symboles: z.array(identifiant).min(1) });
 
 const calcul = z.strictObject({
   intro: texte,
@@ -94,7 +95,7 @@ const exerciceNumerique = z.strictObject({
   type: z.literal('numerique'),
   titre: texte,
   consigne: texte,
-  reponse: z.number(),
+  reponse: z.number().min(0, 'le clavier à chiffres de l’iPhone n’a pas de signe moins'),
   tolerance: z.number().min(0).default(0),
   verification,
   indices,
@@ -113,6 +114,7 @@ export const schemaFiche = z.strictObject({
   id: identifiant,
   prerequis: z.array(identifiant),
   duree_min: z.int().min(5).max(10),
+  bibliotheques: z.array(z.enum(BIBLIOTHEQUES)).default([]),
   intuition: texte,
   formules: z.array(formule).min(1),
   calculs: z.array(calcul).min(1),
@@ -126,6 +128,7 @@ export const schemaFiche = z.strictObject({
         valeurs: z.array(z.number().min(0)).min(2),
         unite: texte,
       }),
+      z.strictObject({ type: z.enum(Object.keys(GRAPHIQUES) as [NomGraphique, ...NomGraphique[]]), consigne: texte }),
     ])
     .optional(),
   utilite: z.array(z.strictObject({ vers: identifiant, pourquoi: texte })).min(1),
@@ -194,7 +197,7 @@ export type ExerciceOrdre = z.output<typeof exerciceOrdre>;
 export type ExerciceNumerique = z.output<typeof exerciceNumerique>;
 export type ExerciceChoix = z.output<typeof exerciceChoix>;
 export type Calcul = z.output<typeof calcul>;
-export type GraphiqueSomme = NonNullable<Fiche['graphique']>;
+export type GraphiqueSomme = Extract<Fiche['graphique'], { type: 'somme' }>;
 
 /** Choisit la règle qui correspond à l'emplacement d'un fichier de contenu. */
 export function schemaPour(chemin: string) {

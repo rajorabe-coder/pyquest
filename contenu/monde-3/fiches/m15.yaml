@@ -1,0 +1,226 @@
+id: m15
+prerequis: [m4, m12]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Plus le client est loin, plus la livraison est longue. Deux colonnes de nombres montent **ensemble**. Comment mesurer cet accord par un seul nombre ?
+
+  Regarde chaque livraison par rapport à la moyenne. Si la distance est au-dessus de la moyenne et le délai aussi, c'est un point **pour**. Si l'un est au-dessus et l'autre en dessous, c'est un point **contre**. On fait la moyenne de ces points : c'est la **covariance**.
+
+  Son défaut : elle dépend des unités. Passe des kilomètres aux mètres, et elle est multipliée par 1 000. En la divisant par les deux écarts-types, on obtient la **corrélation** $\sym{correlation}{r}$, toujours entre -1 et 1 :
+
+  - proche de 1 : les points sont presque alignés, et montent ;
+  - proche de 0 : pas de droite visible ;
+  - proche de -1 : presque alignés, et descendent.
+
+  Attention au piège le plus célèbre des statistiques. Les ventes de glaces et de ventilateurs montent ensemble, mais l'une ne cause pas l'autre : c'est la chaleur. **Corrélation ne veut pas dire cause.**
+
+formules:
+  - nom: Covariance
+    latex: '\sym{covariance}{\operatorname{cov}} = \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{valeur-indicee}{x_i} - \sym{moyenne}{\bar{x}}) \times (\sym{seconde-valeur}{y_i} - \sym{moyenne-y}{\bar{y}})'
+    lecture: "La covariance égale 1 sur n, fois la somme des écarts de x multipliés par les écarts de y."
+    symboles: [covariance, nombre, somme, indice, valeur-indicee, moyenne, seconde-valeur, moyenne-y]
+  - nom: Coefficient de corrélation
+    latex: '\sym{correlation}{r} = \frac{\sym{covariance}{\operatorname{cov}}}{\sym{ecart-type-x}{\sigma_x} \times \sym{ecart-type-y}{\sigma_y}}'
+    lecture: "r égale la covariance, divisée par sigma x fois sigma y."
+    symboles: [correlation, covariance, ecart-type-x, ecart-type-y]
+
+calculs:
+  - intro: |
+      **La covariance.** Trois livraisons : distances 1, 2 et 3 (en centaines de km), délais 1, 3 et 2 jours. Les deux moyennes valent 2.
+    etapes:
+      - latex: 'x_i - \bar{x} : \quad -1 \quad 0 \quad 1'
+        note: "Écarts des distances."
+        verification: '[x - 2 for x in [1, 2, 3]] == [-1, 0, 1] and np.mean([1, 2, 3]) == 2'
+      - latex: 'y_i - \bar{y} : \quad -1 \quad 1 \quad 0'
+        note: "Écarts des délais, dans le même ordre."
+        verification: '[y - 2 for y in [1, 3, 2]] == [-1, 1, 0] and np.mean([1, 3, 2]) == 2'
+      - latex: '(-1) \times (-1) + 0 \times 1 + 1 \times 0 = 1'
+        note: "On multiplie les écarts deux à deux. Moins fois moins donne plus : proche et rapide, c'est un point pour."
+        verification: '(-1) * (-1) + 0 * 1 + 1 * 0 == 1'
+      - latex: '\operatorname{cov} = \frac{1}{3} \approx 0{,}33'
+        note: "On divise par le nombre de livraisons."
+        verification: 'proche(np.cov([1, 2, 3], [1, 3, 2], bias=True)[0, 1], 1 / 3)'
+  - intro: |
+      **La corrélation.** Il faut les deux écarts-types. Les carrés des écarts valent 1, 0, 1 d'un côté et 1, 1, 0 de l'autre.
+    etapes:
+      - latex: '\sigma_x = \sigma_y = \sqrt{\frac{2}{3}}'
+        note: "Les deux listes sont aussi dispersées l'une que l'autre."
+        verification: 'proche(np.std([1, 2, 3]), math.sqrt(2 / 3)) and proche(np.std([1, 3, 2]), math.sqrt(2 / 3))'
+      - latex: '\sigma_x \times \sigma_y = \sqrt{\frac{2}{3}} \times \sqrt{\frac{2}{3}} = \frac{2}{3}'
+        note: "Une racine carrée multipliée par elle-même redonne le nombre."
+        verification: 'proche(math.sqrt(2 / 3) * math.sqrt(2 / 3), 2 / 3)'
+      - latex: 'r = \frac{1}{3} \div \frac{2}{3} = \frac{1}{3} \times \frac{3}{2} = \frac{1}{2}'
+        note: "Diviser par une fraction, c'est multiplier par la fraction retournée."
+        verification: 'proche(np.corrcoef([1, 2, 3], [1, 3, 2])[0, 1], 0.5) and proche((1 / 3) / (2 / 3), 1 / 2)'
+
+python:
+  intro: |
+    On suit la formule, puis on demande le résultat à numpy. `np.corrcoef` rend une matrice : chaque liste comparée à toutes les autres. La case `[0, 1]` compare la première à la seconde.
+  code: |
+    import numpy as np
+
+    x = np.array([1, 2, 3])
+    y = np.array([1, 3, 2])
+
+    dx = x - x.mean()
+    dy = y - y.mean()
+    covariance = (dx * dy).mean()
+    r = covariance / (x.std() * y.std())
+    print(round(covariance, 2), round(r, 2))
+
+    print(np.corrcoef(x, y))
+  sortie: |
+    0.33 0.5
+    [[1.  0.5]
+     [0.5 1. ]]
+  remarque: |
+    Sur la diagonale, chaque liste est comparée à elle-même : la corrélation vaut 1. Avec pandas, `tableau.corr()` donne la même matrice pour toutes les colonnes de nombres.
+
+graphique:
+  type: correlation
+  consigne: |
+    Huit livraisons montrent un lien net. Tu ajoutes la neuvième. Place-la dans l'alignement, puis dans un coin : un seul point peut faire s'effondrer la corrélation.
+
+utilite:
+  - vers: 4-04
+    pourquoi: "Avant d'entraîner un modèle, on regarde quelles colonnes sont liées à ce que l'on veut prévoir."
+  - vers: 4-02
+    pourquoi: "La pente de la droite de régression se calcule avec la covariance et la variance."
+  - vers: t4-10
+    pourquoi: "L'ACP part de la matrice des covariances entre toutes les colonnes."
+
+hypotheses:
+  - "Elle ne voit que les **droites**. Une relation en forme de U peut avoir une corrélation nulle : trace toujours le nuage de points."
+  - "Elle est très sensible aux valeurs aberrantes, surtout avec peu de points."
+  - "Une corrélation n'explique rien. Il peut y avoir une cause commune, un hasard, ou une cause dans l'autre sens."
+
+exercices:
+  - id: une-correlation
+    type: numerique
+    titre: Du calcul au coefficient
+    consigne: |
+      Entre le poids et le prix de transport, la covariance vaut 12. L'écart-type des poids vaut 5, celui des prix vaut 3. Combien vaut $\sym{correlation}{r}$ ?
+    reponse: 0.8
+    verification: '12 / (5 * 3) == 0.8'
+    indices:
+      - "Relis la seconde formule. Que met-on en bas ?"
+      - "On multiplie les deux écarts-types."
+      - "12 divisé par 15."
+    explication: |
+      12 ÷ (5 × 3) = 12 ÷ 15 = 0,8. Les deux montent nettement ensemble. Si tu trouves un résultat plus grand que 1 ou plus petit que -1, il y a une erreur de calcul.
+
+  - id: cause
+    type: lecture
+    titre: Que peut-on conclure ?
+    question: |
+      Dans un entrepôt, le nombre d'intérimaires et le nombre d'erreurs de préparation ont une corrélation de 0,85, mois par mois. Que peut-on conclure ?
+    choix: ["Les intérimaires causent les erreurs", "Les deux montent ensemble, mais l'activité du mois peut expliquer les deux", "Il faut embaucher moins d'intérimaires pour réduire les erreurs"]
+    bonne: 1
+    indices:
+      - "Que se passe-t-il d'autre, les mois où l'on fait venir des intérimaires ?"
+      - "Quand il y a beaucoup de commandes, il y a plus de monde, et plus de lignes à préparer."
+      - "Cherche une cause commune aux deux nombres."
+    explication: |
+      Les mois chargés, on appelle des intérimaires **et** on prépare plus de lignes, donc on fait plus d'erreurs. Pour comparer honnêtement, il faudrait regarder le nombre d'erreurs **par ligne préparée**, à activité égale.
+
+  - id: relation-en-u
+    type: completer
+    titre: Le lien que la corrélation ne voit pas
+    consigne: |
+      Le coût de chauffage et de climatisation d'un entrepôt dépend de la température : il monte quand il fait très froid **ou** très chaud.
+
+      Complète la fonction, puis regarde le résultat : le lien est parfait, et pourtant…
+    depart: |
+      import numpy as np
+
+      def correlation(x, y):
+          dx = x - x.mean()
+          dy = y - y.mean()
+          return (dx * dy).mean() / (___)
+
+      ecart_a_20 = np.array([-3, -2, -1, 0, 1, 2, 3])
+      cout = ecart_a_20 ** 2
+      print(cout)
+      print(correlation(ecart_a_20, cout))
+      print(correlation(ecart_a_20, 5 * ecart_a_20))
+    solution: |
+      import numpy as np
+
+      def correlation(x, y):
+          dx = x - x.mean()
+          dy = y - y.mean()
+          return (dx * dy).mean() / (x.std() * y.std())
+
+      ecart_a_20 = np.array([-3, -2, -1, 0, 1, 2, 3])
+      cout = ecart_a_20 ** 2
+      print(cout)
+      print(correlation(ecart_a_20, cout))
+      print(correlation(ecart_a_20, 5 * ecart_a_20))
+    explication: |
+      La corrélation vaut 0, alors que le coût dépend **entièrement** de la température. La courbe est un U : ce qui monte à droite est compensé par ce qui descend à gauche. Pour une droite, la corrélation vaut bien 1. C'est pour cela qu'on trace toujours le nuage de points.
+    indices:
+      - "Relis la formule de la corrélation : que trouve-t-on en bas ?"
+      - "Il faut les deux écarts-types."
+      - "Multiplie `x.std()` par `y.std()`."
+    tests:
+      - verifie: "Une droite qui monte donne 1"
+        code: |
+          import numpy as np
+          assert abs(correlation(np.array([1, 2, 4]), np.array([3, 5, 9])) - 1) < 1e-9
+        aide: "Pour des points alignés, le résultat doit valoir 1. Divise par le produit des deux écarts-types."
+      - verifie: "Une droite qui descend donne -1"
+        code: |
+          import numpy as np
+          assert abs(correlation(np.array([1, 2, 3]), np.array([30, 20, 10])) + 1) < 1e-9
+        aide: "Pour des points alignés qui descendent, le résultat doit valoir -1."
+      - verifie: "La fonction est d'accord avec numpy"
+        code: |
+          import numpy as np
+          a, b = np.array([4, 8, 1, 9]), np.array([2, 7, 3, 5])
+          assert abs(correlation(a, b) - np.corrcoef(a, b)[0, 1]) < 1e-9
+        aide: "Compare avec `np.corrcoef`. As-tu utilisé l'écart-type de `x` et celui de `y` ?"
+
+resume:
+  - "Covariance : la moyenne des produits d'écarts. Positive si les deux listes montent ensemble."
+  - "Corrélation : la covariance divisée par les deux écarts-types, toujours entre -1 et 1."
+  - "Elle ne voit que les droites, et ne prouve jamais une cause."
+
+revision:
+  - notion: correlation
+    question: "La corrélation entre la température et les ventes de sel de déneigement vaut -0,9. Que se passe-t-il ?"
+    choix: ["Quand il fait plus froid, on vend plus de sel", "Quand il fait plus froid, on vend moins de sel", "Il n'y a presque aucun lien"]
+    bonne: 0
+    explication: "Le signe moins veut dire que l'un monte quand l'autre descend. Et -0,9 est proche de -1 : le lien est fort."
+  - notion: correlation
+    question: "On mesure les distances en mètres au lieu de kilomètres. Que devient la corrélation avec le délai ?"
+    choix: ["Elle est multipliée par 1 000", "Elle ne change pas", "Elle est divisée par 1 000"]
+    bonne: 1
+    verification: 'proche(np.corrcoef([1, 2, 3], [1, 3, 2])[0, 1], np.corrcoef([1000, 2000, 3000], [1, 3, 2])[0, 1])'
+    explication: "La covariance est multipliée par 1 000, mais l'écart-type des distances aussi. En divisant, les 1 000 disparaissent."
+  - notion: correlation
+    question: "Deux colonnes ont une corrélation de 0. Que peut-on en déduire ?"
+    choix: ["Elles n'ont aucun lien", "Elles n'ont pas de lien en forme de droite", "L'une des deux est constante"]
+    bonne: 1
+    explication: "La corrélation ne mesure que l'alignement. Une relation en U peut être parfaite et donner 0."
+
+approfondir:
+  - titre: La corrélation est un cosinus
+    intro: |
+      Range les écarts dans deux vecteurs : $\mathbf{u}$ pour les $x$, $\mathbf{v}$ pour les $y$. Dans notre exemple, $\mathbf{u} = (-1\,;\,0\,;\,1)$ et $\mathbf{v} = (-1\,;\,1\,;\,0)$. On retrouve alors une formule déjà vue.
+    etapes:
+      - latex: '\operatorname{cov} = \frac{\mathbf{u} \cdot \mathbf{v}}{n}'
+        note: "La somme des produits deux à deux est un produit scalaire."
+        verification: 'proche(np.dot([-1, 0, 1], [-1, 1, 0]) / 3, 1 / 3)'
+      - latex: '\sigma_x = \frac{\lVert \mathbf{u} \rVert}{\sqrt{n}} \qquad \sigma_y = \frac{\lVert \mathbf{v} \rVert}{\sqrt{n}}'
+        note: "La norme est la racine de la somme des carrés. Il ne manque que la division par n."
+        verification: 'proche(np.linalg.norm([-1, 0, 1]) / math.sqrt(3), np.std([1, 2, 3]))'
+      - latex: 'r = \frac{\mathbf{u} \cdot \mathbf{v}}{n} \times \frac{\sqrt{n} \times \sqrt{n}}{\lVert \mathbf{u} \rVert \times \lVert \mathbf{v} \rVert}'
+        note: "On divise la covariance par les deux écarts-types."
+        verification: 'proche(np.dot([-1, 0, 1], [-1, 1, 0]) / 3 * math.sqrt(3) * math.sqrt(3) / (math.sqrt(2) * math.sqrt(2)), 0.5)'
+      - latex: 'r = \frac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert \times \lVert \mathbf{v} \rVert} = \cos(\theta)'
+        note: "Racine de n fois racine de n donne n, qui se simplifie."
+        verification: 'proche(np.dot([-1, 0, 1], [-1, 1, 0]) / (np.linalg.norm([-1, 0, 1]) * np.linalg.norm([-1, 1, 0])), 0.5)'
+    conclusion: |
+      La corrélation est le cosinus de l'angle entre les deux colonnes, une fois centrées. Voilà pourquoi elle reste entre -1 et 1, et pourquoi 0 correspond à un angle droit.

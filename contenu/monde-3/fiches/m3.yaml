@@ -1,0 +1,250 @@
+id: m3
+prerequis: [m1, m2, 2-01]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Pour aller du bureau à une palette, on te dit : « 3 allées vers la droite, 4 vers le haut ». Deux nombres, dans un ordre précis : c'est un **vecteur**, noté $(3\,;\,4)$. On peut le dessiner comme une flèche qui part du bureau et arrive à la palette.
+
+  Un vecteur peut aussi décrire un colis : poids, longueur, hauteur, prix. Quatre nombres, donc une flèche dans un espace à quatre dimensions. Personne ne sait la dessiner, mais les calculs restent les mêmes.
+
+  Quelle est la longueur de la flèche ? Il y a deux façons raisonnables de mesurer :
+
+  - **à vol d'oiseau**, en ligne droite : c'est la **norme** ;
+  - **par les allées**, comme le cariste : c'est la **norme 1**.
+
+formules:
+  - nom: Vecteur
+    latex: '\sym{vecteur-u}{\mathbf{u}} = (\sym{composante}{u_1}\,;\,\sym{composante}{u_2}\,;\,\dots\,;\,\sym{composante}{u_n})'
+    lecture: "Le vecteur u contient les nombres u indice 1, u indice 2, et ainsi de suite jusqu'à u indice n."
+    symboles: [vecteur-u, composante]
+  - nom: Norme, ou longueur à vol d'oiseau
+    latex: '\sym{norme}{\lVert \mathbf{u} \rVert} = \sqrt{\sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{composante}{u_i}^2}'
+    lecture: "La norme de u égale la racine carrée de la somme des u indice i au carré."
+    symboles: [norme, somme, indice, nombre, composante]
+  - nom: Norme 1, ou longueur par les allées
+    latex: '\sym{norme-1}{\lVert \mathbf{u} \rVert_1} = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} |\sym{composante}{u_i}|'
+    lecture: "La norme 1 de u égale la somme des valeurs absolues des u indice i."
+    symboles: [norme-1, somme, indice, nombre, composante]
+
+calculs:
+  - intro: |
+      **À vol d'oiseau.** Prenons $\sym{vecteur-u}{\mathbf{u}} = (3\,;\,4)$. La racine carrée $\sqrt{\phantom{x}}$ défait le carré : $\sqrt{25} = 5$, car $5 \times 5 = 25$.
+    etapes:
+      - latex: '\lVert \mathbf{u} \rVert = \sqrt{3^2 + 4^2}'
+        note: "On remplace chaque composante par sa valeur."
+        verification: 'proche(np.linalg.norm([3, 4]), math.sqrt(3 ** 2 + 4 ** 2))'
+      - latex: '\lVert \mathbf{u} \rVert = \sqrt{9 + 16}'
+        note: "Les carrés d'abord : 3 × 3 = 9 et 4 × 4 = 16."
+        verification: '3 ** 2 == 9 and 4 ** 2 == 16'
+      - latex: '\lVert \mathbf{u} \rVert = \sqrt{25}'
+        note: "Puis la somme."
+        verification: '9 + 16 == 25'
+      - latex: '\lVert \mathbf{u} \rVert = 5'
+        note: "Et la racine carrée en dernier."
+        verification: 'math.sqrt(25) == 5 and 5 * 5 == 25'
+  - intro: |
+      **Par les allées.** Une composante négative veut dire « dans l'autre sens ». Pour une distance, le sens ne compte pas : la **valeur absolue** $|-4|$ enlève le signe et donne 4. Prenons $(3\,;\,-4)$.
+    etapes:
+      - latex: '\lVert \mathbf{u} \rVert_1 = |3| + |-4|'
+        verification: 'np.linalg.norm([3, -4], 1) == abs(3) + abs(-4)'
+      - latex: '\lVert \mathbf{u} \rVert_1 = 3 + 4'
+        note: "On enlève les signes."
+        verification: 'abs(3) == 3 and abs(-4) == 4'
+      - latex: '\lVert \mathbf{u} \rVert_1 = 7'
+        note: "Par les allées, c'est toujours aussi long ou plus long qu'à vol d'oiseau."
+        verification: '3 + 4 == 7 and 7 >= 5'
+  - intro: |
+      **La distance entre deux points.** Le dépôt A est en $(1\,;\,2)$, le dépôt B en $(4\,;\,6)$. On cherche la flèche qui va de A à B, puis sa longueur.
+    etapes:
+      - latex: '(4 - 1\,;\,6 - 2) = (3\,;\,4)'
+        note: "Arrivée moins départ, composante par composante."
+        verification: '[4 - 1, 6 - 2] == [3, 4]'
+      - latex: '\sqrt{3^2 + 4^2} = 5'
+        note: "C'est la longueur que l'on vient de calculer."
+        verification: 'proche(np.linalg.norm(np.array([4, 6]) - np.array([1, 2])), 5)'
+
+python:
+  intro: |
+    Un vecteur est un tableau numpy à une dimension. On refait le calcul à la main, puis avec la fonction toute prête `np.linalg.norm`. Le nom `linalg` vient de « linear algebra », l'algèbre linéaire.
+  code: |
+    import math
+    import numpy as np
+
+    u = np.array([3, 4])
+    print(math.sqrt(3 ** 2 + 4 ** 2))
+    print(np.linalg.norm(u))
+
+    # Par les allées
+    print(abs(3) + abs(-4))
+
+    # Distance entre deux dépôts
+    a = np.array([1, 2])
+    b = np.array([4, 6])
+    print(b - a)
+    print(np.linalg.norm(b - a))
+  sortie: |
+    5.0
+    5.0
+    7
+    [3 4]
+    5.0
+  remarque: |
+    `b - a` soustrait les deux tableaux case par case : c'est exactement la soustraction de deux vecteurs.
+
+graphique:
+  type: norme
+  consigne: |
+    Déplace la flèche avec les deux curseurs. Le pointillé montre le trajet par les allées. Cherche une position où les deux longueurs sont égales.
+
+utilite:
+  - vers: t4-9
+    pourquoi: "k-means regroupe les clients dont les vecteurs sont proches, donc à petite distance."
+  - vers: t4-7
+    pourquoi: "Ridge et Lasso limitent la taille des coefficients, l'un avec la norme, l'autre avec la norme 1."
+  - vers: t6-1
+    pourquoi: "Un modèle de langage représente chaque mot par un vecteur de centaines de nombres."
+
+hypotheses:
+  - "Toutes les composantes sont dans la même unité. Sinon, un poids en grammes écrase une longueur en mètres : il faudra mettre les données à la même échelle."
+  - "Écrit seul, « norme » veut dire norme 2, à vol d'oiseau."
+
+exercices:
+  - id: vol-oiseau
+    type: numerique
+    titre: Du quai à la palette
+    consigne: |
+      Une palette se trouve à 6 mètres vers la droite et 8 mètres vers le haut du quai. À quelle distance du quai est-elle, à vol d'oiseau, en mètres ?
+    reponse: 10
+    verification: 'proche(np.linalg.norm([6, 8]), 10)'
+    indices:
+      - "Le trajet est un vecteur. Quelles sont ses deux composantes ?"
+      - "Mets chaque composante au carré, puis additionne."
+      - "36 + 64 = 100. Quel nombre multiplié par lui-même donne 100 ?"
+    explication: |
+      Le vecteur est $(6\,;\,8)$. Les carrés donnent 36 et 64, leur somme 100, et $\sqrt{100} = 10$. Par les allées, il faudrait marcher 14 mètres.
+
+  - id: racine-somme
+    type: erreur
+    titre: La racine d'une somme
+    question: |
+      Voici un calcul de la norme de $(3\,;\,4)$. Quelle est la **première** ligne fausse ?
+    code: |
+      Ligne 1 :  √(3² + 4²)
+      Ligne 2 :  √(3²) + √(4²)
+      Ligne 3 :  3 + 4
+      Ligne 4 :  7
+    choix: ["Ligne 1", "Ligne 2", "Ligne 3", "Ligne 4"]
+    bonne: 1
+    verification: 'math.sqrt(3 ** 2 + 4 ** 2) == 5 and math.sqrt(3 ** 2) + math.sqrt(4 ** 2) == 7'
+    indices:
+      - "Tu connais déjà le bon résultat. Est-ce 7 ?"
+      - "Calcule la ligne 1, puis la ligne 2, et compare."
+      - "Peut-on couper une racine carrée en deux quand il y a une addition dedans ?"
+    explication: |
+      La ligne 2 est fausse : la racine d'une somme n'est pas la somme des racines. La ligne 1 vaut $\sqrt{25} = 5$, la ligne 2 vaut 3 + 4 = 7. On additionne d'abord, on prend la racine ensuite.
+
+  - id: plus-proche
+    type: completer
+    titre: Quel dépôt livre ce client ?
+    consigne: |
+      Le client est en `client`, et chaque dépôt a sa position. Le programme cherche la distance du dépôt le plus proche.
+
+      Complète la ligne pour calculer la distance entre le client et le dépôt.
+    depart: |
+      import numpy as np
+
+      client = np.array([2, 3])
+      depots = [np.array([10, 9]), np.array([5, 7]), np.array([2, 15])]
+
+      distances = []
+      for depot in depots:
+          distance = np.linalg.norm(___)
+          distances.append(distance)
+      print(min(distances))
+    solution: |
+      import numpy as np
+
+      client = np.array([2, 3])
+      depots = [np.array([10, 9]), np.array([5, 7]), np.array([2, 15])]
+
+      distances = []
+      for depot in depots:
+          distance = np.linalg.norm(depot - client)
+          distances.append(distance)
+      print(min(distances))
+    explication: |
+      `depot - client` donne la flèche du client au dépôt, et la norme donne sa longueur. Les distances valent 10, 5 et 12 : le deuxième dépôt est le plus proche. `client - depot` donne la même distance, car le sens ne change pas une longueur.
+    indices:
+      - "Quelle flèche relie le client au dépôt ?"
+      - "Arrivée moins départ : on soustrait deux vecteurs."
+      - "Écris une soustraction entre `depot` et `client`."
+    tests:
+      - verifie: "Les trois distances sont justes"
+        code: |
+          assert [round(float(d), 6) for d in distances] == [10, 5, 12]
+        aide: "Tu devrais trouver 10, 5 et 12. Soustrais la position du client à celle du dépôt."
+      - verifie: "Le calcul suit la position du client"
+        code: |
+          import numpy as np
+          d = rejouer(client=np.array([5, 7]))["distances"]
+          assert abs(d[1]) < 1e-9
+        aide: "Si le client est sur un dépôt, la distance doit être 0. Utilise `client` dans le calcul."
+
+resume:
+  - "Un vecteur est une liste ordonnée de nombres : une position, un trajet ou la description d'un objet."
+  - "Norme : on met au carré, on additionne, puis on prend la racine. Norme 1 : on additionne sans les signes."
+  - "Une distance est la norme d'une différence : `np.linalg.norm(b - a)`."
+
+revision:
+  - notion: vecteurs
+    question: |
+      Combien vaut la norme de $(0\,;\,9)$ ?
+    choix: ["3", "9", "81"]
+    bonne: 1
+    verification: 'proche(np.linalg.norm([0, 9]), 9)'
+    explication: "0 × 0 + 9 × 9 = 81, et la racine carrée de 81 est 9. La flèche monte tout droit sur 9 unités."
+  - notion: vecteurs
+    question: |
+      Peut-on additionner $(2\,;\,5\,;\,1)$ et $(4\,;\,3)$ ?
+    choix: ["Oui, cela donne (6 ; 8 ; 1)", "Non, ils n'ont pas le même nombre de composantes", "Oui, cela donne 15"]
+    bonne: 1
+    explication: "On additionne composante par composante. La troisième composante du premier vecteur n'a pas de partenaire, donc l'opération n'existe pas."
+  - notion: vecteurs
+    question: "Un cariste suit les allées : 5 vers la gauche, puis 2 vers le haut. Quelle norme donne la longueur de son trajet ?"
+    choix: ["La norme 1 : 7", "La norme 2 : environ 5,4", "La norme 1 : -3"]
+    bonne: 0
+    verification: 'np.linalg.norm([-5, 2], 1) == 7 and round(np.linalg.norm([-5, 2]), 1) == 5.4'
+    explication: "Par les allées, on additionne les valeurs absolues : 5 + 2 = 7. La norme 2, environ 5,4, serait le trajet à vol d'oiseau."
+  - notion: vecteurs
+    question: "Qu'affiche ce code ?"
+    code: |
+      import numpy as np
+      a = np.array([1, 1])
+      b = np.array([4, 5])
+      print(np.linalg.norm(b - a))
+    choix: ["7.0", "5.0", "[3 4]"]
+    bonne: 1
+    explication: "`b - a` vaut `[3 4]`, et la norme de ce vecteur est la racine de 9 + 16, donc 5.0."
+
+approfondir:
+  - titre: D'où vient la racine des carrés
+    intro: |
+      C'est le théorème de Pythagore. Dans un triangle à angle droit, de petits côtés $a$ et $b$ et de grand côté $c$, on a $c^2 = a^2 + b^2$. Voici pourquoi.
+
+      Dessine un grand carré de côté $a + b$. Place un triangle dans chaque coin : au milieu, il reste un carré penché, de côté $c$. Chaque triangle a pour surface $\frac{a \times b}{2}$.
+    etapes:
+      - latex: '(a + b)^2 = 4 \times \frac{a \times b}{2} + c^2'
+        note: "Surface du grand carré = quatre triangles + le carré penché."
+        verification: '(3 + 4) ** 2 == 4 * (3 * 4 / 2) + 5 ** 2'
+      - latex: 'a^2 + 2 \times a \times b + b^2 = 4 \times \frac{a \times b}{2} + c^2'
+        note: "À gauche, on développe : (a + b) × (a + b) donne a × a, puis deux fois a × b, puis b × b."
+        verification: '(3 + 4) ** 2 == 3 ** 2 + 2 * 3 * 4 + 4 ** 2'
+      - latex: 'a^2 + 2 \times a \times b + b^2 = 2 \times a \times b + c^2'
+        note: "À droite, 4 divisé par 2 donne 2."
+        verification: '3 ** 2 + 2 * 3 * 4 + 4 ** 2 == 2 * 3 * 4 + 5 ** 2'
+      - latex: 'a^2 + b^2 = c^2'
+        note: "On enlève 2 × a × b des deux côtés."
+        verification: '3 ** 2 + 4 ** 2 == 5 ** 2'
+    conclusion: |
+      La flèche $(a\,;\,b)$ est le grand côté d'un triangle à angle droit, donc sa longueur est $c = \sqrt{a^2 + b^2}$. Avec trois composantes, on applique le théorème deux fois : une fois au sol, une fois en hauteur.

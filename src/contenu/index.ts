@@ -33,6 +33,8 @@ async function charger(id: string) {
 }
 export const chargerLecon = (id: string) => charger(id) as Promise<Lecon>;
 export const chargerFiche = (id: string) => charger(id) as Promise<Fiche>;
+/** Toutes les fiches écrites, dans l'ordre du parcours. */
+export const chargerFiches = () => Promise.all(etapesEcrites.filter((e) => e.type === 'fiche').map((e) => chargerFiche(e.id)));
 export const chargerBoss = (id: string) => charger(id) as Promise<Boss>;
 /** Questions de révision d'une leçon ou d'une fiche. */
 export async function chargerQuestions(id: string): Promise<QuestionNotion[]> {

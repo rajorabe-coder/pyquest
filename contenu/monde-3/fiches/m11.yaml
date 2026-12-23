@@ -1,0 +1,216 @@
+id: m11
+prerequis: [m8]
+duree_min: 10
+
+intuition: |
+  Trop de stock coûte cher en place. Trop peu de stock oblige à commander sans arrêt. Entre les deux, il y a une quantité qui coûte le **moins** cher. Si tu dessines le coût selon la quantité, tu obtiens une vallée, et tu cherches le fond.
+
+  Au fond d'une vallée, le sol est plat : la **dérivée est nulle**. C'est ainsi qu'on trouve un minimum sans essayer toutes les valeurs.
+
+  Mais attention, le sol est aussi plat au sommet d'une bosse, ou au fond d'une petite vallée qui n'est pas la plus profonde. Une fonction **convexe** évite ce piège : elle n'a qu'une seule vallée, en forme de bol. Si tu descends, tu arrives forcément au bon endroit.
+
+formules:
+  - nom: Au minimum, la pente est nulle
+    latex: "\\sym{derivee}{f'}(\\sym{minimum}{x^*}) = 0"
+    lecture: "f prime de x étoile égale zéro."
+    symboles: [derivee, minimum]
+  - nom: Fonction convexe, la corde reste au-dessus
+    latex: '\sym{fonction}{f}\left(\frac{\sym{constante}{a} + \sym{seconde-constante}{b}}{2}\right) \le \frac{\sym{fonction}{f}(\sym{constante}{a}) + \sym{fonction}{f}(\sym{seconde-constante}{b})}{2}'
+    lecture: "La fonction au milieu de a et b est plus petite ou égale à la moyenne de f de a et f de b. Et cela, pour tous les points a et b."
+    symboles: [fonction, constante, seconde-constante]
+  - nom: Convexité avec la dérivée seconde
+    latex: "\\sym{derivee-seconde}{f''}(\\sym{variable}{x}) \\ge 0"
+    lecture: "f seconde de x est positive ou nulle, partout. La pente ne fait qu'augmenter : la courbe se creuse vers le haut."
+    symboles: [derivee-seconde, variable]
+
+calculs:
+  - intro: |
+      **Trouver le fond.** Un coût suit $f(x) = x^2 - 6 \times x + 10$. On cherche $\sym{minimum}{x^*}$.
+    etapes:
+      - latex: "f'(x) = 2 \\times x - 6"
+        note: "x² donne 2 × x, 6 × x donne 6, et 10 disparaît."
+        verification: 'derivee_juste(lambda x: x ** 2 - 6 * x + 10, lambda x: 2 * x - 6)'
+      - latex: '2 \times x^* - 6 = 0'
+        note: "On cherche où la pente est nulle."
+        verification: '2 * 3 - 6 == 0'
+      - latex: '2 \times x^* = 6'
+        note: "On ajoute 6 des deux côtés."
+        verification: '2 * 3 == 6'
+      - latex: 'x^* = 3'
+        note: "On divise par 2."
+        verification: '6 / 2 == 3'
+      - latex: 'f(3) = 9 - 18 + 10 = 1'
+        note: "Le coût le plus bas est 1. Ne confonds pas le meilleur x, qui vaut 3, et le coût, qui vaut 1."
+        verification: '3 ** 2 - 6 * 3 + 10 == 1 and min((t / 100) ** 2 - 6 * (t / 100) + 10 for t in range(-1000, 1001)) == 1'
+  - intro: |
+      **Est-ce bien un bol ?** On vérifie avec la dérivée seconde, puis avec une corde entre $a = 1$ et $b = 5$.
+    etapes:
+      - latex: "f''(x) = 2"
+        note: "On dérive 2 × x - 6. Le résultat est positif partout : la fonction est convexe."
+        verification: 'derivee_juste(lambda x: 2 * x - 6, lambda x: 2)'
+      - latex: 'f\left(\frac{1 + 5}{2}\right) = f(3) = 1'
+        note: "La courbe au milieu de 1 et 5."
+        verification: '(1 + 5) / 2 == 3 and 3 ** 2 - 6 * 3 + 10 == 1'
+      - latex: '\frac{f(1) + f(5)}{2} = \frac{5 + 5}{2} = 5'
+        note: "La corde, au même endroit : 5 est plus grand que 1, elle passe au-dessus."
+        verification: '1 - 6 + 10 == 5 and 25 - 30 + 10 == 5 and (5 + 5) / 2 == 5'
+
+python:
+  intro: |
+    Pour contrôler, on calcule le coût en beaucoup de points et on garde le meilleur. C'est lent, mais on ne peut pas se tromper.
+  code: |
+    def f(x):
+        return x ** 2 - 6 * x + 10
+
+    meilleur = 0
+    for i in range(1001):
+        x = i / 100
+        if f(x) < f(meilleur):
+            meilleur = x
+    print(meilleur, f(meilleur))
+
+    # La pente change de signe au minimum
+    def derivee(x):
+        return 2 * x - 6
+
+    print(derivee(2), derivee(3), derivee(4))
+  sortie: |
+    3.0 1.0
+    -2 0 2
+  remarque: |
+    Avant le minimum, la pente est négative : on descend. Après, elle est positive : on remonte. C'est ce changement de signe qui prouve que l'on est au fond, et pas au sommet.
+
+graphique:
+  type: convexite
+  consigne: |
+    Déplace les points $a$ et $b$ et regarde la corde entre eux. Passe ensuite à la courbe à deux vallées : trouve une position où la corde passe **sous** la courbe.
+
+utilite:
+  - vers: t4-1
+    pourquoi: "L'erreur de la régression linéaire est un bol : elle a un seul meilleur réglage, que l'on sait calculer."
+  - vers: t4-3
+    pourquoi: "La descente de gradient arrive au fond d'un bol, d'où que l'on parte."
+  - vers: t5-6
+    pourquoi: "L'erreur d'un réseau de neurones n'est pas convexe : il a fallu inventer d'autres façons de descendre."
+
+hypotheses:
+  - "Une dérivée nulle ne suffit pas : il peut s'agir d'un maximum, ou d'un simple palier. Il faut vérifier le signe de la pente autour, ou la dérivée seconde."
+  - "On suppose que $x$ peut prendre toutes les valeurs. S'il y a une limite, par exemple un entrepôt de 2 palettes, le minimum peut se trouver au bord, avec une pente non nulle."
+  - "L'inégalité au milieu suffit pour les fonctions sans saut, les seules que nous utilisons. Les livres l'écrivent pour tous les points entre $a$ et $b$."
+
+exercices:
+  - id: fond
+    type: numerique
+    titre: Le stock le moins cher
+    consigne: |
+      Le coût d'un stock de $x$ palettes vaut $f(x) = x^2 - 16 \times x + 100$. Quel nombre de palettes coûte le moins cher ?
+    reponse: 8
+    verification: 'min(range(0, 50), key=lambda x: x ** 2 - 16 * x + 100) == 8'
+    indices:
+      - "Au fond de la vallée, que vaut la pente ?"
+      - "Calcule la dérivée, puis cherche où elle vaut 0."
+      - "La dérivée est 2 × x - 16."
+    explication: |
+      $f'(x) = 2 \times x - 16$. Elle est nulle quand $2 \times x = 16$, donc $x = 8$. La dérivée seconde vaut 2, elle est positive : c'est bien un minimum. Le coût vaut alors 64 - 128 + 100 = 36.
+
+  - id: sommet-ou-fond
+    type: lecture
+    titre: Fond ou sommet ?
+    question: |
+      En $x = 5$, on trouve $f'(5) = 0$ et $f''(5) = -3$. Que se passe-t-il en ce point ?
+    choix: ["C'est un minimum", "C'est un maximum", "La courbe est plate partout"]
+    bonne: 1
+    indices:
+      - "La pente est nulle : ce peut être un fond ou un sommet."
+      - "La dérivée seconde est négative. La pente augmente-t-elle ou diminue-t-elle ?"
+      - "La pente passe de positive à négative : on montait, puis on descend."
+    explication: |
+      C'est un maximum. La dérivée seconde est négative, donc la pente diminue : positive avant 5, nulle en 5, négative après. On monte, puis on redescend. Pour un minimum, il faut une dérivée seconde positive.
+
+  - id: chercher
+    type: bug
+    titre: Une recherche qui se trompe
+    consigne: |
+      Ce programme cherche la quantité à commander qui coûte le moins cher. Le coût additionne les frais de commande, $\frac{900}{q}$, et les frais de stockage, $4 \times q$. Il conseille de commander 1 unité à la fois, pour un coût de 904 €. C'est la pire réponse possible. Corrige-le.
+    depart: |
+      def cout(q):
+          return 900 / q + 4 * q
+
+      meilleure = 1
+      for q in range(1, 61):
+          if cout(q) > cout(meilleure):
+              meilleure = q
+      print(meilleure, cout(meilleure))
+    solution: |
+      def cout(q):
+          return 900 / q + 4 * q
+
+      meilleure = 1
+      for q in range(1, 61):
+          if cout(q) < cout(meilleure):
+              meilleure = q
+      print(meilleure, cout(meilleure))
+    explication: |
+      Le programme gardait la quantité la plus **chère**, à cause du signe `>`. Avec `<`, il trouve 15 unités, pour un coût de 120 €. Va voir « Approfondir » : on retrouve 15 par le calcul, sans boucle.
+    indices:
+      - "Quand faut-il remplacer la meilleure quantité par une nouvelle ?"
+      - "On cherche le coût le plus petit. Relis la condition du `if`."
+      - "Le signe de comparaison est à l'envers."
+    tests:
+      - verifie: "La meilleure quantité est trouvée"
+        code: |
+          assert meilleure == 15
+        aide: "La réponse est 15. Que compare la condition `if` ?"
+      - verifie: "Aucune autre quantité ne coûte moins cher"
+        code: |
+          assert all(cout(meilleure) <= cout(q) for q in range(1, 61))
+        aide: "Une autre quantité coûte moins cher que celle trouvée."
+
+resume:
+  - "Au minimum, la dérivée est nulle : on résout $f'(x) = 0$."
+  - "Dérivée seconde positive : la courbe est un bol, c'est un minimum. Négative : c'est un maximum."
+  - "Une fonction convexe n'a qu'une seule vallée. Descendre mène toujours au meilleur point."
+
+revision:
+  - notion: convexite
+    question: |
+      Où se trouve le minimum de $f(x) = x^2 - 4 \times x + 7$ ?
+    choix: ["En x = 2", "En x = 4", "En x = 7"]
+    bonne: 0
+    verification: 'min([2, 4, 7], key=lambda x: x ** 2 - 4 * x + 7) == 2 and abs(pente(lambda x: x ** 2 - 4 * x + 7, 2)) < 1e-6'
+    explication: "La dérivée est 2 × x - 4. Elle est nulle en x = 2."
+  - notion: convexite
+    question: "Pourquoi préfère-t-on une erreur convexe quand on entraîne un modèle ?"
+    choix: ["Elle se calcule plus vite", "Elle n'a qu'une vallée : en descendant, on arrive au meilleur réglage", "Elle vaut toujours 0 au minimum"]
+    bonne: 1
+    explication: "Sans convexité, on peut rester coincé dans une petite vallée. Une fonction convexe n'a pas ce piège. Son minimum, lui, n'est pas forcément 0."
+  - notion: convexite
+    question: |
+      Laquelle de ces fonctions est convexe ?
+    choix: ['$f(x) = x^2$', '$f(x) = -x^2$', '$f(x) = x^3$']
+    bonne: 0
+    verification: 'all(pente(lambda x: 2 * x, t) >= 0 for t in [-2, 0, 2]) and pente(lambda x: -2 * x, 1) < 0 and pente(lambda x: 3 * x ** 2, -1) < 0'
+    explication: "La dérivée seconde de x² vaut 2, positive partout. Celle de -x² vaut -2. Celle de x³ vaut 6 × x, négative quand x est négatif."
+
+approfondir:
+  - titre: "La quantité idéale à commander, ou formule de Wilson"
+    intro: |
+      Chaque commande coûte des frais fixes, et chaque unité stockée coûte de la place. En commandant $x$ unités à la fois, le coût vaut $f(x) = \frac{a}{x} + b \times x$. Le nombre $a$ regroupe les frais de commande sur l'année, $b$ les frais de stockage. Contrôle avec $a = 900$ et $b = 4$, les nombres de l'exercice.
+    etapes:
+      - latex: 'f(x) = a \times x^{-1} + b \times x'
+        note: "Diviser par x, c'est multiplier par x puissance -1."
+        verification: 'proche(900 / 15 + 4 * 15, 900 * 15 ** -1 + 4 * 15)'
+      - latex: "f'(x) = -a \\times x^{-2} + b"
+        note: "Règle de la puissance avec n = -1 : l'exposant descend devant, puis perd 1."
+        verification: 'derivee_juste(lambda x: 900 / x + 4 * x, lambda x: -900 * x ** -2 + 4, (5.0, 10.0, 15.0, 30.0))'
+      - latex: '\frac{a}{x^2} = b'
+        note: "On cherche où la dérivée est nulle, et on passe le premier terme de l'autre côté."
+        verification: 'proche(900 / 15 ** 2, 4)'
+      - latex: 'x^2 = \frac{a}{b}'
+        note: "On multiplie par x², puis on divise par b."
+        verification: '15 ** 2 == 900 / 4'
+      - latex: 'x^* = \sqrt{\frac{a}{b}} = \sqrt{\frac{900}{4}} = \sqrt{225} = 15'
+        note: "Une quantité est positive, on garde donc la racine positive."
+        verification: 'math.sqrt(900 / 4) == 15'
+    conclusion: |
+      On retrouve les 15 unités de la boucle. Cette formule date de 1913 et sert encore dans les logiciels de gestion de stock. Elle suppose une demande régulière et des prix fixes, ce qui est rarement tout à fait vrai.

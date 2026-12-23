@@ -1,0 +1,217 @@
+id: m9
+prerequis: [m3, m8]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Tu es sur une colline, dans le brouillard. Tu veux descendre, mais tu ne vois que tes pieds. Que faire ? Tu tâtes la pente vers l'est, puis la pente vers le nord. Avec ces deux nombres, tu sais dans quelle direction le sol descend le plus vite.
+
+  Chacune de ces pentes est une **dérivée partielle** : on bouge dans une seule direction, et on ne touche pas à l'autre.
+
+  Rangées dans un vecteur, elles forment le **gradient**. Cette flèche montre la direction où ça **monte** le plus vite. Pour descendre, on part à l'opposé.
+
+  Le coût d'une livraison dépend de la distance **et** du poids. L'erreur d'un modèle dépend de tous ses réglages, parfois des millions. Le gradient dit comment les changer tous à la fois.
+
+formules:
+  - nom: Dérivée partielle
+    latex: '\frac{\sym{derivee-partielle}{\partial} \sym{fonction}{f}}{\sym{derivee-partielle}{\partial} \sym{premiere-variable}{x_1}} = \sym{limite}{\lim}_{\sym{ecart}{h} \to 0} \frac{\sym{fonction}{f}(\sym{premiere-variable}{x_1} + \sym{ecart}{h}, \sym{deuxieme-variable}{x_2}) - \sym{fonction}{f}(\sym{premiere-variable}{x_1}, \sym{deuxieme-variable}{x_2})}{\sym{ecart}{h}}'
+    lecture: "d rond f sur d rond x 1 : la pente de f quand x 1 bouge d'un petit écart h, et que x 2 ne bouge pas."
+    symboles: [derivee-partielle, fonction, premiere-variable, limite, ecart, deuxieme-variable]
+  - nom: Gradient
+    latex: '\sym{gradient}{\nabla f} = \left( \frac{\sym{derivee-partielle}{\partial} \sym{fonction}{f}}{\sym{derivee-partielle}{\partial} \sym{premiere-variable}{x_1}}\,;\,\frac{\sym{derivee-partielle}{\partial} \sym{fonction}{f}}{\sym{derivee-partielle}{\partial} \sym{deuxieme-variable}{x_2}} \right)'
+    lecture: "Le gradient de f est le vecteur des dérivées partielles : une composante par variable."
+    symboles: [gradient, derivee-partielle, fonction, premiere-variable, deuxieme-variable]
+
+calculs:
+  - intro: |
+      **Une variable à la fois.** Prenons $f(x_1, x_2) = x_1^2 + 2 \times x_2^2$. Pour dériver par rapport à $\sym{premiere-variable}{x_1}$, on fait comme si $\sym{deuxieme-variable}{x_2}$ était un simple nombre.
+    etapes:
+      - latex: '\frac{\partial f}{\partial x_1} = 2 \times x_1 + 0'
+        note: "x₁² donne 2 × x₁. Le second terme ne contient pas x₁ : pour lui, rien ne varie."
+        verification: 'all(abs(pente(lambda t: t ** 2 + 2 * b ** 2, a) - 2 * a) < 1e-6 for a in [-1, 0, 2] for b in [-3, 1, 5])'
+      - latex: '\frac{\partial f}{\partial x_2} = 0 + 2 \times 2 \times x_2 = 4 \times x_2'
+        note: "Cette fois, c'est x₁² qui ne varie pas."
+        verification: 'all(abs(pente(lambda t: a ** 2 + 2 * t ** 2, b) - 4 * b) < 1e-6 for a in [-1, 0, 2] for b in [-3, 1, 5])'
+      - latex: '\nabla f(2, 1) = (2 \times 2\,;\,4 \times 1)'
+        note: "On se place au point (2 ; 1)."
+        verification: 'proche([pente(lambda t: t ** 2 + 2, 2), pente(lambda t: 4 + 2 * t ** 2, 1)], [2 * 2, 4 * 1], 1e-6)'
+      - latex: '\nabla f(2, 1) = (4\,;\,4)'
+        note: "Ici, avancer dans une direction ou dans l'autre fait monter aussi vite."
+        verification: '[2 * 2, 4 * 1] == [4, 4]'
+  - intro: |
+      **Quand les variables se multiplient.** Le coût d'une livraison vaut $f(x_1, x_2) = x_1 \times x_2$ : distance fois prix au kilomètre. On se place à 30 km et 2 € par kilomètre.
+    etapes:
+      - latex: '\frac{\partial f}{\partial x_1} = x_2 = 2'
+        note: "x₂ est tenu fixe : c'est un nombre qui multiplie x₁. Un kilomètre de plus coûte 2 €."
+        verification: 'proche(pente(lambda t: t * 2, 30), 2, 1e-6)'
+      - latex: '\frac{\partial f}{\partial x_2} = x_1 = 30'
+        note: "Un euro de plus par kilomètre coûte 30 €."
+        verification: 'proche(pente(lambda t: 30 * t, 2), 30, 1e-6)'
+
+python:
+  intro: |
+    On contrôle le gradient en mesurant une pente dans chaque direction : on ajoute `h` à une seule variable à la fois.
+  code: |
+    import numpy as np
+
+    def f(x1, x2):
+        return x1 ** 2 + 2 * x2 ** 2
+
+    def gradient(x1, x2):
+        return np.array([2 * x1, 4 * x2])
+
+    print(gradient(2, 1))
+
+    h = 0.0001
+    print(round((f(2 + h, 1) - f(2, 1)) / h, 3))
+    print(round((f(2, 1 + h) - f(2, 1)) / h, 3))
+
+    # Un petit pas à l'opposé du gradient
+    x = np.array([2, 1]) - 0.1 * gradient(2, 1)
+    print(x)
+    print(f(2, 1), round(f(x[0], x[1]), 2))
+  sortie: |
+    [4 4]
+    4.0
+    4.0
+    [1.6 0.6]
+    6 3.28
+  remarque: |
+    Un seul petit pas à l'opposé du gradient, et `f` passe de 6 à 3.28. Répéter ce geste, c'est la **descente de gradient**. Tu la coderas au monde 4.
+
+graphique:
+  type: gradient
+  consigne: |
+    Tu regardes une cuvette vue d'en haut. Tous les points d'un même ovale sont à la même altitude. Déplace ta position : la flèche « descend » coupe toujours les ovales à angle droit.
+
+utilite:
+  - vers: t4-3
+    pourquoi: "La descente de gradient répète le petit pas que tu viens de voir, jusqu'en bas."
+  - vers: t5-4
+    pourquoi: "La rétropropagation calcule le gradient d'un réseau entier, couche par couche."
+  - vers: t5-6
+    pourquoi: "Adam et les autres optimiseurs décident de la taille du pas, pour chaque variable."
+
+hypotheses:
+  - "La fonction est lisse dans toutes les directions autour du point."
+  - "Le gradient dit la vérité tout près du point. Un pas trop grand peut dépasser le fond de la cuvette, et remonter de l'autre côté."
+
+exercices:
+  - id: premiere-composante
+    type: numerique
+    titre: Une seule direction
+    consigne: |
+      On a $f(x_1, x_2) = 3 \times x_1^2 + x_1 \times x_2$. Combien vaut $\frac{\partial f}{\partial x_1}$ au point $(2\,;\,5)$ ?
+    reponse: 17
+    verification: 'proche(pente(lambda t: 3 * t ** 2 + t * 5, 2), 17, 1e-6)'
+    indices:
+      - "Quelle variable bouge ? Laquelle est un simple nombre ?"
+      - "3 × x₁² donne 6 × x₁. Et x₁ × x₂, si x₂ est un nombre fixe ?"
+      - "La dérivée partielle est 6 × x₁ + x₂. Remplace maintenant."
+    explication: |
+      $x_2$ est tenu fixe, donc $x_1 \times x_2$ se comporte comme $x_1 \times 5$, dont la pente est 5. On trouve $6 \times 2 + 5 = 17$.
+
+  - id: taille-gradient
+    type: dimensions
+    titre: Combien de composantes ?
+    question: |
+      Un petit réseau de neurones a 1 200 réglages. L'erreur est un seul nombre, qui dépend de tous ces réglages. Combien de nombres contient le gradient de l'erreur ?
+    choix: ["1", "2", "1 200"]
+    bonne: 2
+    indices:
+      - "Relis la formule du gradient : que contient chaque case ?"
+      - "Il y a une dérivée partielle pour chaque variable."
+      - "Ici, les variables sont les réglages."
+    explication: |
+      1 200 : une pente par réglage. Chacune répond à la question « si je change seulement ce réglage, l'erreur monte-t-elle ou descend-elle ? ».
+
+  - id: un-pas
+    type: completer
+    titre: Descendre d'un pas
+    consigne: |
+      La fonction `gradient` est déjà juste. Le programme répète 20 fois un petit pas qui doit faire **descendre**. Complète la ligne de la boucle : chaque pas mesure 0,2 fois le gradient.
+    depart: |
+      import numpy as np
+
+      def f(x):
+          return (x[0] - 3) ** 2 + (x[1] + 1) ** 2
+
+      def gradient(x):
+          return np.array([2 * (x[0] - 3), 2 * (x[1] + 1)])
+
+      x = np.array([0.0, 0.0])
+      for i in range(20):
+          x = ___
+      print(x)
+      print(f(x))
+    solution: |
+      import numpy as np
+
+      def f(x):
+          return (x[0] - 3) ** 2 + (x[1] + 1) ** 2
+
+      def gradient(x):
+          return np.array([2 * (x[0] - 3), 2 * (x[1] + 1)])
+
+      x = np.array([0.0, 0.0])
+      for i in range(20):
+          x = x - 0.2 * gradient(x)
+      print(x)
+      print(f(x))
+    explication: |
+      Il faut un signe moins : le gradient montre la montée, on part donc à l'opposé. Après 20 pas, $x$ est presque en $(3\,;\,-1)$, le point le plus bas, et $f$ vaut presque 0. Avec un signe plus, les nombres explosent.
+    indices:
+      - "Dans quelle direction pointe le gradient : vers le haut ou vers le bas ?"
+      - "Il montre la montée. Pour descendre, il faut aller à l'opposé."
+      - "Pars de `x`, et enlève `0.2 * gradient(x)`."
+    tests:
+      - verifie: "Le point le plus bas est presque atteint"
+        code: |
+          assert abs(x[0] - 3) < 0.01 and abs(x[1] + 1) < 0.01
+        aide: "`x` devrait être proche de (3 ; -1). Les nombres sont-ils devenus énormes ? Alors tu montes."
+      - verifie: "La descente marche aussi depuis un autre départ"
+        code: |
+          import numpy as np
+          assert f(rejouer(x=np.array([10.0, 10.0]))["x"]) < 0.01
+        aide: "Garde `x` et `gradient(x)` dans le calcul."
+
+resume:
+  - "Dérivée partielle : la pente quand une seule variable bouge, les autres étant tenues fixes."
+  - "Le gradient range toutes les dérivées partielles dans un vecteur, une par variable."
+  - "Il montre la montée la plus rapide. Pour descendre, on enlève un petit multiple du gradient."
+
+revision:
+  - notion: gradient
+    question: |
+      On a $f(x_1, x_2) = x_1^2 + 5 \times x_2$. Quel est son gradient ?
+    choix: ['$(2 \times x_1\,;\,5)$', '$2 \times x_1 + 5$', '$(2 \times x_1\,;\,5 \times x_2)$']
+    bonne: 0
+    verification: 'proche([pente(lambda t: t ** 2 + 5 * 4, 3), pente(lambda t: 9 + 5 * t, 4)], [2 * 3, 5], 1e-6)'
+    explication: "Une composante par variable. Par rapport à x₁ : 2 × x₁. Par rapport à x₂ : 5. En les additionnant, on aurait un nombre, pas un vecteur."
+  - notion: gradient
+    question: "En un point, le gradient vaut (3 ; -2). Pour faire baisser la fonction, que faire ?"
+    choix: ["Augmenter la première variable et diminuer la seconde", "Diminuer la première variable et augmenter la seconde", "Diminuer les deux"]
+    bonne: 1
+    explication: "On part à l'opposé du gradient, donc dans la direction (-3 ; 2) : la première variable baisse, la seconde monte."
+  - notion: gradient
+    question: "Que vaut le gradient au fond d'une cuvette ?"
+    choix: ["Le vecteur nul", "Le plus grand vecteur possible", "Il n'existe pas"]
+    bonne: 0
+    explication: "Au fond, le sol est plat dans toutes les directions : chaque dérivée partielle vaut 0."
+
+approfondir:
+  - titre: Pourquoi le gradient montre la plus forte montée
+    intro: |
+      On fait un petit pas $\mathbf{u}$ à partir du point. La hauteur gagnée est, à très peu près, le produit scalaire du gradient et du pas : chaque pente multipliée par l'avancée dans sa direction. Contrôle avec $f(x_1, x_2) = x_1^2 + 2 \times x_2^2$ au point $(2\,;\,1)$.
+    etapes:
+      - latex: 'f(2 + u_1, 1 + u_2) - f(2, 1) \approx 4 \times u_1 + 4 \times u_2'
+        note: "Pour un petit pas, la surface ressemble à une pente droite. Ici, le gradient vaut (4 ; 4)."
+        verification: 'abs(((2 + 0.001) ** 2 + 2 * (1 + 0.002) ** 2 - 6) - (4 * 0.001 + 4 * 0.002)) < 1e-4'
+      - latex: '4 \times u_1 + 4 \times u_2 = \nabla f \cdot \mathbf{u}'
+        note: "C'est un produit scalaire."
+        verification: 'proche(np.dot([4, 4], [0.001, 0.002]), 4 * 0.001 + 4 * 0.002)'
+      - latex: '\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \times \lVert \mathbf{u} \rVert \times \cos(\theta)'
+        note: "La formule du cosinus, remise dans l'autre sens."
+        verification: 'proche(np.dot([4, 4], [0.001, 0.002]), np.linalg.norm([4, 4]) * np.linalg.norm([0.001, 0.002]) * (12 / (math.sqrt(32) * math.sqrt(5))))'
+    conclusion: |
+      La longueur du pas est fixée. Le gain est donc le plus grand quand $\cos(\theta) = 1$, c'est-à-dire quand le pas va dans la **même direction** que le gradient. Avec $\cos(\theta) = -1$, on descend le plus vite. Et à angle droit, on reste à la même altitude : on suit l'ovale du graphique.

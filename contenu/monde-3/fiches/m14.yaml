@@ -1,0 +1,210 @@
+id: m14
+prerequis: [m13]
+duree_min: 10
+
+intuition: |
+  Un contrôle automatique repère 90 % des colis abîmés. Il sonne. Le colis est-il abîmé à 90 % ? **Non.** Et l'écart est énorme.
+
+  Compte sur 1 000 colis. Seulement 20 sont abîmés, et le contrôle en repère 18. Mais il se trompe aussi sur 5 % des 980 colis intacts : 49 fausses alertes. En tout, 67 alertes, dont 18 justes. Quand ça sonne, le colis est abîmé environ **27 fois sur 100**.
+
+  Pourquoi si peu ? Parce que les colis abîmés sont **rares**. Une petite erreur sur une foule de colis intacts produit plus d'alertes que tous les colis abîmés réunis.
+
+  La formule de Bayes fait ce calcul. Elle met à jour une croyance : ce que je pensais **avant**, plus ce que je viens d'observer, donne ce que je pense **après**.
+
+formules:
+  - nom: Formule de Bayes
+    latex: '\sym{proba-a-sachant-b}{P(A \mid B)} = \frac{\sym{proba-b-sachant-a}{P(B \mid A)} \times \sym{proba-a}{P(A)}}{\sym{proba-b}{P(B)}}'
+    lecture: "La probabilité de A sachant B égale la probabilité de B sachant A, fois la probabilité de A, divisé par la probabilité de B."
+    symboles: [proba-a-sachant-b, proba-b-sachant-a, proba-a, proba-b]
+  - nom: Probabilité totale de B
+    latex: '\begin{aligned} \sym{proba-b}{P(B)} = {}& \sym{proba-b-sachant-a}{P(B \mid A)} \times \sym{proba-a}{P(A)} \\ &+ \sym{proba}{P}(\sym{evenement-b}{B} \mid \sym{non-a}{\bar{A}}) \times \sym{proba}{P}(\sym{non-a}{\bar{A}}) \end{aligned}'
+    lecture: "La probabilité de B additionne deux cas : B se produit quand A est vrai, et B se produit quand A est faux."
+    symboles: [proba-b, proba-b-sachant-a, proba-a, proba, evenement-b, non-a]
+
+calculs:
+  - intro: |
+      **Le décor.** $\sym{evenement-a}{A}$ : « le colis est abîmé ». $\sym{evenement-b}{B}$ : « le contrôle sonne ». On connaît trois nombres : 2 % de colis abîmés, 90 % de colis abîmés détectés, 5 % de colis intacts signalés à tort.
+    etapes:
+      - latex: 'P(\bar{A}) = 1 - 0{,}02 = 0{,}98'
+        note: "Un colis est abîmé ou intact : les deux probabilités font 1."
+        verification: 'proche(1 - 0.02, 0.98)'
+      - latex: 'P(B \mid A) \times P(A) = 0{,}9 \times 0{,}02 = 0{,}018'
+        note: "Alertes justes : 18 colis sur 1 000."
+        verification: 'proche(0.9 * 0.02, 0.018)'
+      - latex: 'P(B \mid \bar{A}) \times P(\bar{A}) = 0{,}05 \times 0{,}98 = 0{,}049'
+        note: "Fausses alertes : 49 colis sur 1 000."
+        verification: 'proche(0.05 * 0.98, 0.049)'
+      - latex: 'P(B) = 0{,}018 + 0{,}049 = 0{,}067'
+        note: "Toutes les alertes : 67 sur 1 000."
+        verification: 'proche(0.018 + 0.049, 0.067)'
+  - intro: |
+      **La mise à jour.** Le contrôle vient de sonner. Quelle est la probabilité que le colis soit vraiment abîmé ?
+    etapes:
+      - latex: 'P(A \mid B) = \frac{0{,}018}{0{,}067}'
+        note: "Les alertes justes, divisées par toutes les alertes."
+        verification: 'proche(0.9 * 0.02 / (0.9 * 0.02 + 0.05 * 0.98), 0.018 / 0.067)'
+      - latex: 'P(A \mid B) \approx 0{,}269'
+        note: "On passe de 2 % avant l'alerte à 27 % après. L'alerte apprend beaucoup, mais ne prouve rien."
+        verification: 'round(0.018 / 0.067, 3) == 0.269'
+
+python:
+  intro: |
+    On calcule avec la formule, puis on compte sur 1 000 colis pour vérifier. Les deux chemins doivent donner le même nombre.
+  code: |
+    p_abime = 0.02
+    p_alerte_si_abime = 0.9
+    p_alerte_si_intact = 0.05
+
+    justes = p_alerte_si_abime * p_abime
+    tort = p_alerte_si_intact * (1 - p_abime)
+    p_alerte = justes + tort
+    print(round(p_alerte, 3))
+    print(round(justes / p_alerte, 3))
+
+    # Le même calcul en comptant sur 1 000 colis
+    print(round(18 / (18 + 49), 3))
+  sortie: |
+    0.067
+    0.269
+    0.269
+  remarque: |
+    Quand une probabilité te surprend, imagine 1 000 cas et compte. C'est plus sûr que l'intuition, et cela marche dans une réunion.
+
+graphique:
+  type: bayes
+  consigne: |
+    La barre du haut montre tous les colis, celle du bas ceux que le contrôle signale. Augmente la part de colis abîmés, puis réduis les fausses alertes. Quel réglage rend une alerte vraiment fiable ?
+
+utilite:
+  - vers: t4-5
+    pourquoi: "La précision d'un modèle est exactement cette question : parmi mes alertes, combien sont justes ?"
+  - vers: 4-06
+    pourquoi: "Avec des cas rares, un modèle peut se tromper souvent tout en affichant 98 % de bonnes réponses."
+  - vers: t6-4
+    pourquoi: "Un modèle de langage calcule la probabilité du mot suivant, sachant tous les mots d'avant."
+
+hypotheses:
+  - "Le contrôle se trompe au hasard, avec les mêmes taux pour tous les colis."
+  - "La part de colis abîmés est connue à l'avance. Si elle change, par exemple après un accident, tout le calcul est à refaire."
+  - "Ne confonds pas $P(A \\mid B)$ et $P(B \\mid A)$. « 90 % des colis abîmés déclenchent l'alerte » ne dit pas que « 90 % des alertes sont des colis abîmés »."
+
+exercices:
+  - id: compter
+    type: numerique
+    titre: Compter sur 1 000 factures
+    consigne: |
+      Sur 1 000 factures, 100 contiennent une erreur. Un logiciel signale 80 % des factures fausses, et 10 % des factures justes.
+
+      Parmi les factures **signalées**, quel pourcentage contient vraiment une erreur ? Arrondis à l'unité.
+    reponse: 47
+    tolerance: 0.5
+    verification: 'round(100 * 80 / (80 + 90)) == 47 and 0.8 * 100 == 80 and 0.1 * 900 == 90'
+    indices:
+      - "Combien de factures fausses sont signalées ? Et combien de justes ?"
+      - "80 % de 100, et 10 % de 900."
+      - "80 alertes justes et 90 fausses alertes. Divise 80 par le total des alertes."
+    explication: |
+      80 factures fausses sont signalées, ainsi que 90 factures justes. Sur 170 alertes, 80 sont fondées : 80 ÷ 170 ≈ 0,47, soit 47 %. Moins d'une alerte sur deux.
+
+  - id: sens
+    type: lecture
+    titre: Dans quel sens ?
+    question: |
+      $A$ : « le client est mécontent ». $B$ : « le colis est arrivé en retard ». Que veut dire $P(A \mid B) = 0{,}4$ ?
+    choix: ["40 % des clients mécontents ont reçu leur colis en retard", "40 % des clients livrés en retard sont mécontents", "40 % des clients sont mécontents et livrés en retard"]
+    bonne: 1
+    indices:
+      - "La barre verticale se lit « sachant ». Que sait-on déjà ?"
+      - "Ce qui est à droite de la barre est déjà arrivé : on ne regarde que ces cas."
+      - "On sait que le colis est en retard. Parmi ces clients, combien sont mécontents ?"
+    explication: |
+      On se limite aux colis en retard, puis on compte les mécontents. « 40 % des clients mécontents » décrirait $P(B \mid A)$, dans l'autre sens. « Mécontents et livrés en retard » compterait les deux à la fois, sur tous les clients.
+
+  - id: fonction-bayes
+    type: completer
+    titre: Une fonction pour mettre à jour
+    consigne: |
+      Écris la dernière ligne de la fonction. Elle reçoit la probabilité de départ et les deux taux du contrôle, et rend la probabilité après une alerte.
+    depart: |
+      def apres_alerte(avant, detection, fausse_alerte):
+          justes = detection * avant
+          tort = fausse_alerte * (1 - avant)
+          return ___
+
+      une_fois = apres_alerte(0.02, 0.9, 0.05)
+      print(round(une_fois, 3))
+
+      # Un second contrôle, indépendant, sonne aussi
+      deux_fois = apres_alerte(une_fois, 0.9, 0.05)
+      print(round(deux_fois, 3))
+    solution: |
+      def apres_alerte(avant, detection, fausse_alerte):
+          justes = detection * avant
+          tort = fausse_alerte * (1 - avant)
+          return justes / (justes + tort)
+
+      une_fois = apres_alerte(0.02, 0.9, 0.05)
+      print(round(une_fois, 3))
+
+      # Un second contrôle, indépendant, sonne aussi
+      deux_fois = apres_alerte(une_fois, 0.9, 0.05)
+      print(round(deux_fois, 3))
+    explication: |
+      On divise les alertes justes par toutes les alertes. La probabilité passe de 0,02 à 0,269, puis à 0,869 après une seconde alerte. Le résultat d'un calcul devient le point de départ du suivant : c'est l'apprentissage bayésien.
+    indices:
+      - "Parmi quoi compte-t-on, une fois que l'alerte a sonné ?"
+      - "En haut les alertes justes, en bas toutes les alertes."
+      - "Toutes les alertes, ce sont les justes plus celles données à tort. Pense aux parenthèses."
+    tests:
+      - verifie: "Une alerte fait passer de 0,02 à 0,269"
+        code: |
+          assert abs(une_fois - 0.018 / 0.067) < 1e-9
+        aide: "Divise `justes` par la somme de `justes` et `tort`."
+      - verifie: "Sans fausse alerte, une alerte est une certitude"
+        code: |
+          assert abs(apres_alerte(0.1, 0.5, 0) - 1) < 1e-9
+        aide: "Si le contrôle ne se trompe jamais sur un colis intact, le résultat doit être 1."
+
+resume:
+  - "$P(A \\mid B)$ : on ne regarde que les cas où B est vrai, puis on compte ceux où A l'est aussi."
+  - "Bayes : alertes justes, divisées par toutes les alertes. Pour ne pas se tromper, on compte sur 1 000 cas."
+  - "Quand un événement est rare, la plupart des alertes sont fausses, même avec un bon contrôle."
+
+revision:
+  - notion: bayes
+    question: "Un contrôle détecte 99 % des palettes défectueuses. Il sonne. Que peut-on dire ?"
+    choix: ["La palette est défectueuse à 99 %", "On ne peut pas conclure sans la part de palettes défectueuses et le taux de fausses alertes", "La palette est intacte"]
+    bonne: 1
+    explication: "99 %, c'est P(alerte sachant défectueuse). On veut l'inverse, et il manque deux nombres pour le calculer."
+  - notion: bayes
+    question: "Sur 200 alertes, 50 étaient justes. Quelle est la probabilité qu'une alerte soit juste ?"
+    choix: ["0,25", "0,5", "0,75"]
+    bonne: 0
+    verification: '50 / 200 == 0.25'
+    explication: "Parmi les 200 alertes, 50 sont justes : 50 ÷ 200 = 0,25."
+  - notion: bayes
+    question: |
+      Comment se lit $P(\text{retard} \mid \text{neige})$ ?
+    choix: ["La probabilité d'un retard, sachant qu'il neige", "La probabilité qu'il neige, sachant qu'il y a un retard", "La probabilité d'un retard ou de la neige"]
+    bonne: 0
+    explication: "Ce qui est à droite de la barre est ce que l'on sait déjà : il neige. On cherche alors la probabilité d'un retard."
+
+approfondir:
+  - titre: D'où vient la formule de Bayes
+    intro: |
+      « A et B sont vrais tous les deux » peut se calculer dans deux ordres : d'abord A puis B, ou d'abord B puis A. Le résultat est forcément le même. Contrôle avec les colis.
+    etapes:
+      - latex: 'P(A \text{ et } B) = P(B \mid A) \times P(A)'
+        note: "Parmi tous les colis, 2 % sont abîmés ; parmi eux, 90 % sonnent."
+        verification: 'proche(0.9 * 0.02, 18 / 1000)'
+      - latex: 'P(A \text{ et } B) = P(A \mid B) \times P(B)'
+        note: "Parmi tous les colis, 6,7 % sonnent ; parmi eux, 26,9 % sont abîmés."
+        verification: 'proche(18 / 67 * 67 / 1000, 18 / 1000)'
+      - latex: 'P(A \mid B) \times P(B) = P(B \mid A) \times P(A)'
+        note: "Les deux parlent de la même chose : 18 colis sur 1 000."
+        verification: 'proche(18 / 67 * 0.067, 0.9 * 0.02)'
+      - latex: 'P(A \mid B) = \frac{P(B \mid A) \times P(A)}{P(B)}'
+        note: "On divise les deux côtés par P(B), qui n'est pas nul."
+        verification: 'proche(18 / 67, 0.9 * 0.02 / 0.067)'
+    conclusion: |
+      La formule ne contient aucune magie : c'est une simple façon de changer de sens. Elle a été publiée en 1763, deux ans après la mort de Thomas Bayes.

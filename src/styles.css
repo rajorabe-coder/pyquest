@@ -301,6 +301,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Formules : les longues défilent seules, sans élargir la page. */
 .formule.bloc { overflow-x: auto; overflow-y: hidden; padding: 0.35rem 0; max-width: 100%; }
 .formule .katex-display { margin: 0; }
+.formule.bloc .katex { font-size: calc(1.21em * var(--echelle, 1)); }
 .formule [data-symbole] { cursor: pointer; }
 .formule.bloc [data-symbole] { color: var(--cordeau); }
 .carte-formule { background: var(--surface); padding: 1rem; border-radius: 4px; display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
@@ -328,6 +329,42 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .barre .valeur { font-weight: 650; }
 .curseurs { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; align-items: center; }
 .curseurs input { min-height: 2.75rem; width: 100%; accent-color: var(--cordeau); }
+
+/* Graphiques à curseurs : deux couleurs vérifiées pour les daltoniens, l'encre pour un repère, le gris pour le décor. */
+.graphique { --serie-1: light-dark(#1d56b8, #6c9cf5); --serie-2: light-dark(#b5560a, #d98324); }
+.planche { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.planche figure { margin: 0; background: var(--surface); padding: 0.5rem; border-radius: 4px; }
+.scene { display: block; width: 100%; max-width: 30rem; height: auto; margin: 0 auto; font: 13px var(--corps); }
+.scene text { fill: var(--encre-douce); }
+.scene .nom-forme { fill: var(--encre); font-weight: 650; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.grille { stroke: var(--trait); stroke-width: 1; opacity: 0.45; }
+.axe { stroke: var(--encre-douce); stroke-width: 1; }
+.graphique .principal { --serie: var(--serie-1); background: none; }
+.graphique .second { --serie: var(--serie-2); }
+.graphique .repere { --serie: var(--encre); }
+.graphique .neutre { --serie: var(--trait); }
+.trace { stroke: var(--serie); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.pointe, .plein { fill: var(--serie); }
+.aire { fill: var(--serie); opacity: 0.18; }
+.rond { fill: var(--serie); stroke: var(--surface); stroke-width: 2; }
+.legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
+.legende span { display: flex; align-items: center; gap: 0.5rem; }
+.legende svg { width: 1.5rem; height: 0.5rem; }
+.commande { display: grid; gap: 0.75rem; align-content: start; grid-template-columns: minmax(0, 1fr); }
+/* Hauteurs réservées : la page ne saute pas quand un nombre change. */
+.constat { min-height: 3.1em; }
+.curseur { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; }
+.curseur output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.curseur input { grid-column: 1 / -1; width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--cordeau); }
+.formule [data-accent] { color: var(--serie-2); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Formulaire */
+.recherche { width: 100%; min-height: 2.75rem; padding: 0.3rem 0.9rem; background: var(--surface); border: 1.5px solid var(--encre); border-radius: 4px; appearance: none; }
+.carte-formule h2, .carte-symbole h2 { font-size: 1.05rem; }
+.provenance { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.provenance a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.carte-symbole { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.9rem 1rem 0.3rem; background: var(--surface); border-radius: 4px; }
+.carte-symbole > .formule { font-size: 1.35rem; justify-self: center; }
 
 /* Panneaux au-dessus de la page */
 .definition, .mise-a-jour {
@@ -370,6 +407,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .blocs { grid-column: 3; padding: 0; }
   .compteur { position: static; }
   .jauges { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .planche { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .seule:has(.planche) { max-width: 60rem; }
+  .formulaire { max-width: 66rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .formulaire > :not(section) { grid-column: 1 / -1; }
+  .formulaire > .recherche, .formulaire > .segments { max-width: 32.5rem; }
   .definition { inset: auto 2rem 2rem auto; width: 26rem; border: 1.5px solid var(--encre); border-top: 5px solid var(--signal); padding: 1.2rem; }
   .mise-a-jour { inset: auto auto 2rem 2rem; border: 1.5px solid var(--encre); padding: 1rem; }
   .raccourci { font-size: 0.9rem; }

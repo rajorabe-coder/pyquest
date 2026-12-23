@@ -10,6 +10,7 @@ import { Bilan } from './ecrans/Bilan.tsx';
 import { Diagnostic } from './ecrans/Diagnostic.tsx';
 import { EcranBoss } from './ecrans/EcranBoss.tsx';
 import { EcranFiche } from './ecrans/EcranFiche.tsx';
+import { EcranFormules } from './ecrans/EcranFormules.tsx';
 import { EcranLecon } from './ecrans/EcranLecon.tsx';
 import { EcranPositionnement } from './ecrans/EcranPositionnement.tsx';
 import { EcranProgres } from './ecrans/EcranProgres.tsx';
@@ -19,6 +20,7 @@ import { Reglages } from './ecrans/Reglages.tsx';
 const ONGLETS = [
   { route: '#/', nom: 'Parcours', dessin: 'M3 20h18M5 20V9l7-5 7 5v11M5 14h14' },
   { route: '#/revision', nom: 'Réviser', dessin: 'M20 12a8 8 0 1 1-2.5-5.8M20 3v4h-4M12 8v4l3 2' },
+  { route: '#/formules', nom: 'Formules', dessin: 'M17 5H6l6 7-6 7h11M17 5v2M17 17v2' },
   { route: '#/progres', nom: 'Progrès', dessin: 'M4 20h16M6 20v-6M11 20V9M16 20V4' },
   { route: '#/reglages', nom: 'Réglages', dessin: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4' },
 ];
@@ -67,6 +69,7 @@ export function App() {
 const ECRANS: Record<string, () => React.ReactNode> = {
   '#/': Accueil,
   '#/revision': EcranRevision,
+  '#/formules': EcranFormules,
   '#/progres': EcranProgres,
   '#/positionnement': EcranPositionnement,
   '#/reglages': Reglages,

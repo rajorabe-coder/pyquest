@@ -33,19 +33,19 @@ graphiques-bases: { nom: "Barres et courbes", domaine: python, python: ["Import:
 graphiques-distributions: { nom: "Distributions et nuages", domaine: python, python: ["Methode:hist", "Methode:scatter"] }
 somme: { nom: "Indices et somme", domaine: maths }
 produit: { nom: "Produit", domaine: maths }
-log-exponentielle: { nom: "Log et exponentielle", domaine: maths }
-vecteurs: { nom: "Vecteurs", domaine: maths }
-produit-scalaire: { nom: "Produit scalaire", domaine: maths }
+log-exponentielle: { nom: "Log et exponentielle", domaine: maths, python: [Pow, "Methode:log", "Methode:exp"] }
+vecteurs: { nom: "Vecteurs", domaine: maths, python: ["Attribut:linalg", "Methode:norm", "Call:abs"] }
+produit-scalaire: { nom: "Produit scalaire", domaine: maths, python: [MatMult, "Methode:arccos", "Methode:degrees"] }
 projection: { nom: "Projection", domaine: maths }
-matrices: { nom: "Matrices", domaine: maths }
-valeurs-propres: { nom: "Valeurs propres", domaine: maths }
+matrices: { nom: "Matrices", domaine: maths, python: ["Attribut:T"] }
+valeurs-propres: { nom: "Valeurs propres", domaine: maths, python: ["Methode:det", "Methode:eigh"] }
 derivee: { nom: "Dérivée", domaine: maths }
 gradient: { nom: "Gradient", domaine: maths }
 regle-chaine: { nom: "Règle de la chaîne", domaine: maths }
 convexite: { nom: "Convexité", domaine: maths }
-esperance-variance: { nom: "Espérance et variance", domaine: maths }
-lois: { nom: "Lois usuelles", domaine: maths }
+esperance-variance: { nom: "Espérance et variance", domaine: maths, python: ["Methode:var", "Methode:std"] }
+lois: { nom: "Lois usuelles", domaine: maths, python: ["Import:statistics", "Call:NormalDist", "Methode:NormalDist", "Methode:cdf", "Methode:inv_cdf", "Methode:comb", "Methode:factorial"] }
 bayes: { nom: "Bayes", domaine: maths }
-correlation: { nom: "Corrélation", domaine: maths }
-echantillonnage: { nom: "Échantillonnage", domaine: maths }
-vraisemblance: { nom: "Vraisemblance", domaine: maths }
+correlation: { nom: "Corrélation", domaine: maths, python: ["Methode:corrcoef"] }
+echantillonnage: { nom: "Échantillonnage", domaine: maths, python: ["Attribut:random", "Methode:default_rng", "Methode:normal"] }
+vraisemblance: { nom: "Vraisemblance", domaine: maths, python: ["Methode:arange"] }

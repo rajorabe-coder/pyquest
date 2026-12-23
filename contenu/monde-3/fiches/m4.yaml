@@ -1,0 +1,242 @@
+id: m4
+prerequis: [m3]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Une commande contient 3 sacs de ciment et 4 planches. Le sac coûte 10 €, la planche 5 €. Pour la facture, tu multiplies chaque quantité par **son** prix, puis tu additionnes : 30 + 20 = 50 €.
+
+  Tu viens de faire un **produit scalaire** : deux listes de même longueur entrent, un seul nombre sort.
+
+  Avec des flèches, ce nombre raconte autre chose. Il mesure si deux flèches sont **d'accord** :
+
+  - positif : elles vont plutôt dans le même sens ;
+  - nul : elles sont à angle droit, elles n'ont rien à voir ;
+  - négatif : elles vont plutôt en sens contraires.
+
+  Le **cosinus** garde seulement cet accord, sans tenir compte de la longueur des flèches. Il va de -1 à 1.
+
+formules:
+  - nom: Produit scalaire
+    latex: '\sym{vecteur-u}{\mathbf{u}} \sym{produit-scalaire}{\cdot} \sym{vecteur-v}{\mathbf{v}} = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{composante}{u_i} \times \sym{composante-v}{v_i}'
+    lecture: "u scalaire v égale la somme, pour i allant de 1 à n, des u indice i fois v indice i."
+    symboles: [vecteur-u, produit-scalaire, vecteur-v, somme, indice, nombre, composante, composante-v]
+  - nom: Cosinus de l'angle entre deux vecteurs
+    latex: '\sym{cosinus}{\cos}(\sym{angle}{\theta}) = \frac{\sym{vecteur-u}{\mathbf{u}} \sym{produit-scalaire}{\cdot} \sym{vecteur-v}{\mathbf{v}}}{\sym{norme}{\lVert \mathbf{u} \rVert} \times \sym{norme}{\lVert \mathbf{v} \rVert}}'
+    lecture: "Le cosinus de thêta égale u scalaire v, divisé par la norme de u fois la norme de v."
+    symboles: [cosinus, angle, vecteur-u, produit-scalaire, vecteur-v, norme]
+
+calculs:
+  - intro: |
+      **Le produit scalaire.** Prenons $\sym{vecteur-u}{\mathbf{u}} = (3\,;\,4)$ et $\sym{vecteur-v}{\mathbf{v}} = (4\,;\,3)$.
+    etapes:
+      - latex: '\mathbf{u} \cdot \mathbf{v} = 3 \times 4 + 4 \times 3'
+        note: "Première composante avec première, deuxième avec deuxième."
+        verification: 'np.dot([3, 4], [4, 3]) == 3 * 4 + 4 * 3'
+      - latex: '\mathbf{u} \cdot \mathbf{v} = 12 + 12'
+        verification: '3 * 4 == 12 and 4 * 3 == 12'
+      - latex: '\mathbf{u} \cdot \mathbf{v} = 24'
+        note: "Un seul nombre, pas un vecteur."
+        verification: '12 + 12 == 24'
+  - intro: |
+      **Le cosinus.** Les deux vecteurs ont pour norme $\sqrt{9 + 16} = \sqrt{25} = 5$.
+    etapes:
+      - latex: '\cos(\theta) = \frac{24}{5 \times 5}'
+        note: "Produit scalaire en haut, les deux longueurs en bas."
+        verification: 'proche(np.linalg.norm([3, 4]), 5) and proche(np.linalg.norm([4, 3]), 5)'
+      - latex: '\cos(\theta) = \frac{24}{25}'
+        verification: '5 * 5 == 25'
+      - latex: '\cos(\theta) = 0{,}96'
+        note: "Très proche de 1 : les deux flèches vont presque dans la même direction."
+        verification: '24 / 25 == 0.96'
+  - intro: |
+      **Un angle droit.** Avec $\sym{vecteur-u}{\mathbf{u}} = (3\,;\,4)$ et $(4\,;\,-3)$ :
+    etapes:
+      - latex: '3 \times 4 + 4 \times (-3) = 12 - 12'
+        note: "Plus fois moins donne moins."
+        verification: '4 * (-3) == -12'
+      - latex: '12 - 12 = 0'
+        note: "Produit scalaire nul : les deux flèches sont perpendiculaires."
+        verification: 'np.dot([3, 4], [4, -3]) == 0'
+
+python:
+  intro: |
+    numpy a un signe spécial pour le produit scalaire : `@`. Il fait la multiplication case par case **et** la somme. `np.arccos` retrouve l'angle à partir du cosinus, et `np.degrees` le donne en degrés.
+  code: |
+    import numpy as np
+
+    u = np.array([3, 4])
+    v = np.array([4, 3])
+
+    print((u * v).sum())
+    print(u @ v)
+
+    longueurs = np.linalg.norm(u) * np.linalg.norm(v)
+    cosinus = (u @ v) / longueurs
+    print(round(cosinus, 2))
+    angle = np.arccos(cosinus)
+    print(round(np.degrees(angle), 1))
+  sortie: |
+    24
+    24
+    0.96
+    16.3
+  remarque: |
+    Ne confonds pas `u * v`, qui donne le tableau `[12 12]`, et `u @ v`, qui donne le nombre 24.
+
+graphique:
+  type: produit-scalaire
+  consigne: |
+    La flèche $u = (3\,;\,4)$ ne bouge pas. Déplace la flèche $v$ avec les curseurs. Cherche une position où le produit vaut 0, puis une où le cosinus vaut exactement 1.
+
+utilite:
+  - vers: t6-1
+    pourquoi: "Pour savoir si deux textes parlent de la même chose, on compare leurs vecteurs avec le cosinus."
+  - vers: t5-1
+    pourquoi: "Un neurone calcule un produit scalaire entre ses entrées et ses poids."
+  - vers: 4-02
+    pourquoi: "Une prévision linéaire multiplie chaque information par son coefficient, puis additionne."
+
+hypotheses:
+  - "Les deux vecteurs ont le même nombre de composantes, rangées dans le même ordre."
+  - "Aucun des deux n'est le vecteur nul : une flèche sans longueur n'a pas de direction, et on diviserait par 0."
+
+exercices:
+  - id: facture
+    type: numerique
+    titre: La facture
+    consigne: |
+      Une commande contient 2 palettes, 0 rouleau et 5 sacs : $(2\,;\,0\,;\,5)$. Les prix sont $(10\,;\,7\,;\,4)$ euros. Quel est le montant, en euros ?
+    reponse: 40
+    verification: 'np.dot([2, 0, 5], [10, 7, 4]) == 40'
+    indices:
+      - "Quel nombre veut-on à la fin : un vecteur ou un seul montant ?"
+      - "Multiplie chaque quantité par le prix rangé à la même place."
+      - "2 × 10, puis 0 × 7, puis 5 × 4. Il reste à additionner."
+    explication: |
+      2 × 10 = 20, 0 × 7 = 0, 5 × 4 = 20. La somme vaut 40 €. L'ordre compte : la première quantité va avec le premier prix.
+
+  - id: taille-resultat
+    type: dimensions
+    titre: Que rend le produit scalaire ?
+    question: |
+      Deux textes sont décrits par deux vecteurs de 300 nombres chacun. Que donne leur produit scalaire ?
+    choix: ["Un vecteur de 300 nombres", "Un seul nombre", "Un vecteur de 600 nombres"]
+    bonne: 1
+    verification: 'np.ndim(np.ones(300) @ np.ones(300)) == 0'
+    indices:
+      - "Reprends l'exemple de la facture. Combien de nombres à la fin ?"
+      - "Il y a bien 300 multiplications. Que fait-on ensuite de ces 300 résultats ?"
+      - "Le signe somme les réunit tous."
+    explication: |
+      Un seul nombre. On fait 300 multiplications, puis on additionne les 300 résultats. C'est pour cela qu'il sert à **noter** la ressemblance entre deux objets.
+
+  - id: ressemblance
+    type: completer
+    titre: Quel client ressemble à celui-ci ?
+    consigne: |
+      Chaque client est décrit par ses achats en ciment, bois et peinture. Le cosinus compare leurs habitudes, même si l'un achète beaucoup plus que l'autre.
+
+      Complète la fonction avec la formule du cosinus.
+    depart: |
+      import numpy as np
+
+      def cosinus(u, v):
+          return (u @ v) / (___)
+
+      alba = np.array([10, 2, 0])
+      brio = np.array([50, 10, 0])
+      cale = np.array([1, 8, 6])
+
+      print(round(cosinus(alba, brio), 2))
+      print(round(cosinus(alba, cale), 2))
+    solution: |
+      import numpy as np
+
+      def cosinus(u, v):
+          return (u @ v) / (np.linalg.norm(u) * np.linalg.norm(v))
+
+      alba = np.array([10, 2, 0])
+      brio = np.array([50, 10, 0])
+      cale = np.array([1, 8, 6])
+
+      print(round(cosinus(alba, brio), 2))
+      print(round(cosinus(alba, cale), 2))
+    explication: |
+      On divise par le produit des deux normes. Alba et Brio ont un cosinus de 1 : Brio achète 5 fois plus, mais dans les mêmes proportions. Alba et Cale ont un cosinus de 0,25 : leurs achats sont très différents.
+    indices:
+      - "Regarde ce qui se trouve en bas de la fraction dans la formule du cosinus."
+      - "Il faut la norme de u et la norme de v, multipliées entre elles."
+      - "La norme de `u` s'écrit `np.linalg.norm(u)`. Fais pareil avec `v`."
+    tests:
+      - verifie: "Deux directions identiques donnent 1"
+        code: |
+          import numpy as np
+          assert abs(cosinus(np.array([1, 2]), np.array([3, 6])) - 1) < 1e-9
+        aide: "Pour (1 ; 2) et (3 ; 6), le cosinus doit valoir 1. As-tu divisé par les deux normes ?"
+      - verifie: "Deux directions perpendiculaires donnent 0"
+        code: |
+          import numpy as np
+          assert abs(cosinus(np.array([1, 0]), np.array([0, 5]))) < 1e-9
+        aide: "Pour (1 ; 0) et (0 ; 5), le cosinus doit valoir 0."
+      - verifie: "Le résultat est juste pour deux clients différents"
+        code: |
+          assert abs(cosinus(alba, cale) - 26 / (104 ** 0.5 * 101 ** 0.5)) < 1e-9
+        aide: "Multiplie la norme de `u` par la norme de `v`, puis divise le produit scalaire par ce résultat."
+
+resume:
+  - "Produit scalaire : on multiplie les composantes deux à deux, puis on additionne. Le résultat est un seul nombre."
+  - "Positif : même sens. Nul : angle droit. Négatif : sens contraires."
+  - "Le cosinus divise par les deux longueurs : il compare les directions, entre -1 et 1."
+
+revision:
+  - notion: produit-scalaire
+    question: |
+      Combien vaut $(1\,;\,2) \cdot (5\,;\,3)$ ?
+    choix: ["11", "(5 ; 6)", "24"]
+    bonne: 0
+    verification: 'np.dot([1, 2], [5, 3]) == 11'
+    explication: "1 × 5 + 2 × 3 = 5 + 6 = 11. Le résultat est un nombre, pas un vecteur."
+  - notion: produit-scalaire
+    question: "Le produit scalaire de deux vecteurs vaut 0. Que sait-on, si aucun n'est nul ?"
+    choix: ["Ils sont identiques", "Ils sont perpendiculaires", "Ils vont en sens contraires"]
+    bonne: 1
+    explication: "Un produit scalaire nul signale un angle droit : les deux directions n'ont rien en commun."
+  - notion: produit-scalaire
+    question: "Le client B achète exactement le double du client A, produit par produit. Combien vaut le cosinus entre leurs deux vecteurs ?"
+    choix: ["0,5", "1", "2"]
+    bonne: 1
+    verification: 'proche(np.dot([3, 1], [6, 2]) / (np.linalg.norm([3, 1]) * np.linalg.norm([6, 2])), 1)'
+    explication: "La flèche de B est deux fois plus longue, mais pointe dans la même direction. Le cosinus ne regarde que la direction, il vaut donc 1. Il ne peut d'ailleurs jamais dépasser 1."
+  - notion: produit-scalaire
+    question: "Qu'affiche ce code ?"
+    code: |
+      import numpy as np
+      u = np.array([2, 3])
+      v = np.array([4, 1])
+      print(u @ v)
+    choix: ["[8 3]", "11", "24"]
+    bonne: 1
+    explication: "`@` multiplie case par case, puis additionne : 2 × 4 + 3 × 1 = 11. Avec `*`, on aurait eu le tableau `[8 3]`."
+
+approfondir:
+  - titre: Pourquoi un angle droit donne 0
+    intro: |
+      On mesure la distance entre les pointes des deux flèches, c'est-à-dire la norme de $\mathbf{u} - \mathbf{v}$. On la met au carré pour éviter la racine. Les nombres du contrôle sont $\mathbf{u} = (3\,;\,4)$ et $\mathbf{v} = (4\,;\,3)$.
+    etapes:
+      - latex: '\lVert \mathbf{u} - \mathbf{v} \rVert^2 = (u_1 - v_1)^2 + (u_2 - v_2)^2'
+        note: "Définition de la norme, sans la racine."
+        verification: 'proche(np.linalg.norm([3 - 4, 4 - 3]) ** 2, (3 - 4) ** 2 + (4 - 3) ** 2)'
+      - latex: '= u_1^2 - 2 u_1 v_1 + v_1^2 + u_2^2 - 2 u_2 v_2 + v_2^2'
+        note: "On développe chaque carré : (a - b) × (a - b) donne a², moins deux fois a × b, plus b². Deux lettres collées se multiplient."
+        verification: '(3 - 4) ** 2 + (4 - 3) ** 2 == 3**2 - 2*3*4 + 4**2 + 4**2 - 2*4*3 + 3**2'
+      - latex: '= (u_1^2 + u_2^2) + (v_1^2 + v_2^2) - 2 (u_1 v_1 + u_2 v_2)'
+        note: "On regroupe les u ensemble, les v ensemble, et on met -2 en facteur."
+        verification: '3**2 - 2*3*4 + 4**2 + 4**2 - 2*4*3 + 3**2 == (3**2 + 4**2) + (4**2 + 3**2) - 2 * (3*4 + 4*3)'
+      - latex: '= \lVert \mathbf{u} \rVert^2 + \lVert \mathbf{v} \rVert^2 - 2 (\mathbf{u} \cdot \mathbf{v})'
+        note: "Chaque parenthèse est une norme au carré ou le produit scalaire."
+        verification: '(3**2 + 4**2) + (4**2 + 3**2) - 2 * (3*4 + 4*3) == 25 + 25 - 2 * 24'
+    conclusion: |
+      Si les flèches forment un angle droit, Pythagore dit que $\lVert \mathbf{u} - \mathbf{v} \rVert^2 = \lVert \mathbf{u} \rVert^2 + \lVert \mathbf{v} \rVert^2$. En comparant avec la dernière ligne, il ne reste qu'une possibilité : $\mathbf{u} \cdot \mathbf{v} = 0$.
+
+      Pour un angle quelconque, la même égalité avec le cosinus s'appelle la formule d'Al-Kashi. Nous l'utilisons ici sans la démontrer.

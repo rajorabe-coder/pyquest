@@ -1,0 +1,238 @@
+id: m16
+prerequis: [m13]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Tu reçois 10 000 sacs de 25 kg. Sont-ils vraiment à 25 kg ? Tu ne vas pas tout peser : tu en prends 100 **au hasard**. Leur moyenne est de 24,8 kg.
+
+  Si quelqu'un d'autre pèse 100 autres sacs, il trouvera 24,9, ou 24,7. La moyenne d'un échantillon **bouge** d'un tirage à l'autre. De combien ? C'est l'**erreur type** qui le dit.
+
+  Bonne nouvelle : la moyenne de 100 sacs bouge beaucoup moins que le poids d'un seul sac. Les sacs trop lourds compensent les sacs trop légers. On dit que **les hasards se compensent**.
+
+  Avec l'erreur type, on donne une fourchette plutôt qu'un seul nombre : l'**intervalle de confiance**. « Le poids moyen est entre 24,6 et 25,0 kg » est une réponse bien plus honnête que « 24,8 kg ».
+
+formules:
+  - nom: Écart-type estimé sur un échantillon
+    latex: '\sym{ecart-type-estime}{s} = \sqrt{\frac{1}{\sym{nombre}{n} - 1} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{valeur-indicee}{x_i} - \sym{moyenne}{\bar{x}})^2}'
+    lecture: "s égale la racine carrée de la somme des écarts au carré, divisée par n moins 1."
+    symboles: [ecart-type-estime, nombre, somme, indice, valeur-indicee, moyenne]
+  - nom: Erreur type d'une moyenne
+    latex: '\sym{erreur-type}{\operatorname{SE}} = \frac{\sym{ecart-type-estime}{s}}{\sqrt{\sym{nombre}{n}}}'
+    lecture: "L'erreur type égale s divisé par la racine carrée de n."
+    symboles: [erreur-type, ecart-type-estime, nombre]
+  - nom: Intervalle de confiance à 95 %
+    latex: '\sym{intervalle}{\operatorname{IC}} = \sym{moyenne}{\bar{x}} \pm 1{,}96 \times \sym{erreur-type}{\operatorname{SE}}'
+    lecture: "L'intervalle de confiance va de x barre moins 1,96 fois l'erreur type, à x barre plus 1,96 fois l'erreur type."
+    symboles: [intervalle, moyenne, erreur-type]
+  - nom: Écart-type d'un total
+    latex: '\sym{ecart-type-total}{\sigma_S} = \sqrt{\sym{nombre}{n}} \times \sym{ecart-type}{\sigma}'
+    lecture: "Sigma indice S égale la racine carrée de n, fois sigma. C'est la dispersion de la somme de n valeurs indépendantes."
+    symboles: [ecart-type-total, nombre, ecart-type]
+
+calculs:
+  - intro: |
+      **Deviner la dispersion.** Trois sacs pèsent 24, 25 et 26 kg. Leur moyenne est 25. On divise par $n - 1$, donc par 2 : avec $n$, on sous-estimerait la dispersion des 10 000 sacs.
+    etapes:
+      - latex: 's = \sqrt{\frac{(-1)^2 + 0^2 + 1^2}{3 - 1}}'
+        note: "Les écarts à 25, au carré."
+        verification: '[24 - 25, 25 - 25, 26 - 25] == [-1, 0, 1]'
+      - latex: 's = \sqrt{\frac{2}{2}} = 1'
+        note: "L'écart-type estimé vaut 1 kg."
+        verification: 'np.std([24, 25, 26], ddof=1) == 1'
+  - intro: |
+      **L'intervalle de confiance.** On pèse maintenant $\sym{nombre}{n} = 100$ sacs : $\sym{moyenne}{\bar{x}} = 24{,}8$ kg et $\sym{ecart-type-estime}{s} = 1$ kg.
+    etapes:
+      - latex: '\operatorname{SE} = \frac{1}{\sqrt{100}} = \frac{1}{10} = 0{,}1'
+        note: "La moyenne bouge 10 fois moins que le poids d'un seul sac."
+        verification: '1 / math.sqrt(100) == 0.1'
+      - latex: '1{,}96 \times 0{,}1 = 0{,}196'
+        note: "La marge. 1,96 est la cote qui laisse 2,5 % de chaque côté de la cloche."
+        verification: 'proche(1.96 * 0.1, 0.196) and round(NormalDist().inv_cdf(0.975), 2) == 1.96'
+      - latex: '24{,}8 - 0{,}196 = 24{,}604'
+        note: "La borne du bas."
+        verification: 'proche(24.8 - 0.196, 24.604)'
+      - latex: '24{,}8 + 0{,}196 = 24{,}996'
+        note: "La borne du haut. 25 kg n'est pas dans l'intervalle : les sacs semblent un peu trop légers."
+        verification: 'proche(24.8 + 0.196, 24.996) and 24.996 < 25'
+  - intro: |
+      **Un total.** La demande d'un jour a un écart-type de 10 unités. Quel est l'écart-type de la demande de 4 jours, si les jours sont indépendants ?
+    etapes:
+      - latex: '\sigma_S = \sqrt{4} \times 10'
+        note: "Quatre jours, donc la racine carrée de 4."
+        verification: 'proche(math.sqrt(10 ** 2 + 10 ** 2 + 10 ** 2 + 10 ** 2), math.sqrt(4) * 10)'
+      - latex: '\sigma_S = 2 \times 10 = 20'
+        note: "20, et pas 40 : un jour fort est souvent compensé par un jour faible."
+        verification: 'math.sqrt(4) == 2 and 2 * 10 == 20'
+
+python:
+  intro: |
+    `np.random.default_rng(1)` fabrique un générateur de hasard. Le nombre 1 est la graine : avec la même graine, tout le monde obtient les mêmes tirages. `hasard.normal(25, 1, 100)` tire 100 sacs dans une loi normale de moyenne 25 et d'écart-type 1.
+
+    On répète l'expérience 1 000 fois, et on compte combien d'intervalles attrapent la vraie moyenne.
+  code: |
+    import math
+    import numpy as np
+
+    print(np.array([24, 25, 26]).std(ddof=1))
+
+    hasard = np.random.default_rng(1)
+    reussis = 0
+    for essai in range(1000):
+        sacs = hasard.normal(25, 1, 100)
+        erreur = sacs.std(ddof=1) / math.sqrt(100)
+        bas = sacs.mean() - 1.96 * erreur
+        haut = sacs.mean() + 1.96 * erreur
+        if bas <= 25 <= haut:
+            reussis = reussis + 1
+    print(reussis / 1000)
+  sortie: |
+    1.0
+    0.943
+  remarque: |
+    `ddof=1` demande à numpy de diviser par $n - 1$. pandas le fait tout seul.
+
+    Ici, 943 intervalles sur 1 000 attrapent la vraie moyenne. Voilà le vrai sens de « 95 % » : la **méthode** réussit environ 95 fois sur 100. Pour un intervalle déjà calculé, la vraie moyenne est dedans ou elle n'y est pas.
+
+graphique:
+  type: intervalles
+  consigne: |
+    Vingt personnes pèsent chacune leur échantillon, et calculent leur intervalle. La vraie moyenne est 50. Change le tirage : combien se trompent ? Augmente ensuite $n$ et regarde les intervalles rétrécir.
+
+utilite:
+  - vers: boss-3
+    pourquoi: "La demande pendant un délai de plusieurs jours est un total : son écart-type grandit comme une racine carrée."
+  - vers: 4-07
+    pourquoi: "On compare deux modèles avec plusieurs découpages des données, pour ne pas se fier à un seul tirage."
+  - vers: t4-6
+    pourquoi: "Un modèle qui change beaucoup d'un échantillon à l'autre a une grande variance."
+
+hypotheses:
+  - "Les valeurs sont tirées **au hasard** et sont indépendantes. Peser les 100 sacs du dessus de la même palette ne marche pas, même avec la bonne formule."
+  - "Il faut au moins une trentaine de valeurs pour utiliser 1,96. En dessous, il faut un nombre plus grand, donné par la loi de Student."
+  - "L'intervalle ne corrige pas une balance déréglée : il mesure le hasard du tirage, pas les erreurs de méthode."
+
+exercices:
+  - id: erreur-type
+    type: numerique
+    titre: L'erreur type
+    consigne: |
+      Tu mesures le temps de préparation de 64 commandes. L'écart-type estimé est de 16 minutes. Combien vaut l'erreur type de la moyenne, en minutes ?
+    reponse: 2
+    verification: '16 / math.sqrt(64) == 2'
+    indices:
+      - "Relis la deuxième formule : par quoi divise-t-on ?"
+      - "Par la racine carrée du nombre de commandes, pas par le nombre lui-même."
+      - "Quel nombre multiplié par lui-même donne 64 ?"
+    explication: |
+      $\frac{16}{\sqrt{64}} = \frac{16}{8} = 2$ minutes. La moyenne trouvée est donc juste à environ 4 minutes près (1,96 × 2), dans 95 % des cas.
+
+  - id: deux-fois-plus-precis
+    type: lecture
+    titre: Deux fois plus précis
+    question: |
+      Ton intervalle est trop large. Tu veux le rendre **deux fois plus étroit**. Combien de valeurs te faut-il ?
+    choix: ["2 fois plus", "4 fois plus", "10 fois plus"]
+    bonne: 1
+    verification: 'proche((1 / math.sqrt(400)) / (1 / math.sqrt(100)), 0.5)'
+    indices:
+      - "Où se trouve n dans la formule de l'erreur type ?"
+      - "Il est sous une racine. Pour diviser par 2, il faut que la racine soit multipliée par 2."
+      - "Quel nombre a pour racine carrée 2 ?"
+    explication: |
+      $\sqrt{4} = 2$ : il faut 4 fois plus de valeurs. La précision coûte de plus en plus cher : pour 10 fois mieux, il faudrait 100 fois plus de mesures.
+
+  - id: intervalle
+    type: completer
+    titre: Ta fourchette
+    consigne: |
+      Complète la fonction qui rend les deux bornes de l'intervalle de confiance à 95 %.
+    depart: |
+      import math
+      import numpy as np
+
+      def intervalle(x):
+          erreur = x.std(ddof=1) / ___
+          marge = 1.96 * erreur
+          return x.mean() - marge, x.mean() + marge
+
+      hasard = np.random.default_rng(7)
+      delais = hasard.normal(48, 6, 40)
+      bas, haut = intervalle(delais)
+      print(round(bas, 1), round(haut, 1))
+    solution: |
+      import math
+      import numpy as np
+
+      def intervalle(x):
+          erreur = x.std(ddof=1) / math.sqrt(len(x))
+          marge = 1.96 * erreur
+          return x.mean() - marge, x.mean() + marge
+
+      hasard = np.random.default_rng(7)
+      delais = hasard.normal(48, 6, 40)
+      bas, haut = intervalle(delais)
+      print(round(bas, 1), round(haut, 1))
+    explication: |
+      On divise par la racine carrée du nombre de valeurs, `len(x)`. Surprise : l'intervalle va de 44,1 à 47,2, et la vraie moyenne du générateur, 48, n'est pas dedans ! Rien n'est faux dans ton code. C'est l'un des 5 cas sur 100 où la méthode se trompe, et dans la vraie vie, rien ne te préviendrait. Remplace la graine 7 par 1 : tu obtiens un intervalle qui contient bien 48.
+    indices:
+      - "Quelle est la formule de l'erreur type ?"
+      - "Il faut la racine carrée du nombre de valeurs."
+      - "Le nombre de valeurs s'écrit `len(x)`, et la racine `math.sqrt(...)`."
+    tests:
+      - verifie: "Les bornes sont justes pour cet échantillon"
+        code: |
+          import math
+          m = 1.96 * delais.std(ddof=1) / math.sqrt(40)
+          assert abs((haut - bas) - 2 * m) < 1e-9
+        aide: "Divise l'écart-type par la racine carrée du nombre de valeurs."
+      - verifie: "La fonction s'adapte à la taille de l'échantillon"
+        code: |
+          import numpy as np
+          b, h = intervalle(np.array([24.0, 25.0, 26.0, 25.0]))
+          assert abs(h - b - 2 * 1.96 * (2 / 3) ** 0.5 / 2) < 1e-9
+        aide: "Utilise `len(x)`, pas le nombre 40 écrit à la main."
+
+resume:
+  - "La moyenne d'un échantillon bouge d'un tirage à l'autre : l'erreur type dit de combien, $s$ divisé par racine de $n$."
+  - "Intervalle à 95 % : moyenne, plus ou moins 1,96 erreur type. La méthode réussit environ 95 fois sur 100."
+  - "Les hasards se compensent : l'écart-type d'un total de $n$ valeurs est multiplié par racine de $n$, pas par $n$."
+
+revision:
+  - notion: echantillonnage
+    question: "On passe de 25 à 100 mesures. Que devient l'erreur type, si l'écart-type ne change pas ?"
+    choix: ["Elle est divisée par 2", "Elle est divisée par 4", "Elle ne change pas"]
+    bonne: 0
+    verification: 'proche((1 / math.sqrt(100)) / (1 / math.sqrt(25)), 1 / 2)'
+    explication: "La racine de 25 est 5, celle de 100 est 10. L'erreur type est divisée par 2, alors qu'il a fallu 4 fois plus de mesures."
+  - notion: echantillonnage
+    question: "L'écart-type de la demande d'un jour est de 6 unités. Quel est celui de la demande de 9 jours indépendants ?"
+    choix: ["18", "54", "6"]
+    bonne: 0
+    verification: 'math.sqrt(9) * 6 == 18'
+    explication: "La racine carrée de 9 est 3, et 3 × 6 = 18. Multiplier par 9 supposerait que tous les jours sont forts en même temps."
+  - notion: echantillonnage
+    question: "Un intervalle de confiance à 95 % pour un poids moyen est [24,6 ; 25,0]. Que veut dire 95 % ?"
+    choix: ["95 % des sacs pèsent entre 24,6 et 25,0 kg", "La méthode attrape la vraie moyenne environ 95 fois sur 100", "Le poids moyen est juste à 95 %"]
+    bonne: 1
+    explication: "L'intervalle parle de la moyenne, pas des sacs un par un. Et 95 % décrit la fiabilité de la méthode, si on la répétait."
+
+approfondir:
+  - titre: Pourquoi une racine carrée
+    intro: |
+      Pour des valeurs **indépendantes**, les variances s'additionnent. C'est vrai pour les variances, pas pour les écarts-types. Contrôle avec 4 jours d'écart-type 10.
+    etapes:
+      - latex: '\sigma_S^2 = \sigma^2 + \sigma^2 + \sigma^2 + \sigma^2 = 4 \times \sigma^2'
+        note: "La variance du total est la somme des 4 variances."
+        verification: '4 * 10 ** 2 == 400'
+      - latex: '\sigma_S = \sqrt{4 \times \sigma^2} = \sqrt{4} \times \sigma'
+        note: "On prend la racine. La racine d'un produit est le produit des racines."
+        verification: 'math.sqrt(4 * 10 ** 2) == math.sqrt(4) * 10 == 20'
+      - latex: '\operatorname{SE} = \frac{\sigma_S}{n} = \frac{\sqrt{n} \times \sigma}{n}'
+        note: "La moyenne est le total divisé par n. Son écart-type est donc divisé par n lui aussi."
+        verification: 'math.sqrt(4) * 10 / 4 == 5'
+      - latex: '\operatorname{SE} = \frac{\sigma}{\sqrt{n}}'
+        note: "n = racine de n fois racine de n : une des deux se simplifie."
+        verification: '10 / math.sqrt(4) == 5'
+    conclusion: |
+      Nous admettons la première ligne : l'addition des variances se démontre avec l'espérance d'un produit. Si les jours ne sont pas indépendants, par exemple en période de promotion, elle est fausse, et le vrai risque est plus grand.

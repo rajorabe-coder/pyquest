@@ -35,6 +35,7 @@ export function Accueil() {
 
   const points = pointsTotal(p);
   const nouveau = Object.keys(p.etapes).length === 0;
+  const decouvreLesMaths = suivante?.type === 'fiche' && !ecrites.some((e) => e.type === 'fiche' && etat(e.id) === 'finie');
   return (
     <div className="accueil">
       <header>
@@ -71,10 +72,10 @@ export function Accueil() {
           <a href="#/reglages">Copie-la ici depuis les réglages</a>.
         </p>
       )}
-      {nouveau && (
+      {(nouveau || decouvreLesMaths) && (
         <p>
-          Tu connais déjà un peu Python ? <a href="#/positionnement">Passe le test de positionnement</a> pour commencer au bon
-          endroit.
+          Tu connais déjà {nouveau ? 'un peu Python ou les maths' : 'une partie de ces maths'} ?{' '}
+          <a href="#/positionnement">Passe le test de positionnement</a> pour commencer au bon endroit.
         </p>
       )}
       <Hachures />

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { melanger } from '../contenu/melange.ts';
+import { useMemo, useState, type ReactNode } from 'react';
+import { melanger, melangerChoix } from '../contenu/melange.ts';
 import { pointsExercice, suiviVide, type SuiviExercice } from '../progression/regles.ts';
 import type { Issue } from '../python/atelier.ts';
 import type { Bibliotheque } from '../python/messages.ts';
@@ -254,6 +254,7 @@ export function ChoixMultiple({
   texteChoix?: boolean;
   corrigee?: boolean;
 }) {
+  const ordre = useMemo(() => melangerChoix(question.choix), [question]);
   return (
     <fieldset className="choix">
       <legend>
@@ -261,12 +262,13 @@ export function ChoixMultiple({
       </legend>
       {question.code && (texteChoix ? <pre className="etapes-texte">{question.code.trimEnd()}</pre> : <Editeur code={question.code.trimEnd()} etiquette="Code à lire" lectureSeule />)}
       <div className="options">
-        {question.choix.map((c, i) => {
+        {ordre.map((i) => {
+          const c = question.choix[i]!;
           const bonne = i === question.bonne;
           const etat = choisi === i ? (bonne ? 'ok' : 'non') : corrigee && bonne ? 'ok' : '';
           return (
             <button key={c} type="button" aria-pressed={choisi === i} disabled={corrigee} className={`option ${etat}`} onClick={() => surChoix(i)}>
-              {texteChoix ? c : <code>{c}</code>}
+              {texteChoix ? <EnLigne>{c}</EnLigne> : <code>{c}</code>}
               {corrigee && bonne && <span className="sr"> (bonne réponse)</span>}
             </button>
           );
@@ -296,7 +298,11 @@ export function PageExerciceChoix({ exercice, suivi, surSuivi }: PropsSuivi & { 
       </p>
       <Aide indices={exercice.indices} suivi={suivi} surSuivi={surSuivi} surRefaire={() => setChoisi(null)}>
         <div className="solution">
-          {!suivi.reussi && <p>Réponse : {exercice.choix[exercice.bonne]}</p>}
+          {!suivi.reussi && (
+            <p>
+              Réponse : <EnLigne>{exercice.choix[exercice.bonne]!}</EnLigne>
+            </p>
+          )}
           <Texte>{exercice.explication}</Texte>
         </div>
       </Aide>

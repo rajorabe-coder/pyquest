@@ -1,0 +1,569 @@
+id: boss-3
+prerequis: [2-12, m13, m16]
+duree_min: 60
+bibliotheques: [numpy, pandas, matplotlib]
+
+fichiers:
+  demande.csv: |
+    date;type;quantite
+    04/01/2027;vente;108
+    05/01/2027;vente;154
+    06/01/2027;vente;104
+    07/01/2027;vente;100
+    08/01/2027;vente;100
+    11/01/2027;vente;184
+    12/01/2027;vente;129
+    13/01/2027;vente;84
+    14/01/2027;vente;99
+    15/01/2027;vente;96
+    18/01/2027;vente;104
+    19/01/2027;vente;142
+    20/01/2027;vente;62
+    20/01/2027;transfert;400
+    21/01/2027;vente;110
+    22/01/2027;vente;131
+    25/01/2027;vente;91
+    26/01/2027;vente;116
+    27/01/2027;vente;109
+    28/01/2027;vente;138
+    29/01/2027;vente;152
+    01/02/2027;vente;127
+    02/02/2027;vente;189
+    03/02/2027;vente;101
+    04/02/2027;vente;
+    05/02/2027;vente;172
+    08/02/2027;vente;193
+    09/02/2027;vente;104
+    10/02/2027;vente;106
+    11/02/2027;vente;129
+    12/02/2027;vente;147
+    15/02/2027;vente;118
+    16/02/2027;vente;91
+    17/02/2027;vente;142
+    18/02/2027;vente;92
+    19/02/2027;vente;85
+    22/02/2027;vente;115
+    23/02/2027;vente;117
+    24/02/2027;vente;145
+    24/02/2027;transfert;250
+    25/02/2027;vente;98
+    26/02/2027;vente;121
+    01/03/2027;vente;163
+    02/03/2027;vente;91
+    03/03/2027;vente;100
+    04/03/2027;vente;140
+    05/03/2027;vente;99
+    08/03/2027;vente;131
+    09/03/2027;vente;133
+    10/03/2027;vente;144
+    11/03/2027;vente;95
+    12/03/2027;vente;125
+    15/03/2027;vente;108
+    16/03/2027;vente;
+    17/03/2027;vente;87
+    18/03/2027;vente;137
+    19/03/2027;vente;100
+    22/03/2027;vente;166
+    23/03/2027;vente;107
+    24/03/2027;vente;126
+    25/03/2027;vente;92
+    25/03/2027;transfert;600
+    26/03/2027;vente;109
+    29/03/2027;vente;156
+    30/03/2027;vente;120
+    31/03/2027;vente;93
+    01/04/2027;vente;118
+    02/04/2027;vente;148
+    05/04/2027;vente;87
+    06/04/2027;vente;140
+    07/04/2027;vente;114
+    08/04/2027;vente;83
+    09/04/2027;vente;143
+
+mission: |
+  Un dépôt vend du ciment tous les jours. Le fournisseur livre en 9 jours. Quand faut-il passer commande ? Trop tôt, le dépôt est plein. Trop tard, les clients repartent les mains vides.
+
+  En moyenne, il suffit de couvrir 9 jours de demande. Mais la moyenne est dépassée une fois sur deux ! Il faut donc un matelas en plus : le **stock de sécurité**. Sa taille ne se devine pas, elle se calcule.
+
+  Le fichier fictif `demande.csv` contient 70 jours de vente. En 7 étapes, tu vas le nettoyer, décrire la demande, vérifier la loi normale, choisir une cote, calculer le stock, comparer plusieurs promesses, puis mettre la formule à l'épreuve sur 10 000 cas simulés.
+
+  Chaque étape repart d'une version juste de la précédente : tu peux t'arrêter et revenir quand tu veux.
+
+exercices:
+  - id: preparer
+    type: libre
+    titre: "Garder la vraie demande"
+    consigne: |
+      Le fichier a une ligne par mouvement de stock, avec son type : `vente` ou `transfert`. Un transfert vers un autre dépôt n'est pas une demande de client.
+
+      1. Garde dans `ventes` les seules lignes de type `vente`.
+      2. Retire celles dont la quantité est vide.
+      3. Range la colonne `quantite` qui reste dans `demande`.
+
+      Affiche le nombre de lignes lues et le nombre de jours gardés.
+    depart: |
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+      print(lu.head())
+      print(len(lu), "lignes lues")
+      print(len(demande), "jours gardés")
+    explication: |
+      Sur 73 lignes, 3 sont des transferts et 2 ont une quantité vide : il reste 68 jours de vraie demande. Un jour vide n'est pas un jour à zéro. Mettre 0 à la place ferait croire à une demande très irrégulière.
+    indices:
+      - "Il faut d'abord filtrer sur une colonne, puis retirer les trous. Avec quoi filtre-t-on un tableau ?"
+      - "Un masque : `lu[\"type\"] == \"vente\"`. Pour les trous, c'est `dropna` avec `subset`."
+      - "`ventes = lu[lu[\"type\"] == \"vente\"]`, puis `ventes = ventes.dropna(subset=[\"quantite\"])`."
+    tests:
+      - verifie: "Les transferts sont retirés"
+        code: |
+          assert demande.max() < 200
+        aide: "Il reste des transferts, de 250 à 600 sacs. Garde seulement les lignes de type `vente`."
+      - verifie: "Les quantités vides sont retirées"
+        code: |
+          assert demande.isna().sum() == 0 and len(demande) == 68
+        aide: "On attend 68 jours. As-tu retiré les 2 quantités vides ?"
+
+  - id: decrire
+    type: libre
+    titre: "Centre et dispersion"
+    consigne: |
+      Deux nombres résument la demande d'un jour.
+
+      1. Range la moyenne dans `mu` et l'écart-type dans `sigma`.
+      2. Pour comparer, range dans `sigma_sale` l'écart-type de la colonne `quantite` **non nettoyée**, celle de `lu`.
+
+      Utilise `std()` de pandas : ces 68 jours sont un échantillon qui sert à deviner les jours à venir, et pandas divise bien par $n - 1$.
+    depart: |
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+      sigma_sale = lu["quantite"].std()
+      print(f"Moyenne : {mu:.1f} sacs")
+      print(f"Écart-type : {sigma:.1f} sacs")
+      print(f"Sans nettoyage : {sigma_sale:.1f}")
+    explication: |
+      La moyenne est de 120 sacs par jour, et l'écart-type d'environ 27,7. Sans nettoyage, l'écart-type serait de 72,3 : trois transferts suffisent à multiplier la dispersion par plus de 2. Le stock de sécurité serait gonflé d'autant.
+    indices:
+      - "Quelles méthodes de pandas donnent la moyenne et l'écart-type d'une colonne ?"
+      - "`mean()` et `std()`, sur `demande`."
+      - "Pour la comparaison : `lu[\"quantite\"].std()`. pandas ignore les cases vides."
+    tests:
+      - verifie: "La moyenne est juste"
+        code: |
+          assert abs(mu - 120) < 1e-9
+        aide: "On attend 120 sacs par jour en moyenne."
+      - verifie: "L'écart-type est juste"
+        code: |
+          assert abs(sigma - 27.6643) < 0.001
+        aide: "On attend environ 27,66. Avec 27,46, tu as divisé par n au lieu de n - 1."
+      - verifie: "La comparaison est faite"
+        code: |
+          assert abs(sigma_sale - 72.2910) < 0.001
+        aide: "`sigma_sale` se calcule sur la colonne `quantite` de `lu`, avant tout nettoyage."
+
+  - id: verifier-cloche
+    type: libre
+    titre: "Est-ce bien une cloche ?"
+    consigne: |
+      La suite suppose une loi normale. On ne la suppose jamais sans regarder.
+
+      1. Calcule dans `part_1` la part des jours à moins de 1 écart-type de la moyenne, et dans `part_2` la part à moins de 2 écarts-types.
+      2. Dessine l'histogramme de `demande`, avec un titre et le nom des axes.
+
+      Compare avec la règle : 68 % et 95 %.
+    depart: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      ecarts = abs(demande - mu)
+      part_1 = (ecarts <= sigma).mean()
+      part_2 = (ecarts <= 2 * sigma).mean()
+      print(f"À moins de 1 sigma : {part_1:.2f}")
+      print(f"À moins de 2 sigmas : {part_2:.2f}")
+
+      plt.hist(demande, bins=10)
+      plt.title("La demande ressemble à une cloche")
+      plt.xlabel("Sacs vendus dans la journée")
+      plt.ylabel("Nombre de jours")
+      plt.show()
+    explication: |
+      On trouve 69 % et 94 %, tout près de 68 % et 95 %. L'histogramme n'est pas une cloche parfaite : son sommet est un peu à gauche. Avec 68 jours seulement, le hasard suffit à le déformer. Mais il n'a qu'un sommet, peu de valeurs aux extrémités, et les bonnes parts : la loi normale est un modèle raisonnable ici. Pour un article qui se vend une fois par mois, elle ne le serait pas du tout.
+    indices:
+      - "À quelle distance de la moyenne se trouve chaque jour, sans tenir compte du signe ?"
+      - "`abs(demande - mu)` donne ces distances. Compare-les à `sigma` : tu obtiens des vrais et des faux."
+      - "La moyenne d'un masque est la part de vrais : `(abs(demande - mu) <= sigma).mean()`."
+    tests:
+      - verifie: "La part à moins de 1 écart-type est juste"
+        code: |
+          assert abs(part_1 - 47 / 68) < 1e-9
+        aide: "On attend environ 0,69. Compare la distance à la moyenne avec `sigma`."
+      - verifie: "La part à moins de 2 écarts-types est juste"
+        code: |
+          assert abs(part_2 - 64 / 68) < 1e-9
+        aide: "On attend environ 0,94. Compare avec `2 * sigma`."
+      - verifie: "L'histogramme est dessiné, avec un titre et des axes nommés"
+        code: |
+          g = graphique()
+          assert sum(b.get_height() for b in g.patches) == 68 and g.get_title() and g.get_xlabel() and g.get_ylabel()
+        aide: "Utilise `plt.hist(demande)`, avec `plt.title`, `plt.xlabel` et `plt.ylabel`."
+
+  - id: choisir-cote
+    type: libre
+    titre: "Du taux de service à la cote"
+    consigne: |
+      Le directeur accepte une rupture dans 5 réapprovisionnements sur 100. Le **taux de service** est donc de 0,95.
+
+      1. Range 0.95 dans `service`.
+      2. Range dans `z` la cote qui laisse 95 % des cas en dessous.
+
+      `NormalDist()`, sans rien entre les parenthèses, est la cloche de moyenne 0 et d'écart-type 1 : ses valeurs sont directement des cotes.
+    depart: |
+      from statistics import NormalDist
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      # Écris la suite ici
+    solution: |
+      from statistics import NormalDist
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      service = 0.95
+      z = NormalDist().inv_cdf(service)
+      print(f"Cote : {z:.3f}")
+      print(NormalDist().cdf(z))
+    explication: |
+      La cote vaut 1,645. Ce n'est pas 1,96 : dans un intervalle de confiance, on laisse 2,5 % de **chaque** côté. Ici, seul un côté est dangereux. Une demande trop faible ne provoque pas de rupture.
+    indices:
+      - "On connaît une probabilité et on cherche une valeur. Quelle méthode fait ce chemin ?"
+      - "`cdf` va de la valeur à la probabilité. `inv_cdf` fait l'inverse."
+      - "`z = NormalDist().inv_cdf(service)`."
+    tests:
+      - verifie: "La cote est juste"
+        code: |
+          assert abs(z - 1.6448536) < 1e-6
+        aide: "On attend environ 1,645. Avec 1,96, tu as laissé 5 % des deux côtés."
+      - verifie: "La cote suit le taux de service"
+        code: |
+          assert abs(rejouer(service=0.5)["z"]) < 1e-9
+        aide: "Pour un taux de 0.5, la cote doit valoir 0. Utilise la variable `service`."
+
+  - id: calculer-stock
+    type: libre
+    titre: "Le stock de sécurité"
+    consigne: |
+      Le fournisseur livre en 9 jours. Pendant ces 9 jours, la demande totale vaut $9 \times \mu$ en moyenne, et son écart-type vaut $\sqrt{9} \times \sigma$. D'où les deux formules :
+
+      $$\text{sécurité} = z \times \sigma \times \sqrt{\text{délai}}$$
+
+      $$\text{point de commande} = \mu \times \text{délai} + \text{sécurité}$$
+
+      Range 9 dans `delai`, puis les résultats dans `stock_secu` et `point`. Arrondis-les ensuite à l'unité **supérieure** dans `a_garder` et `a_commander`.
+    depart: |
+      import math
+      from statistics import NormalDist
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      service = 0.95
+      z = NormalDist().inv_cdf(service)
+
+      # Écris la suite ici
+    solution: |
+      import math
+      from statistics import NormalDist
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      service = 0.95
+      z = NormalDist().inv_cdf(service)
+
+      delai = 9
+      stock_secu = z * sigma * math.sqrt(delai)
+      point = mu * delai + stock_secu
+      a_garder = math.ceil(stock_secu)
+      a_commander = math.ceil(point)
+      print("Stock de sécurité :", a_garder)
+      print("Point de commande :", a_commander)
+    explication: |
+      Il faut garder 137 sacs de sécurité, et passer commande dès que le stock descend à 1217 sacs. On arrondit vers le haut, car un sac de moins ferait passer juste sous le taux promis. Avec l'écart-type non nettoyé, on aurait gardé 357 sacs : 220 sacs immobilisés pour rien.
+    indices:
+      - "Traduis la première formule. Où trouve-t-on la racine carrée en Python ?"
+      - "`math.sqrt(delai)`. Pour l'arrondi vers le haut, c'est `math.ceil`."
+      - "`stock_secu = z * sigma * math.sqrt(delai)`, puis `point = mu * delai + stock_secu`."
+    tests:
+      - verifie: "Le stock de sécurité est juste"
+        code: |
+          assert abs(stock_secu - 136.5112) < 0.001
+        aide: "On attend environ 136,5. Si tu trouves 409,5, tu as multiplié par 9 au lieu de sa racine carrée."
+      - verifie: "Le point de commande est juste"
+        code: |
+          assert abs(point - 1216.5112) < 0.001
+        aide: "On attend environ 1216,5 : la demande moyenne pendant 9 jours, plus la sécurité."
+      - verifie: "Les arrondis vont vers le haut"
+        code: |
+          assert a_garder == 137 and a_commander == 1217
+        aide: "On attend 137 et 1217, avec `math.ceil`."
+      - verifie: "Le calcul suit le délai"
+        code: |
+          assert abs(rejouer(delai=1)["stock_secu"] - 45.5037) < 0.001
+        aide: "Avec un délai de 1 jour, la sécurité vaut environ 45,5. Utilise la variable `delai`."
+
+  - id: comparer-niveaux
+    type: libre
+    titre: "Combien coûte la perfection ?"
+    consigne: |
+      Le directeur demande : « et si on visait 99 % ? ».
+
+      1. Range dans `niveaux` la liste 0.80, 0.90, 0.95, 0.98, 0.99 et 0.999.
+      2. Calcule dans la liste `stocks` le stock de sécurité de chacun, arrondi à l'unité supérieure.
+      3. Trace la courbe de `stocks` selon `niveaux`, avec un titre et le nom des axes.
+    depart: |
+      import math
+      from statistics import NormalDist
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      delai = 9
+
+      # Écris la suite ici
+    solution: |
+      import math
+      from statistics import NormalDist
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      delai = 9
+
+      niveaux = [0.80, 0.90, 0.95, 0.98, 0.99, 0.999]
+      stocks = []
+      for n in niveaux:
+          cote = NormalDist().inv_cdf(n)
+          secu = cote * sigma * math.sqrt(delai)
+          secu = math.ceil(secu)
+          stocks.append(secu)
+      print(stocks)
+
+      plt.plot(niveaux, stocks, marker="o")
+      plt.title("Les derniers points coûtent cher")
+      plt.xlabel("Taux de service")
+      plt.ylabel("Stock de sécurité (sacs)")
+      plt.show()
+    explication: |
+      On trouve 70, 107, 137, 171, 194 et 257 sacs. De 90 à 95 %, il faut 30 sacs de plus. De 99 à 99,9 %, il en faut 63 pour gagner moins d'un point. Et 100 % demanderait un stock infini : la cloche ne touche jamais zéro. C'est ce graphique qu'il faut montrer au directeur, pas la formule.
+    indices:
+      - "Il faut refaire le même calcul pour chaque niveau. Quel outil répète ?"
+      - "Une boucle `for` sur `niveaux`, qui ajoute chaque résultat à `stocks` avec `append`."
+      - "Dans la boucle : la cote avec `NormalDist().inv_cdf(n)`, le stock avec la formule, puis `math.ceil`."
+    tests:
+      - verifie: "Les six stocks sont justes"
+        code: |
+          assert list(stocks) == [70, 107, 137, 171, 194, 257]
+        aide: "On attend 70, 107, 137, 171, 194 et 257. As-tu recalculé la cote à chaque tour ?"
+      - verifie: "La courbe est tracée, avec un titre et des axes nommés"
+        code: |
+          g = graphique()
+          assert list(g.lines[0].get_ydata()) == list(stocks) and g.get_title() and g.get_xlabel() and g.get_ylabel()
+        aide: "Utilise `plt.plot(niveaux, stocks)`, avec `plt.title`, `plt.xlabel` et `plt.ylabel`."
+
+  - id: simuler
+    type: libre
+    titre: "Mettre la formule à l’épreuve"
+    consigne: |
+      Une formule se vérifie. On imagine 10 000 réapprovisionnements de 9 jours, et on compte les ruptures.
+
+      1. Crée `hasard` avec `np.random.default_rng(1)`.
+      2. Tire dans `jours` un tableau de 10 000 lignes et 9 colonnes : `hasard.normal(mu, sigma, (10000, delai))`. Une ligne est un réapprovisionnement, une colonne est un jour.
+      3. Range dans `totaux` la demande de chaque réapprovisionnement.
+      4. Range dans `avec_secu` la part des cas où le total ne dépasse pas `a_commander`, et dans `sans_secu` la part où il ne dépasse pas la demande moyenne, `mu * delai`.
+    depart: |
+      import math
+      from statistics import NormalDist
+      import numpy as np
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      service = 0.95
+      z = NormalDist().inv_cdf(service)
+
+      delai = 9
+      stock_secu = z * sigma * math.sqrt(delai)
+      point = mu * delai + stock_secu
+      a_garder = math.ceil(stock_secu)
+      a_commander = math.ceil(point)
+
+      # Écris la suite ici
+    solution: |
+      import math
+      from statistics import NormalDist
+      import numpy as np
+      import pandas as pd
+
+      lu = pd.read_csv("demande.csv", sep=";")
+
+      ventes = lu[lu["type"] == "vente"]
+      ventes = ventes.dropna(subset=["quantite"])
+      demande = ventes["quantite"]
+
+      mu = demande.mean()
+      sigma = demande.std()
+
+      service = 0.95
+      z = NormalDist().inv_cdf(service)
+
+      delai = 9
+      stock_secu = z * sigma * math.sqrt(delai)
+      point = mu * delai + stock_secu
+      a_garder = math.ceil(stock_secu)
+      a_commander = math.ceil(point)
+
+      hasard = np.random.default_rng(1)
+      jours = hasard.normal(mu, sigma, (10000, delai))
+      totaux = jours.sum(axis=1)
+      avec_secu = (totaux <= a_commander).mean()
+      sans_secu = (totaux <= mu * delai).mean()
+      print(f"Avec stock de sécurité : {avec_secu:.3f}")
+      print(f"Sans : {sans_secu:.3f}")
+    explication: |
+      Avec le stock de sécurité, environ 95 réapprovisionnements sur 100 se passent bien : c'est ce que promettait la formule. Sans lui, il y a une rupture une fois sur deux, puisque la demande dépasse sa moyenne la moitié du temps. La formule et la simulation ont pris deux chemins différents et arrivent au même endroit : tu peux avoir confiance.
+    indices:
+      - "Il faut un total par ligne. Quelle dimension doit disparaître ?"
+      - "Les colonnes, donc `axis=1` : `jours.sum(axis=1)`."
+      - "Pour une part : `(totaux <= a_commander).mean()`. Même chose avec `mu * delai`."
+    tests:
+      - verifie: "Il y a un total par réapprovisionnement"
+        code: |
+          assert totaux.shape == (10000,)
+        aide: "On attend 10 000 totaux. Additionne les 9 jours de chaque ligne avec `axis=1`."
+      - verifie: "Avec la sécurité, le taux promis est tenu"
+        code: |
+          assert 0.94 < avec_secu < 0.96
+        aide: "On attend environ 0,95. Compare les totaux avec `a_commander`."
+      - verifie: "Sans la sécurité, c'est une fois sur deux"
+        code: |
+          assert 0.48 < sans_secu < 0.52
+        aide: "On attend environ 0,5. Compare les totaux avec `mu * delai`."
+
+bilan: |
+  Tu viens de transformer 70 jours de ventes en une décision chiffrée : garder 137 sacs, commander à 1217. Et tu sais dire pourquoi.
+
+  Ce modèle a des limites, et un bon analyste les annonce avec son résultat :
+
+  - le délai du fournisseur est supposé fixe. S'il varie, il faut plus de sécurité ;
+  - les jours sont supposés indépendants et semblables. Une promotion ou une saison change tout, et il faut alors refaire le calcul ;
+  - 95 % est la part des **réapprovisionnements** sans rupture, pas la part des sacs livrés à temps.
+
+  Dans le Monde 4, tu ne te contenteras plus de la moyenne : tu apprendras à **prévoir** la demande, et le stock de sécurité couvrira seulement l'erreur de ta prévision.
+
+resume:
+  - "Stock de sécurité : cote, fois écart-type, fois racine carrée du délai."
+  - "On nettoie d'abord : trois lignes de trop auraient plus que doublé le résultat."
+  - "Une formule se vérifie : on simule, on compte, on compare."

@@ -66,7 +66,7 @@ export function EcranProgres() {
 
       <section aria-labelledby="titre-positionnement">
         <h2 id="titre-positionnement">Tu connais déjà une partie ?</h2>
-        <p>Le test de positionnement valide les leçons que tu maîtrises, pour commencer au bon endroit.</p>
+        <p>Un test en Python, un autre en maths. Ils valident les étapes que tu maîtrises, pour commencer au bon endroit.</p>
         <a className="bouton secondaire" href="#/positionnement">
           Voir les tests
         </a>

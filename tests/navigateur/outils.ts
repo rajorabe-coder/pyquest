@@ -47,12 +47,11 @@ export async function sansDebordement(page: Page) {
 const JOUR = 86_400_000;
 export const ilYA = (jours: number) => new Date(Date.now() - jours * JOUR).toISOString();
 /** Une étape terminée sans difficulté, il y a quelques jours. */
-export const terminee = (id: string, jours: number, plus: Partial<ProgressionEtape> = {}): ProgressionEtape => ({
-  ...etapeVide(id),
-  terminee: ilYA(jours),
-  exercices: { a: { reussi: ilYA(jours), indices: 0, solutionVue: false } },
-  ...plus,
-});
+export function terminee(id: string, jours: number, plus: Partial<ProgressionEtape> = {}): ProgressionEtape {
+  // Une seule heure pour tout : un exercice réussi une milliseconde après la fin compterait comme une difficulté.
+  const le = ilYA(jours);
+  return { ...etapeVide(id), terminee: le, exercices: { a: { reussi: le, indices: 0, solutionVue: false } }, ...plus };
+}
 
 /** Écrit une progression sur l'appareil avant d'ouvrir l'app, au format d'une version donnée. */
 export async function semer(page: Page, etapes: object[], reponses: Reponse[] = [], version: 1 | 2 = 2) {

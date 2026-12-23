@@ -56,3 +56,27 @@
   nom: Lecteur de formules
   competence: Lire une somme ou un produit, et le recalculer à la main puis en Python.
   notions: [somme, produit]
+- id: arpenteur
+  nom: Arpenteur
+  competence: Mesurer une pente, la suivre, et reconnaître le point le plus bas.
+  notions: [log-exponentielle, derivee, gradient, regle-chaine, convexite]
+- id: geometre
+  nom: Géomètre
+  competence: Voir des données comme des flèches, les comparer et projeter l'une sur l'autre.
+  notions: [vecteurs, produit-scalaire, projection]
+- id: maitre-des-matrices
+  nom: Maître des matrices
+  competence: Multiplier deux tableaux, prévoir la taille du résultat et trouver leurs directions stables.
+  notions: [matrices, valeurs-propres]
+- id: statisticien
+  nom: Statisticien
+  competence: Décrire le hasard avec une moyenne, une dispersion et une loi, et mettre à jour une probabilité.
+  notions: [esperance-variance, lois, bayes]
+- id: enqueteur
+  nom: Enquêteur
+  competence: Tirer d'un échantillon une conclusion chiffrée, avec sa marge d'erreur.
+  notions: [correlation, echantillonnage, vraisemblance]
+- id: gardien-du-stock
+  nom: Gardien du stock
+  competence: Transformer des statistiques en décision, avec un stock de sécurité justifié.
+  boss: boss-3

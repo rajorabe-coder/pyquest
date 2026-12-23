@@ -1,0 +1,215 @@
+id: m5
+prerequis: [m4]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Une route droite part du dépôt. Un client habite à côté de la route, pas dessus. Le camion ne peut pas quitter la route : à quel endroit doit-il s'arrêter pour être **le plus près possible** du client ?
+
+  Réponse : au pied de la perpendiculaire, là où le trajet restant fait un angle droit avec la route. Ce point s'appelle la **projection** du client sur la route.
+
+  Une autre image : le soleil est juste au-dessus de la route, et le client y fait une **ombre**. La projection, c'est l'ombre.
+
+  En machine learning, c'est l'idée centrale : le modèle ne peut pas atteindre tous les points, alors il prend le plus proche parmi ceux qu'il sait atteindre.
+
+formules:
+  - nom: Coefficient de projection
+    latex: '\sym{coefficient-projection}{c} = \frac{\sym{vecteur-u}{\mathbf{u}} \sym{produit-scalaire}{\cdot} \sym{vecteur-v}{\mathbf{v}}}{\sym{vecteur-u}{\mathbf{u}} \sym{produit-scalaire}{\cdot} \sym{vecteur-u}{\mathbf{u}}}'
+    lecture: "c égale u scalaire v, divisé par u scalaire u."
+    symboles: [coefficient-projection, vecteur-u, produit-scalaire, vecteur-v]
+  - nom: Projection de v sur la droite de u
+    latex: '\sym{projection}{\hat{\mathbf{v}}} = \sym{coefficient-projection}{c} \times \sym{vecteur-u}{\mathbf{u}}'
+    lecture: "v chapeau égale c fois le vecteur u : on multiplie chaque composante de u par c."
+    symboles: [projection, coefficient-projection, vecteur-u]
+
+calculs:
+  - intro: |
+      **Le coefficient.** La route suit $\sym{vecteur-u}{\mathbf{u}} = (2\,;\,1)$, et le client est en $\sym{vecteur-v}{\mathbf{v}} = (3\,;\,4)$. On cherche combien de fois avancer de $\mathbf{u}$.
+    etapes:
+      - latex: '\mathbf{u} \cdot \mathbf{v} = 2 \times 3 + 1 \times 4 = 10'
+        note: "Le haut de la fraction."
+        verification: 'np.dot([2, 1], [3, 4]) == 10 and 2 * 3 + 1 * 4 == 10'
+      - latex: '\mathbf{u} \cdot \mathbf{u} = 2 \times 2 + 1 \times 1 = 5'
+        note: "Le bas. C'est aussi la norme de u au carré."
+        verification: 'np.dot([2, 1], [2, 1]) == 5 and proche(np.linalg.norm([2, 1]) ** 2, 5)'
+      - latex: 'c = \frac{10}{5} = 2'
+        note: "Il faut avancer de 2 fois u."
+        verification: '10 / 5 == 2'
+  - intro: |
+      **Le point d'arrêt.** On multiplie chaque composante de $\mathbf{u}$ par $c$, puis on regarde ce qui sépare encore le camion du client.
+    etapes:
+      - latex: '\hat{\mathbf{v}} = 2 \times (2\,;\,1) = (4\,;\,2)'
+        note: "Le camion s'arrête en (4 ; 2)."
+        verification: '[2 * 2, 2 * 1] == [4, 2]'
+      - latex: '\mathbf{v} - \hat{\mathbf{v}} = (3 - 4\,;\,4 - 2) = (-1\,;\,2)'
+        note: "Le trajet restant, du camion au client."
+        verification: '[3 - 4, 4 - 2] == [-1, 2]'
+      - latex: '2 \times (-1) + 1 \times 2 = 0'
+        note: "Contrôle : le reste est bien perpendiculaire à la route, car leur produit scalaire est nul."
+        verification: 'np.dot([2, 1], [-1, 2]) == 0'
+
+python:
+  intro: |
+    Le même calcul, avec `@` pour les produits scalaires. `c * u` multiplie toutes les cases de `u` par `c`.
+  code: |
+    import numpy as np
+
+    u = np.array([2, 1])
+    v = np.array([3, 4])
+
+    c = (u @ v) / (u @ u)
+    projection = c * u
+    reste = v - projection
+
+    print(c)
+    print(projection)
+    print(reste)
+    print(u @ reste)
+  sortie: |
+    2.0
+    [4. 2.]
+    [-1.  2.]
+    0.0
+  remarque: |
+    La dernière ligne est un bon réflexe : si `u @ reste` ne vaut pas 0, ou presque, la projection est fausse. Avec des nombres à virgule, on trouve souvent un résultat minuscule au lieu de 0.
+
+graphique:
+  type: projection
+  consigne: |
+    La droite grise est la route. Déplace le client $v$ et regarde son ombre glisser sur la route. Le pointillé reste toujours à angle droit. Peux-tu obtenir un reste égal à 0 ?
+
+utilite:
+  - vers: t4-1
+    pourquoi: "La régression linéaire projette les vraies valeurs sur ce que le modèle sait produire."
+  - vers: t4-10
+    pourquoi: "L'ACP projette des données à 20 colonnes sur 2 directions, pour pouvoir les dessiner."
+
+hypotheses:
+  - "Le vecteur $\\mathbf{u}$ n'est pas nul, sinon la route n'a pas de direction et on diviserait par 0."
+  - "La route passe par le dépôt, à la position zéro. On projette sur une droite entière : le coefficient peut être négatif, le point est alors derrière le dépôt."
+
+exercices:
+  - id: coefficient
+    type: numerique
+    titre: Combien de fois avancer ?
+    consigne: |
+      La route suit $\sym{vecteur-u}{\mathbf{u}} = (1\,;\,1)$ et le client est en $\sym{vecteur-v}{\mathbf{v}} = (2\,;\,6)$. Combien vaut le coefficient $\sym{coefficient-projection}{c}$ ?
+    reponse: 4
+    verification: 'np.dot([1, 1], [2, 6]) / np.dot([1, 1], [1, 1]) == 4'
+    indices:
+      - "Il faut deux produits scalaires. Lesquels ?"
+      - "En haut : u avec v. En bas : u avec lui-même."
+      - "En haut 1 × 2 + 1 × 6 = 8, en bas 1 × 1 + 1 × 1 = 2."
+    explication: |
+      $c = \frac{8}{2} = 4$. Le camion s'arrête donc en $4 \times (1\,;\,1) = (4\,;\,4)$. C'est le point de la route où les deux coordonnées sont égales, juste au milieu entre 2 et 6.
+
+  - id: norme-oubliee
+    type: erreur
+    titre: Un carré oublié
+    question: |
+      On projette $\mathbf{v} = (5\,;\,10)$ sur $\mathbf{u} = (3\,;\,4)$. Quelle est la **première** ligne fausse ?
+    code: |
+      Ligne 1 :  u scalaire v = 3×5 + 4×10 = 55
+      Ligne 2 :  norme de u = √(9 + 16) = 5
+      Ligne 3 :  c = 55 / 5 = 11
+      Ligne 4 :  projection = 11 × (3 ; 4) = (33 ; 44)
+    choix: ["Ligne 1", "Ligne 2", "Ligne 3", "Ligne 4"]
+    bonne: 2
+    verification: '3 * 5 + 4 * 10 == 55 and proche(55 / np.dot([3, 4], [3, 4]), 2.2) and 55 / 5 == 11'
+    indices:
+      - "Le point (33 ; 44) est-il près de (5 ; 10) ?"
+      - "Relis le bas de la fraction dans la formule du coefficient."
+      - "u scalaire u, ce n'est pas la norme de u : c'est la norme au carré."
+    explication: |
+      Le bas de la fraction est $\mathbf{u} \cdot \mathbf{u} = 9 + 16 = 25$, la norme **au carré**. Donc $c = \frac{55}{25} = 2{,}2$, et la projection vaut $(6{,}6\,;\,8{,}8)$, bien plus proche de $(5\,;\,10)$. Regarder si le résultat est plausible suffit souvent à repérer l'erreur.
+
+  - id: reste
+    type: completer
+    titre: Ce que le camion ne peut pas éviter
+    consigne: |
+      Le programme calcule la distance qui reste à parcourir à pied, entre la route et le client.
+
+      Complète la ligne qui calcule la projection.
+    depart: |
+      import numpy as np
+
+      u = np.array([4, 3])
+      v = np.array([10, 5])
+
+      c = (u @ v) / (u @ u)
+      projection = ___
+      distance = np.linalg.norm(v - projection)
+      print(round(distance, 2))
+    solution: |
+      import numpy as np
+
+      u = np.array([4, 3])
+      v = np.array([10, 5])
+
+      c = (u @ v) / (u @ u)
+      projection = c * u
+      distance = np.linalg.norm(v - projection)
+      print(round(distance, 2))
+    explication: |
+      $c = \frac{55}{25} = 2{,}2$ et la projection vaut $2{,}2 \times (4\,;\,3) = (8{,}8\,;\,6{,}6)$. Il reste $(1{,}2\,;\,-1{,}6)$, de longueur 2. Aucun autre point de la route n'est plus près du client.
+    indices:
+      - "La projection est un point de la route. Dans quelle direction va la route ?"
+      - "Relis la deuxième formule : c'est un nombre fois un vecteur."
+      - "Multiplie `c` par `u`."
+    tests:
+      - verifie: "La projection est juste"
+        code: |
+          assert abs(projection[0] - 8.8) < 1e-9 and abs(projection[1] - 6.6) < 1e-9
+        aide: "La projection devrait valoir (8.8 ; 6.6), c'est-à-dire `c` fois `u`."
+      - verifie: "Le reste est perpendiculaire à la route"
+        code: |
+          import numpy as np
+          r = rejouer(v=np.array([-2, 7]))
+          assert abs(r["u"] @ (r["v"] - r["projection"])) < 1e-9
+        aide: "Le produit scalaire de `u` et du reste doit valoir 0, quel que soit le client."
+
+resume:
+  - "La projection de $\\mathbf{v}$ sur $\\mathbf{u}$ est le point de la droite de $\\mathbf{u}$ le plus proche de $\\mathbf{v}$."
+  - "On calcule $c$, produit scalaire de $\\mathbf{u}$ et $\\mathbf{v}$ divisé par celui de $\\mathbf{u}$ avec lui-même, puis $c \\times \\mathbf{u}$."
+  - "Pour vérifier : le reste est perpendiculaire à $\\mathbf{u}$, donc leur produit scalaire vaut 0."
+
+revision:
+  - notion: projection
+    question: |
+      On projette $\mathbf{v} = (7\,;\,5)$ sur la direction horizontale $\mathbf{u} = (1\,;\,0)$. Quel point obtient-on ?
+    choix: ["(7 ; 0)", "(0 ; 5)", "(7 ; 5)"]
+    bonne: 0
+    verification: 'proche(np.dot([1, 0], [7, 5]) / np.dot([1, 0], [1, 0]) * np.array([1, 0]), [7, 0])'
+    explication: "u scalaire v vaut 7 et u scalaire u vaut 1, donc c = 7. L'ombre sur le sol est à 7 unités : (7 ; 0)."
+  - notion: projection
+    question: "Quel est l'angle entre la droite et le trajet qui va de la projection au point de départ ?"
+    choix: ["Un angle droit", "Un angle qui dépend du point", "Un angle nul"]
+    bonne: 0
+    explication: "C'est ce qui définit la projection : le reste est perpendiculaire à la droite. Tout autre point de la droite serait plus loin."
+  - notion: projection
+    question: |
+      Le vecteur $\mathbf{v}$ est perpendiculaire à $\mathbf{u}$. Où tombe sa projection ?
+    choix: ["Au point zéro", "Sur v lui-même", "Elle n'existe pas"]
+    bonne: 0
+    verification: 'np.dot([2, 1], [-1, 2]) == 0'
+    explication: "Le produit scalaire vaut 0, donc c = 0 et la projection est 0 fois u : le point zéro. Avancer sur la route ne rapproche pas du tout."
+
+approfondir:
+  - titre: Pourquoi cette fraction donne le bon coefficient
+    intro: |
+      On cherche $c$ pour que le reste soit perpendiculaire à $\mathbf{u}$. On écrit cette condition, puis on isole $c$. Contrôle avec $\mathbf{u} = (2\,;\,1)$, $\mathbf{v} = (3\,;\,4)$ et $c = 2$.
+    etapes:
+      - latex: '\mathbf{u} \cdot (\mathbf{v} - c \times \mathbf{u}) = 0'
+        note: "Perpendiculaire veut dire : produit scalaire nul."
+        verification: 'np.dot([2, 1], np.array([3, 4]) - 2 * np.array([2, 1])) == 0'
+      - latex: '\mathbf{u} \cdot \mathbf{v} - c \times (\mathbf{u} \cdot \mathbf{u}) = 0'
+        note: "Le produit scalaire se distribue, comme une multiplication, et le nombre c sort devant."
+        verification: 'np.dot([2, 1], [3, 4]) - 2 * np.dot([2, 1], [2, 1]) == 0'
+      - latex: 'c \times (\mathbf{u} \cdot \mathbf{u}) = \mathbf{u} \cdot \mathbf{v}'
+        note: "On ajoute c × (u · u) des deux côtés."
+        verification: '2 * np.dot([2, 1], [2, 1]) == np.dot([2, 1], [3, 4])'
+      - latex: 'c = \frac{\mathbf{u} \cdot \mathbf{v}}{\mathbf{u} \cdot \mathbf{u}}'
+        note: "On divise par u · u, qui n'est pas nul."
+        verification: 'np.dot([2, 1], [3, 4]) / np.dot([2, 1], [2, 1]) == 2'
+    conclusion: |
+      C'est aussi le point **le plus proche**. Si le camion s'arrêtait ailleurs sur la route, son trajet vers le client serait le grand côté d'un triangle à angle droit, dont le reste serait un petit côté. Or le grand côté est toujours plus long.

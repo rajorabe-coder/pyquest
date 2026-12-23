@@ -4,6 +4,7 @@ import { montrerSymbole } from '../composants/Definition.tsx';
 import { PageExerciceChoix, PageExerciceCode, PageExerciceNumerique } from '../composants/Exercices.tsx';
 import { Formule } from '../composants/Formule.tsx';
 import { GraphiqueSomme } from '../composants/GraphiqueSomme.tsx';
+import { Manipuler } from '../composants/Manipuler.tsx';
 import { EnLigne, Texte } from '../composants/Texte.tsx';
 import { typographie } from '../composants/typographie.ts';
 import { estEcrite, lienVers, symboles, trouverEtape } from '../contenu/index.ts';
@@ -35,6 +36,7 @@ export function EcranFiche({ fiche, titre, monde }: { fiche: Fiche; titre: strin
           <p className="discret">Touche un symbole pour voir ce qu’il veut dire.</p>
           {fiche.formules.map((f) => (
             <section key={f.latex} className="carte-formule">
+              <h2>{typographie(f.nom)}</h2>
               <Formule latex={f.latex} bloc />
               <p className="voix">{typographie(`« ${f.lecture} »`)}</p>
               <ul className="symboles">
@@ -49,6 +51,7 @@ export function EcranFiche({ fiche, titre, monde }: { fiche: Fiche; titre: strin
               </ul>
             </section>
           ))}
+          <p className="discret">Tu retrouveras ces formules à tout moment dans l’onglet Formules.</p>
         </div>
       ),
     },
@@ -78,14 +81,20 @@ export function EcranFiche({ fiche, titre, monde }: { fiche: Fiche; titre: strin
             code={o.brouillon('python') ?? code}
             depart={code}
             etiquette="Calcul à vérifier"
-            bibliotheques={[]}
+            bibliotheques={fiche.bibliotheques}
             surChangement={o.surBrouillon('python')}
           />
         </div>
       ),
     },
     ...(fiche.graphique
-      ? [{ id: 'graphique', nom: 'Manipuler', contenu: <GraphiqueSomme graphique={fiche.graphique} /> }]
+      ? [
+          {
+            id: 'graphique',
+            nom: 'Manipuler',
+            contenu: fiche.graphique.type === 'somme' ? <GraphiqueSomme graphique={fiche.graphique} /> : <Manipuler {...fiche.graphique} />,
+          },
+        ]
       : []),
     ...fiche.exercices.map((exercice, i): Page => {
       return {
@@ -98,7 +107,7 @@ export function EcranFiche({ fiche, titre, monde }: { fiche: Fiche; titre: strin
           ) : 'choix' in exercice ? (
             <PageExerciceChoix exercice={exercice} {...o.suivi(exercice.id)} />
           ) : (
-            <PageExerciceCode exercice={exercice} bibliotheques={[]} {...o.exercice(exercice.id)} />
+            <PageExerciceCode exercice={exercice} bibliotheques={fiche.bibliotheques} {...o.exercice(exercice.id)} />
           ),
       };
     }),

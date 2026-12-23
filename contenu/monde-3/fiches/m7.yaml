@@ -1,0 +1,230 @@
+id: m7
+prerequis: [m6]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Dessine des flèches sur une bâche en caoutchouc, puis tire dessus. Presque toutes les flèches **tournent** et changent de longueur. Mais quelques-unes gardent leur direction : elles s'allongent ou raccourcissent, sans tourner.
+
+  Multiplier un vecteur par une matrice, c'est tirer sur la bâche. Les flèches qui ne tournent pas s'appellent les **vecteurs propres** de la matrice. Le nombre qui dit combien de fois elles s'allongent s'appelle la **valeur propre**.
+
+  Pourquoi s'y intéresser ? Parce que ces directions résument la matrice. Si un tableau de données s'étire surtout dans une direction, c'est là que se trouve l'information. L'ACP, que tu verras au monde 4, repose entièrement sur cette idée.
+
+formules:
+  - nom: Vecteur propre et valeur propre
+    latex: '\sym{matrice-a}{\mathbf{A}}\,\sym{vecteur-v}{\mathbf{v}} = \sym{valeur-propre}{\lambda} \times \sym{vecteur-v}{\mathbf{v}}'
+    lecture: "La matrice A fois le vecteur v égale lambda fois v. À gauche une matrice, à droite un simple nombre : le même effet sur v."
+    symboles: [matrice-a, vecteur-v, valeur-propre]
+  - nom: Équation des valeurs propres
+    latex: '\sym{determinant}{\det}(\sym{matrice-a}{\mathbf{A}} - \sym{valeur-propre}{\lambda} \times \sym{identite}{\mathbf{I}}) = 0'
+    lecture: "Le déterminant de A moins lambda fois l'identité égale zéro. Les solutions sont les valeurs propres."
+    symboles: [determinant, matrice-a, valeur-propre, identite]
+
+calculs:
+  - intro: |
+      **Une flèche qui ne tourne pas.** Prenons $\sym{matrice-a}{\mathbf{A}} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ et $\sym{vecteur-v}{\mathbf{v}} = (1\,;\,1)$. Chaque ligne de la matrice donne un produit scalaire avec $\mathbf{v}$ : (2 × 2) fois (2 × 1) donne (2 × 1).
+    etapes:
+      - latex: '\mathbf{A}\,\mathbf{v} = (2 \times 1 + 1 \times 1\,;\,1 \times 1 + 2 \times 1)'
+        note: "Ligne 1 avec v, puis ligne 2 avec v."
+        verification: '(np.array([[2, 1], [1, 2]]) @ np.array([1, 1])).tolist() == [2*1 + 1*1, 1*1 + 2*1]'
+      - latex: '\mathbf{A}\,\mathbf{v} = (3\,;\,3)'
+        verification: '[2*1 + 1*1, 1*1 + 2*1] == [3, 3]'
+      - latex: '\mathbf{A}\,\mathbf{v} = 3 \times (1\,;\,1)'
+        note: "Même direction, trois fois plus long : v est un vecteur propre, de valeur propre 3."
+        verification: '[3 * 1, 3 * 1] == [3, 3]'
+  - intro: |
+      **Une flèche qui tourne.** Même matrice, avec $(1\,;\,0)$.
+    etapes:
+      - latex: '(2 \times 1 + 1 \times 0\,;\,1 \times 1 + 2 \times 0) = (2\,;\,1)'
+        verification: '(np.array([[2, 1], [1, 2]]) @ np.array([1, 0])).tolist() == [2, 1]'
+      - latex: '(2\,;\,1) \neq \lambda \times (1\,;\,0)'
+        note: "Un multiple de (1 ; 0) a toujours 0 en seconde place. Ce n'est pas un vecteur propre."
+        verification: '2 * 0 - 1 * 1 != 0'
+  - intro: |
+      **Trouver les valeurs propres.** L'identité $\sym{identite}{\mathbf{I}}$ a des 1 sur la diagonale et des 0 ailleurs. Le déterminant d'une matrice 2 × 2 se calcule en croix : **diagonale qui descend, moins diagonale qui monte**.
+    etapes:
+      - latex: '\mathbf{A} - \lambda \times \mathbf{I} = \begin{pmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{pmatrix}'
+        note: "On enlève lambda sur la diagonale seulement."
+        verification: '(np.array([[2, 1], [1, 2]]) - 5 * np.eye(2)).tolist() == [[2 - 5, 1], [1, 2 - 5]]'
+      - latex: '(2 - \lambda) \times (2 - \lambda) - 1 \times 1 = 0'
+        note: "Le déterminant en croix, égal à zéro."
+        verification: 'all(proche(np.linalg.det(np.array([[2 - t, 1], [1, 2 - t]])), (2 - t) * (2 - t) - 1) for t in [0, 1, 2.5, 3, 7])'
+      - latex: '(2 - \lambda)^2 = 1'
+        note: "On ajoute 1 des deux côtés."
+        verification: '(2 - 1) ** 2 == 1 and (2 - 3) ** 2 == 1'
+      - latex: '2 - \lambda = 1 \quad \text{ou} \quad 2 - \lambda = -1'
+        note: "Deux nombres ont pour carré 1 : 1 et -1."
+        verification: '1 ** 2 == 1 and (-1) ** 2 == 1'
+      - latex: '\lambda = 1 \quad \text{ou} \quad \lambda = 3'
+        note: "Deux valeurs propres. On retrouve bien le 3 du premier calcul."
+        verification: 'proche(np.linalg.eigvalsh(np.array([[2, 1], [1, 2]])), [1, 3])'
+
+python:
+  intro: |
+    `np.linalg.eigh` donne les valeurs propres, de la plus petite à la plus grande, et les vecteurs propres rangés **en colonnes**. Pour contrôler, on divise $\mathbf{A}\,\mathbf{v}$ par $\mathbf{v}$, case par case : on doit retrouver la valeur propre partout.
+  code: |
+    import numpy as np
+
+    A = np.array([[2, 1], [1, 2]])
+    print(A @ np.array([1, 1]))
+
+    valeurs, vecteurs = np.linalg.eigh(A)
+    print(valeurs)
+
+    # La dernière colonne va avec la plus grande valeur
+    v = vecteurs[:, 1]
+    print((A @ v) / v)
+  sortie: |
+    [3 3]
+    [1. 3.]
+    [3. 3.]
+  remarque: |
+    Affiche `v` : numpy donne environ $(0{,}71\,;\,0{,}71)$, et non $(1\,;\,1)$. C'est la même direction, avec une longueur ramenée à 1. Le signe peut aussi être inversé.
+
+    `eigh` est réservé aux matrices symétriques. C'est le cas de toutes celles que tu verras en ACP.
+
+graphique:
+  type: vecteurs-propres
+  consigne: |
+    Fais tourner $\mathbf{v}$ avec le curseur et regarde $\mathbf{A}\mathbf{v}$. Cherche les deux directions où les flèches s'alignent.
+
+utilite:
+  - vers: t4-10
+    pourquoi: "L'ACP cherche les directions où les données s'étalent le plus : ce sont des vecteurs propres."
+  - vers: 4-13
+    pourquoi: "Tu réduiras un tableau de 10 colonnes à 2, sans perdre l'essentiel."
+  - vers: t5-5
+    pourquoi: "Multiplier de nombreuses fois par la même matrice fait exploser ou disparaître un signal, selon ses valeurs propres."
+
+hypotheses:
+  - "La matrice est carrée : autant de lignes que de colonnes. Sinon $\\mathbf{A}\\,\\mathbf{v}$ n'a pas la même taille que $\\mathbf{v}$."
+  - "Ici la matrice est aussi symétrique, ce qui garantit des valeurs propres réelles et des directions perpendiculaires. Une matrice quelconque peut n'en avoir aucune, par exemple si elle fait tourner toutes les flèches."
+  - "Le vecteur nul ne compte pas. Et si $\\mathbf{v}$ est un vecteur propre, tous ses multiples le sont aussi."
+
+exercices:
+  - id: lire-valeur
+    type: numerique
+    titre: Lire une valeur propre
+    consigne: |
+      On sait que $\sym{vecteur-v}{\mathbf{v}} = (2\,;\,1)$ et que $\sym{matrice-a}{\mathbf{A}}\,\mathbf{v} = (8\,;\,4)$. Combien vaut la valeur propre $\sym{valeur-propre}{\lambda}$ ?
+    reponse: 4
+    verification: '[4 * 2, 4 * 1] == [8, 4]'
+    indices:
+      - "Compare (8 ; 4) et (2 ; 1). Est-ce la même direction ?"
+      - "Par combien faut-il multiplier 2 pour obtenir 8 ?"
+      - "Vérifie que le même nombre marche aussi pour la seconde composante."
+    explication: |
+      $(8\,;\,4) = 4 \times (2\,;\,1)$ : la flèche garde sa direction et devient 4 fois plus longue. La valeur propre est 4. Pas besoin de connaître la matrice !
+
+  - id: reconnaitre
+    type: lecture
+    titre: Reconnaître un vecteur propre
+    question: |
+      Avec $\mathbf{A} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, lequel de ces vecteurs garde sa direction ?
+    choix: ['$(0\,;\,1)$', '$(1\,;\,-1)$', '$(1\,;\,2)$']
+    bonne: 1
+    verification: '(np.array([[2, 1], [1, 2]]) @ np.array([1, -1])).tolist() == [1, -1] and (np.array([[2, 1], [1, 2]]) @ np.array([0, 1])).tolist() == [1, 2] and (np.array([[2, 1], [1, 2]]) @ np.array([1, 2])).tolist() == [4, 5]'
+    indices:
+      - "Multiplie la matrice par chaque vecteur, puis compare avec le vecteur de départ."
+      - "Pour (0 ; 1), on obtient (1 ; 2). Est-ce un multiple de (0 ; 1) ?"
+      - "Pour (1 ; -1) : 2 × 1 + 1 × (-1), puis 1 × 1 + 2 × (-1)."
+    explication: |
+      Pour $(1\,;\,-1)$, on trouve $(2 - 1\,;\,1 - 2) = (1\,;\,-1)$ : exactement le même vecteur. Sa valeur propre est 1. Les deux autres deviennent $(1\,;\,2)$ et $(4\,;\,5)$, qui ne sont pas des multiples du départ.
+
+  - id: controle
+    type: completer
+    titre: Contrôler les deux directions
+    consigne: |
+      Le programme demande à numpy les valeurs et vecteurs propres, puis vérifie chaque couple. Le plus grand écart entre $\mathbf{A}\,\mathbf{v}$ et $\lambda \times \mathbf{v}$ doit être minuscule.
+
+      Complète la ligne qui calcule l'écart.
+    depart: |
+      import numpy as np
+
+      A = np.array([[4, 2], [2, 7]])
+      valeurs, vecteurs = np.linalg.eigh(A)
+
+      ecarts = []
+      for i in range(2):
+          v = vecteurs[:, i]
+          ecart = A @ v - ___
+          longueur = np.linalg.norm(ecart)
+          ecarts.append(longueur)
+      print(valeurs)
+      print(max(ecarts) < 0.000001)
+    solution: |
+      import numpy as np
+
+      A = np.array([[4, 2], [2, 7]])
+      valeurs, vecteurs = np.linalg.eigh(A)
+
+      ecarts = []
+      for i in range(2):
+          v = vecteurs[:, i]
+          ecart = A @ v - valeurs[i] * v
+          longueur = np.linalg.norm(ecart)
+          ecarts.append(longueur)
+      print(valeurs)
+      print(max(ecarts) < 0.000001)
+    explication: |
+      La colonne numéro `i` de `vecteurs` va avec la valeur numéro `i` de `valeurs`. Si `v` est bien un vecteur propre, `A @ v` et `valeurs[i] * v` sont égaux, et l'écart est nul aux arrondis près. Ici, les valeurs propres sont 3 et 8.
+    indices:
+      - "Relis la première formule. Que doit valoir A fois v ?"
+      - "Il faut le nombre lambda qui va avec ce vecteur, multiplié par le vecteur."
+      - "Le lambda numéro `i` s'écrit `valeurs[i]`."
+    tests:
+      - verifie: "Les deux écarts sont nuls, aux arrondis près"
+        code: |
+          assert len(ecarts) == 2 and max(ecarts) < 1e-6
+        aide: "`A @ v` doit être égal à la valeur propre numéro `i` multipliée par `v`."
+      - verifie: "Le contrôle marche avec une autre matrice"
+        code: |
+          import numpy as np
+          assert max(rejouer(A=np.array([[1, 0], [0, 5]]))["ecarts"]) < 1e-6
+        aide: "Utilise `valeurs[i]`, pas un nombre écrit à la main."
+
+resume:
+  - "Un vecteur propre garde sa direction quand on le multiplie par la matrice."
+  - "Sa valeur propre dit combien de fois il s'allonge : $\\mathbf{A}\\,\\mathbf{v} = \\lambda \\times \\mathbf{v}$."
+  - "En Python, pour une matrice symétrique : `np.linalg.eigh`, avec les vecteurs rangés en colonnes."
+
+revision:
+  - notion: valeurs-propres
+    question: |
+      La matrice $\begin{pmatrix} 3 & 0 \\ 0 & 5 \end{pmatrix}$ multiplie $(0\,;\,1)$. Quelle est la valeur propre de cette direction ?
+    choix: ["3", "5", "Ce n'est pas un vecteur propre"]
+    bonne: 1
+    verification: '(np.array([[3, 0], [0, 5]]) @ np.array([0, 1])).tolist() == [0, 5]'
+    explication: "Le résultat est (0 ; 5), soit 5 fois (0 ; 1). La direction ne change pas et la longueur est multipliée par 5."
+  - notion: valeurs-propres
+    question: "Qu'arrive-t-il à un vecteur propre quand on le multiplie par sa matrice ?"
+    choix: ["Il tourne sans changer de longueur", "Il change de longueur sans tourner", "Il devient toujours nul"]
+    bonne: 1
+    explication: "Il reste sur la même droite. La valeur propre donne l'allongement. Si elle est négative, la flèche se retourne, mais reste sur sa droite."
+  - notion: valeurs-propres
+    question: |
+      Combien vaut le déterminant de $\begin{pmatrix} 3 & 1 \\ 2 & 4 \end{pmatrix}$ ?
+    choix: ["10", "14", "24"]
+    bonne: 0
+    verification: 'proche(np.linalg.det(np.array([[3, 1], [2, 4]])), 10)'
+    explication: "On calcule en croix : 3 × 4 - 1 × 2 = 12 - 2 = 10."
+
+approfondir:
+  - titre: Pourquoi le déterminant doit être nul
+    intro: |
+      On part de la définition, et on ramène tout du même côté. Contrôle avec $\mathbf{A} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$, $\mathbf{v} = (1\,;\,1)$ et $\lambda = 3$. Le chiffre $\mathbf{0}$ en gras est le vecteur nul.
+    etapes:
+      - latex: '\mathbf{A}\,\mathbf{v} = \lambda \times \mathbf{v}'
+        note: "La définition."
+        verification: '(np.array([[2, 1], [1, 2]]) @ np.array([1, 1])).tolist() == [3, 3]'
+      - latex: '\mathbf{A}\,\mathbf{v} = \lambda \times \mathbf{I}\,\mathbf{v}'
+        note: "L'identité ne change pas v. Elle permet d'avoir une matrice des deux côtés."
+        verification: '(3 * np.eye(2) @ np.array([1, 1])).tolist() == [3, 3]'
+      - latex: '(\mathbf{A} - \lambda \times \mathbf{I})\,\mathbf{v} = \mathbf{0}'
+        note: "On enlève λ I v des deux côtés, puis on met v en facteur."
+        verification: '((np.array([[2, 1], [1, 2]]) - 3 * np.eye(2)) @ np.array([1, 1])).tolist() == [0, 0]'
+      - latex: '\det(\mathbf{A} - \lambda \times \mathbf{I}) = 0'
+        note: "Cette matrice écrase une flèche non nulle en un point. Une matrice qui écrase une direction a un déterminant nul."
+        verification: 'proche(np.linalg.det(np.array([[2, 1], [1, 2]]) - 3 * np.eye(2)), 0)'
+    conclusion: |
+      Le déterminant mesure par combien la matrice multiplie les **surfaces**. S'il vaut 0, tout le plan est aplati sur une droite ou un point : c'est ce qui permet à un vecteur non nul de donner zéro. Nous admettons ici ce lien entre déterminant et surface.

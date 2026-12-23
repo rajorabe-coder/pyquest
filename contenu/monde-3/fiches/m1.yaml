@@ -13,10 +13,12 @@ intuition: |
   Tu connais déjà cette tournée : c'est une boucle `for` avec un total qui grossit.
 
 formules:
-  - latex: '\sym{total}{S} = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{valeur-indicee}{x_i}'
+  - nom: Somme
+    latex: '\sym{total}{S} = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{valeur-indicee}{x_i}'
     lecture: "S égale la somme, pour i allant de 1 à n, des x indice i."
     symboles: [total, somme, indice, nombre, valeur-indicee]
-  - latex: '\sym{total-produit}{P} = \sym{produit}{\prod}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{facteur}{p_i}'
+  - nom: Produit
+    latex: '\sym{total-produit}{P} = \sym{produit}{\prod}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{facteur}{p_i}'
     lecture: "P égale le produit, pour i allant de 1 à n, des p indice i. Même tournée, mais on multiplie."
     symboles: [total-produit, produit, indice, nombre, facteur]
 
@@ -243,7 +245,7 @@ approfondir:
     intro: |
       Chaque dépôt a un stock de ciment $\sym{valeur-indicee}{x_i}$ et un stock de plâtre $\sym{seconde-valeur}{y_i}$. On peut additionner dépôt par dépôt, ou produit par produit.
     etapes:
-      - latex: '\sum_{i=1}^{3} (x_i + y_i) = (x_1 + y_1) + (x_2 + y_2) + (x_3 + y_3)'
+      - latex: '\begin{aligned} \sum_{i=1}^{3} (x_i + y_i) = {}& (x_1 + y_1) + (x_2 + y_2) \\ &+ (x_3 + y_3) \end{aligned}'
         note: "On déroule la somme."
         verification: 'sum(u + v for u, v in zip([12, 8, 15], [3, 4, 5])) == (12+3) + (8+4) + (15+5)'
       - latex: '= (x_1 + x_2 + x_3) + (y_1 + y_2 + y_3)'

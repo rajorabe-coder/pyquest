@@ -1,0 +1,232 @@
+id: m8
+prerequis: [m2]
+duree_min: 10
+
+intuition: |
+  Un camion parcourt 160 km en 2 heures. Sa vitesse **moyenne** est de 80 km/h. Mais à un instant précis, le compteur peut afficher 50 ou 110. Le compteur donne la vitesse **à cet endroit** du trajet : c'est une dérivée.
+
+  Sur une courbe, la dérivée est la **pente** en un point : de combien on monte quand on avance d'un tout petit pas.
+
+  - Dérivée positive : la courbe monte.
+  - Dérivée négative : la courbe descend.
+  - Dérivée nulle : la courbe est plate à cet endroit.
+
+  Pour un entrepôt, la question devient : « si je commande une palette de plus, de combien change mon coût ? ». La dérivée du coût répond.
+
+  Comment mesurer une pente en un seul point ? On prend un deuxième point tout près, à une distance $\sym{ecart}{h}$, on calcule la pente entre les deux, puis on rapproche les points.
+
+formules:
+  - nom: Dérivée, ou pente en un point
+    latex: "\\sym{derivee}{f'}(\\sym{variable}{x}) = \\sym{limite}{\\lim}_{\\sym{ecart}{h} \\to 0} \\frac{\\sym{fonction}{f}(\\sym{variable}{x} + \\sym{ecart}{h}) - \\sym{fonction}{f}(\\sym{variable}{x})}{\\sym{ecart}{h}}"
+    lecture: "f prime de x égale la limite, quand h tend vers zéro, de f de x plus h, moins f de x, le tout divisé par h."
+    symboles: [derivee, variable, limite, ecart, fonction]
+  - nom: Dérivée d'une puissance
+    latex: "\\sym{fonction}{f}(\\sym{variable}{x}) = \\sym{variable}{x}^{\\sym{exposant}{n}} \\;\\Rightarrow\\; \\sym{derivee}{f'}(\\sym{variable}{x}) = \\sym{exposant}{n} \\times \\sym{variable}{x}^{\\sym{exposant}{n} - 1}"
+    lecture: "Si f de x égale x puissance n, alors f prime de x égale n fois x puissance n moins 1. L'exposant descend devant, puis perd 1."
+    symboles: [fonction, variable, exposant, derivee]
+  - nom: Dérivée de l'exponentielle
+    latex: "\\sym{fonction}{f}(\\sym{variable}{x}) = \\sym{exponentielle}{e}^{\\sym{variable}{x}} \\;\\Rightarrow\\; \\sym{derivee}{f'}(\\sym{variable}{x}) = \\sym{exponentielle}{e}^{\\sym{variable}{x}}"
+    lecture: "Si f de x égale e puissance x, alors f prime de x égale e puissance x. Elle est sa propre dérivée : c'est pour cela qu'on choisit la base e."
+    symboles: [fonction, variable, exponentielle, derivee]
+  - nom: Dérivée du logarithme
+    latex: "\\sym{fonction}{f}(\\sym{variable}{x}) = \\sym{logarithme}{\\ln}(\\sym{variable}{x}) \\;\\Rightarrow\\; \\sym{derivee}{f'}(\\sym{variable}{x}) = \\frac{1}{\\sym{variable}{x}}"
+    lecture: "Si f de x égale le logarithme de x, alors f prime de x égale 1 divisé par x."
+    symboles: [fonction, variable, logarithme, derivee]
+
+calculs:
+  - intro: |
+      **Se rapprocher du point.** Prenons $f(x) = x^2$ et cherchons la pente en $x = 3$. On essaie des écarts $\sym{ecart}{h}$ de plus en plus petits.
+    etapes:
+      - latex: '\frac{4^2 - 3^2}{1} = \frac{16 - 9}{1} = 7'
+        note: "Avec h = 1 : la pente entre 3 et 4."
+        verification: '((3 + 1) ** 2 - 3 ** 2) / 1 == 7'
+      - latex: '\frac{3{,}1^2 - 3^2}{0{,}1} = \frac{9{,}61 - 9}{0{,}1} = 6{,}1'
+        note: "Avec h = 0,1."
+        verification: 'proche(3.1 ** 2, 9.61) and proche((3.1 ** 2 - 9) / 0.1, 6.1)'
+      - latex: '\frac{3{,}01^2 - 3^2}{0{,}01} = \frac{9{,}0601 - 9}{0{,}01} = 6{,}01'
+        note: "Avec h = 0,01. On s'approche de 6."
+        verification: 'proche(3.01 ** 2, 9.0601) and proche((3.01 ** 2 - 9) / 0.01, 6.01)'
+      - latex: "f'(3) = 2 \\times 3^{2 - 1} = 6"
+        note: "La règle de la puissance donne 6 tout de suite, avec n = 2."
+        verification: 'derivee_juste(lambda x: x ** 2, lambda x: 2 * x) and 2 * 3 == 6'
+  - intro: |
+      **Une formule plus longue.** On dérive terme par terme, avec trois règles simples : un nombre qui multiplie reste devant, la dérivée de $x$ vaut 1, et un nombre seul disparaît car il ne varie pas. Prenons un coût $f(x) = 3 \times x^2 + 5 \times x + 2$.
+    etapes:
+      - latex: "f'(x) = 3 \\times 2 \\times x + 5 \\times 1 + 0"
+        note: "x² donne 2 × x, x donne 1, et le nombre 2 donne 0."
+        verification: 'derivee_juste(lambda x: 3 * x ** 2 + 5 * x + 2, lambda x: 3 * 2 * x + 5 * 1 + 0)'
+      - latex: "f'(x) = 6 \\times x + 5"
+        note: "3 × 2 = 6"
+        verification: 'derivee_juste(lambda x: 3 * x ** 2 + 5 * x + 2, lambda x: 6 * x + 5)'
+      - latex: "f'(2) = 6 \\times 2 + 5 = 17"
+        note: "En x = 2, le coût augmente d'environ 17 € par palette de plus."
+        verification: 'proche(pente(lambda x: 3 * x ** 2 + 5 * x + 2, 2), 17, 1e-6)'
+
+python:
+  intro: |
+    Python ne connaît pas les règles de dérivation, mais il sait calculer une pente entre deux points très proches. C'est le meilleur moyen de **contrôler** une dérivée trouvée à la main.
+  code: |
+    def f(x):
+        return x ** 2
+
+    def pente(x, h):
+        return (f(x + h) - f(x)) / h
+
+    for h in [1, 0.1, 0.01, 0.001]:
+        print(h, round(pente(3, h), 3))
+
+    print("Formule :", 2 * 3)
+  sortie: |
+    1 7.0
+    0.1 6.1
+    0.01 6.01
+    0.001 6.001
+    Formule : 6
+  remarque: |
+    Ne prends pas un `h` minuscule comme 0.0000000000000001 : l'ordinateur garde environ 16 chiffres, il ne verrait plus la différence entre `x` et `x + h`, et la pente serait fausse.
+
+graphique:
+  type: tangente
+  consigne: |
+    Le point fixe est en $x$, le second à une distance $h$. Rapproche-les en diminuant $h$ : la corde se couche sur la tangente, et leurs pentes se rejoignent.
+
+utilite:
+  - vers: m9
+    pourquoi: "Avec plusieurs variables, on calcule une dérivée pour chacune."
+  - vers: m11
+    pourquoi: "Au point le plus bas d'une courbe, la dérivée est nulle : c'est ainsi qu'on trouve un minimum."
+  - vers: t4-3
+    pourquoi: "Pour apprendre, un modèle suit la pente de son erreur, vers le bas."
+
+hypotheses:
+  - "La courbe est lisse au point étudié, sans angle ni saut. La valeur absolue, par exemple, n'a pas de dérivée en 0."
+  - "La règle de la puissance marche aussi pour des exposants négatifs ou à virgule, tant que l'expression existe."
+
+exercices:
+  - id: pente-carre
+    type: numerique
+    titre: La pente en un point
+    consigne: |
+      Un coût suit $f(x) = x^2 + 4 \times x$. Combien vaut la dérivée en $x = 5$ ?
+    reponse: 14
+    verification: 'proche(pente(lambda x: x ** 2 + 4 * x, 5), 14, 1e-6)'
+    indices:
+      - "Commence par trouver la dérivée pour n'importe quel x, puis remplace x par 5."
+      - "x² donne 2 × x. Et 4 × x, que donne-t-il ?"
+      - "La dérivée est 2 × x + 4."
+    explication: |
+      $f'(x) = 2 \times x + 4$, donc $f'(5) = 10 + 4 = 14$. Attention à ne pas calculer $f(5) = 45$ : c'est la hauteur de la courbe, pas sa pente.
+
+  - id: lire-signe
+    type: lecture
+    titre: Que dit une dérivée négative ?
+    question: |
+      $f(x)$ est le coût d'un stock de $x$ palettes. On calcule $f'(40) = -12$. Que faut-il comprendre ?
+    choix: ["Le coût est négatif quand on a 40 palettes", "Autour de 40 palettes, en ajouter une fait baisser le coût d'environ 12", "Il faut retirer 12 palettes"]
+    bonne: 1
+    indices:
+      - "La dérivée parle-t-elle de la hauteur de la courbe ou de sa pente ?"
+      - "Une pente négative veut dire que la courbe descend quand on avance."
+      - "Avancer d'un pas, ici, c'est ajouter une palette."
+    explication: |
+      La dérivée est une pente : elle dit comment le coût **change**, pas combien il vaut. Elle est négative, donc le coût baisse quand $x$ augmente. Et elle ne vaut qu'autour de 40 : plus loin, la pente peut changer.
+
+  - id: verifier-derivee
+    type: completer
+    titre: Dériver, puis contrôler
+    consigne: |
+      Le coût vaut $f(x) = 2 \times x^3 + x$. Complète la fonction `derivee` avec la formule trouvée à la main. Le programme la compare ensuite à une pente mesurée.
+    depart: |
+      def f(x):
+          return 2 * x ** 3 + x
+
+      def derivee(x):
+          return ___
+
+      h = 0.00001
+      for x in [1, 2, 5]:
+          mesure = (f(x + h) - f(x)) / h
+          print(x, derivee(x), round(mesure, 2))
+    solution: |
+      def f(x):
+          return 2 * x ** 3 + x
+
+      def derivee(x):
+          return 6 * x ** 2 + 1
+
+      h = 0.00001
+      for x in [1, 2, 5]:
+          mesure = (f(x + h) - f(x)) / h
+          print(x, derivee(x), round(mesure, 2))
+    explication: |
+      $x^3$ donne $3 \times x^2$. Le 2 reste devant : 2 × 3 = 6. Et $x$ donne 1. La dérivée est donc $6 \times x^2 + 1$. Les deux colonnes affichées sont égales : 7, 25 et 151.
+    indices:
+      - "Dérive un terme après l'autre. Que devient x puissance 3 ?"
+      - "L'exposant 3 descend devant et devient 2. Le nombre 2 qui multiplie reste en place."
+      - "Tu dois obtenir un nombre fois `x ** 2`, plus la dérivée de `x`, qui vaut 1."
+    tests:
+      - verifie: "La dérivée est égale à la pente mesurée, en plusieurs points"
+        code: |
+          for t in [-2, 0, 1, 3, 10]:
+              assert abs(derivee(t) - (f(t + 1e-5) - f(t - 1e-5)) / 2e-5) < 1e-3
+        aide: "Compare les deux colonnes affichées. L'exposant 3 passe devant et multiplie le 2 déjà présent."
+
+resume:
+  - "La dérivée est la pente de la courbe en un point : positive si elle monte, négative si elle descend, nulle si elle est plate."
+  - "Règle de la puissance : l'exposant descend devant, puis perd 1. Un nombre seul disparaît."
+  - "Pour contrôler une dérivée, on mesure la pente entre deux points très proches."
+
+revision:
+  - notion: derivee
+    question: |
+      Quelle est la dérivée de $f(x) = x^4$ ?
+    choix: ['$4 \times x^3$', '$x^3$', '$4 \times x^4$']
+    bonne: 0
+    verification: 'derivee_juste(lambda x: x ** 4, lambda x: 4 * x ** 3)'
+    explication: "L'exposant 4 descend devant, puis perd 1 : 4 fois x puissance 3."
+  - notion: derivee
+    question: |
+      Quelle est la dérivée de $f(x) = 7 \times x + 100$ ?
+    choix: ["7", "107", '$7 \times x$']
+    bonne: 0
+    verification: 'derivee_juste(lambda x: 7 * x + 100, lambda x: 7)'
+    explication: "C'est une droite : elle monte de 7 à chaque pas, partout. Le nombre 100 la place plus haut, sans changer sa pente."
+  - notion: derivee
+    question: "En un point, la dérivée d'une courbe vaut 0. Que fait la courbe à cet endroit ?"
+    choix: ["Elle passe par zéro", "Elle est plate", "Elle s'arrête"]
+    bonne: 1
+    explication: "Une pente nulle veut dire que la courbe ne monte ni ne descend à cet endroit. Sa hauteur peut être n'importe laquelle."
+  - notion: derivee
+    question: "Qu'affiche ce code ?"
+    code: |
+      def f(x):
+          return 5 * x + 1
+
+      h = 0.5
+      print((f(2 + h) - f(2)) / h)
+    choix: ["5.0", "2.5", "11.0"]
+    bonne: 0
+    explication: "f(2.5) = 13.5 et f(2) = 11. La différence vaut 2.5, divisée par 0.5 : 5.0. Pour une droite, la pente est la même partout, quel que soit h."
+
+approfondir:
+  - titre: Pourquoi x² a pour dérivée 2 × x
+    intro: |
+      On part de la définition, avec $f(x) = x^2$. On simplifie la fraction **avant** de faire tendre $h$ vers 0, car on ne peut pas diviser par 0. Le contrôle est fait avec $x = 3$ et $h = 0{,}1$.
+    etapes:
+      - latex: '\frac{f(x + h) - f(x)}{h} = \frac{(x + h)^2 - x^2}{h}'
+        note: "On remplace f par sa formule."
+        verification: 'proche(((3 + 0.1) ** 2 - 3 ** 2) / 0.1, 6.1)'
+      - latex: '= \frac{x^2 + 2 \times x \times h + h^2 - x^2}{h}'
+        note: "On développe (x + h) × (x + h)."
+        verification: 'proche((3 + 0.1) ** 2, 3 ** 2 + 2 * 3 * 0.1 + 0.1 ** 2)'
+      - latex: '= \frac{2 \times x \times h + h^2}{h}'
+        note: "Les deux x² se compensent."
+        verification: 'proche((2 * 3 * 0.1 + 0.1 ** 2) / 0.1, 6.1)'
+      - latex: '= 2 \times x + h'
+        note: "On divise chaque terme par h."
+        verification: 'proche(2 * 3 + 0.1, 6.1)'
+      - latex: "f'(x) = 2 \\times x"
+        note: "Quand h se rapproche de 0, il ne reste que 2 × x."
+        verification: 'derivee_juste(lambda x: x ** 2, lambda x: 2 * x)'
+    conclusion: |
+      La même méthode marche pour $x^3$, avec un développement plus long : tous les termes qui gardent un $h$ disparaissent, et il reste $3 \times x^2$.

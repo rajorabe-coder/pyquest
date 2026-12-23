@@ -8,13 +8,14 @@ Pas de compte, pas de traqueur. La progression reste sur l'appareil. Toutes les 
 
 ## Où en est le projet
 
-Étape 4 sur 7. Trois mondes sont complets, chacun avec son projet boss :
+Étape 5 sur 7. Quatre mondes sont complets, chacun avec son projet boss :
 
 - **Monde 1**, bases de Python : 14 leçons, « Tenir le stock d'un dépôt » ;
 - **Monde 2**, numpy, pandas et matplotlib : 12 leçons, « Tableau de bord des commandes » ;
-- **Monde 3**, socle mathématique : 17 fiches avec graphiques à curseurs, « Calculer un stock de sécurité ».
+- **Monde 3**, socle mathématique : 17 fiches avec graphiques à curseurs, « Calculer un stock de sécurité » ;
+- **Monde 4**, machine learning avec scikit-learn : 14 leçons et 10 fiches de théorie, « Prévoir les ventes ».
 
-L'onglet **Formules** réunit toutes les formules et tous les symboles, avec une recherche qui marche sans réseau. S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, deux tests de positionnement (Python et maths), et l'export de la progression. La carte montre déjà toute la suite, marquée « à venir ».
+L'onglet **Formules** réunit toutes les formules et tous les symboles, avec une recherche qui marche sans réseau. S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, trois tests de positionnement (Python, maths, machine learning), et l'export de la progression. La carte montre déjà toute la suite, marquée « à venir ».
 
 ## Installer l'app
 
@@ -25,7 +26,7 @@ Installe-la **avant** de commencer : l'app installée et le navigateur ne partag
 1. Ouvre l'adresse ci-dessus.
 2. Touche les **trois points** à côté de l'adresse, puis **Partager**, puis **Sur l'écran d'accueil**.
 3. Laisse activée l'option qui ouvre le site comme une app, puis touche **Ajouter**.
-4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour les Mondes 2 et 3 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout).
+4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour les Mondes 2 et 3 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout). Pour le Monde 4, ajoute scikit-learn (19 Mo).
 
 **Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
 
@@ -95,7 +96,7 @@ Les leçons sont de simples fichiers texte au format YAML, dans `contenu/`. Aucu
 
 1. Trouve son identifiant dans `contenu/parcours.yaml`, par exemple `1-02`.
 2. Copie `contenu/monde-1/lecons/1-01.yaml` sous le nom `contenu/monde-1/lecons/1-02.yaml`.
-3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests. Pour des lignes à remettre en ordre, regarde `1-03.yaml`. Pour une leçon avec un fichier à lire, regarde `1-11.yaml`. Pour pandas, regarde `2-07.yaml`, et pour un graphique, `2-11.yaml`.
+3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests. Pour des lignes à remettre en ordre, regarde `1-03.yaml`. Pour une leçon avec un fichier à lire, regarde `1-11.yaml`. Pour pandas, regarde `2-07.yaml`, pour un graphique, `2-11.yaml`, et pour un modèle scikit-learn, `4-02.yaml`.
 4. Lance `npm test`. S'il manque quelque chose, le message dit quoi et dans quel fichier. Le test refuse aussi un code qui utilise une notion pas encore enseignée.
 5. Lance `npm run dev` et suis la leçon en entier.
 

@@ -26,7 +26,8 @@ L'app est utilisée pour de vrai. Tout changement dans `src/progression/` garde 
 - Un nouveau champ est facultatif, et son absence a un sens.
 - Un nouveau tiroir IndexedDB = augmenter `VERSION` dans `base.ts`, sans toucher aux tiroirs existants.
 - Le test « la progression de l'étape 1 survit à la mise à jour » écrit des données au format d'origine. En ajouter un par changement de format, et ne jamais modifier les anciens.
-- Une nouvelle leçon ne change pas le format, mais la suite proposée : « après le Monde 1, l'app propose le Monde 2 sans rien perdre », puis « après le Monde 2… ». En écrire un par monde.
+- Une nouvelle leçon ne change pas le format, mais la suite proposée : « après le Monde 1, l'app propose le Monde 2 sans rien perdre », puis « après le Monde 2… ». En écrire un par monde. Si le monde a son test de positionnement, ajouter sa phrase dans `DEJA` (`Accueil.tsx`).
+- Lancer chaque exemple du monde dans le navigateur, pas seulement avec `npm test` : certains messages n'apparaissent que là.
 - Une progression importée se réunit avec celle de l'appareil : elle ne la remplace pas.
 
 ## 2. Regarder

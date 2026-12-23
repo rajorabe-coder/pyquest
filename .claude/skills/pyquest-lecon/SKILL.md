@@ -46,6 +46,18 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 - Tout graphique a un titre et le nom de ses axes avec l'unité. Six points au moins sur une courbe de mois, sinon matplotlib écrit 1.5 ou 2.5 sur l'axe.
 - Écart-type, quartiles, corrélation et `describe` attendent le Monde 3, qui les explique.
 
+## Leçons de machine learning (Mondes 4 à 6)
+
+Modèle à suivre : `contenu/monde-4/lecons/4-02.yaml`.
+
+- Fabriquer d'abord les données et mesurer le modèle, écrire ensuite. Si la leçon annonce qu'une méthode gagne, c'est la mesure qui le dit, sur ces données. Dans boss-4, la droite bat la forêt, et le texte explique pourquoi.
+- Un réglage se choisit sur l'entraînement ou la validation, jamais sur le test. Le test sert une seule fois. Toute solution respecte cette règle, même quand la leçon parle d'autre chose.
+- Comparer chaque modèle à une référence simple : la moyenne, la classe la plus fréquente ou « comme la semaine d'avant ».
+- Écrire `random_state=0` partout où le hasard joue. Sans lui, la sortie change et le texte devient faux.
+- Importer chaque outil par son nom : `from sklearn.linear_model import LinearRegression`. `notions.yaml` le contrôle avec `Import:LinearRegression`.
+- Relier la leçon et sa fiche dans les deux sens : `prerequis` dans la leçon, `utilite` dans la fiche. `npm test` refuse un lien à sens unique.
+- Une erreur de scikit-learn que la leçon peut provoquer a sa traduction dans `src/python/erreurs.ts` et son cas dans `tests/contenu/harnais.test.ts`.
+
 ## Lignes à remettre en ordre (`type: ordre`)
 
 - `lignes` donne le programme juste, dans l'ordre. L'app le mélange toujours de la même façon, et jamais dans le bon ordre.
@@ -56,6 +68,7 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 ## Fichiers fournis
 
 - `fichiers` associe un nom à son contenu. L'app le montre et le dépose à côté du programme avant chaque exécution.
+- 4 000 caractères au plus par fichier, soit 100 à 200 lignes courtes. Des colonnes à noms courts et des nombres entiers en font tenir plus.
 - Les fichiers que le programme écrit s'affichent dans le résultat. Rien ne reste d'une exécution à l'autre.
 
 ## Projet boss (`contenu/monde-X/boss.yaml`)

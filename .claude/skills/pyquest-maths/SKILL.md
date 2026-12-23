@@ -40,22 +40,22 @@ Après le résumé, `revision` contient au moins deux questions par notion de la
 
 - Chaque symbole d'une formule de `formules` s'écrit `\sym{identifiant}{latex}` : l'app le rend touchable et affiche sa définition.
 - L'identifiant se définit une seule fois dans `contenu/symboles.yaml`, avec la fiche qui l'enseigne. Le reprendre ensuite partout avec le même sens.
-- Si une même lettre a deux sens (par exemple $p$ facteur ou probabilité), créer deux identifiants et le dire dans la fiche.
+- Si une même lettre a deux sens (par exemple $p$ facteur ou probabilité), créer deux identifiants et le dire dans la fiche. Si les deux sens tombent dans la même fiche, changer l'un des deux : la distance s'écrit $\text{dist}$, car $d$ y est déjà le nombre de colonnes.
 - Écrire `\sym{somme}{\sum}_{...}^{...}` : les bornes se placent seules au-dessus et au-dessous.
 
 ## Graphiques à curseurs
 
 - Chaque graphique est une fonction de `src/graphiques/` : elle reçoit la valeur des curseurs et rend les formules, une phrase, les nombres et les formes à dessiner. `Scene.tsx` dessine, `Manipuler.tsx` place les curseurs.
-- En ajouter un : l'écrire dans `algebre.ts`, `analyse.ts` ou `hasard.ts`, l'inscrire dans `index.ts`, puis ajouter son calcul **en Python** dans `tests/contenu/graphiques.test.ts`. Le test compare les deux sur toutes les positions des curseurs.
-- La phrase dit ce que l'on voit à cette position. Elle sert aussi de description pour un lecteur d'écran.
-- Deux couleurs de séries au plus, avec un nom à côté de la forme ou une légende. Elles sont contrôlées pour le daltonisme en clair et en sombre : ne pas en inventer d'autres.
+- En ajouter un : l'écrire dans `algebre.ts`, `analyse.ts`, `hasard.ts`, `modeles.ts` ou `groupes.ts`, l'inscrire dans `index.ts`, puis ajouter son calcul **en Python** dans `tests/contenu/graphiques.test.ts`. Le test compare les deux sur toutes les positions des curseurs.
+- La phrase dit ce que l'on voit à cette position. Elle sert aussi de description pour un lecteur d'écran. Un nombre cité dans la phrase (« le plus petit coût possible est… ») est calculé par le graphique sur les positions des curseurs, jamais écrit à la main : il était faux une fois sur la sigmoïde.
+- Deux couleurs de séries au plus, avec un nom à côté de la forme ou une légende (`points: true` pour un nuage de points). Elles sont contrôlées pour le daltonisme en clair et en sombre : ne pas en inventer d'autres.
 
 ## Vérification
 
 - Chaque étape de calcul porte `verification`, une expression Python qui doit valoir `True`. Elle doit recalculer les deux côtés de l'égalité, pas répéter le résultat.
 - `tests/contenu/calculs.py` fournit `math`, `np`, `NormalDist`, `proche(a, b, ecart)` pour des nombres ou des tableaux, `pente(f, x)` et `derivee_juste(f, derivee, points)`. Toute dérivée passe par l'une des deux dernières, en plusieurs points.
 - `sortie` contient la sortie exacte du code. Le test exécute le code et compare.
-- Chaque algorithme des mondes 4 à 6 doit pointer vers la fiche qui l'explique, et l'inverse.
+- Chaque algorithme des mondes 4 à 6 pointe vers la fiche qui l'explique, et l'inverse. `npm test` compare `prerequis` et `utilite`.
 
 ## Pièges rencontrés
 

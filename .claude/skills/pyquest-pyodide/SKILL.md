@@ -24,6 +24,7 @@ description: Modifier l'exécution de Python dans PyQuest - Pyodide, Web Worker,
 - `plt.show()` termine un graphique : il part en image PNG sous le programme. Les réglages reviennent à zéro à chaque exécution, et un graphique resté ouvert après une erreur est jeté.
 - Bibliothèque absente et réseau coupé : le worker répond `echec` avec son nom, et l'app dit laquelle garder. Ne jamais afficher l'erreur technique seule.
 - Chaque exécution a son dossier temporaire, avec les `fichiers` de la leçon. Il est effacé à la fin : un programme ne dépend jamais d'une exécution d'avant.
+- `preparer` (harnais) importe d'avance les modules de scikit-learn que les leçons utilisent. Une leçon qui en utilise un nouveau l'ajoute à cette liste, sinon son chargement compte dans les 10 secondes.
 - PyTorch n'existe pas dans Pyodide : ces sujets vont dans un notebook, jamais dans une imitation.
 - Toute lecture du cache passe `ignoreVary: true`. Sans cela, un fichier présent peut sembler absent.
 
@@ -48,5 +49,6 @@ L'ancien cache est supprimé tout seul. L'apprenant retélécharge environ 50 Mo
 ## Pièges rencontrés
 
 - `cdn.jsdelivr.net` peut être bloqué. Mettre alors les fichiers dans un dossier et le donner avec `PYODIDE_SOURCE=/chemin`.
+- Une bibliothèque peut afficher dans le navigateur un avertissement absent ailleurs (`JsProxy…`, vu avec k-means). `preparer` le fait taire, et les tests refusent le mot « Warning » dans le résultat d'un exemple.
 - `input()` est désactivé et expliqué : une page web ne peut pas attendre une réponse au clavier dans un worker.
 - Les 100 premières lignes affichées partent tout de suite, les suivantes par paquets. Sinon, un programme bloqué ne montre rien.

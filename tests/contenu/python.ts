@@ -24,7 +24,10 @@ export async function demarrer() {
   const controle = py.toPy({ __name__: 'controle' });
   py.runPython(readFileSync(path.join(import.meta.dirname, 'elements.py'), 'utf8'), { globals: controle });
   return {
-    charger: (noms: string[]) => py.loadPackage(noms, { messageCallback: () => {} }),
+    charger: async (noms: readonly string[]) => {
+      await py.loadPackage([...noms], { messageCallback: () => {} });
+      noms.forEach((n) => module.get('preparer')(n));
+    },
     executer: (code: string, tests: object[] = [], fichiers: Record<string, string> = {}): Resultat =>
       JSON.parse(lancer(code, JSON.stringify(tests), () => {}, JSON.stringify(fichiers))),
     evaluer: (expression: string): unknown => py.runPython(expression, { globals: py.toPy({}) }),

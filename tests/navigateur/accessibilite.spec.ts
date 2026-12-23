@@ -41,6 +41,14 @@ for (const theme of ['light', 'dark'] as const) {
     await executer(page);
     await expect(page.getByRole('heading', { name: 'Pas encore' })).toBeVisible();
     await verifier('exercice');
+    await page.goto('#/lecon/2-05');
+    await executer(page);
+    await expect(sortie(page)).toContainText('float64');
+    await verifier('tableau pandas');
+    await page.goto('#/lecon/2-11');
+    await executer(page);
+    await expect(page.locator('.resultat img')).toHaveCount(2);
+    await verifier('graphiques');
     await page.goto('#/fiche/m1');
     await allerA(page, 'La formule');
     await page.getByRole('button', { name: /nombre/i }).first().click();

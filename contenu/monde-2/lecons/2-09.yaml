@@ -1,0 +1,221 @@
+id: 2-09
+prerequis: [2-06]
+duree_min: 10
+bibliotheques: [pandas]
+
+fichiers:
+  ventes.csv: |
+    depot;famille;montant
+    Metz;ciment;400
+    Lille;ciment;300
+    Lille;outil;50
+    Metz;outil;90
+    Lille;ciment;250
+    Pau;outil;120
+    Pau;ciment;700
+
+situation: |
+  « Combien a vendu chaque dépôt ? » À la main, tu ferais une pile de bons par dépôt, tu additionnerais chaque pile, puis tu noterais les totaux. `groupby` fait exactement cela.
+
+  **Une question simple.** `df.groupby("depot")["montant"].sum()` se lit : fais une pile par dépôt, prends la colonne montant, additionne. À la place de `sum`, tu peux mettre `mean`, `max`, `min` ou `count`, qui compte les valeurs.
+
+  Le résultat a une ligne par dépôt, **triée par nom** : le dépôt est devenu l'index. `.reset_index()` en refait une colonne normale.
+
+  **Deux critères.** `df.groupby(["depot", "famille"])` fait une pile par couple.
+
+  **Plusieurs calculs.** `agg` donne un nom à chaque résultat :
+
+  ```
+  df.groupby("depot").agg(
+      total=("montant", "sum"),
+      ventes=("montant", "count"),
+  )
+  ```
+
+  Chaque ligne se lit : nouveau nom, colonne à prendre, calcul à faire.
+
+exemple:
+  intro: |
+    Sept ventes, trois dépôts. Le tableau final a donc trois lignes : c'est le premier contrôle à faire.
+  code: |
+    import pandas as pd
+
+    df = pd.read_csv("ventes.csv", sep=";")
+    print(df.groupby("depot")["montant"].sum())
+
+    bilan = df.groupby("depot").agg(
+        total=("montant", "sum"),
+        ventes=("montant", "count"),
+    ).reset_index()
+    print(bilan.sort_values("total", ascending=False))
+  a_essayer: |
+    Remplace `"depot"` par `"famille"` aux deux endroits. Tu obtiens le même bilan, vu par famille.
+
+prediction:
+  question: |
+    Regarde bien l'ordre des lignes au départ. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "depot": ["Pau", "Lille", "Lille"],
+        "sacs": [10, 4, 6],
+    })
+    r = df.groupby("depot")["sacs"].mean()
+    print(r.tolist())
+  choix: ["[10.0, 5.0]", "[5.0, 10.0]", "[10.0, 10.0]"]
+  bonne: 1
+  explication: |
+    `groupby` range les groupes par ordre alphabétique : Lille d'abord, avec (4 + 6) / 2 = 5, puis Pau avec 10. L'ordre de départ est perdu. Pour ne pas te tromper, garde les noms avec les chiffres.
+
+exercices:
+  - id: par-famille
+    type: completer
+    titre: Le plus gros montant par famille
+    consigne: |
+      Complète pour obtenir, pour chaque famille, le montant de sa **plus grosse** vente.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("ventes.csv", sep=";")
+      record = df.groupby("___")["montant"].___()
+      print(record)
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("ventes.csv", sep=";")
+      record = df.groupby("famille")["montant"].max()
+      print(record)
+    explication: |
+      Il y a deux piles : le ciment, avec 400, 300, 250 et 700, et l'outil, avec 50, 90 et 120. On garde le plus grand de chaque pile : 700 et 120.
+    indices:
+      - "Une pile par quoi ? C'est le premier trou. Que calcule-t-on dans chaque pile ? C'est le second."
+      - "Le premier trou est le titre d'une colonne. Le second donne la plus grande valeur."
+      - "Le premier trou est `famille`, le second est `max`."
+    tests:
+      - verifie: "Il y a une ligne par famille"
+        code: |
+          assert sorted(record.index) == ["ciment", "outil"]
+        aide: "On attend deux lignes : ciment et outil."
+      - verifie: "Les records sont 700 et 120"
+        code: |
+          assert record["ciment"] == 700 and record["outil"] == 120
+        aide: "On attend 700 pour le ciment et 120 pour l'outil."
+
+  - id: moyenne-des-moyennes
+    type: bug
+    titre: La moyenne des moyennes
+    consigne: |
+      Le directeur veut le montant moyen d'une vente, tous dépôts confondus. Ce programme fait la moyenne de chaque dépôt, puis la moyenne de ces moyennes. Il affiche environ 285, alors que 7 ventes font un total de 1910 euros. Corrige le calcul de `moyenne`.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("ventes.csv", sep=";")
+      par_depot = df.groupby("depot")["montant"].mean()
+      moyenne = par_depot.mean()
+      print(par_depot)
+      print(moyenne)
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("ventes.csv", sep=";")
+      par_depot = df.groupby("depot")["montant"].mean()
+      moyenne = df["montant"].mean()
+      print(par_depot)
+      print(moyenne)
+    explication: |
+      Le vrai montant moyen est 1910 / 7, environ 272.86. Lille a 3 ventes, Metz et Pau en ont 2 : faire la moyenne des moyennes donne à chaque **dépôt** le même poids, au lieu de le donner à chaque **vente**. Quand les groupes n'ont pas la même taille, il faut repartir des lignes.
+    indices:
+      - "Lille a 3 ventes, Pau en a 2. Comptent-ils autant dans la moyenne des moyennes ?"
+      - "Pour donner le même poids à chaque vente, il faut repartir du tableau de départ."
+      - "Calcule la moyenne de la colonne `montant` de `df`, sans `groupby`."
+    tests:
+      - verifie: "La moyenne donne le même poids à chaque vente"
+        code: |
+          assert abs(moyenne - 1910 / 7) < 1e-6
+        aide: "On attend environ 272.86, c'est-à-dire 1910 divisé par 7 ventes."
+
+  - id: bilan-depots
+    type: libre
+    titre: Le bilan des dépôts
+    consigne: |
+      Lis `ventes.csv`, puis :
+
+      1. crée `bilan`, avec une ligne par dépôt et les colonnes `depot`, `total` (somme des montants) et `panier` (moyenne des montants). Utilise `agg`, puis `reset_index` ;
+      2. trie `bilan` du plus grand `total` au plus petit ;
+      3. range dans `ciment` une Series : le total des ventes de **ciment** seulement, par dépôt.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("ventes.csv", sep=";")
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("ventes.csv", sep=";")
+      bilan = df.groupby("depot").agg(
+          total=("montant", "sum"),
+          panier=("montant", "mean"),
+      ).reset_index()
+      bilan = bilan.sort_values("total", ascending=False)
+
+      ciments = df[df["famille"] == "ciment"]
+      ciment = ciments.groupby("depot")["montant"].sum()
+      print(bilan)
+      print(ciment)
+    explication: |
+      Pau est premier avec 820, puis Lille avec 600, et Metz avec 490. Pour le ciment, on filtre **avant** de regrouper : Lille 550, Metz 400, Pau 700. Filtrer, regrouper, trier : la plupart des tableaux de bord sont faits de ces trois gestes.
+    indices:
+      - "La question 1 demande deux calculs par dépôt. La question 3 demande un filtre avant le regroupement."
+      - "Dans `agg`, chaque résultat s'écrit `nom=(\"colonne\", \"calcul\")`. Ici : `total` avec `sum`, `panier` avec `mean`."
+      - "Ajoute `.reset_index()` après `agg(...)`, puis `sort_values(\"total\", ascending=False)`. Pour le ciment, filtre `df`, puis `groupby(\"depot\")[\"montant\"].sum()`."
+    tests:
+      - verifie: "`bilan` a les bonnes colonnes"
+        code: |
+          assert list(bilan.columns) == ["depot", "total", "panier"]
+        aide: "On attend les colonnes `depot`, `total` et `panier`. S'il manque `depot`, ajoute `reset_index()`."
+      - verifie: "Les totaux sont justes et triés"
+        code: |
+          assert bilan["depot"].tolist() == ["Pau", "Lille", "Metz"] and bilan["total"].tolist() == [820, 600, 490]
+        aide: "On attend Pau 820, Lille 600, Metz 490, dans cet ordre."
+      - verifie: "Les paniers moyens sont justes"
+        code: |
+          assert [round(x, 2) for x in bilan["panier"]] == [410, 200, 245]
+        aide: "On attend 410 pour Pau, 200 pour Lille et 245 pour Metz."
+      - verifie: "Les ventes de ciment sont justes"
+        code: |
+          assert ciment["Lille"] == 550 and ciment["Metz"] == 400 and ciment["Pau"] == 700
+        aide: "On attend Lille 550, Metz 400, Pau 700. Filtre la famille avant de regrouper."
+
+resume:
+  - "`df.groupby(\"depot\")[\"montant\"].sum()` : une pile par dépôt, puis un total par pile."
+  - "`agg(nom=(\"colonne\", \"calcul\"))` fait plusieurs calculs, `reset_index()` refait une colonne."
+  - "Une moyenne de moyennes est fausse si les groupes n'ont pas la même taille."
+
+revision:
+  - notion: pandas-agregation
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "quai": ["B", "A", "B"],
+          "colis": [5, 7, 1],
+      })
+      r = df.groupby("quai")["colis"].sum()
+      print(r.tolist())
+    choix: ["[6, 7]", "[7, 6]", "[13]"]
+    bonne: 1
+    explication: "Les groupes sont triés : A avec 7, puis B avec 5 + 1 = 6."
+  - notion: pandas-agregation
+    question: "Un fichier a 5 000 commandes, 12 dépôts et 300 clients. Combien de lignes a `df.groupby(\"depot\")[\"montant\"].sum()`, si chaque dépôt a des commandes ?"
+    choix: ["12", "300", "5 000"]
+    bonne: 0
+    verification: "len({i % 12 for i in range(5000)}) == 12"
+    explication: "Une ligne par groupe, donc une par dépôt. Le nombre de clients ne joue aucun rôle ici."
+  - notion: pandas-agregation
+    question: "Dépôt A : 1 vente de 100 €. Dépôt B : 3 ventes de 20 €. Quel est le montant moyen d'une vente ?"
+    choix: ["60 €", "40 €", "160 €"]
+    bonne: 1
+    verification: "(100 + 3 * 20) / 4 == 40"
+    explication: "Il y a 4 ventes, pour 160 € : la moyenne est 40 €. La moyenne des deux moyennes, 60 €, donnerait trop de poids à la vente du dépôt A."

@@ -63,7 +63,9 @@ function verifierRevision(id: string, revision: (typeof lecons)[number]['lecon']
     const r = python.executer(q.code);
     const attendu = r.erreur ? 'une erreur' : r.sortie.trim();
     expect(attendu, q.question).toBe(q.choix[q.bonne]);
-    expect(nonEnseignes(id, q.code), `${q.question} : éléments pas encore enseignés`).toEqual([]);
+    // Un code qui plante exprès peut citer un attribut qui n'existe pas.
+    const inconnus = nonEnseignes(id, q.code).filter((e) => !(r.erreur && e.startsWith('Attribut:')));
+    expect(inconnus, `${q.question} : éléments pas encore enseignés`).toEqual([]);
   }
 }
 
@@ -123,14 +125,14 @@ const prerequisAvant = (id: string, prerequis: string[]) =>
   prerequis.filter((p) => !(rang.has(p) && rang.get(p)! < rang.get(id)!));
 
 describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
+  beforeAll(() => python.charger(lecon.bibliotheques), 60_000);
   it('a ses prérequis plus tôt dans le parcours', () => {
     expect(prerequisAvant(lecon.id, lecon.prerequis)).toEqual([]);
   });
-  it('a un exemple qui s’exécute, avec des éléments déjà enseignés', async () => {
-    if (lecon.bibliotheques.length) await python.charger([...lecon.bibliotheques]);
+  it('a un exemple qui s’exécute, avec des éléments déjà enseignés', () => {
     const r = python.executer(lecon.exemple.code, [], lecon.fichiers);
     expect(r.erreur).toBeNull();
-    expect(r.sortie).not.toBe('');
+    expect(r.sortie + r.images.join('')).not.toBe('');
     expect(nonEnseignes(lecon.id, lecon.exemple.code)).toEqual([]);
   });
   it('a une prédiction égale à la vraie sortie', () => {
@@ -149,6 +151,7 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
 });
 
 describe.each(lesBoss)('boss $boss.id', ({ boss, monde }) => {
+  beforeAll(() => python.charger(boss.bibliotheques), 60_000);
   it('termine son monde', () => {
     expect(boss.id).toBe(`boss-${monde}`);
     expect(parcours.mondes[monde - 1]!.etapes.at(-1)!.id).toBe(boss.id);

@@ -1,0 +1,244 @@
+id: 2-08
+prerequis: [2-07]
+duree_min: 10
+bibliotheques: [pandas]
+
+fichiers:
+  livraisons.csv: |
+    commande;prevue;recue;colis
+    C01;03/02/2027;03/02/2027;12
+    C02;04/02/2027;09/02/2027;5
+    C03;28/02/2027;02/03/2027;?
+    C04;10/03/2027;09/03/2027;8
+    C05;15/03/2027;22/03/2027;20
+
+situation: |
+  Tu veux savoir quelles livraisons sont en retard. Mais dans le fichier, `03/02/2027` est un **texte** : on ne peut ni soustraire deux textes, ni leur demander le mois. Il faut d'abord convertir.
+
+  **Vers une date.** `pd.to_datetime(df["recue"], format="%d/%m/%Y")` lit jour, mois, année. **Donne toujours le format.** Sans lui, pandas lit souvent `03/02/2027` à l'américaine : le 2 mars.
+
+  **Vers un nombre.** `pd.to_numeric(df["colis"], errors="coerce")` convertit ce qu'il peut. Une valeur illisible, comme `?`, devient un manque. `astype(int)` transforme ensuite une colonne **sans manque** en entiers.
+
+  **Utiliser les dates.** Soustraire deux colonnes de dates donne des durées. `.dt` ouvre les outils de dates, comme `.str` pour les textes :
+
+  - `duree.dt.days` : le nombre de jours ;
+  - `date.dt.month` : le mois, de 1 à 12.
+
+exemple:
+  intro: |
+    Un délai positif est un retard. Zéro veut dire « à l'heure », et un nombre négatif « en avance ».
+  code: |
+    import pandas as pd
+
+    df = pd.read_csv("livraisons.csv", sep=";")
+    format_fr = "%d/%m/%Y"
+    df["prevue"] = pd.to_datetime(df["prevue"], format=format_fr)
+    df["recue"] = pd.to_datetime(df["recue"], format=format_fr)
+
+    df["retard"] = (df["recue"] - df["prevue"]).dt.days
+    df["mois"] = df["recue"].dt.month
+    print(df[["commande", "retard", "mois"]])
+    print("Moyenne :", df["retard"].mean())
+  a_essayer: |
+    Affiche `df.dtypes` à la fin. Les deux colonnes de dates sont en `datetime64` et non plus en `str`.
+
+prediction:
+  question: |
+    On oublie de donner le format. En France, `03/04/2027` est le 3 avril. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "date": ["03/04/2027"],
+    })
+    df["date"] = pd.to_datetime(df["date"])
+    print(df["date"].dt.month.tolist())
+  choix: ["[4]", "[3]", "une erreur"]
+  bonne: 1
+  explication: |
+    Sans format, pandas lit le mois en premier, comme aux États-Unis : il comprend le 4 mars. Aucune erreur ne s'affiche. C'est l'un des pièges les plus coûteux sur des données françaises.
+
+exercices:
+  - id: retards
+    type: completer
+    titre: Compter les retards
+    consigne: |
+      Complète la conversion des dates, puis le calcul du retard **en jours**. `nombre` compte les livraisons en retard.
+    depart: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "prevue": ["01/03/2027", "05/03/2027"],
+          "recue": ["04/03/2027", "05/03/2027"],
+      })
+      f = "___"
+      prevue = pd.to_datetime(df["prevue"], format=f)
+      recue = pd.to_datetime(df["recue"], format=f)
+      df["retard"] = (recue - prevue).dt.___
+      nombre = (df["retard"] > 0).sum()
+      print(df)
+      print(nombre)
+    solution: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "prevue": ["01/03/2027", "05/03/2027"],
+          "recue": ["04/03/2027", "05/03/2027"],
+      })
+      f = "%d/%m/%Y"
+      prevue = pd.to_datetime(df["prevue"], format=f)
+      recue = pd.to_datetime(df["recue"], format=f)
+      df["retard"] = (recue - prevue).dt.days
+      nombre = (df["retard"] > 0).sum()
+      print(df)
+      print(nombre)
+    explication: |
+      `%d` est le jour, `%m` le mois, `%Y` l'année sur 4 chiffres, avec les `/` à leur place. La première livraison a 3 jours de retard, la seconde est à l'heure. Un seul retard.
+    indices:
+      - "Regarde une date du tableau, signe par signe. Qu'y a-t-il avant le premier `/` ?"
+      - "Le format utilise `%d`, `%m` et `%Y`. Le second trou est le mot anglais pour « jours »."
+      - "Le premier trou est `%d/%m/%Y`, le second est `days`."
+    tests:
+      - verifie: "Les retards sont 3 et 0 jours"
+        code: |
+          assert df["retard"].tolist() == [3, 0]
+        aide: "On attend 3 et 0. Un mauvais format donne plusieurs semaines d'écart."
+      - verifie: "Une seule livraison est en retard"
+        code: |
+          assert nombre == 1
+        aide: "`nombre` compte les retards supérieurs à 0 : il devrait valoir 1."
+
+  - id: par-mois
+    type: bug
+    titre: Mars ou février ?
+    consigne: |
+      Ce programme compte les livraisons reçues en **mars**. Il répond 1, alors que le fichier en contient 3 : les dates sont lues à l'américaine. Corrige la conversion.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("livraisons.csv", sep=";")
+      dates = pd.to_datetime(
+          df["recue"],
+          format="%m/%d/%Y",
+          errors="coerce",
+      )
+      print(dates)
+      mars = (dates.dt.month == 3).sum()
+      print(mars)
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("livraisons.csv", sep=";")
+      dates = pd.to_datetime(
+          df["recue"],
+          format="%d/%m/%Y",
+      )
+      print(dates)
+      mars = (dates.dt.month == 3).sum()
+      print(mars)
+    explication: |
+      Le format `%m/%d/%Y` lit le mois en premier : le 9 février devenait le 2 septembre. Le 22 mars était illisible, car il n'y a pas de mois 22, et `errors="coerce"` l'a transformé en manque sans rien dire. Quand un format est connu, mieux vaut une erreur visible qu'un manque silencieux.
+    indices:
+      - "Compare le format et une date du fichier. Quel nombre est le jour ?"
+      - "Le jour vient en premier en France. Deux lettres du format sont à échanger."
+      - "Le bon format est `%d/%m/%Y`."
+    tests:
+      - verifie: "Trois livraisons ont été reçues en mars"
+        code: |
+          assert mars == 3
+        aide: "On attend 3 : les livraisons du 2, du 9 et du 22 mars."
+      - verifie: "Aucune date n'est perdue"
+        code: |
+          assert dates.isna().sum() == 0
+        aide: "Les 5 dates doivent être lues. Avec le bon format, aucune ne devient un manque."
+
+  - id: tournees
+    type: libre
+    titre: Les colis en retard
+    consigne: |
+      Travaille sur `livraisons.csv`, déjà lu dans `df`.
+
+      1. Convertis la colonne `colis` en nombres. Une valeur illisible devient un manque, puis 0. La colonne finale contient des **entiers**.
+      2. Ajoute une colonne `retard`, en jours : date reçue moins date prévue.
+      3. Range dans `en_retard` le nombre total de colis des commandes en retard.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("livraisons.csv", sep=";")
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("livraisons.csv", sep=";")
+      colis = pd.to_numeric(df["colis"], errors="coerce")
+      df["colis"] = colis.fillna(0).astype(int)
+
+      f = "%d/%m/%Y"
+      prevue = pd.to_datetime(df["prevue"], format=f)
+      recue = pd.to_datetime(df["recue"], format=f)
+      df["retard"] = (recue - prevue).dt.days
+
+      en_retard = df.loc[df["retard"] > 0, "colis"].sum()
+      print(df)
+      print(en_retard)
+    explication: |
+      Les retards sont 0, 5, 2, -1 et 7 jours. Trois commandes sont en retard : C02 avec 5 colis, C03 avec un nombre inconnu compté 0, C05 avec 20. Total : 25. Du 28 février au 2 mars, il y a bien 2 jours, car 2027 n'est pas bissextile : les dates s'en occupent pour toi.
+    indices:
+      - "Trois conversions sont nécessaires avant tout calcul : les colis et les deux dates."
+      - "Pour les colis, enchaîne `pd.to_numeric(..., errors=\"coerce\")`, `.fillna(0)` et `.astype(int)`. Pour les dates, `pd.to_datetime` avec le format."
+      - "Le retard est `(recue - prevue).dt.days`. Pour la fin, prends `df.loc[df[\"retard\"] > 0, \"colis\"]` et additionne."
+    tests:
+      - verifie: "Les colis sont des entiers, et `?` est devenu 0"
+        code: |
+          assert df["colis"].tolist() == [12, 5, 0, 8, 20] and str(df["colis"].dtype).startswith("int")
+        aide: "On attend 12, 5, 0, 8 et 20, en entiers. Pense à `astype(int)` à la fin."
+      - verifie: "Les retards sont justes"
+        code: |
+          assert df["retard"].tolist() == [0, 5, 2, -1, 7]
+        aide: "On attend 0, 5, 2, -1 et 7 jours. Vérifie le format des dates et le sens de la soustraction."
+      - verifie: "25 colis sont en retard"
+        code: |
+          assert en_retard == 25
+        aide: "Additionne les colis des lignes où `retard` est plus grand que 0 : on attend 25."
+
+resume:
+  - "`pd.to_datetime(colonne, format=\"%d/%m/%Y\")` : toujours donner le format."
+  - "`pd.to_numeric(colonne, errors=\"coerce\")` transforme l'illisible en manque, à compter ensuite."
+  - "`.dt.days` et `.dt.month` lisent une durée ou une date, sur toute la colonne."
+
+revision:
+  - notion: pandas-dates
+    question: "Quel format lit la date `31/12/2027` ?"
+    choix: ["`%m/%d/%Y`", "`%d/%m/%Y`", "`%Y-%m-%d`"]
+    bonne: 1
+    verification: "__import__('datetime').datetime.strptime('31/12/2027', '%d/%m/%Y').month == 12"
+    explication: "Le jour d'abord, puis le mois, puis l'année sur 4 chiffres, avec les mêmes `/` que dans la date."
+  - notion: pandas-dates
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "colis": ["4", "?", "6"],
+      })
+      n = pd.to_numeric(df["colis"], errors="coerce")
+      print(n.isna().sum())
+    choix: ["0", "1", "une erreur"]
+    bonne: 1
+    explication: "`?` ne se lit pas comme un nombre. Avec `errors=\"coerce\"`, il devient un manque : il y en a 1."
+  - notion: pandas-dates
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "debut": ["30/01/2027"],
+          "fin": ["02/02/2027"],
+      })
+      f = "%d/%m/%Y"
+      a = pd.to_datetime(df["debut"], format=f)
+      b = pd.to_datetime(df["fin"], format=f)
+      print((b - a).dt.days.tolist())
+    choix: ["[3]", "[-28]", "[2]"]
+    bonne: 0
+    explication: "Du 30 janvier au 2 février : 31 janvier, 1er février, 2 février. Cela fait 3 jours."

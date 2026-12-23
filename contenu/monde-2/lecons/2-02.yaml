@@ -1,0 +1,203 @@
+id: 2-02
+prerequis: [2-01]
+duree_min: 9
+bibliotheques: [numpy]
+
+situation: |
+  Sur 4 000 références, lesquelles sont sous le seuil d'alerte ? Avec numpy, on ne parcourt pas le tableau : on lui pose la question.
+
+  **Prendre une place.** Comme pour une liste : `stock[0]` est la première valeur, `stock[1:3]` va de la place 1 à la place 2.
+
+  **Poser une question.** `stock < 20` répond pour chaque valeur : un tableau de `True` et de `False`, de la même taille. On l'appelle un **masque**, comme un cache percé de trous.
+
+  **Filtrer.** `stock[stock < 20]` ne garde que les valeurs où le masque vaut `True`.
+
+  **Compter.** Python compte `True` pour 1 et `False` pour 0. Donc `(stock < 20).sum()` compte les produits sous le seuil.
+
+  **Combiner deux questions.** `&` veut dire « et », `|` veut dire « ou ». Chaque question va **entre parenthèses** : `(stock > 0) & (stock < 20)`.
+
+  **Remplacer.** `stock[stock < 0] = 0` met à zéro toutes les valeurs négatives.
+
+exemple:
+  intro: |
+    Un masque construit sur un tableau peut en filtrer un autre, s'ils sont dans le même ordre. Ici, il est calculé sur les stocks et sert aussi aux noms.
+  code: |
+    import numpy as np
+
+    noms = np.array([
+        "ciment", "sable",
+        "vis", "clou",
+    ])
+    stock = np.array([120, 15, 8, 60])
+
+    bas = stock < 20
+    print(bas)
+    print(stock[bas])
+    print(noms[bas])
+    print("Alertes :", bas.sum())
+  a_essayer: |
+    Remplace `stock < 20` par `(stock > 10) & (stock < 100)`. Combien de produits sont dans cette zone ?
+
+prediction:
+  question: |
+    Attention à ce que l'on additionne. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    ventes = np.array([5, 12, 30])
+    print((ventes > 10).sum())
+  choix: ["42", "2", "[12 30]"]
+  bonne: 1
+  explication: |
+    `ventes > 10` donne `False`, `True`, `True`. On additionne ces réponses, pas les ventes : 0 + 1 + 1 = 2. Pour obtenir 42, il faudrait écrire `ventes[ventes > 10].sum()`.
+
+exercices:
+  - id: colis-lourds
+    type: completer
+    titre: Les colis trop lourds
+    consigne: |
+      Dans ce dépôt, un colis de plus de 30 kg se porte à deux. Complète pour garder les colis **au-dessus** de 30, puis les compter.
+    depart: |
+      import numpy as np
+
+      poids = np.array([12, 45, 30, 38, 7])
+      lourds = poids[poids ___ 30]
+      nombre = (poids > 30).___()
+      print(lourds, nombre)
+    solution: |
+      import numpy as np
+
+      poids = np.array([12, 45, 30, 38, 7])
+      lourds = poids[poids > 30]
+      nombre = (poids > 30).sum()
+      print(lourds, nombre)
+    explication: |
+      Le masque vaut `True` pour 45 et 38. Le colis de 30 kg pile n'y est pas, car `>` est strict. La somme du masque donne 2.
+    indices:
+      - "Le premier trou est un signe de comparaison. Le colis de 30 kg doit-il être gardé ?"
+      - "Pour compter des `True`, on les additionne."
+      - "Le premier trou est `>`, le second est `sum`."
+    tests:
+      - verifie: "Les colis de 45 et 38 kg sont gardés"
+        code: |
+          assert list(lourds) == [45, 38]
+        aide: "On attend 45 et 38. Le colis de 30 kg pile n'est pas au-dessus de 30."
+      - verifie: "Il y en a 2"
+        code: |
+          assert nombre == 2
+        aide: "`nombre` devrait valoir 2. Additionne le masque."
+
+  - id: zone-normale
+    type: bug
+    titre: La zone normale
+    consigne: |
+      On cherche les températures comprises entre 5 et 25 degrés, limites incluses. Ce programme s'arrête sur une erreur. Corrige la ligne du masque.
+    depart: |
+      import numpy as np
+
+      temp = np.array([2, 8, 19, 31, 25])
+      normal = temp >= 5 and temp <= 25
+      print(temp[normal])
+    solution: |
+      import numpy as np
+
+      temp = np.array([2, 8, 19, 31, 25])
+      normal = (temp >= 5) & (temp <= 25)
+      print(temp[normal])
+    explication: |
+      `and` attend un seul vrai ou faux, alors que chaque test en donne cinq. `&` compare les deux masques place par place. Les parenthèses sont obligatoires, car Python calcule `&` avant `<=`.
+    indices:
+      - "`and` sert dans un `if`, avec une seule réponse. Quel signe combine deux masques ?"
+      - "Remplace `and` par `&`. Il manque encore quelque chose autour de chaque test."
+      - "La ligne devient `normal = (temp >= 5) & (...)`."
+    tests:
+      - verifie: "8, 19 et 25 degrés sont dans la zone"
+        code: |
+          assert list(temp[normal]) == [8, 19, 25]
+        aide: "On attend 8, 19 et 25. Les limites 5 et 25 sont incluses."
+      - verifie: "La limite basse compte aussi"
+        code: |
+          import numpy
+          r = rejouer(temp=numpy.array([4, 5, 26]))
+          assert list(r["normal"]) == [False, True, False]
+        aide: "Avec 4, 5 et 26 degrés, seul 5 est dans la zone."
+
+  - id: commande-du-soir
+    type: libre
+    titre: La commande du soir
+    consigne: |
+      Chaque produit a son propre seuil.
+
+      1. Une erreur de saisie a donné un stock négatif : remplace les valeurs négatives par 0 dans `stock`.
+      2. Range dans `a_commander` les noms des produits dont le stock est **sous** leur seuil.
+      3. Range dans `total` le nombre de sacs qu'il manque en tout à ces produits pour atteindre leur seuil.
+    depart: |
+      import numpy as np
+
+      noms = np.array(["ciment", "sable", "platre", "chaux"])
+      stock = np.array([30, -4, 55, 10])
+      seuil = np.array([50, 20, 40, 25])
+      # Écris la suite ici
+    solution: |
+      import numpy as np
+
+      noms = np.array(["ciment", "sable", "platre", "chaux"])
+      stock = np.array([30, -4, 55, 10])
+      seuil = np.array([50, 20, 40, 25])
+      stock[stock < 0] = 0
+      bas = stock < seuil
+      a_commander = noms[bas]
+      total = (seuil - stock)[bas].sum()
+      print(a_commander, total)
+    explication: |
+      Le stock corrigé est 30, 0, 55, 10. Le masque `stock < seuil` compare produit par produit : tous sont bas, sauf le plâtre. Il manque 20, 20 et 15 sacs, soit 55. Sans le masque, le plâtre retirerait 15 au total.
+    indices:
+      - "Commence par la correction. Ensuite, un même masque sert pour les noms et pour les quantités."
+      - "`stock[stock < 0] = 0` corrige. Puis crée `bas = stock < seuil`."
+      - "`noms[bas]` donne les noms. `seuil - stock` donne ce qui manque : garde les places de `bas`, puis additionne."
+    tests:
+      - verifie: "Le stock négatif est corrigé"
+        code: |
+          assert list(stock) == [30, 0, 55, 10]
+        aide: "Après correction, on attend 30, 0, 55 et 10."
+      - verifie: "Trois produits sont à commander"
+        code: |
+          assert list(a_commander) == ["ciment", "sable", "chaux"]
+        aide: "On attend ciment, sable et chaux. Le plâtre dépasse son seuil."
+      - verifie: "Il manque 55 sacs"
+        code: |
+          assert total == 55
+        aide: "On attend 20 + 20 + 15 = 55. Le plâtre ne doit pas être compté."
+
+resume:
+  - "`stock < 20` donne un masque : une réponse vraie ou fausse par valeur."
+  - "`stock[masque]` filtre, `masque.sum()` compte, `stock[masque] = 0` remplace."
+  - "On combine avec `&` et `|`, chaque test entre parenthèses."
+
+revision:
+  - notion: numpy-masques
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      a = np.array([10, 25, 40])
+      print(a[a > 20])
+    choix: ["[25 40]", "[False  True  True]", "2"]
+    bonne: 0
+    explication: "Le masque est vrai pour 25 et 40. Entre les crochets, il ne garde que ces valeurs."
+  - notion: numpy-masques
+    question: "Quel code garde les stocks entre 10 et 50 ?"
+    choix: ["`stock[stock > 10 and stock < 50]`", "`stock[(stock > 10) & (stock < 50)]`", "`stock[10:50]`"]
+    bonne: 1
+    explication: "On combine deux masques avec `&`, chacun entre parenthèses. `stock[10:50]` prend les **places** 10 à 49, pas les valeurs."
+  - notion: numpy-masques
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      a = np.array([10, -20, 30])
+      a[a < 0] = 0
+      print(a.sum())
+    choix: ["20", "40", "0"]
+    bonne: 1
+    explication: "La valeur négative devient 0. Il reste 10 + 0 + 30 = 40."

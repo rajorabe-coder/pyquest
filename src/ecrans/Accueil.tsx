@@ -67,6 +67,12 @@ export function Accueil() {
       )}
       {nouveau && (
         <p>
+          Tu as déjà commencé sur un autre appareil ? Chaque appareil garde sa propre progression.{' '}
+          <a href="#/reglages">Copie-la ici depuis les réglages</a>.
+        </p>
+      )}
+      {nouveau && (
+        <p>
           Tu connais déjà un peu Python ? <a href="#/positionnement">Passe le test de positionnement</a> pour commencer au bon
           endroit.
         </p>
@@ -107,6 +113,11 @@ export function Accueil() {
         })}
         <div className="sol" aria-hidden="true" />
       </section>
+      {!nouveau && (
+        <p className="discret">
+          Ta progression est enregistrée sur cet appareil seulement. <a href="#/reglages">La copier sur un autre appareil</a>
+        </p>
+      )}
     </div>
   );
 }

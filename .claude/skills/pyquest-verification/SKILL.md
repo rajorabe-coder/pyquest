@@ -24,11 +24,12 @@ L'app est utilisée pour de vrai. Tout changement dans `src/progression/` garde 
 - Un nouveau champ est facultatif, et son absence a un sens.
 - Un nouveau tiroir IndexedDB = augmenter `VERSION` dans `base.ts`, sans toucher aux tiroirs existants.
 - Le test « la progression de l'étape 1 survit à la mise à jour » écrit des données au format d'origine. En ajouter un par changement de format, et ne jamais modifier les anciens.
+- Une nouvelle leçon ne change pas le format, mais la suite proposée : « après le Monde 1, l'app propose le Monde 2 sans rien perdre ». En écrire un par monde.
 - Une progression importée se réunit avec celle de l'appareil : elle ne la remplace pas.
 
 ## 2. Regarder
 
-Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en sombre, avec un résultat, une erreur et un exercice réussi. Les tests ne voient pas une formule trop petite ni un résultat hors de l'écran, ni un style qui déteint sur un autre : donner à chaque classe CSS un nom unique dans `styles.css`.
+Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en sombre, avec un résultat, une erreur et un exercice réussi. Faire défiler les longs programmes jusqu'en bas à 402 px : c'est là qu'un code coupé se voit. Regarder chaque graphique produit par une solution. Les tests ne voient pas une formule trop petite ni un résultat hors de l'écran, ni un style qui déteint sur un autre : donner à chaque classe CSS un nom unique dans `styles.css`.
 
 ## 3. Relire comme un débutant
 

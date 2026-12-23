@@ -34,6 +34,17 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 - Comparer les nombres à virgule avec une tolérance : `abs(x - 9) < 1e-9`.
 - `sortie` contient tout ce que le programme a affiché.
 
+## Leçons avec numpy, pandas ou matplotlib
+
+- Citer dans `bibliotheques` seulement ce que la leçon utilise. pandas charge numpy tout seul.
+- `notions.yaml` contrôle aussi les attributs sans parenthèses : `Attribut:shape`, `Attribut:str`, `Attribut:loc`. Une colonne se lit avec `df["prix"]`, jamais `df.prix`.
+- Tester un tableau par ses valeurs : `df["prix"].tolist() == [...]`. Ne pas exiger un index, sauf si la leçon porte dessus.
+- `graphique()` rend le dernier graphique du programme, `graphique(0)` le premier. Exemples : `[b.get_height() for b in graphique().patches]`, `graphique().lines[0].get_xdata()`, `graphique().get_title()`.
+- `rejouer(df=autre_tableau)` accepte un tableau numpy ou pandas. Seule la première ligne `df = ...` est remplacée.
+- Après chaque appel trop long, passer à la ligne juste après la parenthèse, avec 4 espaces. Aligner la suite sous la parenthèse la rend illisible sur iPhone.
+- Tout graphique a un titre et le nom de ses axes avec l'unité. Six points au moins sur une courbe de mois, sinon matplotlib écrit 1.5 ou 2.5 sur l'axe.
+- Écart-type, quartiles, corrélation et `describe` attendent le Monde 3, qui les explique.
+
 ## Lignes à remettre en ordre (`type: ordre`)
 
 - `lignes` donne le programme juste, dans l'ordre. L'app le mélange toujours de la même façon, et jamais dans le bon ordre.
@@ -50,7 +61,7 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 
 - Il n'enseigne rien de nouveau : il rassemble les notions du monde sur un besoin réel, avec des données un peu sales.
 - 5 à 7 étapes de code libre. Chaque étape repart d'une version juste de la précédente, donc une étape ratée ne bloque pas la suite.
-- Les tests recalculent le résultat attendu depuis les fichiers, avec d'autres données que celles montrées si possible.
+- Les tests recalculent le résultat attendu depuis les fichiers, avec d'autres données que celles montrées si possible. Si les valeurs attendues sont écrites dans les tests, les calculer d'abord par un autre chemin que la solution (boss-2 : en Python pur, sans pandas).
 
 ## Badges (`contenu/badges.yaml`)
 

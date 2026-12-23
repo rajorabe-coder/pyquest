@@ -8,7 +8,7 @@ Pas de compte, pas de traqueur. La progression reste sur l'appareil. Toutes les 
 
 ## Où en est le projet
 
-Étape 2 sur 7 : le Monde 1 est complet, avec 14 leçons et un projet boss, « Tenir le stock d'un dépôt ». S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, le test de positionnement Python, et l'export de la progression. Une fiche de maths, « Indices, somme et produit », sert de modèle. La carte montre déjà toute la suite, marquée « à venir ».
+Étape 3 sur 7 : le Monde 1 (bases de Python, 14 leçons) et le Monde 2 (numpy, pandas, matplotlib, 12 leçons) sont complets, chacun avec son projet boss : « Tenir le stock d'un dépôt » et « Tableau de bord des commandes ». S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, le test de positionnement Python, et l'export de la progression. Une fiche de maths, « Indices, somme et produit », sert de modèle. La carte montre déjà toute la suite, marquée « à venir ».
 
 ## Installer l'app
 
@@ -19,11 +19,13 @@ Installe-la **avant** de commencer : l'app installée et le navigateur ne partag
 1. Ouvre l'adresse ci-dessus.
 2. Touche les **trois points** à côté de l'adresse, puis **Partager**, puis **Sur l'écran d'accueil**.
 3. Laisse activée l'option qui ouvre le site comme une app, puis touche **Ajouter**.
-4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python.
+4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour le Monde 2 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout).
 
 **Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
 
 ## Passer du Mac à l'iPhone
+
+Chaque appareil garde sa propre progression : sans compte ni serveur, rien ne se copie tout seul. Il faut transporter un fichier.
 
 Dans **Réglages**, partie « Passer d'un appareil à l'autre » :
 
@@ -87,7 +89,7 @@ Les leçons sont de simples fichiers texte au format YAML, dans `contenu/`. Aucu
 
 1. Trouve son identifiant dans `contenu/parcours.yaml`, par exemple `1-02`.
 2. Copie `contenu/monde-1/lecons/1-01.yaml` sous le nom `contenu/monde-1/lecons/1-02.yaml`.
-3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests. Pour des lignes à remettre en ordre, regarde `1-03.yaml`. Pour une leçon avec un fichier à lire, regarde `1-11.yaml`.
+3. Remplace `id`, puis chaque partie. Chaque exercice a un code de départ, une solution, trois indices et des tests. Pour des lignes à remettre en ordre, regarde `1-03.yaml`. Pour une leçon avec un fichier à lire, regarde `1-11.yaml`. Pour pandas, regarde `2-07.yaml`, et pour un graphique, `2-11.yaml`.
 4. Lance `npm test`. S'il manque quelque chose, le message dit quoi et dans quel fichier. Le test refuse aussi un code qui utilise une notion pas encore enseignée.
 5. Lance `npm run dev` et suis la leçon en entier.
 

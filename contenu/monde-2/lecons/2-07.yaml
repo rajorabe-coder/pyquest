@@ -1,0 +1,231 @@
+id: 2-07
+prerequis: [2-06]
+duree_min: 10
+bibliotheques: [pandas]
+
+fichiers:
+  inventaire.csv: |
+    produit;stock;prix
+    Ciment ;120;7,50
+    sable;;3,00
+    ciment;120;7,50
+    platre;35;
+    vis;400;0,10
+    sable;;3,00
+    ;12;5,00
+
+situation: |
+  Un fichier d'inventaire arrive avec des cases vides, une ligne en double et `Ciment ` écrit de deux façons. Avant tout calcul, on nettoie, et surtout on **décide** quoi faire de chaque problème.
+
+  **Les manques.** pandas remplace une case vide par `NaN`, qui veut dire « pas de valeur ». `df.isna().sum()` compte les manques de chaque colonne. Ensuite, deux choix :
+
+  - `df.dropna(subset=["produit"])` retire les lignes sans produit ;
+  - `df["stock"].fillna(0)` remplit les manques avec une valeur.
+
+  Un manque n'est pas un zéro : un stock vide veut souvent dire « pas compté ». Pour un prix, on prend parfois la **médiane** : la valeur du milieu quand tout est rangé dans l'ordre. `df["prix"].median()` la donne, et une valeur énorme ne la déplace presque pas.
+
+  **Les textes.** `df["produit"].str.strip().str.lower()` retire les espaces du bord et met en minuscules, sur toute la colonne. `.str` donne accès aux actions des textes.
+
+  **Les doublons.** `df.duplicated().sum()` compte les lignes déjà vues plus haut, `df.drop_duplicates()` les retire.
+
+exemple:
+  intro: |
+    L'ordre compte. Tant que `Ciment ` et `ciment` sont écrits différemment, pandas y voit deux produits et ne trouve pas le doublon.
+  code: |
+    import pandas as pd
+
+    df = pd.read_csv(
+        "inventaire.csv",
+        sep=";", decimal=",",
+    )
+    print(df.isna().sum())
+    print("Doublons :", df.duplicated().sum())
+
+    noms = df["produit"].str.strip()
+    df["produit"] = noms.str.lower()
+    print("Doublons :", df.duplicated().sum())
+
+    df = df.drop_duplicates()
+    df = df.dropna(subset=["produit"])
+    print(df)
+  a_essayer: |
+    Ajoute `df["stock"] = df["stock"].fillna(0)` avant le dernier `print`. Le sable passe à 0. Est-il en rupture, ou n'a-t-il pas été compté ? Le code ne peut pas le savoir, c'est à toi de choisir.
+
+prediction:
+  question: |
+    Une valeur manque. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "ventes": [10, None, 20],
+    })
+    print(df["ventes"].mean())
+  choix: ["10.0", "15.0", "nan"]
+  bonne: 1
+  explication: |
+    pandas **ignore** les manques : (10 + 20) / 2 = 15. Si tu remplis d'abord avec 0, tu obtiens (10 + 0 + 20) / 3 = 10. Le choix fait au nettoyage change donc le résultat.
+
+exercices:
+  - id: prix-manquants
+    type: completer
+    titre: Compter, puis remplir
+    consigne: |
+      Deux prix manquent. Compte-les, puis remplace-les par la **médiane** des prix connus.
+    depart: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "ref": ["A", "B", "C", "D", "E"],
+          "prix": [10, None, 12, 500, None],
+      })
+      manques = df["prix"].___().sum()
+      milieu = df["prix"].median()
+      df["prix"] = df["prix"].___(milieu)
+      print(manques, milieu)
+      print(df)
+    solution: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "ref": ["A", "B", "C", "D", "E"],
+          "prix": [10, None, 12, 500, None],
+      })
+      manques = df["prix"].isna().sum()
+      milieu = df["prix"].median()
+      df["prix"] = df["prix"].fillna(milieu)
+      print(manques, milieu)
+      print(df)
+    explication: |
+      Les prix connus, rangés, sont 10, 12 et 500. Celui du milieu est 12 : c'est un prix plausible. La moyenne aurait donné 174, à cause du seul article à 500 euros.
+    indices:
+      - "Quelle action répond vrai ou faux à la question « est-ce qu'il manque une valeur ? »"
+      - "Le premier trou commence par `is`. Le second veut dire « remplir les manques »."
+      - "Le premier trou est `isna`, le second est `fillna`."
+    tests:
+      - verifie: "Deux prix manquaient"
+        code: |
+          assert manques == 2
+        aide: "`manques` devrait valoir 2. Compte-les avant de les remplir."
+      - verifie: "Ils sont remplacés par la médiane, 12"
+        code: |
+          assert df["prix"].tolist() == [10, 12, 12, 500, 12]
+        aide: "On attend 10, 12, 12, 500 et 12."
+
+  - id: doublons-caches
+    type: ordre
+    titre: Des doublons cachés
+    consigne: |
+      Remets les lignes dans l'ordre pour ne garder qu'une ligne par ville. Certains doublons sont cachés par une majuscule ou un espace.
+    lignes:
+      - "import pandas as pd"
+      - "df = pd.DataFrame({\"ville\": [\"Lille\", \"lille \", \"Metz\", \"metz\"]})"
+      - "propre = df[\"ville\"].str.strip().str.lower()"
+      - "df[\"ville\"] = propre"
+      - "df = df.drop_duplicates()"
+      - "print(df[\"ville\"].tolist())"
+    explication: |
+      On nettoie les textes **avant** de chercher les doublons. Dans l'autre sens, `drop_duplicates` comparerait `Lille` et `lille `, qui sont deux textes différents, et garderait les quatre lignes.
+    indices:
+      - "Si l'on retire les doublons dès le début, combien pandas en trouve-t-il ?"
+      - "La colonne nettoyée est d'abord rangée dans `propre`, puis remise dans le tableau."
+      - "`drop_duplicates` est l'avant-dernière ligne, juste avant l'affichage."
+    tests:
+      - verifie: "Il reste deux villes, écrites en minuscules"
+        code: |
+          assert df["ville"].tolist() == ["lille", "metz"]
+        aide: "On attend `lille` et `metz`. Nettoie les textes avant de retirer les doublons."
+
+  - id: inventaire-propre
+    type: libre
+    titre: Un inventaire propre
+    consigne: |
+      Lis `inventaire.csv` dans `df`, puis nettoie-le dans cet ordre :
+
+      1. retire les lignes sans nom de produit ;
+      2. mets les noms en minuscules, sans espace au bord ;
+      3. retire les doublons ;
+      4. le chef de dépôt confirme que « vide » veut dire « rien en rayon » : remplis les stocks manquants avec 0 ;
+      5. remplis les prix manquants avec la médiane des prix.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "inventaire.csv",
+          sep=";", decimal=",",
+      )
+      # Écris la suite ici
+
+      print(df)
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "inventaire.csv",
+          sep=";", decimal=",",
+      )
+      df = df.dropna(subset=["produit"])
+      noms = df["produit"].str.strip()
+      df["produit"] = noms.str.lower()
+      df = df.drop_duplicates()
+      df["stock"] = df["stock"].fillna(0)
+      df["prix"] = df["prix"].fillna(df["prix"].median())
+
+      print(df)
+    explication: |
+      Il reste 4 produits. Le plâtre reçoit la médiane des trois prix connus, 0.10, 3 et 7.50 : c'est 3. Chaque étape range son résultat, soit dans `df`, soit dans une colonne. Garde la liste de ces décisions avec ton résultat : elles font partie de l'analyse.
+    indices:
+      - "Les étapes 1 et 3 changent le tableau entier. Les étapes 2, 4 et 5 changent une colonne."
+      - "Tableau entier : `df = df.dropna(subset=[\"produit\"])`. Colonne : `df[\"stock\"] = df[\"stock\"].fillna(0)`."
+      - "Pour les noms, enchaîne `.str.strip().str.lower()`. Pour les prix, `fillna` reçoit `df[\"prix\"].median()`."
+    tests:
+      - verifie: "Il reste 4 produits, bien écrits"
+        code: |
+          assert df["produit"].tolist() == ["ciment", "sable", "platre", "vis"]
+        aide: "On attend ciment, sable, platre et vis. Nettoie les noms avant de retirer les doublons."
+      - verifie: "Les stocks manquants valent 0"
+        code: |
+          assert df["stock"].tolist() == [120, 0, 35, 400]
+        aide: "On attend 120, 0, 35 et 400."
+      - verifie: "Le prix du plâtre est la médiane, 3 euros"
+        code: |
+          assert df["prix"].tolist() == [7.5, 3, 3, 0.1]
+        aide: "On attend 7.5, 3, 3 et 0.1. Calcule la médiane après avoir retiré les doublons."
+
+resume:
+  - "`isna().sum()` compte les manques, `dropna` retire, `fillna` remplit."
+  - "On nettoie les textes avec `.str` avant de chercher les doublons."
+  - "Un manque n'est pas un zéro : le choix change le résultat, donc on le note."
+
+revision:
+  - notion: pandas-nettoyage
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "stock": [4, None, 8, None],
+      })
+      print(df["stock"].isna().sum())
+    choix: ["12", "4", "2"]
+    bonne: 2
+    explication: "`isna` répond vrai pour chaque manque. En additionnant ces réponses, on compte 2 manques."
+  - notion: pandas-nettoyage
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "produit": ["Vis", "vis", "vis"],
+      })
+      df = df.drop_duplicates()
+      print(df.shape[0])
+    choix: ["1", "2", "3"]
+    bonne: 1
+    explication: "`Vis` et `vis` sont deux textes différents. Seule la répétition exacte est retirée : il reste 2 lignes."
+  - notion: pandas-nettoyage
+    question: "Les délais connus sont 2, 3, 3, 4 et 90 jours. Quelle valeur résiste le mieux au 90 ?"
+    choix: ["La moyenne", "La médiane", "Le maximum"]
+    bonne: 1
+    verification: "sorted([2, 3, 3, 4, 90])[2] == 3 and sum([2, 3, 3, 4, 90]) / 5 == 20.4"
+    explication: "La médiane est la valeur du milieu : 3 jours. La moyenne monte à 20.4 à cause d'une seule commande."

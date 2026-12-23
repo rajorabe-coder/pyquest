@@ -29,6 +29,9 @@ test('sans réseau, la leçon, Python et les formules marchent encore', async ({
   await page.goto(`${adresse}#/lecon/1-01`);
   await executer(page);
   await expect(sortie(page)).toContainText('360.0');
+  await page.goto(`${adresse}#/lecon/2-04`);
+  await executer(page);
+  await expect(sortie(page)).toContainText('Taille : (2, 4)');
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.close();
 
@@ -40,6 +43,14 @@ test('sans réseau, la leçon, Python et les formules marchent encore', async ({
   await ecrire(coupee, 'print(2 ** 10)');
   await executer(coupee);
   await expect(sortie(coupee)).toHaveText('1024\n');
+
+  // pandas a servi une fois : il est gardé. matplotlib n'a jamais été téléchargé : l'app le dit et explique quoi faire.
+  await coupee.goto(`${adresse}#/lecon/2-04`);
+  await executer(coupee);
+  await expect(sortie(coupee)).toContainText('Taille : (2, 4)');
+  await coupee.goto(`${adresse}#/lecon/2-11`);
+  await executer(coupee);
+  await expect(coupee.getByText('matplotlib n’est pas encore sur cet appareil')).toBeVisible();
 
   // La fiche n'a jamais été ouverte : elle et ses polices viennent de l'appareil.
   await coupee.goto(`${adresse}#/fiche/m1`);

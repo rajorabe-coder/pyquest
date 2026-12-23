@@ -1,0 +1,201 @@
+id: 2-01
+prerequis: [1-07, 1-12]
+duree_min: 8
+bibliotheques: [numpy]
+
+situation: |
+  Tu as les stocks de 3 produits et leurs prix, dans deux listes. Pour connaître la valeur de chaque ligne, il te faut une boucle et `zip`. **numpy** fait ce calcul d'un coup, sur 3 valeurs comme sur 3 millions.
+
+  numpy est une **bibliothèque** : des modules écrits par d'autres, à installer en plus de Python. Ici, l'app s'en occupe. `import numpy as np` lui donne le petit nom `np`, le même dans le monde entier.
+
+  **Créer un tableau.** `np.array([120, 35, 60])` transforme une liste en tableau.
+
+  **Calculer sans boucle.** `stock * 2` double chaque valeur. `stock * prix` multiplie la première par la première, la deuxième par la deuxième, et ainsi de suite. Les deux tableaux doivent avoir la même taille.
+
+  **Résumer.** `.sum()` additionne tout, `.mean()` donne la moyenne, `.min()` et `.max()` la plus petite et la plus grande valeur.
+
+exemple:
+  intro: |
+    La valeur du stock, sans une seule boucle. Un tableau ne contient qu'une sorte de nombres : comme un prix a une virgule, tout le résultat en a une. numpy écrit alors `900.` pour 900.0.
+  code: |
+    import numpy as np
+
+    stock = np.array([120, 35, 60])
+    prix = np.array([7.5, 9.0, 4.0])
+
+    valeur = stock * prix
+    print(valeur)
+    print("Total :", valeur.sum())
+    print("Moyenne :", valeur.mean())
+  a_essayer: |
+    Ajoute un 4e stock, sans ajouter de prix, puis relance. L'erreur te dit que les tailles ne vont plus ensemble.
+
+prediction:
+  question: |
+    Une liste, puis un tableau. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    liste = [1, 2]
+    tableau = np.array(liste)
+    print(liste * 2, tableau * 2)
+  choix: ["[2, 4] [2 4]", "[1, 2, 1, 2] [2 4]", "[1, 2, 1, 2] [1 2 1 2]"]
+  bonne: 1
+  explication: |
+    Avec une liste, `* 2` **répète** la liste. Avec un tableau, `* 2` **multiplie** chaque valeur. numpy affiche aussi ses tableaux sans virgules : c'est un moyen rapide de les reconnaître.
+
+exercices:
+  - id: avec-tva
+    type: completer
+    titre: Ajouter la TVA
+    consigne: |
+      Transforme la liste de prix en tableau, puis calcule les prix avec 20 % de TVA. Ajouter 20 %, c'est multiplier par 1.2.
+    depart: |
+      import numpy as np
+
+      prix = np.___([10, 25, 80])
+      ttc = prix * ___
+      print(ttc)
+    solution: |
+      import numpy as np
+
+      prix = np.array([10, 25, 80])
+      ttc = prix * 1.2
+      print(ttc)
+    explication: |
+      Une seule multiplication suffit pour les trois prix : 12, 30 et 96. Avec une liste, il aurait fallu une boucle ou une compréhension.
+    indices:
+      - "Quelle fonction de numpy transforme une liste en tableau ?"
+      - "Le premier trou est `array`. Pour le second, relis la consigne : par combien multiplie-t-on ?"
+      - "La deuxième ligne devient `ttc = prix * 1.2`, avec un point et non une virgule."
+    tests:
+      - verifie: "Les trois prix avec TVA sont justes"
+        code: |
+          assert [round(x, 2) for x in ttc] == [12, 30, 96]
+        aide: "On attend 12, 30 et 96."
+      - verifie: "Le calcul suit les prix"
+        code: |
+          import numpy
+          assert abs(rejouer(prix=numpy.array([100]))["ttc"][0] - 120) < 1e-9
+        aide: "Un prix de 100 doit donner 120. Utilise `prix` dans le calcul."
+
+  - id: ecarts
+    type: bug
+    titre: L'écart entre prévu et réel
+    consigne: |
+      Ce programme doit donner l'écart entre les ventes réelles et les ventes prévues, dépôt par dépôt. Il s'arrête sur une erreur. Corrige-le **sans écrire de boucle**.
+    depart: |
+      import numpy as np
+
+      prevu = [100, 80, 60]
+      reel = [90, 85, 60]
+      ecart = reel - prevu
+      print(ecart)
+    solution: |
+      import numpy as np
+
+      prevu = np.array([100, 80, 60])
+      reel = np.array([90, 85, 60])
+      ecart = reel - prevu
+      print(ecart)
+    explication: |
+      Python ne sait pas soustraire deux listes. Deux tableaux, si : 90 - 100 = -10, 85 - 80 = 5, 60 - 60 = 0. Un écart négatif veut dire « moins que prévu ».
+    indices:
+      - "Lis l'erreur : quelles sortes d'objets essaie-t-on de soustraire ?"
+      - "Le programme importe numpy, mais ne s'en sert jamais. Que faut-il changer sur les deux lignes de données ?"
+      - "Entoure chaque liste avec `np.array(...)`."
+    tests:
+      - verifie: "Les trois écarts sont justes"
+        code: |
+          assert list(ecart) == [-10, 5, 0]
+        aide: "On attend -10, 5 et 0 : le réel moins le prévu."
+      - verifie: "Le résultat est un tableau numpy"
+        code: |
+          import numpy
+          assert isinstance(ecart, numpy.ndarray)
+        aide: "Range `ecart` dans un tableau, avec une soustraction entre deux tableaux."
+
+  - id: part-des-ventes
+    type: libre
+    titre: La part de chaque produit
+    consigne: |
+      Quatre produits ont été vendus dans la journée.
+
+      1. Range dans `recettes` la recette de chaque produit : quantité fois prix.
+      2. Range dans `total` la recette totale.
+      3. Range dans `parts` la part de chaque produit, en pourcentage du total. Affiche-la.
+    depart: |
+      import numpy as np
+
+      quantites = np.array([12, 5, 40, 10])
+      prix = np.array([7.5, 22, 1.5, 14])
+      # Écris la suite ici
+    solution: |
+      import numpy as np
+
+      quantites = np.array([12, 5, 40, 10])
+      prix = np.array([7.5, 22, 1.5, 14])
+      recettes = quantites * prix
+      total = recettes.sum()
+      parts = recettes / total * 100
+      print(parts)
+    explication: |
+      Les recettes sont 90, 110, 60 et 140, pour un total de 400. Diviser le tableau par 400 divise chaque valeur : 90 / 400 = 0.225, soit 22.5 %. Les quatre parts font bien 100 %.
+    indices:
+      - "Combien de lignes de calcul faut-il, si numpy traite les quatre produits d'un coup ?"
+      - "`recettes` est un produit de deux tableaux. `total` utilise `.sum()`."
+      - "Une part est `recettes / total`. Pour un pourcentage, multiplie encore par 100."
+    tests:
+      - verifie: "Les recettes et le total sont justes"
+        code: |
+          assert list(recettes) == [90, 110, 60, 140] and total == 400
+        aide: "On attend les recettes 90, 110, 60 et 140, pour un total de 400."
+      - verifie: "Les parts sont justes"
+        code: |
+          assert [round(x, 6) for x in parts] == [22.5, 27.5, 15, 35]
+        aide: "On attend 22.5, 27.5, 15 et 35. As-tu bien multiplié par 100 ?"
+      - verifie: "Le calcul marche avec d'autres ventes"
+        code: |
+          import numpy
+          r = rejouer(quantites=numpy.array([1, 3]), prix=numpy.array([10, 10]))["parts"]
+          assert [round(x, 6) for x in r] == [25, 75]
+        aide: "Utilise `quantites` et `prix` dans tes calculs, pas les nombres."
+
+resume:
+  - "`import numpy as np`, puis `np.array(liste)` crée un tableau."
+  - "Une opération s'applique à toutes les valeurs, sans boucle."
+  - "`.sum()`, `.mean()`, `.min()` et `.max()` résument le tableau."
+
+revision:
+  - notion: numpy-tableaux
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      a = np.array([10, 20, 30])
+      print(a + 5)
+    choix: ["[15 25 35]", "[10 20 30 5]", "65"]
+    bonne: 0
+    explication: "L'addition s'applique à chaque valeur du tableau : 15, 25, 35."
+  - notion: numpy-tableaux
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      a = np.array([2, 3])
+      b = np.array([10, 100])
+      print((a * b).sum())
+    choix: ["320", "550", "[20 300]"]
+    bonne: 0
+    explication: "`a * b` donne 20 et 300, valeur par valeur. `.sum()` les additionne : 320."
+  - notion: numpy-tableaux
+    question: "Que se passe-t-il ?"
+    code: |
+      import numpy as np
+
+      a = np.array([1, 2])
+      b = np.array([1, 2, 3])
+      print(a + b)
+    choix: ["[2 4 3]", "[1 2 1 2 3]", "une erreur"]
+    bonne: 2
+    explication: "Pour calculer valeur par valeur, il en faut autant de chaque côté. Python s'arrête sur une `ValueError`."

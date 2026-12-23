@@ -22,7 +22,9 @@ export function EtatPython() {
   if (etat.nom === 'panne') {
     return (
       <p className="etat-python panne" role="alert">
-        Python n’a pas démarré. Vérifie ta connexion, puis relance. Message : {etat.message}
+        {etat.bibliotheque
+          ? `${etat.bibliotheque} n’est pas encore sur cet appareil. Connecte-toi au réseau, puis relance : la bibliothèque sera ensuite gardée.`
+          : `Python n’a pas démarré. Vérifie ta connexion, puis relance. Message : ${etat.message}`}
       </p>
     );
   }
@@ -46,7 +48,8 @@ export function Resultat({ enCours, direct, issue, code, lignesFixes = false }: 
     <section className="resultat" aria-label="Résultat">
       {vide && <p className="discret">Le résultat s’affichera ici.</p>}
       <div aria-live="polite">
-        {sortie && <pre className="sortie">{sortie}</pre>}
+        {/* Un tableau garde ses colonnes alignées : il défile de côté au lieu de passer à la ligne. */}
+        {sortie && (/\b(numpy|pandas)\b/.test(code) ? <pre className="sortie tableau" tabIndex={0}>{sortie}</pre> : <pre className="sortie">{sortie}</pre>)}
         {resultat && !sortie && !erreur && resultat.images.length + resultat.fichiers.length === 0 && (
           <p className="discret">Le programme a tourné sans rien afficher. Ajoute un <code>print</code> pour voir une valeur.</p>
         )}

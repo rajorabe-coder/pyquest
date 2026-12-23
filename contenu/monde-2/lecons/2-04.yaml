@@ -1,0 +1,223 @@
+id: 2-04
+prerequis: [2-01, 1-06]
+duree_min: 9
+bibliotheques: [pandas]
+
+situation: |
+  Un tableau numpy ne contient que des nombres sans nom. Au dépôt, tes données ressemblent plutôt à une feuille Excel : des colonnes qui ont un titre, avec du texte dans l'une et des nombres dans l'autre. C'est le rôle de **pandas**.
+
+  **DataFrame.** C'est un tableau avec des colonnes nommées. On peut le créer avec un dictionnaire : chaque clé est un titre, chaque liste est une colonne. On l'appelle souvent `df`.
+
+  **Series.** `df["stock"]` donne une seule colonne, appelée Series. Elle calcule comme un tableau numpy : `df["stock"].sum()`, `df["stock"] * 2`.
+
+  **Ajouter une colonne.** `df["valeur"] = df["stock"] * df["prix"]` la calcule pour toutes les lignes.
+
+  **Choisir plusieurs colonnes.** On donne une liste, donc deux paires de crochets : `df[["produit", "valeur"]]`.
+
+  `df.shape` donne le nombre de lignes, puis de colonnes. `df["stock"].tolist()` redonne une liste Python.
+
+exemple:
+  intro: |
+    À gauche du tableau affiché, les nombres 0, 1, 2 forment l'**index** : l'étiquette de chaque ligne. pandas l'ajoute tout seul, ce n'est pas une colonne.
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "produit": ["ciment", "sable"],
+        "stock": [120, 15],
+        "prix": [7.5, 3.0],
+    })
+    df["valeur"] = df["stock"] * df["prix"]
+    print(df)
+    print("Total :", df["valeur"].sum())
+    print("Taille :", df.shape)
+  a_essayer: |
+    Ajoute un troisième produit. Il faut une valeur de plus dans **chaque** liste : si tu en oublies une, pandas refuse et te le dit.
+
+prediction:
+  question: |
+    On crée 3 lignes et 2 colonnes, puis on en ajoute une. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "stock": [10, 20, 30],
+        "seuil": [15, 15, 15],
+    })
+    df["ecart"] = df["stock"] - df["seuil"]
+    print(df.shape, df["ecart"].tolist())
+  choix: ["(3, 3) [-5, 5, 15]", "(3, 2) [-5, 5, 15]", "(4, 2) [-5, 5, 15]"]
+  bonne: 0
+  explication: |
+    Écrire dans `df["ecart"]` ajoute une **colonne** : on passe de 2 à 3. Le nombre de lignes ne change pas. `shape` donne toujours les lignes en premier.
+
+exercices:
+  - id: premier-tableau
+    type: completer
+    titre: Créer un tableau
+    consigne: |
+      Complète pour créer le tableau, puis calculer le nombre total de palettes.
+    depart: |
+      import pandas as pd
+
+      df = pd.___({
+          "depot": ["Lille", "Metz", "Pau"],
+          "palettes": [12, 30, 8],
+      })
+      total = df["___"].sum()
+      print(df)
+      print(total)
+    solution: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "depot": ["Lille", "Metz", "Pau"],
+          "palettes": [12, 30, 8],
+      })
+      total = df["palettes"].sum()
+      print(df)
+      print(total)
+    explication: |
+      Le dictionnaire donne deux titres et deux listes de même longueur. `df["palettes"]` est une colonne de nombres : sa somme vaut 12 + 30 + 8 = 50.
+    indices:
+      - "Quel est le nom, en pandas, d'un tableau à colonnes nommées ?"
+      - "Le premier trou s'écrit avec deux majuscules. Le second est le titre de la colonne à additionner."
+      - "Le premier trou est `DataFrame`. Le second est `palettes`, écrit exactement comme dans le dictionnaire."
+    tests:
+      - verifie: "Le tableau a 3 lignes et 2 colonnes"
+        code: |
+          assert df.shape == (3, 2)
+        aide: "Crée le tableau avec `pd.DataFrame`, sans changer le dictionnaire."
+      - verifie: "Le total est de 50 palettes"
+        code: |
+          assert total == 50
+        aide: "`total` devrait valoir 50, la somme de la colonne `palettes`."
+
+  - id: deux-colonnes
+    type: bug
+    titre: Choisir deux colonnes
+    consigne: |
+      On veut un tableau plus petit, avec seulement le produit et le stock. Ce programme s'arrête sur une erreur. Corrige la ligne qui crée `petit`.
+    depart: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "produit": ["vis", "clou"],
+          "allee": ["A3", "B1"],
+          "stock": [40, 15],
+      })
+      petit = df["produit", "stock"]
+      print(petit)
+    solution: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "produit": ["vis", "clou"],
+          "allee": ["A3", "B1"],
+          "stock": [40, 15],
+      })
+      petit = df[["produit", "stock"]]
+      print(petit)
+    explication: |
+      Les crochets de `df[...]` attendent **une** chose : un titre, ou une liste de titres. La deuxième paire de crochets fabrique cette liste. On obtient un nouveau DataFrame, et `df` garde ses trois colonnes.
+    indices:
+      - "pandas a cherché une seule colonne qui s'appellerait `produit, stock`. Que faut-il lui donner pour en avoir deux ?"
+      - "Il faut une **liste** de titres à l'intérieur des crochets."
+      - "Ajoute une paire de crochets autour de `\"produit\", \"stock\"`."
+    tests:
+      - verifie: "`petit` contient les deux bonnes colonnes"
+        code: |
+          assert list(petit.columns) == ["produit", "stock"]
+        aide: "On attend les colonnes `produit` et `stock`, dans cet ordre."
+      - verifie: "Les deux lignes sont toujours là"
+        code: |
+          assert petit.shape == (2, 2) and df.shape == (2, 3)
+        aide: "`petit` a 2 lignes et 2 colonnes. `df` ne doit pas changer."
+
+  - id: facture-pandas
+    type: libre
+    titre: Une facture complète
+    consigne: |
+      1. Ajoute une colonne `montant` : la quantité fois le prix.
+      2. Ajoute une colonne `net` : le montant moins 10 % de remise.
+      3. Range dans `total` la somme de la colonne `net`, puis affiche le tableau et le total.
+    depart: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "article": ["ciment", "sable", "treillis"],
+          "quantite": [20, 10, 4],
+          "prix": [8, 3, 25],
+      })
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "article": ["ciment", "sable", "treillis"],
+          "quantite": [20, 10, 4],
+          "prix": [8, 3, 25],
+      })
+      df["montant"] = df["quantite"] * df["prix"]
+      df["net"] = df["montant"] * 0.9
+      total = df["net"].sum()
+      print(df)
+      print("Total :", total)
+    explication: |
+      Les montants sont 160, 30 et 100, soit 290. Retirer 10 %, c'est garder 90 %, donc multiplier par 0.9 : 144, 27 et 90. Total : 261. Une nouvelle colonne peut servir à calculer la suivante.
+    indices:
+      - "Une colonne se crée en écrivant dans un titre qui n'existe pas encore."
+      - "`df[\"montant\"]` est le produit de deux colonnes. Pour la remise : que reste-t-il de 100 € quand on enlève 10 % ?"
+      - "Multiplie `df[\"montant\"]` par 0.9 pour obtenir `df[\"net\"]`, puis utilise `.sum()`."
+    tests:
+      - verifie: "La colonne `montant` est juste"
+        code: |
+          assert df["montant"].tolist() == [160, 30, 100]
+        aide: "On attend 160, 30 et 100 dans la colonne `montant`."
+      - verifie: "La colonne `net` est juste"
+        code: |
+          assert [round(x, 6) for x in df["net"]] == [144, 27, 90]
+        aide: "On attend 144, 27 et 90. Retirer 10 %, c'est multiplier par 0.9."
+      - verifie: "Le total est de 261 euros"
+        code: |
+          assert abs(total - 261) < 1e-9
+        aide: "`total` additionne la colonne `net`. On attend 261."
+
+resume:
+  - "Un DataFrame est un tableau à colonnes nommées, une Series est une seule colonne."
+  - "`df[\"nouveau\"] = ...` ajoute une colonne calculée pour toutes les lignes."
+  - "Une colonne : `df[\"a\"]`. Plusieurs colonnes : `df[[\"a\", \"b\"]]`."
+
+revision:
+  - notion: pandas-structures
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "a": [1, 2],
+          "b": [10, 20],
+      })
+      df["c"] = df["a"] + df["b"]
+      print(df["c"].tolist())
+    choix: ["[11, 22]", "[1, 2, 10, 20]", "33"]
+    bonne: 0
+    explication: "Les colonnes s'additionnent ligne par ligne : 1 + 10, puis 2 + 20."
+  - notion: pandas-structures
+    question: "`df` a les colonnes `ref`, `stock` et `prix`. Comment garder seulement `ref` et `prix` ?"
+    choix: ["`df[\"ref\", \"prix\"]`", "`df[[\"ref\", \"prix\"]]`", "`df[\"ref\"][\"prix\"]`"]
+    bonne: 1
+    explication: "Il faut donner une **liste** de titres, d'où les deux paires de crochets."
+  - notion: pandas-structures
+    question: "Que se passe-t-il ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "produit": ["vis", "clou"],
+          "stock": [40, 15, 8],
+      })
+      print(df.shape)
+    choix: ["(3, 2)", "(2, 2)", "une erreur"]
+    bonne: 2
+    explication: "Il y a 2 produits et 3 stocks. Toutes les colonnes doivent avoir la même longueur."

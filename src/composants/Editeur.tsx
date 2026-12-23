@@ -18,6 +18,7 @@ import {
 import { tags as t } from '@lezer/highlight';
 import { useEffect, useRef } from 'react';
 import { quitterEditeur, rejoindreEditeur } from './BarreTouches.tsx';
+import { retraitDeSuite } from './typographie.ts';
 
 const couleurs = HighlightStyle.define([
   { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], color: 'var(--code-mot)' },
@@ -75,8 +76,7 @@ function decalerSuites(etat: EditorState) {
   const lignes = [];
   for (let n = 1; n <= etat.doc.lines; n++) {
     const ligne = etat.doc.line(n);
-    const retrait = /^ */.exec(ligne.text)![0].length + 2;
-    lignes.push(Decoration.line({ attributes: { style: `--retrait: ${retrait}ch` } }).range(ligne.from));
+    lignes.push(Decoration.line({ attributes: { style: `--retrait: ${retraitDeSuite(ligne.text)}` } }).range(ligne.from));
   }
   return Decoration.set(lignes);
 }

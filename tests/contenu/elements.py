@@ -19,6 +19,9 @@ def elements(code):
         for f in c.body
         if isinstance(f, ast.FunctionDef)
     }
+    attributs_maison = {
+        n.attr for n in ast.walk(arbre) if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
+    }
     for noeud in ast.walk(arbre):
         if isinstance(noeud, ast.Call):
             if isinstance(noeud.func, ast.Name):
@@ -32,6 +35,8 @@ def elements(code):
         nom = type(noeud).__name__
         if nom in NEUTRES or nom == "Call" or id(noeud) in methodes:
             continue
+        if isinstance(noeud, ast.Attribute) and noeud.attr not in attributs_maison:
+            trouves.add(f"Attribut:{noeud.attr}")
         if isinstance(noeud, ast.Import):
             trouves.update(f"Import:{a.name}" for a in noeud.names)
         if isinstance(noeud, ast.ImportFrom):

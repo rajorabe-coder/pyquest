@@ -21,6 +21,9 @@ const NOMS: Record<string, string> = {
   tuple: 'un groupe de valeurs',
   bool: 'un vrai/faux',
   NoneType: '« rien » (None)',
+  ndarray: 'un tableau numpy',
+  Series: 'une colonne (Series)',
+  DataFrame: 'un tableau (DataFrame)',
   builtin_function_or_method: 'une fonction',
   function: 'une fonction',
 };
@@ -56,10 +59,31 @@ const REGLES: Record<string, Regle[]> = {
   ],
   TypeError: [
     [
+      /unsupported operand type\(s\) for (.+?): 'list' and 'list'/,
+      (m, code) => ({
+        titre: 'Une liste ne calcule pas',
+        explication: `L’opération \`${m[1]}\` n’existe pas entre deux listes. ${/numpy/.test(code) ? 'Transforme-les en tableaux avec `np.array(...)`, ou utilise une boucle.' : 'Utilise une boucle avec `zip` pour calculer valeur par valeur.'}`,
+      }),
+    ],
+    [
+      /ufunc '.+?' (?:did not contain|not supported)|string multiply ufunc|resolved dtypes are not compatible/,
+      () => ({
+        titre: 'Calcul impossible sur ces valeurs',
+        explication: 'Le tableau contient sans doute des textes, ou un mélange. Affiche-le : des nombres entre guillemets sont des textes.',
+      }),
+    ],
+    [
+      /cannot perform|does not support operation/i,
+      () => ({
+        titre: 'Calcul impossible sur cette colonne',
+        explication: 'La colonne contient des textes. Regarde `df.dtypes`, puis convertis-la en nombres avant de calculer.',
+      }),
+    ],
+    [
       /can only concatenate str \(not "(.+?)"\) to str/,
-      (m) => ({
+      (m, code) => ({
         titre: 'Texte et nombre mélangés',
-        explication: `Le \`+\` ne peut pas coller un texte et ${nommer(m[1]!)}. Pour les afficher ensemble, sépare-les par une virgule : \`print("Stock :", stock)\`. Pour coller un nombre à un texte, transforme-le avec \`str(...)\`.`,
+        explication: `Le \`+\` ne peut pas coller un texte et ${nommer(m[1]!)}. Pour les afficher ensemble, sépare-les par une virgule : \`print("Stock :", stock)\`. Pour coller un nombre à un texte, transforme-le avec \`str(...)\`.${/pandas/.test(code) ? ' Si l’erreur vient d’une colonne, regarde `df.dtypes` : elle contient des textes.' : ''}`,
       }),
     ],
     [
@@ -121,6 +145,62 @@ const REGLES: Record<string, Regle[]> = {
   ],
   ValueError: [
     [
+      /truth value of an? (?:array|Series|DataFrame)/,
+      () => ({
+        titre: 'Vrai ou faux pour toute une colonne ?',
+        explication: 'Un test sur un tableau donne une réponse par valeur, pas une seule. Pour combiner deux tests, écris `&` ou `|` au lieu de `and` ou `or`, et mets chaque test entre parenthèses : `(a > 1) & (a < 5)`.',
+      }),
+    ],
+    [
+      /operands could not be broadcast together with shapes \((.+?)\) \((.+?)\)/,
+      (m) => ({
+        titre: 'Tailles différentes',
+        explication: `Les deux tableaux n’ont pas la même taille : \`(${m[1]})\` et \`(${m[2]})\`. Pour calculer valeur par valeur, il en faut autant de chaque côté. Vérifie avec \`.shape\`.`,
+      }),
+    ],
+    [
+      /setting an array element with a sequence|inhomogeneous shape/,
+      () => ({
+        titre: 'Lignes de longueurs différentes',
+        explication: 'Un tableau est un rectangle : toutes ses lignes doivent avoir le même nombre de valeurs. Compte-les.',
+      }),
+    ],
+    [
+      /All arrays must be of the same length|Length of values \((\d+)\) does not match length of index \((\d+)\)/,
+      (m) => ({
+        titre: 'Colonnes de longueurs différentes',
+        explication: `${m[1] ? `La colonne a ${m[1]} valeurs, le tableau a ${m[2]} lignes. ` : ''}Dans un DataFrame, toutes les colonnes ont le même nombre de lignes.`,
+      }),
+    ],
+    [
+      /have same first dimension, but have shapes \((.+?)\) and \((.+?)\)|x and y must be the same size|shape mismatch/,
+      () => ({
+        titre: 'Le graphique n’a pas ses deux listes',
+        explication: 'Il faut autant de valeurs en largeur qu’en hauteur : chaque barre ou chaque point a une position et une valeur. Compte les deux.',
+      }),
+    ],
+    [
+      /time data "(.+?)" doesn't match format|day is out of range|unconverted data remains/,
+      (m) => ({
+        titre: 'Date illisible',
+        explication: `${m[1] ? `La date \`${m[1]}\` ne suit pas le format demandé. ` : ''}Compare une date de la colonne et le format, signe par signe : \`%d/%m/%Y\` lit \`31/01/2027\`. \`errors="coerce"\` remplace les dates illisibles par un manque.`,
+      }),
+    ],
+    [
+      /Unable to parse string "(.+?)"/,
+      (m) => ({
+        titre: 'Nombre illisible',
+        explication: `La colonne contient \`${m[1]}\`, qui n’est pas un nombre. Avec \`errors="coerce"\`, une valeur illisible devient un manque, que tu peux compter puis traiter.`,
+      }),
+    ],
+    [
+      /cannot convert float NaN to integer|Cannot convert non-finite values/,
+      () => ({
+        titre: 'Une valeur manque',
+        explication: 'Une valeur manquante (`NaN`) ne peut pas devenir un nombre entier. Remplis-la ou retire sa ligne avant de convertir.',
+      }),
+    ],
+    [
       /invalid literal for int\(\) with base 10: (.+)/,
       (m) => ({
         titre: 'Conversion impossible',
@@ -153,6 +233,34 @@ const REGLES: Record<string, Regle[]> = {
   ],
   IndexError: [
     [
+      /boolean index did not match/,
+      () => ({
+        titre: 'Masque de mauvaise taille',
+        explication: 'Le masque doit avoir autant de vrai/faux que le tableau a de valeurs. Construis-le à partir du même tableau.',
+      }),
+    ],
+    [
+      /index (-?\d+) is out of bounds for axis (\d) with size (\d+)/,
+      (m) => ({
+        titre: 'Position hors du tableau',
+        explication: `Tu demandes la place ${m[1]}, mais il n’y a que ${m[3]} valeurs dans ce sens. Les places commencent à 0 : la dernière est ${Number(m[3]) - 1}.`,
+      }),
+    ],
+    [
+      /too many indices/,
+      () => ({
+        titre: 'Trop de positions',
+        explication: 'Le tableau n’a qu’une seule dimension : donne une seule position entre les crochets. Vérifie avec `.shape`.',
+      }),
+    ],
+    [
+      /only integers, slices/,
+      () => ({
+        titre: 'Position incorrecte',
+        explication: 'Entre les crochets d’un tableau numpy, il faut des nombres entiers ou un masque. Un nom de colonne ne marche qu’avec pandas.',
+      }),
+    ],
+    [
       /./,
       () => ({
         titre: 'Position hors de la liste',
@@ -162,14 +270,55 @@ const REGLES: Record<string, Regle[]> = {
   ],
   KeyError: [
     [
-      /(.+)/,
+      /^\((.+), (.+)\)$/,
       (m) => ({
-        titre: 'Clé absente',
-        explication: `Le dictionnaire n’a pas de clé \`${m[1]}\`. Vérifie l’orthographe, les majuscules et les accents.`,
+        titre: 'Il manque des crochets',
+        explication: `Pour prendre plusieurs colonnes, il faut donner une liste, donc deux paires de crochets : \`df[[${m[1]}, ${m[2]}]]\`.`,
+      }),
+    ],
+    [
+      /(.+)/,
+      (m, code) =>
+        /pandas/.test(code)
+          ? {
+              titre: 'Colonne introuvable',
+              explication: `Le nom \`${/\['?(.+?)'?\] not/.exec(m[1]!)?.[1] ?? m[1]!}\` n’existe pas dans ce tableau. Affiche \`df.columns\` et compare : majuscule, accent, espace en trop, ou mauvais séparateur à la lecture du fichier.`,
+            }
+          : {
+              titre: 'Clé absente',
+              explication: `Le dictionnaire n’a pas de clé \`${m[1]}\`. Vérifie l’orthographe, les majuscules et les accents.`,
+            },
+    ],
+  ],
+  IntCastingNaNError: [
+    [
+      /./,
+      () => ({
+        titre: 'Une valeur manque',
+        explication: 'Une valeur manquante (`NaN`) ne peut pas devenir un nombre entier. Remplis-la ou retire sa ligne avant de convertir.',
+      }),
+    ],
+  ],
+  MergeError: [
+    [
+      /not unique in right|not a many-to-one/,
+      () => ({
+        titre: 'La clé est en double à droite',
+        explication: 'Dans le tableau de droite, une même clé apparaît sur plusieurs lignes : la jointure multiplierait les lignes de gauche. Retire d’abord ces doublons.',
       }),
     ],
   ],
   AttributeError: [
+    [
+      /Can only use \.(\w+) accessor with (string|datetime)/,
+      (m) => ({
+        titre: 'Mauvais type de colonne',
+        explication:
+          m[1] === 'dt'
+            ? '`.dt` ne marche que sur une colonne de dates. La tienne contient sans doute encore des textes : convertis-la avec `pd.to_datetime`.'
+            : '`.str` ne marche que sur une colonne de textes. La tienne contient autre chose : regarde `df.dtypes`.',
+      }),
+    ],
     [
       /'(.+?)' object has no attribute '(.+?)'/,
       (m, code) =>

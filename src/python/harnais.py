@@ -6,6 +6,7 @@ les solutions sont donc vérifiées dans les conditions réelles.
 """
 
 import ast
+import base64
 import builtins
 import io
 import json
@@ -89,20 +90,70 @@ def _decrire(erreur):
     }
 
 
-def _figures():
-    """Convertit les graphiques matplotlib ouverts en images PNG (base64)."""
-    if "matplotlib.pyplot" not in sys.modules:
-        return []
-    import base64
+def preparer(bibliotheque):
+    """Importe une bibliothèque avant le chronomètre, avec un affichage lisible sur un téléphone."""
+    if bibliotheque == "numpy":
+        import numpy  # noqa: F401
+    elif bibliotheque == "pandas":
+        import pandas
 
-    plt = sys.modules["matplotlib.pyplot"]
-    images = []
-    for numero in plt.get_fignums():
-        tampon = io.BytesIO()
-        plt.figure(numero).savefig(tampon, format="png", dpi=110, bbox_inches="tight")
-        images.append(base64.b64encode(tampon.getvalue()).decode())
-    plt.close("all")
-    return images
+        # Un tableau large reste en un seul morceau : l'écran le fait défiler de côté.
+        pandas.set_option("display.width", 1000, "display.max_columns", 30)
+    elif bibliotheque == "matplotlib":
+        import matplotlib
+
+        matplotlib.use("agg")
+        import matplotlib.pyplot  # noqa: F401
+    elif bibliotheque == "scikit-learn":
+        import sklearn.ensemble
+        import sklearn.linear_model
+        import sklearn.model_selection  # noqa: F401
+
+
+# Taille et police choisies pour rester lisibles sur 370 points de large. Le reste est le style normal de matplotlib.
+STYLE_GRAPHIQUE = {
+    "figure.figsize": (5, 3.6),
+    "font.size": 11,
+    "axes.titlesize": 12,
+    "savefig.dpi": 160,
+    "savefig.bbox": "tight",
+    # Un cadre léger, et un trait clair entre deux barres : les classes d'un histogramme se distinguent.
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "patch.force_edgecolor": True,
+    "patch.edgecolor": "white",
+}
+
+
+class _Graphiques:
+    """Range les graphiques du programme. `plt.show()` termine un graphique, comme sur un ordinateur."""
+
+    def __init__(self):
+        self.figures = []
+        self._plt = sys.modules.get("matplotlib.pyplot")
+        if self._plt:
+            self._plt.close("all")
+            self._plt.rcdefaults()
+            self._plt.rcParams.update(STYLE_GRAPHIQUE)
+            self._plt.show = lambda *a, **k: self.prendre()
+
+    def prendre(self):
+        if self._plt:
+            self.figures += [self._plt.figure(n) for n in self._plt.get_fignums()]
+            self._plt.close("all")
+
+    def abandonner(self):
+        if self._plt:
+            self._plt.close("all")
+
+    def images(self):
+        """Les graphiques terminés, en PNG (base64)."""
+        images = []
+        for figure in self.figures:
+            tampon = io.BytesIO()
+            figure.savefig(tampon, format="png")
+            images.append(base64.b64encode(tampon.getvalue()).decode())
+        return images
 
 
 def _fichiers_ecrits(fournis):
@@ -118,21 +169,28 @@ def _fichiers_ecrits(fournis):
     return ecrits
 
 
-def _outils(code):
+def _outils(code, graphiques):
     """Outils offerts aux tests, en plus des variables de l'apprenant."""
 
     def rejouer(**valeurs):
         """Relance le code en remplaçant la valeur de départ de certaines variables."""
         arbre = ast.parse(code)
+        espace = {"__name__": "__main__", "print": lambda *a, **k: None}
         for noeud in arbre.body:
             if isinstance(noeud, ast.Assign) and isinstance(noeud.targets[0], ast.Name):
                 nom = noeud.targets[0].id
                 if nom in valeurs:
-                    noeud.value = ast.parse(repr(valeurs.pop(nom)), mode="eval").body
+                    # Passer par un nom, et non par du texte, accepte aussi un tableau numpy ou pandas.
+                    espace[f"_essai_{nom}"] = valeurs.pop(nom)
+                    noeud.value = ast.Name(f"_essai_{nom}", ast.Load())
         assert not valeurs, "variable absente du code"
-        espace = {"__name__": "__main__", "print": lambda *a, **k: None}
         exec(compile(ast.fix_missing_locations(arbre), "essai.py", "exec"), espace)
+        graphiques.prendre()
         return espace
+
+    def graphique(rang=-1):
+        """Zone de dessin (« axes ») d'un graphique du programme : le dernier, sauf si on donne son rang."""
+        return graphiques.figures[rang].axes[0]
 
     def noms_dans(variable):
         """Noms utilisés à droite du signe = dans la dernière ligne qui range cette variable."""
@@ -143,17 +201,21 @@ def _outils(code):
         ]
         return {n.id for n in ast.walk(lignes[-1].value) if isinstance(n, ast.Name)}
 
-    return {"rejouer": rejouer, "noms_dans": noms_dans}
+    return {"rejouer": rejouer, "noms_dans": noms_dans, "graphique": graphique}
 
 
-def _tester(test, espace, code, sortie):
+def _tester(test, espace, code, sortie, graphiques):
     """Lance un test sur une copie de l'espace de noms. Un test réussit s'il ne lève rien."""
     contexte = dict(espace)
-    contexte.update(_outils(code), code=code, sortie=sortie)
+    contexte.update(_outils(code, graphiques), code=code, sortie=sortie)
+    figures = list(graphiques.figures)
     try:
         exec(compile(test["code"], "test.py", "exec"), contexte)
     except Exception:
         return False
+    finally:
+        graphiques.abandonner()
+        graphiques.figures = figures
     return True
 
 
@@ -176,23 +238,25 @@ def executer(code, tests_json="[]", emettre=lambda texte: None, fichiers_json="{
     sys.stdout = sys.stderr = sortie
     # Permet à Python de citer la bonne ligne dans ses messages.
     linecache.cache[FICHIER] = (len(code), None, code.splitlines(True), FICHIER)
+    graphiques = _Graphiques()
     erreur = None
-    images = []
     ecrits = []
     reussis = []
     try:
         try:
             exec(compile(code, FICHIER, "exec"), espace)
-            images = _figures()
+            graphiques.prendre()
         except SystemExit:
             pass
         except BaseException as e:
             erreur = _decrire(e)
+            graphiques.abandonner()
         sortie.vider()
         texte = sortie.texte
         ecrits = _fichiers_ecrits(fournis)
+        images = graphiques.images()
         sys.stdout = sys.stderr = _Sortie(lambda t: None)
-        reussis = [erreur is None and _tester(t, espace, code, texte) for t in tests]
+        reussis = [erreur is None and _tester(t, espace, code, texte, graphiques) for t in tests]
     finally:
         sys.stdout, sys.stderr = ancienne
         linecache.cache.pop(FICHIER, None)

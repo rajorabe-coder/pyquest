@@ -1,0 +1,235 @@
+id: 2-03
+prerequis: [2-02]
+duree_min: 9
+bibliotheques: [numpy]
+
+situation: |
+  Tes ventes tiennent dans un tableau à deux entrées : une ligne par dépôt, une colonne par jour. Tu veux le total de chaque dépôt, puis le total de chaque jour. Avec numpy, c'est le même calcul, dans deux sens différents.
+
+  **Créer.** Une liste de listes : `np.array([[10, 20, 30], [1, 2, 3]])`. Chaque petite liste est une **ligne**.
+
+  **Connaître la forme.** `ventes.shape` donne `(2, 3)` : 2 lignes, puis 3 colonnes. Toujours dans cet ordre.
+
+  **Prendre une case, une ligne, une colonne.** `ventes[0, 2]` est la ligne 0, colonne 2. `ventes[0]` est toute la ligne 0. `ventes[:, 2]` est toute la colonne 2 : le `:` seul veut dire « tout ».
+
+  **Choisir le sens du calcul.** Le mot `axis` dit quelle dimension **disparaît** :
+
+  - `axis=0` fait disparaître les lignes : il reste un total par colonne ;
+  - `axis=1` fait disparaître les colonnes : il reste un total par ligne.
+
+exemple:
+  intro: |
+    Deux dépôts, trois jours. Avant de lancer, essaie de trouver les totaux de tête. `argmax()` donne la **place** du plus grand, pas sa valeur.
+  code: |
+    import numpy as np
+
+    ventes = np.array([
+        [10, 20, 30],
+        [1, 2, 3],
+    ])
+    print("Forme :", ventes.shape)
+    print("Dépôt 0 :", ventes[0])
+    print("Jour 2 :", ventes[:, 2])
+
+    print("Par jour :", ventes.sum(axis=0))
+    print("Par dépôt :", ventes.sum(axis=1))
+
+    par_jour = ventes.sum(axis=0)
+    print("Meilleur jour :", par_jour.argmax())
+  a_essayer: |
+    Ajoute une 3e ligne `[5, 5, 5]`. La forme devient `(3, 3)`. Quel total change de longueur, celui par jour ou celui par dépôt ?
+
+prediction:
+  question: |
+    Un petit tableau carré. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    a = np.array([
+        [1, 2],
+        [3, 4],
+    ])
+    print(a.sum(axis=0))
+  choix: ["[3 7]", "[4 6]", "10"]
+  bonne: 1
+  explication: |
+    `axis=0` fait disparaître les lignes : on additionne de haut en bas. 1 + 3 = 4, puis 2 + 4 = 6. `[3 7]` serait `axis=1`, et 10 serait `a.sum()` sans `axis`.
+
+exercices:
+  - id: totaux
+    type: completer
+    titre: Totaux par dépôt et colonne du mardi
+    consigne: |
+      Une ligne par dépôt, une colonne par jour, du lundi au mercredi. Complète pour obtenir le total **de chaque dépôt**, puis toutes les ventes du **mardi**.
+    depart: |
+      import numpy as np
+
+      ventes = np.array([
+          [12, 8, 10],
+          [5, 7, 3],
+      ])
+      par_depot = ventes.sum(axis=___)
+      mardi = ventes[:, ___]
+      print(par_depot, mardi)
+    solution: |
+      import numpy as np
+
+      ventes = np.array([
+          [12, 8, 10],
+          [5, 7, 3],
+      ])
+      par_depot = ventes.sum(axis=1)
+      mardi = ventes[:, 1]
+      print(par_depot, mardi)
+    explication: |
+      Un total par dépôt, c'est un total par ligne : les colonnes disparaissent, donc `axis=1`. On obtient 30 et 15. Le mardi est la deuxième colonne, donc la place 1.
+    indices:
+      - "Un dépôt est une ligne. Quelle dimension doit disparaître pour garder un total par ligne ?"
+      - "Le premier trou est 0 ou 1. Pour le second, les places commencent à 0 : lundi est 0."
+      - "Les jours sont en colonnes, et les colonnes sont l'axe 1. Le mardi vient juste après la place 0."
+    tests:
+      - verifie: "Les dépôts ont vendu 30 et 15"
+        code: |
+          assert list(par_depot) == [30, 15]
+        aide: "On attend 2 totaux, 30 et 15. Si tu en as 3, tu as pris l'autre sens."
+      - verifie: "Le mardi, ils ont vendu 8 et 7"
+        code: |
+          assert list(mardi) == [8, 7]
+        aide: "On attend 8 et 7, la deuxième colonne."
+
+  - id: meilleur-jour
+    type: bug
+    titre: Une réponse fausse, sans erreur
+    consigne: |
+      Ce programme cherche le jour où l'on a le plus vendu, tous dépôts réunis. Il répond `mardi`, alors que c'est mercredi. Trouve l'erreur.
+    depart: |
+      import numpy as np
+
+      jours = ["lundi", "mardi", "mercredi"]
+      ventes = np.array([
+          [10, 10, 40],
+          [30, 25, 20],
+      ])
+      totaux = ventes.sum(axis=1)
+      meilleur = jours[totaux.argmax()]
+      print(totaux, meilleur)
+    solution: |
+      import numpy as np
+
+      jours = ["lundi", "mardi", "mercredi"]
+      ventes = np.array([
+          [10, 10, 40],
+          [30, 25, 20],
+      ])
+      totaux = ventes.sum(axis=0)
+      meilleur = jours[totaux.argmax()]
+      print(totaux, meilleur)
+    explication: |
+      Avec `axis=1`, on obtenait 60 et 75 : un total par **dépôt**. La place 1 désignait donc le deuxième dépôt, pas le mardi. Avec `axis=0`, on obtient 40, 35 et 60 : un total par jour. Le réflexe à garder : 3 jours, donc 3 totaux.
+    indices:
+      - "Combien de totaux le programme affiche-t-il ? Combien y a-t-il de jours ?"
+      - "On veut un total par colonne. Ce sont les lignes qui doivent disparaître."
+      - "Un seul chiffre est à changer, dans `axis=`."
+    tests:
+      - verifie: "Il y a un total par jour"
+        code: |
+          assert list(totaux) == [40, 35, 60]
+        aide: "On attend 3 totaux : 40, 35 et 60."
+      - verifie: "Le meilleur jour est mercredi"
+        code: |
+          assert meilleur == "mercredi"
+        aide: "`meilleur` devrait contenir `mercredi`, trouvé avec `argmax`."
+
+  - id: valeur-par-depot
+    type: libre
+    titre: Le dépôt qui a le plus de valeur
+    consigne: |
+      `quantites` a une ligne par dépôt et une colonne par produit. `prix` a un prix par produit, dans le même ordre que les colonnes. Quand on écrit `quantites * prix`, numpy multiplie **chaque ligne** par les prix.
+
+      1. Range dans `valeurs` la valeur de chaque case.
+      2. Range dans `par_depot` la valeur totale de chaque dépôt.
+      3. Range dans `premier` le **nom** du dépôt qui a la plus grande valeur, puis affiche-le.
+    depart: |
+      import numpy as np
+
+      depots = ["Lille", "Metz", "Pau"]
+      prix = np.array([7, 2])
+      quantites = np.array([
+          [10, 50],
+          [30, 5],
+          [20, 20],
+      ])
+      # Écris la suite ici
+    solution: |
+      import numpy as np
+
+      depots = ["Lille", "Metz", "Pau"]
+      prix = np.array([7, 2])
+      quantites = np.array([
+          [10, 50],
+          [30, 5],
+          [20, 20],
+      ])
+      valeurs = quantites * prix
+      par_depot = valeurs.sum(axis=1)
+      premier = depots[par_depot.argmax()]
+      print(par_depot, premier)
+    explication: |
+      Lille : 10 × 7 + 50 × 2 = 170. Metz : 210 + 10 = 220. Pau : 140 + 40 = 180. Metz est premier, avec moins de sacs que Lille : ses sacs valent plus cher.
+    indices:
+      - "La première étape est une seule multiplication. Ensuite, il faut un total par ligne."
+      - "`par_depot` utilise `.sum(axis=1)`. Pour le nom, cherche d'abord la place du plus grand."
+      - "`par_depot.argmax()` donne la place. Utilise-la entre les crochets de `depots`."
+    tests:
+      - verifie: "La valeur de chaque case est juste"
+        code: |
+          assert valeurs.shape == (3, 2) and list(valeurs[0]) == [70, 100]
+        aide: "Pour Lille, on attend 70 et 100. `valeurs` garde 3 lignes et 2 colonnes."
+      - verifie: "Les totaux par dépôt sont justes"
+        code: |
+          assert list(par_depot) == [170, 220, 180]
+        aide: "On attend 170, 220 et 180, un total par dépôt."
+      - verifie: "Le programme trouve le bon nom, même avec d'autres prix"
+        code: |
+          import numpy
+          assert premier == "Metz" and rejouer(prix=numpy.array([1, 10]))["premier"] == "Lille"
+        aide: "Utilise `argmax` sur `par_depot`, puis prends le nom à cette place."
+
+resume:
+  - "`.shape` donne les lignes puis les colonnes, et `a[ligne, colonne]` suit le même ordre."
+  - "`axis` est la dimension qui disparaît : 0 pour les lignes, 1 pour les colonnes."
+  - "Compter les résultats permet de vérifier le sens : 3 jours, donc 3 totaux."
+
+revision:
+  - notion: numpy-axes
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      a = np.array([
+          [10, 20, 30],
+          [40, 50, 60],
+      ])
+      print(a[1, 0], a.shape)
+    choix: ["20 (2, 3)", "40 (2, 3)", "40 (3, 2)"]
+    bonne: 1
+    explication: "Ligne 1, colonne 0 : 40. Il y a 2 lignes et 3 colonnes, dans cet ordre."
+  - notion: numpy-axes
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      a = np.array([
+          [10, 20],
+          [30, 40],
+      ])
+      print(a.sum(axis=1))
+    choix: ["[40 60]", "[30 70]", "100"]
+    bonne: 1
+    explication: "`axis=1` fait disparaître les colonnes. On additionne chaque ligne : 10 + 20 et 30 + 40."
+  - notion: numpy-axes
+    question: "`stock` a 5 lignes (dépôts) et 12 colonnes (mois). Combien de valeurs contient `stock.sum(axis=0)` ?"
+    choix: ["5", "12", "60"]
+    bonne: 1
+    verification: "(5, 12)[1:] == (12,)"
+    explication: "L'axe 0, celui des 5 dépôts, disparaît. Il reste 12 totaux, un par mois."

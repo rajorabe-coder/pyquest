@@ -1,0 +1,210 @@
+id: 2-06
+prerequis: [2-05, 2-02]
+duree_min: 9
+bibliotheques: [pandas]
+
+fichiers:
+  stock.csv: |
+    ref;famille;stock;prix
+    R01;ciment;120;7,50
+    R02;sable;15;3,00
+    R03;ciment;8;9,00
+    R04;outil;4;25,00
+    R05;sable;60;4,50
+    R06;outil;30;12,00
+
+situation: |
+  « Montre-moi les ciments sous le seuil, du plus bas au plus haut. » C'est la demande la plus courante sur un fichier de stock : filtrer, puis trier.
+
+  **Filtrer.** Tu connais déjà les masques : `df[df["stock"] < 20]` garde les lignes où la réponse est vraie. On combine avec `&` et `|`, entre parenthèses. `df["famille"].isin(["sable", "outil"])` teste si la valeur est dans une liste.
+
+  **Trier.** `df.sort_values("stock")` trie du plus petit au plus grand. Avec `ascending=False`, c'est l'inverse.
+
+  **Choisir des lignes et une colonne.** `df.loc[masque, "ref"]` prend les lignes du masque, et seulement la colonne `ref`. C'est aussi la bonne façon de **modifier** : `df.loc[masque, "stock"] = 0`.
+
+  **Le piège.** Filtrer ou trier fabrique un **nouveau** tableau. `df` ne change pas. Si tu ne ranges pas le résultat dans une variable, il est perdu.
+
+exemple:
+  intro: |
+    Regarde l'index à gauche du résultat : chaque ligne garde son numéro d'origine. `reset_index(drop=True)` le remettrait à 0, 1, 2.
+  code: |
+    import pandas as pd
+
+    df = pd.read_csv(
+        "stock.csv",
+        sep=";", decimal=",",
+    )
+    bas = df[df["stock"] < 20]
+    bas = bas.sort_values("stock")
+    print(bas)
+
+    masque = (df["famille"] == "sable") & (df["stock"] < 20)
+    print(df.loc[masque, "ref"].tolist())
+  a_essayer: |
+    Ajoute `ascending=False` dans `sort_values`, puis remplace `20` par `50`. Une ligne de plus apparaît.
+
+prediction:
+  question: |
+    On trie, puis on affiche. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "stock": [30, 10, 20],
+    })
+    df.sort_values("stock")
+    print(df["stock"].tolist())
+  choix: ["[10, 20, 30]", "[30, 10, 20]", "[30, 20, 10]"]
+  bonne: 1
+  explication: |
+    `sort_values` rend un nouveau tableau trié, mais personne ne l'a rangé. `df` n'a pas bougé. Il faut écrire `df = df.sort_values("stock")`.
+
+exercices:
+  - id: gros-stocks
+    type: completer
+    titre: Les produits chers, du plus cher au moins cher
+    consigne: |
+      Garde les références dont le prix est **au moins** de 9 euros, puis trie-les de la plus chère à la moins chère.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "stock.csv",
+          sep=";", decimal=",",
+      )
+      chers = df[df["prix"] ___ 9]
+      chers = chers.sort_values("___", ascending=___)
+      print(chers)
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "stock.csv",
+          sep=";", decimal=",",
+      )
+      chers = df[df["prix"] >= 9]
+      chers = chers.sort_values("prix", ascending=False)
+      print(chers)
+    explication: |
+      Trois références passent le filtre : R03 à 9 euros pile, R04 à 25 et R06 à 12. Triées du plus cher au moins cher : R04, R06, R03. `ascending` veut dire « croissant » : `False` donne donc l'ordre décroissant.
+    indices:
+      - "« Au moins 9 » : un prix de 9 euros pile doit-il être gardé ?"
+      - "Le deuxième trou est le titre de la colonne qui sert à trier. Le troisième vaut `True` ou `False`."
+      - "Dans l'ordre : `>=`, `prix`, `False`."
+    tests:
+      - verifie: "Les trois bonnes références, de la plus chère à la moins chère"
+        code: |
+          assert chers["ref"].tolist() == ["R04", "R06", "R03"]
+        aide: "On attend R04, R06 puis R03. La référence à 9 euros pile doit y être."
+
+  - id: top-deux
+    type: ordre
+    titre: Les deux plus gros stocks
+    consigne: |
+      Remets les lignes dans l'ordre pour obtenir les références des **deux plus gros stocks**, sans compter les outils.
+    lignes:
+      - "import pandas as pd"
+      - "df = pd.read_csv(\"stock.csv\", sep=\";\", decimal=\",\")"
+      - "sans_outil = df[df[\"famille\"] != \"outil\"]"
+      - "tries = sans_outil.sort_values(\"stock\", ascending=False)"
+      - "top = tries.head(2)"
+      - "print(top[\"ref\"].tolist())"
+    explication: |
+      Lire, filtrer, trier, puis garder les premières lignes : cette suite revient sans arrêt. Chaque étape reçoit le tableau de la précédente. Prendre `head(2)` avant de trier donnerait simplement les deux premières lignes du fichier.
+    indices:
+      - "Regarde le nom créé par chaque ligne, puis la ligne qui s'en sert."
+      - "On lit, on filtre, on trie, puis on prend le haut du tableau."
+      - "`sans_outil` se crée avant `tries`, et `tries` avant `top`."
+    tests:
+      - verifie: "Les deux plus gros stocks sont R01 et R05"
+        code: |
+          assert top["ref"].tolist() == ["R01", "R05"]
+        aide: "`top` devrait contenir R01, avec 120, puis R05, avec 60."
+
+  - id: hausse-de-prix
+    type: libre
+    titre: Appliquer une hausse
+    consigne: |
+      Le fournisseur augmente le prix des familles **ciment et sable** de 2 euros.
+
+      1. Range dans `concernes` le masque des lignes de ces deux familles.
+      2. Augmente leur prix de 2 euros dans `df`. Les autres prix ne changent pas.
+      3. Range dans `refs` la liste des références qui coûtent maintenant **plus de 9 euros**, dans l'ordre du fichier.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "stock.csv",
+          sep=";", decimal=",",
+      )
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "stock.csv",
+          sep=";", decimal=",",
+      )
+      concernes = df["famille"].isin(["ciment", "sable"])
+      df.loc[concernes, "prix"] = df["prix"] + 2
+      refs = df.loc[df["prix"] > 9, "ref"].tolist()
+      print(df)
+      print(refs)
+    explication: |
+      `loc` prend deux choses : quelles lignes, puis quelle colonne. À droite, `df["prix"] + 2` est calculé pour toutes les lignes, mais seules les lignes du masque sont écrites. R01 passe à 9.5, R03 à 11. Les outils restent à 25 et 12.
+    indices:
+      - "Il y a deux questions : quelles lignes changer, et quelle colonne ?"
+      - "Le masque utilise `isin` avec une liste de deux familles. La modification s'écrit `df.loc[concernes, \"prix\"] = ...`"
+      - "À droite du `=`, écris `df[\"prix\"] + 2`. Pour la fin, utilise `df.loc[df[\"prix\"] > 9, \"ref\"]` et `.tolist()`."
+    tests:
+      - verifie: "Quatre lignes sont concernées"
+        code: |
+          assert concernes.tolist() == [True, True, True, False, True, False]
+        aide: "Le masque est vrai pour les ciments et les sables, faux pour les outils."
+      - verifie: "Les prix sont justes"
+        code: |
+          assert df["prix"].tolist() == [9.5, 5, 11, 25, 6.5, 12]
+        aide: "On attend 9.5, 5, 11, 25, 6.5 et 12. Les outils ne changent pas."
+      - verifie: "Les références à plus de 9 euros sont trouvées"
+        code: |
+          assert refs == ["R01", "R03", "R04", "R06"]
+        aide: "On attend la liste R01, R03, R04, R06, calculée après la hausse."
+
+resume:
+  - "`df[masque]` garde des lignes, `df.loc[masque, \"colonne\"]` choisit aussi la colonne."
+  - "`sort_values(\"colonne\", ascending=False)` trie du plus grand au plus petit."
+  - "pandas rend un nouveau tableau : pense à le ranger dans une variable."
+
+revision:
+  - notion: pandas-filtres
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "ref": ["A", "B", "C"],
+          "stock": [5, 50, 12],
+      })
+      print(df.loc[df["stock"] < 20, "ref"].tolist())
+    choix: ["[5, 12]", "['A', 'C']", "['B']"]
+    bonne: 1
+    explication: "Le masque garde les lignes A et C, puis `\"ref\"` choisit la colonne des références."
+  - notion: pandas-filtres
+    question: "Tu écris `df[df[\"prix\"] > 10]` sur une ligne, sans rien d'autre. Que devient `df` ?"
+    choix: ["Il ne garde que les prix au-dessus de 10", "Il ne change pas", "Il est vidé"]
+    bonne: 1
+    explication: "Un filtre rend un nouveau tableau. Pour le garder : `chers = df[df[\"prix\"] > 10]`."
+  - notion: pandas-filtres
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "ref": ["A", "B", "C"],
+          "stock": [30, 10, 20],
+      })
+      df = df.sort_values("stock", ascending=False)
+      print(df["ref"].tolist())
+    choix: ["['A', 'C', 'B']", "['B', 'C', 'A']", "['A', 'B', 'C']"]
+    bonne: 0
+    explication: "`ascending=False` trie du plus grand au plus petit : 30, 20, 10, donc A, C, B."

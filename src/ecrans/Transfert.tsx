@@ -58,9 +58,15 @@ export function Transfert() {
     <>
       <h2>Passer d’un appareil à l’autre</h2>
       <p>
-        Exporte un fichier depuis le premier appareil, envoie-le avec AirDrop ou iCloud Drive, puis importe-le sur le
-        second. Les deux progressions sont réunies : rien n’est perdu, ni d’un côté, ni de l’autre.
+        <strong>Chaque appareil garde sa propre progression.</strong> PyQuest n’a ni compte ni serveur : rien ne se copie tout
+        seul du Mac à l’iPhone, et c’est toi qui transportes le fichier.
       </p>
+      <ol>
+        <li>Sur l’appareil le plus avancé, exporte ta progression.</li>
+        <li>Envoie le fichier à l’autre appareil, avec AirDrop ou iCloud Drive.</li>
+        <li>Sur l’autre appareil, ouvre ces réglages et importe le fichier.</li>
+      </ol>
+      <p>Les deux progressions sont réunies : rien n’est perdu, ni d’un côté, ni de l’autre. Refais-le quand tu changes d’appareil.</p>
       <div className="commandes">
         <button type="button" className="bouton secondaire" onClick={() => void envoyer()}>
           Exporter ma progression

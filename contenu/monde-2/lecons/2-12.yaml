@@ -1,0 +1,221 @@
+id: 2-12
+prerequis: [2-11]
+duree_min: 10
+bibliotheques: [numpy, pandas, matplotlib]
+
+situation: |
+  « Le délai moyen est de 4 jours. » Rassurant ? Pas forcément : la moyenne peut cacher quelques commandes livrées en trois semaines. Deux graphiques montrent ce que la moyenne cache.
+
+  **L'histogramme** répond à : comment mes valeurs se répartissent-elles ? `plt.hist(delais, bins=5)` découpe l'étendue des valeurs en 5 **classes** de même largeur, puis compte combien de valeurs tombent dans chacune. Une barre haute veut dire « beaucoup de commandes dans cette tranche ».
+
+  **Le nuage de points** répond à : deux mesures varient-elles ensemble ? `plt.scatter(distance, delai)` place un point par commande. Si le nuage monte vers la droite, le délai augmente avec la distance.
+
+  **Les valeurs à part**, loin des autres, se voient sur les deux. Elles méritent une question : est-ce une erreur de saisie, ou un vrai problème ?
+
+  **Prudence.** Deux mesures qui montent ensemble ne prouvent pas que l'une cause l'autre. Les ventes de glaces et de parasols montent ensemble : c'est l'été qui agit sur les deux.
+
+exemple:
+  intro: |
+    Douze commandes. La moyenne est de 4 jours, mais regarde où tombent vraiment les valeurs : aucune commande n'a été livrée en 4 jours.
+  code: |
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    delais = np.array([
+        2, 3, 2, 1, 3, 2,
+        2, 3, 1, 3, 2, 24,
+    ])
+    print("Moyenne :", delais.mean())
+
+    plt.hist(delais, bins=8)
+    plt.title("Une commande a pris 24 jours")
+    plt.xlabel("Délai (jours)")
+    plt.ylabel("Nombre de commandes")
+    plt.show()
+
+    distance = [20, 80, 150, 210, 300, 420]
+    duree = [1, 2, 2, 3, 4, 5]
+    plt.scatter(distance, duree)
+    plt.title("Plus c'est loin, plus c'est long")
+    plt.xlabel("Distance (km)")
+    plt.ylabel("Délai (jours)")
+    plt.show()
+  a_essayer: |
+    Remplace `bins=8` par `bins=2`, puis par `bins=30`. Trop peu de classes cache la forme, trop de classes la casse en morceaux.
+
+prediction:
+  question: |
+    `plt.hist` rend aussi ses comptes, classe par classe. Ici, 2 classes entre 0 et 10. Que va afficher ce code ?
+  code: |
+    import matplotlib.pyplot as plt
+
+    delais = [0, 1, 2, 3, 10]
+    comptes = plt.hist(delais, bins=2)[0]
+    print(comptes)
+    plt.show()
+  choix: ["[4. 1.]", "[3. 2.]", "[6. 10.]"]
+  bonne: 0
+  explication: |
+    Les classes ont la même **largeur** : de 0 à 5, puis de 5 à 10. Quatre valeurs tombent dans la première, une seule dans la seconde. L'histogramme compte les valeurs, il ne les additionne pas.
+
+exercices:
+  - id: repartition-des-poids
+    type: completer
+    titre: La répartition des poids
+    consigne: |
+      Dessine l'histogramme des poids de colis, en **4** classes, et nomme l'axe horizontal.
+    depart: |
+      import matplotlib.pyplot as plt
+
+      poids = [2, 3, 3, 4, 5, 6, 7, 12, 18, 22]
+      plt.___(poids, bins=___)
+      plt.title("La plupart des colis sont légers")
+      plt.___("Poids (kg)")
+      plt.ylabel("Nombre de colis")
+      plt.show()
+    solution: |
+      import matplotlib.pyplot as plt
+
+      poids = [2, 3, 3, 4, 5, 6, 7, 12, 18, 22]
+      plt.hist(poids, bins=4)
+      plt.title("La plupart des colis sont légers")
+      plt.xlabel("Poids (kg)")
+      plt.ylabel("Nombre de colis")
+      plt.show()
+    explication: |
+      Les poids vont de 2 à 22 kg : 4 classes de 5 kg. La première, de 2 à 7 kg, contient 6 colis. Le colis de 7 kg pile compte dans la suivante, avec 1 seul colis, puis viennent 1 et 2 colis. En hauteur, on lit un **nombre de colis**, pas un poids.
+    indices:
+      - "On veut voir comment des valeurs se répartissent. Est-ce un histogramme ou un nuage ?"
+      - "Le deuxième trou est le nombre de classes. Le troisième nomme l'axe du bas."
+      - "Dans l'ordre : `hist`, `4`, `xlabel`."
+    tests:
+      - verifie: "L'histogramme a 4 classes"
+        code: |
+          assert len(graphique().patches) == 4
+        aide: "On attend 4 barres. Le nombre de classes se donne avec `bins`."
+      - verifie: "Les 10 colis sont comptés"
+        code: |
+          assert [b.get_height() for b in graphique().patches] == [6, 1, 1, 2]
+        aide: "On attend 6, 1, 1 et 2 colis. Donne la liste `poids` à `plt.hist`."
+      - verifie: "L'axe horizontal dit ce qu'il mesure"
+        code: |
+          assert graphique().get_xlabel() == "Poids (kg)"
+        aide: "Le nom de l'axe horizontal s'écrit avec `plt.xlabel`."
+
+  - id: valeur-a-part
+    type: ordre
+    titre: Repérer une valeur à part
+    consigne: |
+      Remets les lignes dans l'ordre pour dessiner le nuage des commandes, sans l'erreur de saisie à 900 kg.
+    lignes:
+      - "import pandas as pd"
+      - "import matplotlib.pyplot as plt"
+      - "df = pd.DataFrame({\"poids\": [10, 25, 900, 40], \"cout\": [8, 14, 9, 21]})"
+      - "propre = df[df[\"poids\"] < 100]"
+      - "plt.scatter(propre[\"poids\"], propre[\"cout\"])"
+      - "plt.title(\"Coût (euros) selon le poids (kg)\")"
+      - "plt.show()"
+    explication: |
+      Avec le point à 900 kg, les trois autres seraient écrasés à gauche et l'on ne verrait rien. On le retire ici parce que c'est une **erreur connue**. Une valeur étonnante mais vraie se garde, et se signale.
+    indices:
+      - "Quelle ligne crée le tableau ? Quelle ligne en retire la valeur fausse ?"
+      - "Le dessin utilise `propre` : il faut donc le créer avant."
+      - "Les deux imports d'abord, `df`, puis `propre`. Le graphique se termine par `plt.show()`."
+    tests:
+      - verifie: "Il y a trois points, sans celui à 900 kg"
+        code: |
+          points = graphique().collections[0].get_offsets()
+          assert sorted(float(p[0]) for p in points) == [10, 25, 40]
+        aide: "On attend trois points : 10, 25 et 40 kg."
+      - verifie: "Le titre est sur le bon graphique"
+        code: |
+          assert graphique().get_title() == "Coût (euros) selon le poids (kg)"
+        aide: "`plt.show()` termine le graphique : le titre doit venir avant."
+
+  - id: moyenne-trompeuse
+    type: libre
+    titre: Ce que la moyenne cache
+    consigne: |
+      Voici les délais de livraison de 12 commandes.
+
+      1. Range dans `moyenne` le délai moyen, et dans `mediane` la médiane.
+      2. Range dans `longs` le nombre de commandes livrées en **plus de 10 jours**.
+      3. Dessine l'histogramme des délais en 6 classes, avec un titre et un nom pour chaque axe.
+    depart: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      df = pd.DataFrame({
+          "delai": [2, 3, 2, 4, 3, 2, 3, 15, 2, 4, 20, 3],
+      })
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      df = pd.DataFrame({
+          "delai": [2, 3, 2, 4, 3, 2, 3, 15, 2, 4, 20, 3],
+      })
+      moyenne = df["delai"].mean()
+      mediane = df["delai"].median()
+      longs = (df["delai"] > 10).sum()
+      print(moyenne, mediane, longs)
+
+      plt.hist(df["delai"], bins=6)
+      plt.title("Deux commandes font monter la moyenne")
+      plt.xlabel("Délai (jours)")
+      plt.ylabel("Nombre de commandes")
+      plt.show()
+    explication: |
+      La moyenne vaut 5.25 jours, mais la médiane 3 : la moitié des commandes arrive en 3 jours ou moins. Deux commandes, à 15 et 20 jours, tirent la moyenne vers le haut. L'histogramme le montre : un gros bloc à gauche, puis un vide, puis deux petites barres.
+    indices:
+      - "Les trois premiers résultats se calculent sur la colonne `delai`. Le graphique vient après."
+      - "Tu connais `.mean()` et `.median()`. Pour compter, additionne un masque."
+      - "`longs` est `(df[\"delai\"] > 10).sum()`. Le dessin est `plt.hist(df[\"delai\"], bins=6)`, puis `title`, `xlabel` et `ylabel`."
+    tests:
+      - verifie: "La moyenne et la médiane sont justes"
+        code: |
+          assert abs(moyenne - 5.25) < 1e-9 and mediane == 3
+        aide: "On attend une moyenne de 5.25 et une médiane de 3."
+      - verifie: "Deux commandes dépassent 10 jours"
+        code: |
+          assert longs == 2
+        aide: "`longs` devrait valoir 2 : compte les délais plus grands que 10."
+      - verifie: "L'histogramme a 6 classes et contient les 12 commandes"
+        code: |
+          h = [b.get_height() for b in graphique().patches]
+          assert len(h) == 6 and sum(h) == 12
+        aide: "Utilise `plt.hist` avec la colonne `delai` et `bins=6`."
+      - verifie: "Le graphique a un titre et deux noms d'axes"
+        code: |
+          g = graphique()
+          assert g.get_title() and g.get_xlabel() and g.get_ylabel()
+        aide: "Il faut `plt.title`, `plt.xlabel` et `plt.ylabel`, avant `plt.show()`."
+
+resume:
+  - "`plt.hist(valeurs, bins=8)` montre comment les valeurs se répartissent."
+  - "`plt.scatter(x, y)` montre si deux mesures varient ensemble, sans prouver de cause."
+  - "La moyenne peut cacher des valeurs à part : regarde le graphique avant de conclure."
+
+revision:
+  - notion: graphiques-distributions
+    question: "Quel graphique montre si les commandes lourdes coûtent plus cher à livrer ?"
+    choix: ["Un histogramme des poids", "Un nuage de points, poids et coût", "Une courbe des coûts"]
+    bonne: 1
+    explication: "Il y a deux mesures par commande. Le nuage les place ensemble : un point par commande."
+  - notion: graphiques-distributions
+    question: "Que va afficher ce code ?"
+    code: |
+      import matplotlib.pyplot as plt
+
+      colis = [1, 1, 2, 9, 9]
+      print(plt.hist(colis, bins=2)[0])
+      plt.show()
+    choix: ["[3. 2.]", "[4. 18.]", "[2. 3.]"]
+    bonne: 0
+    explication: "Deux classes de même largeur : de 1 à 5, puis de 5 à 9. Elles contiennent 3 et 2 colis."
+  - notion: graphiques-distributions
+    question: "Un nuage de points montre que les dépôts avec plus de caméras ont plus de vols. Que peut-on conclure ?"
+    choix: ["Les caméras causent des vols", "Les deux montent ensemble, la cause reste à chercher", "Il faut retirer les caméras"]
+    bonne: 1
+    explication: "Peut-être installe-t-on des caméras là où il y a déjà des vols. Un nuage montre un lien, jamais une cause."

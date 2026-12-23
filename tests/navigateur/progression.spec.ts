@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { etapeVide } from '../../src/progression/regles.ts';
+import { parcours } from '../contenu/lire.ts';
 import { allerA, ilYA, lireAppareil, sansDebordement, semer, terminee, trouverLecon } from './outils.ts';
 
 const menu = (page: Page, nom: string) => page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: nom });
@@ -29,6 +30,15 @@ test('la progression de l’étape 1 survit à la mise à jour', async ({ page }
   await page.getByRole('button', { name: 'Passer pour l’instant' }).or(page.getByRole('button', { name: 'Continuer' })).click();
   await expect.poll(async () => (await lireAppareil(page, 'etapes')).find((e) => e.id === '1-01')).toMatchObject({ position: 3, brouillons: ancienne[0]!.brouillons });
   expect((await lireAppareil(page, 'etapes')).find((e) => e.id === 'm1')).toEqual(ancienne[1]);
+});
+
+test('après le Monde 1, l’app propose le Monde 2 sans rien perdre', async ({ page }) => {
+  const monde1 = parcours.mondes[0]!.etapes.map((e) => terminee(e.id, 1));
+  await semer(page, monde1);
+  await page.goto('#/');
+  await expect(page.getByRole('link', { name: /Commencer/ })).toContainText('Tableaux numpy');
+  await expect(page.getByRole('img', { name: `${monde1.length} étapes terminées sur ${monde1.length}` })).toBeVisible();
+  expect((await lireAppareil(page, 'etapes')).length).toBe(monde1.length);
 });
 
 test('une révision se fait, se note et se programme', async ({ page }) => {
@@ -143,6 +153,17 @@ test('sur un écran tactile, l’export passe par le menu Partager', async ({ pa
   test.skip(!(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)), 'écran tactile seulement');
   await page.getByRole('button', { name: 'Exporter ma progression' }).click();
   await expect(page).toHaveTitle(/^pyquest-progression-.+\.json 1$/);
+});
+
+test('l’app dit que chaque appareil garde sa propre progression', async ({ page }) => {
+  await page.goto('#/');
+  await page.getByRole('link', { name: 'Copie-la ici depuis les réglages' }).click();
+  await expect(page.getByRole('heading', { name: 'Passer d’un appareil à l’autre' })).toBeVisible();
+  await expect(page.getByText('Chaque appareil garde sa propre progression.')).toBeVisible();
+  await semer(page, [terminee('1-01', 1)]);
+  await page.goto('#/');
+  await expect(page.getByText('Ta progression est enregistrée sur cet appareil seulement.')).toBeVisible();
+  await expect(page.getByText('Tu as déjà commencé sur un autre appareil ?')).toHaveCount(0);
 });
 
 test('effacer demande une confirmation', async ({ page }) => {

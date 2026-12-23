@@ -1,0 +1,791 @@
+id: boss-2
+prerequis: [2-12]
+duree_min: 60
+bibliotheques: [pandas, matplotlib]
+
+fichiers:
+  commandes.csv: |
+    commande;date;livree;depot;ref;quantite
+    C001;09/01/2027;10/01/2027;Metz;R4;21
+    C002;12/01/2027;16/01/2027;Pau;R5;18
+    C003;16/01/2027;22/01/2027;Lille;R4;27
+    C004;17/01/2027;20/01/2027;Lille;R5;56
+    C005;22/01/2027;27/01/2027;Pau;R3;47
+    C006;22/01/2027;24/01/2027;Lille;R1;56
+    C007;03/02/2027;05/02/2027;Pau;R3;60
+    C008;04/02/2027;06/02/2027;Pau;R1;
+    C009;08/02/2027;10/02/2027;Metz;R5;30
+    C010;14/02/2027;18/02/2027;Pau;R5;28
+    C011;15/02/2027;17/02/2027; lille;R6;20
+    C012;17/02/2027;20/02/2027;Dijon;R6;28
+    C013;22/02/2027;24/02/2027;Metz;R2;25
+    C014;01/03/2027;02/03/2027;Pau;R1;18
+    C015;06/03/2027;07/03/2027;Metz;R2;53
+    C016;12/03/2027;17/03/2027;Lille;R2;8
+    C016;12/03/2027;17/03/2027;Lille;R2;8
+    C017;12/03/2027;13/03/2027;Metz;R3;35
+    C018;13/03/2027;14/03/2027;Pau;R4;27
+    C019;17/03/2027;20/03/2027;Pau;R4;48
+    C020;17/03/2027;21/03/2027;Lille;R9;33
+    C021;19/03/2027;22/03/2027;Lille;R2;53
+    C022;25/03/2027;31/03/2027;Lille;R3;53
+    C023;26/03/2027;28/03/2027;Lille;R1;36
+    C024;27/03/2027;11/04/2027;METZ;R5;36
+    C025;01/04/2027;04/04/2027;Metz;R6;32
+    C026;04/04/2027;06/04/2027;Pau;R3;43
+    C027;05/04/2027;08/04/2027;Metz;R5;44
+    C028;08/04/2027;11/04/2027;Pau;R3;37
+    C029;09/04/2027;10/04/2027;Pau;R1;12
+    C030;11/04/2027;14/04/2027;Metz;R2;19
+    C030;11/04/2027;14/04/2027;METZ;R2;19
+    C031;16/04/2027;20/04/2027;Lille;R5;40
+    C032;17/04/2027;20/04/2027;Pau;R1;30
+    C033;17/04/2027;19/04/2027;Dijon;R4;54
+    C034;21/04/2027;26/04/2027;Metz;R3;?
+    C035;22/04/2027;28/04/2027;Lille;R1;48
+    C036;26/04/2027;27/04/2027;Pau;R1;8
+    C037;26/04/2027;01/05/2027;Lille;R4;54
+    C038;27/04/2027;30/04/2027;Lille;R3;21
+    C039;04/05/2027;23/05/2027;Metz;R1;47
+    C040;07/05/2027;09/05/2027;Pau;R3;23
+    C041;08/05/2027;12/05/2027;Metz ;R2;5
+    C042;13/05/2027;19/05/2027;Pau;R4;15
+    C043;16/05/2027;04/06/2027;Pau;R2;60
+    C044;18/05/2027;21/05/2027;Lille;R3;27
+    C045;18/05/2027;21/05/2027;Pau;R4;22
+    C046;19/05/2027;21/05/2027;Pau;R6;douze
+    C047;20/05/2027;24/05/2027;Metz;R5;36
+    C048;20/05/2027;23/05/2027;Pau;R4;54
+    C049;20/05/2027;23/05/2027;Metz;R9;48
+    C050;22/05/2027;26/05/2027;Pau;R6;32
+    C051;22/05/2027;24/05/2027;Pau;R5;47
+    C052;23/05/2027;24/05/2027;Metz;R4;27
+    C053;23/05/2027;25/05/2027;lille;R4;18
+    C054;26/05/2027;28/05/2027;Metz;R4;6
+    C055;10/06/2027;13/06/2027;Lille;R2;20
+    C056;10/06/2027;16/06/2027;Pau;R4;30
+    C057;12/06/2027;15/06/2027;Metz;R4;53
+    C058;13/06/2027;17/06/2027;Metz;R2;14
+    C059;14/06/2027;17/06/2027;Lille;R3;
+    C060;14/06/2027;17/06/2027;Pau;R3;53
+    C061;20/06/2027;23/06/2027;Dijon;R2;51
+    C062;21/06/2027;22/06/2027;Pau;R3;6
+    C062;21/06/2027;22/06/2027;Pau ;R3;6
+    C063;26/06/2027;12/07/2027;Lille;R2;16
+    C064;26/06/2027;29/06/2027;Dijon;R2;15
+    C065;27/06/2027;02/07/2027;Dijon;R1;42
+    C066;28/06/2027;01/07/2027;Pau;R4;38
+  articles.csv: |
+    ref;article;famille;prix
+    R1;ciment;gros oeuvre;8,50
+    R2;sable;gros oeuvre;3,20
+    R3;platre;cloisons;9,90
+    R3;platre;cloisons;9,90
+    R4;plaque;cloisons;14,00
+    R5;vis;quincaillerie;1,25
+    R6;isolant;isolation;22,00
+
+mission: |
+  Le directeur veut un tableau de bord des six premiers mois : quel dépôt vend le plus, comment les ventes évoluent, et si les clients attendent trop longtemps.
+
+  Tu as deux fichiers fictifs : `commandes.csv`, avec 69 lignes, et `articles.csv`, le catalogue des prix. Comme dans la vraie vie, ils sont sales : des noms écrits de plusieurs façons, des doublons, des quantités illisibles, une référence inconnue.
+
+  Tu vas suivre les 7 étapes d'une vraie analyse : regarder, nettoyer, dater, chiffrer, résumer, dessiner, livrer. Chaque étape repart d'une version juste de la précédente, tu peux donc t'arrêter et revenir quand tu veux. C'est plus confortable sur ordinateur.
+
+exercices:
+  - id: faire-le-point
+    type: libre
+    titre: Faire le point
+    consigne: |
+      Avant de corriger, on regarde. Les commandes sont déjà lues dans `cmd`.
+
+      1. Lis `articles.csv` dans `art`. Attention, ses prix ont une virgule.
+      2. Range dans `lignes` le nombre de lignes de `cmd`, dans `manques` le nombre de quantités vides, et dans `doublons` le nombre de lignes déjà vues.
+
+      Affiche aussi `cmd["depot"].value_counts()` : tu verras ce qui t'attend.
+    depart: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+      print(cmd.head())
+      print(cmd["depot"].value_counts())
+      print(lignes, manques, doublons)
+    explication: |
+      69 lignes, 2 quantités vides et 1 seul doublon visible. Mais `value_counts` compte `Metz` et `METZ` comme deux dépôts différents, et `Lille` et `lille` aussi. D'autres doublons sont donc sans doute cachés derrière ces écritures.
+    indices:
+      - "Quels deux réglages de `read_csv` faut-il pour un fichier français avec des prix ?"
+      - "Utilise `sep=\";\"` et `decimal=\",\"`. Pour compter, additionne ce que rendent `isna()` et `duplicated()`."
+      - "`lignes` est `cmd.shape[0]`, et `manques` est `cmd[\"quantite\"].isna().sum()`. Fais de même avec `cmd.duplicated()`."
+    tests:
+      - verifie: "Les articles sont lus, avec des prix utilisables"
+        code: |
+          assert abs(art["prix"].max() - 22) < 1e-9
+        aide: "`art[\"prix\"]` doit contenir des nombres. Pense à `decimal=\",\"`."
+      - verifie: "Le nombre de lignes et de manques est juste"
+        code: |
+          assert lignes == 69 and manques == 2
+        aide: "On attend 69 lignes et 2 quantités vides."
+      - verifie: "Le doublon visible est compté"
+        code: |
+          assert doublons == 1
+        aide: "On attend 1 doublon à ce stade : `cmd.duplicated().sum()`."
+
+  - id: nettoyer
+    type: libre
+    titre: Nettoyer les commandes
+    consigne: |
+      Nettoie `cmd`, dans cet ordre :
+
+      1. les noms de dépôts en minuscules, sans espace au bord ;
+      2. les doublons retirés ;
+      3. les quantités converties en nombres, l'illisible devenant un manque ;
+      4. les commandes sans quantité retirées.
+
+      Range dans `retirees` le nombre de lignes retirées depuis le début.
+    depart: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+      print(cmd["depot"].value_counts())
+      print("Lignes retirées :", retirees)
+    explication: |
+      Il reste 62 commandes sur 69. Les 7 lignes retirées sont 3 doublons, dont 2 cachés par l'écriture du dépôt, et 4 quantités vides ou illisibles. Garde toujours ce compte : « j'ai retiré 7 lignes, et voici pourquoi » vaut mieux qu'un total sans explication.
+    indices:
+      - "Relis la leçon sur les manques et les doublons. Que se passe-t-il si l'on cherche les doublons avant de nettoyer les textes ?"
+      - "Dans l'ordre : `.str.strip().str.lower()`, `drop_duplicates()`, `pd.to_numeric(..., errors=\"coerce\")`, puis `dropna(subset=[...])`."
+      - "Range chaque résultat : soit dans `cmd[\"depot\"]` ou `cmd[\"quantite\"]`, soit dans `cmd`. À la fin, `retirees = lignes - cmd.shape[0]`."
+    tests:
+      - verifie: "Il reste quatre dépôts, bien écrits"
+        code: |
+          assert sorted(cmd["depot"].unique()) == ["dijon", "lille", "metz", "pau"]
+        aide: "On attend seulement dijon, lille, metz et pau."
+      - verifie: "Il reste 62 commandes, toutes différentes"
+        code: |
+          assert cmd.shape[0] == 62 and cmd["commande"].duplicated().sum() == 0
+        aide: "On attend 62 lignes. S'il en reste plus, vérifie que les dépôts sont nettoyés avant les doublons."
+      - verifie: "Les quantités sont des nombres"
+        code: |
+          assert cmd["quantite"].isna().sum() == 0 and 0 < cmd["quantite"].min() and cmd["quantite"].max() <= 60
+        aide: "Convertis `quantite` avec `pd.to_numeric`, puis retire les manques."
+      - verifie: "Les 7 lignes retirées sont comptées"
+        code: |
+          assert retirees == 7
+        aide: "`retirees` devrait valoir 7 : le nombre de lignes au départ, moins celui d'arrivée."
+
+  - id: dater
+    type: libre
+    titre: Mesurer les délais
+    consigne: |
+      Les colonnes `date` et `livree` sont encore des textes, au format français.
+
+      1. Convertis-les en dates.
+      2. Ajoute une colonne `mois` : le mois de la commande.
+      3. Ajoute une colonne `delai` : le nombre de jours entre la commande et la livraison.
+    depart: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+      print(cmd.head())
+      print(cmd["delai"].mean(), cmd["delai"].median())
+    explication: |
+      Le délai moyen est d'environ 3.9 jours, mais la médiane est de 3 jours. L'écart entre les deux est un signal : quelques livraisons très longues tirent la moyenne vers le haut. Tu les verras sur le graphique.
+    indices:
+      - "Quel réglage de `pd.to_datetime` évite de confondre le jour et le mois ?"
+      - "Utilise `format=\"%d/%m/%Y\"` pour les deux colonnes. Ensuite, `.dt.month` et `.dt.days`."
+      - "Le délai est `(cmd[\"livree\"] - cmd[\"date\"]).dt.days`."
+    tests:
+      - verifie: "Les mois vont de 1 à 6"
+        code: |
+          assert sorted(cmd["mois"].unique()) == [1, 2, 3, 4, 5, 6]
+        aide: "On attend les mois de 1 à 6. Si tu en vois d'autres, le format des dates est à revoir."
+      - verifie: "Les délais sont justes"
+        code: |
+          assert cmd["delai"].min() == 1 and cmd["delai"].max() == 19 and cmd["delai"].median() == 3
+        aide: "On attend des délais de 1 à 19 jours. Vérifie le sens de la soustraction : livrée moins commandée."
+
+  - id: chiffrer
+    type: libre
+    titre: Chiffrer les commandes
+    consigne: |
+      Il faut un prix à chaque commande.
+
+      1. Regarde `art` : une référence y est en double. Nettoie-le.
+      2. Complète `cmd` avec les colonnes de `art`, **sans perdre de commande**.
+      3. Ajoute une colonne `montant`, quantité fois prix.
+      4. Range dans `sans_prix` le nombre de commandes dont la référence est inconnue.
+    depart: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+      print(cmd[["commande", "article", "montant"]].head())
+      print(cmd.shape[0], sans_prix)
+    explication: |
+      On garde bien 62 commandes. Deux d'entre elles portent la référence R9, absente du catalogue : leur montant est vide. Avec la jointure par défaut, elles auraient disparu. Sans le nettoyage de `art`, chaque commande de plâtre aurait compté deux fois.
+    indices:
+      - "Deux pièges de la leçon sur les jointures sont là : une clé en double à droite, et une clé absente."
+      - "`drop_duplicates()` sur `art` d'abord, puis `merge` avec `on=\"ref\"` et `how=\"left\"`."
+      - "Range la jointure dans `cmd`. `sans_prix` est `cmd[\"prix\"].isna().sum()`."
+    tests:
+      - verifie: "Aucune commande n'est perdue ni copiée"
+        code: |
+          assert cmd.shape[0] == 62
+        aide: "On attend toujours 62 lignes. Plus de 62 : `art` a un doublon. Moins de 62 : regarde `how`."
+      - verifie: "Deux commandes n'ont pas de prix"
+        code: |
+          assert sans_prix == 2
+        aide: "`sans_prix` devrait valoir 2."
+      - verifie: "Le total des montants est juste"
+        code: |
+          assert abs(cmd["montant"].sum() - 17417.55) < 0.01
+        aide: "Le montant est la quantité multipliée par le prix, ligne par ligne. Leur total est de 17417.55 euros."
+
+  - id: resumer
+    type: libre
+    titre: Résumer par dépôt et par mois
+    consigne: |
+      Prépare les deux petits tableaux du tableau de bord.
+
+      1. `par_depot` : une ligne par dépôt, avec les colonnes `depot`, `total` (somme des montants) et `commandes` (nombre de commandes), triée du plus grand total au plus petit.
+      2. `par_mois` : une ligne par mois, avec les colonnes `mois` et `montant`.
+    depart: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+
+      par_depot = cmd.groupby("depot").agg(
+          total=("montant", "sum"),
+          commandes=("commande", "count"),
+      ).reset_index()
+      par_depot = par_depot.sort_values(
+          "total", ascending=False,
+      )
+      par_mois = cmd.groupby("mois")["montant"].sum()
+      par_mois = par_mois.reset_index()
+      print(par_depot)
+      print(par_mois)
+    explication: |
+      Pau est premier avec 7529.35 euros, Dijon dernier avec 1940.20. Lille et Metz ont toutes deux 17 commandes, mais Lille vend pour 944.60 euros de plus : le nombre de commandes ne dit pas tout. Avril est le meilleur mois.
+    indices:
+      - "Deux questions, deux `groupby`. Lequel des deux demande plusieurs calculs à la fois ?"
+      - "Pour `par_depot`, utilise `agg(total=(\"montant\", \"sum\"), commandes=(\"commande\", \"count\"))`, puis `reset_index()` et `sort_values`."
+      - "Pour `par_mois` : `cmd.groupby(\"mois\")[\"montant\"].sum().reset_index()`."
+    tests:
+      - verifie: "`par_depot` a les bonnes colonnes et le bon ordre"
+        code: |
+          assert list(par_depot.columns) == ["depot", "total", "commandes"] and par_depot["depot"].tolist() == ["pau", "lille", "metz", "dijon"]
+        aide: "On attend les colonnes depot, total et commandes, et les dépôts dans l'ordre pau, lille, metz, dijon."
+      - verifie: "Les totaux et les nombres sont justes"
+        code: |
+          assert [round(x, 2) for x in par_depot["total"]] == [7529.35, 4446.3, 3501.7, 1940.2] and par_depot["commandes"].tolist() == [23, 17, 17, 5]
+        aide: "On attend 7529.35 pour Pau, avec 23 commandes. Compte la colonne `commande`, qui n'est jamais vide."
+      - verifie: "`par_mois` a une ligne par mois"
+        code: |
+          assert par_mois["mois"].tolist() == [1, 2, 3, 4, 5, 6] and abs(par_mois["montant"].max() - 4214.7) < 0.01
+        aide: "On attend 6 lignes, avec les colonnes `mois` et `montant`. As-tu ajouté `reset_index()` ?"
+
+  - id: dessiner
+    type: libre
+    titre: Dessiner le tableau de bord
+    consigne: |
+      Dessine trois graphiques, dans cet ordre. Chacun a un titre et un nom pour l'axe vertical, et se termine par `plt.show()`.
+
+      1. Des **barres** : le total de chaque dépôt.
+      2. Une **courbe** : le montant de chaque mois.
+      3. Un **histogramme** des délais, en 10 classes.
+    depart: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+
+      par_depot = cmd.groupby("depot").agg(
+          total=("montant", "sum"),
+          commandes=("commande", "count"),
+      ).reset_index()
+      par_depot = par_depot.sort_values(
+          "total", ascending=False,
+      )
+      par_mois = cmd.groupby("mois")["montant"].sum()
+      par_mois = par_mois.reset_index()
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+
+      par_depot = cmd.groupby("depot").agg(
+          total=("montant", "sum"),
+          commandes=("commande", "count"),
+      ).reset_index()
+      par_depot = par_depot.sort_values(
+          "total", ascending=False,
+      )
+      par_mois = cmd.groupby("mois")["montant"].sum()
+      par_mois = par_mois.reset_index()
+
+      plt.bar(par_depot["depot"], par_depot["total"])
+      plt.title("Pau vend le plus")
+      plt.ylabel("Ventes (euros)")
+      plt.show()
+
+      plt.plot(
+          par_mois["mois"],
+          par_mois["montant"],
+          marker="o",
+      )
+      plt.title("Les ventes culminent en avril")
+      plt.xlabel("Mois")
+      plt.ylabel("Ventes (euros)")
+      plt.show()
+
+      plt.hist(cmd["delai"], bins=10)
+      plt.title("Quatre livraisons très en retard")
+      plt.xlabel("Délai (jours)")
+      plt.ylabel("Nombre de commandes")
+      plt.show()
+    explication: |
+      Trois questions, trois formes : comparer, suivre, répartir. Sur l'histogramme, un vide sépare les délais normaux de 4 livraisons qui ont pris 15 jours ou plus. La moyenne seule ne l'aurait pas dit. Et chaque titre donne la réponse, pas seulement le sujet.
+    indices:
+      - "Quelles colonnes de `par_depot` donnent les noms et les hauteurs des barres ?"
+      - "Utilise `plt.bar`, puis `plt.plot`, puis `plt.hist` avec `bins=10`. N'oublie pas `plt.show()` après chacun."
+      - "Pour la courbe : `plt.plot(par_mois[\"mois\"], par_mois[\"montant\"], marker=\"o\")`. Pour l'histogramme, donne `cmd[\"delai\"]`."
+    tests:
+      - verifie: "Le premier graphique compare les dépôts"
+        code: |
+          assert [round(b.get_height(), 2) for b in graphique(0).patches] == [7529.35, 4446.3, 3501.7, 1940.2]
+        aide: "Le premier graphique doit avoir 4 barres, dans l'ordre de `par_depot`. Vérifie aussi `plt.show()`."
+      - verifie: "Le deuxième suit les mois"
+        code: |
+          assert list(graphique(1).lines[0].get_xdata()) == [1, 2, 3, 4, 5, 6] and len(graphique(1).patches) == 0
+        aide: "Le deuxième graphique est une courbe avec 6 points. S'il contient aussi des barres, il manque un `plt.show()`."
+      - verifie: "Le troisième répartit les 62 délais"
+        code: |
+          h = [b.get_height() for b in graphique(2).patches]
+          assert len(h) == 10 and sum(h) == 62
+        aide: "Le troisième graphique est un histogramme de `cmd[\"delai\"]`, avec `bins=10`."
+      - verifie: "Chaque graphique a un titre et un nom d'axe"
+        code: |
+          assert all(graphique(i).get_title() and graphique(i).get_ylabel() for i in range(3))
+        aide: "Ajoute `plt.title(...)` et `plt.ylabel(...)` avant chaque `plt.show()`."
+
+  - id: livrer
+    type: libre
+    titre: Livrer le résultat
+    consigne: |
+      Dernière étape : des fichiers que quelqu'un d'autre pourra ouvrir, avec `sep=";"` et sans l'index.
+
+      1. Écris `par_depot` dans `bilan.csv`.
+      2. Écris dans `a_revoir.csv` les commandes à vérifier : celles livrées en **plus de 10 jours**, ou **sans prix**.
+      3. Range dans `total` la somme des ventes, et dans `part` le pourcentage du premier dépôt. Affiche-les.
+    depart: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+
+      par_depot = cmd.groupby("depot").agg(
+          total=("montant", "sum"),
+          commandes=("commande", "count"),
+      ).reset_index()
+      par_depot = par_depot.sort_values(
+          "total", ascending=False,
+      )
+      par_mois = cmd.groupby("mois")["montant"].sum()
+      par_mois = par_mois.reset_index()
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      cmd = pd.read_csv("commandes.csv", sep=";")
+      art = pd.read_csv(
+          "articles.csv",
+          sep=";", decimal=",",
+      )
+      lignes = cmd.shape[0]
+      manques = cmd["quantite"].isna().sum()
+      doublons = cmd.duplicated().sum()
+
+      noms = cmd["depot"].str.strip()
+      cmd["depot"] = noms.str.lower()
+      cmd = cmd.drop_duplicates()
+      cmd["quantite"] = pd.to_numeric(
+          cmd["quantite"],
+          errors="coerce",
+      )
+      cmd = cmd.dropna(subset=["quantite"])
+      retirees = lignes - cmd.shape[0]
+
+      f = "%d/%m/%Y"
+      debut = pd.to_datetime(cmd["date"], format=f)
+      fin = pd.to_datetime(cmd["livree"], format=f)
+      cmd["date"] = debut
+      cmd["livree"] = fin
+      cmd["mois"] = debut.dt.month
+      cmd["delai"] = (fin - debut).dt.days
+
+      art = art.drop_duplicates()
+      cmd = cmd.merge(art, on="ref", how="left")
+      cmd["montant"] = cmd["quantite"] * cmd["prix"]
+      sans_prix = cmd["prix"].isna().sum()
+
+      par_depot = cmd.groupby("depot").agg(
+          total=("montant", "sum"),
+          commandes=("commande", "count"),
+      ).reset_index()
+      par_depot = par_depot.sort_values(
+          "total", ascending=False,
+      )
+      par_mois = cmd.groupby("mois")["montant"].sum()
+      par_mois = par_mois.reset_index()
+
+      par_depot.to_csv("bilan.csv", sep=";", index=False)
+      lentes = cmd["delai"] > 10
+      a_revoir = cmd[lentes | cmd["prix"].isna()]
+      a_revoir.to_csv("a_revoir.csv", sep=";", index=False)
+      total = par_depot["total"].sum()
+      part = par_depot["total"].max() / total * 100
+      print(f"Ventes : {total:.2f} euros")
+      print(f"Premier dépôt : {part:.1f} % des ventes")
+      print("Commandes à revoir :", len(a_revoir))
+    explication: |
+      Total : 17417.55 euros, dont 43.2 % pour Pau. Le fichier `a_revoir.csv` contient 6 commandes : 4 trop longues et 2 sans prix. Un bon tableau de bord donne le résultat **et** ce qui reste douteux. Celui qui le lit sait ainsi quoi vérifier. Dans `bilan.csv`, tu verras peut-être `3501.7000000000003` : Python arrondit les nombres à virgule très loin après la virgule, et cela ne change rien au résultat.
+    indices:
+      - "Pour les commandes à revoir, une seule condition vraie suffit. Quel signe relie les deux masques ?"
+      - "Le signe `|` veut dire « ou ». Mets des parenthèses autour de `cmd[\"delai\"] > 10`. Le second masque est `cmd[\"prix\"].isna()`."
+      - "`part` est le plus grand total divisé par `total`, multiplié par 100. Les deux fichiers s'écrivent avec `to_csv(nom, sep=\";\", index=False)`."
+    tests:
+      - verifie: "`bilan.csv` est propre"
+        code: |
+          import pandas
+          b = pandas.read_csv("bilan.csv", sep=";")
+          assert list(b.columns) == ["depot", "total", "commandes"] and len(b) == 4
+        aide: "On attend les colonnes depot, total et commandes, séparées par des `;`, sans l'index."
+      - verifie: "`a_revoir.csv` contient les 6 bonnes commandes"
+        code: |
+          import pandas
+          r = pandas.read_csv("a_revoir.csv", sep=";")
+          assert sorted(r["commande"]) == ["C020", "C024", "C039", "C043", "C049", "C063"]
+        aide: "On attend 6 lignes : 4 commandes livrées en plus de 10 jours, et 2 sans prix."
+      - verifie: "Le total et la part du premier dépôt sont justes"
+        code: |
+          assert abs(total - 17417.55) < 0.01 and abs(part - 43.23) < 0.01
+        aide: "On attend 17417.55 pour `total` et environ 43.23 pour `part`, en pourcentage."
+
+bilan: |
+  Tu viens de faire une analyse complète : deux fichiers sales au départ, un résultat chiffré, trois graphiques et une liste de points à vérifier. C'est le quotidien d'un analyste de données.
+
+  Pour aller plus loin, refais-la dans VS Code sur ton ordinateur, avec un autre découpage : par famille d'articles, ou par dépôt **et** par mois. Dans le Monde 3, tu apprendras les maths qui permettent de décrire ces données plus finement, puis de prévoir.
+
+resume:
+  - "Regarder, nettoyer, dater, chiffrer, résumer, dessiner, livrer : toujours dans cet ordre."
+  - "On compte les lignes à chaque étape, et l'on note ce que l'on retire."
+  - "Un bon résultat dit aussi ce qui reste à vérifier."

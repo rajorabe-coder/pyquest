@@ -1,7 +1,8 @@
 // Test de positionnement : deux questions par étape, dans l'ordre du parcours.
-import type { Question } from '../schemas/contenu.ts';
+import type { Lecon, Question } from '../schemas/contenu.ts';
 
-export type QuestionNotion = Question & { notion: string };
+/** `bibliotheques` : celles de la leçon, pour pouvoir lancer le code de la question. */
+export type QuestionNotion = Question & { notion: string; bibliotheques?: Lecon['bibliotheques'] };
 export interface EtapeAQuestions {
   id: string;
   titre: string;

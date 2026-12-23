@@ -11,7 +11,7 @@ export type Etat =
   | { nom: 'pret'; version: string }
   | { nom: 'chargement'; bibliotheque: Bibliotheque }
   | { nom: 'execution' }
-  | { nom: 'panne'; message: string };
+  | { nom: 'panne'; message: string; bibliotheque?: Bibliotheque };
 
 export type Issue =
   | { type: 'termine'; resultat: ResultatPython; memoireMo: number; dureeMs: number }
@@ -52,10 +52,10 @@ function terminer(issue: Issue) {
   finir(issue);
 }
 
-function panne(message: string) {
+function panne(message: string, bibliotheque?: Bibliotheque) {
   ouvrier?.terminate();
   ouvrier = null;
-  changer({ nom: 'panne', message });
+  changer({ nom: 'panne', message, bibliotheque });
   terminer({ type: 'panne', message });
 }
 
@@ -79,7 +79,7 @@ export function preparer() {
       version = data.version;
       if (etat.nom === 'demarrage') changer({ nom: 'pret', version });
     } else if (data.type === 'echec') {
-      panne(data.message);
+      panne(data.message, data.bibliotheque);
     } else if (enCours && data.id === enCours.id) {
       suivre(enCours, data);
     }

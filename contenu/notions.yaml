@@ -16,21 +16,21 @@ fonctions: { nom: "Fonctions", domaine: python, python: [FunctionDef, arguments,
 portee: { nom: "Portée et valeurs par défaut", domaine: python, python: [keyword] }
 erreurs: { nom: "Erreurs", domaine: python, python: [Try, ExceptHandler, Raise, "Call:ValueError"] }
 fichiers: { nom: "Fichiers", domaine: python, python: [With, withitem, Slice, "Call:open", "Methode:read", "Methode:write", "Methode:split"] }
-modules: { nom: "Modules", domaine: python, python: [Import, ImportFrom, alias, Attribute, "Import:math", "Import:datetime", "Import:random", "Methode:ceil", "Methode:floor", "Methode:sqrt", "Methode:seed", "Methode:randint", "Methode:strftime"] }
+modules: { nom: "Modules", domaine: python, python: [Import, ImportFrom, alias, Attribute, "Import:math", "Import:datetime", "Import:random", "Methode:ceil", "Methode:floor", "Methode:sqrt", "Methode:seed", "Methode:randint", "Methode:strftime", "Attribut:days"] }
 classes: { nom: "Classes et attributs", domaine: python, python: [ClassDef] }
 methodes: { nom: "Méthodes", domaine: python }
-numpy-tableaux: { nom: "Tableaux numpy", domaine: python }
-numpy-masques: { nom: "Masques numpy", domaine: python }
-numpy-axes: { nom: "Axes numpy", domaine: python }
-pandas-structures: { nom: "Series et DataFrame", domaine: python }
-pandas-lecture: { nom: "Lire un fichier", domaine: python }
-pandas-filtres: { nom: "Filtrer et trier", domaine: python }
-pandas-nettoyage: { nom: "Nettoyage", domaine: python }
-pandas-dates: { nom: "Dates", domaine: python }
-pandas-agregation: { nom: "Agrégation", domaine: python }
-pandas-jointures: { nom: "Jointures", domaine: python }
-graphiques-bases: { nom: "Barres et courbes", domaine: python }
-graphiques-distributions: { nom: "Distributions et nuages", domaine: python }
+numpy-tableaux: { nom: "Tableaux numpy", domaine: python, python: ["Import:numpy", "Methode:array", "Methode:sum", "Methode:mean", "Methode:min", "Methode:max"] }
+numpy-masques: { nom: "Masques numpy", domaine: python, python: [BitAnd, BitOr] }
+numpy-axes: { nom: "Axes numpy", domaine: python, python: ["Attribut:shape", "Methode:argmax"] }
+pandas-structures: { nom: "Series et DataFrame", domaine: python, python: ["Import:pandas", "Methode:DataFrame", "Methode:tolist", "Attribut:columns"] }
+pandas-lecture: { nom: "Lire un fichier", domaine: python, python: ["Methode:read_csv", "Methode:head", "Methode:value_counts", "Methode:to_csv", "Attribut:dtypes"] }
+pandas-filtres: { nom: "Filtrer et trier", domaine: python, python: ["Methode:isin", "Methode:sort_values", "Methode:reset_index", "Attribut:loc"] }
+pandas-nettoyage: { nom: "Nettoyage", domaine: python, python: ["Methode:isna", "Methode:fillna", "Methode:dropna", "Methode:duplicated", "Methode:drop_duplicates", "Methode:median", "Attribut:str"] }
+pandas-dates: { nom: "Dates", domaine: python, python: ["Methode:to_datetime", "Methode:to_numeric", "Methode:astype", "Attribut:dt", "Attribut:month"] }
+pandas-agregation: { nom: "Agrégation", domaine: python, python: ["Methode:groupby", "Methode:agg", "Methode:count"] }
+pandas-jointures: { nom: "Jointures", domaine: python, python: ["Methode:merge"] }
+graphiques-bases: { nom: "Barres et courbes", domaine: python, python: ["Import:matplotlib.pyplot", "Methode:bar", "Methode:plot", "Methode:title", "Methode:xlabel", "Methode:ylabel", "Methode:legend", "Methode:show"] }
+graphiques-distributions: { nom: "Distributions et nuages", domaine: python, python: ["Methode:hist", "Methode:scatter"] }
 somme: { nom: "Indices et somme", domaine: maths }
 produit: { nom: "Produit", domaine: maths }
 log-exponentielle: { nom: "Log et exponentielle", domaine: maths }

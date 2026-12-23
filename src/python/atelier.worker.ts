@@ -7,23 +7,16 @@ import type { Bibliotheque, Demande, Reponse } from './messages.ts';
 const envoyer = (r: Reponse) => self.postMessage(r);
 const dossier = new URL(`${import.meta.env.BASE_URL}pyodide/v${__VERSION_PYODIDE__}/`, self.location.origin).href;
 
-// Modules importés d'avance, pour que leur chargement ne compte pas dans les 10 secondes.
-const IMPORTS: Record<Bibliotheque, string> = {
-  numpy: 'import numpy',
-  pandas: 'import pandas',
-  matplotlib: 'import matplotlib; matplotlib.use("agg"); import matplotlib.pyplot',
-  'scikit-learn': 'import sklearn.linear_model, sklearn.ensemble, sklearn.model_selection',
-};
 const chargees = new Set<Bibliotheque>();
 
 type Executer = (code: string, tests: string, emettre: (texte: string) => void, fichiers: string) => string;
 
-async function demarrer(): Promise<{ py: PyodideInterface; executer: Executer }> {
+async function demarrer(): Promise<{ py: PyodideInterface; executer: Executer; preparer: (b: Bibliotheque) => void }> {
   const { loadPyodide } = (await import(/* @vite-ignore */ `${dossier}pyodide.mjs`)) as typeof import('pyodide');
   const py = await loadPyodide({ indexURL: dossier });
   const espace = py.toPy({ __name__: 'harnais' });
   py.runPython(harnais, { globals: espace });
-  return { py, executer: espace.get('executer') };
+  return { py, executer: espace.get('executer'), preparer: espace.get('preparer') };
 }
 
 const atelier = demarrer();
@@ -35,12 +28,17 @@ atelier.then(
 self.onmessage = async ({ data }: MessageEvent<Demande>) => {
   const { id, code, tests, bibliotheques, fichiers } = data;
   try {
-    const { py, executer } = await atelier;
+    const { py, executer, preparer } = await atelier;
     for (const b of bibliotheques) {
       if (chargees.has(b)) continue;
       envoyer({ type: 'chargement', id, bibliotheque: b });
-      await py.loadPackage(b, { messageCallback: () => {} });
-      py.runPython(IMPORTS[b]);
+      try {
+        await py.loadPackage(b, { messageCallback: () => {} });
+        // Importer d'avance : ce temps ne compte pas dans les 10 secondes.
+        preparer(b);
+      } catch (e) {
+        return envoyer({ type: 'echec', message: String(e), bibliotheque: b });
+      }
       chargees.add(b);
     }
     envoyer({ type: 'debut', id });

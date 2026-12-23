@@ -28,6 +28,30 @@
   nom: Chef de dépôt
   competence: Construire un programme complet, de la lecture des fichiers au rapport.
   boss: boss-1
+- id: calculateur-de-tableaux
+  nom: Calculateur de tableaux
+  competence: Calculer sur des tableaux entiers avec numpy, sans écrire de boucle.
+  notions: [numpy-tableaux, numpy-masques, numpy-axes]
+- id: explorateur
+  nom: Explorateur
+  competence: Lire un fichier de données, le parcourir et en tirer les bonnes lignes.
+  notions: [pandas-structures, pandas-lecture, pandas-filtres]
+- id: nettoyeur
+  nom: Nettoyeur
+  competence: Réparer des données sales, et savoir dire ce qui a été changé.
+  notions: [pandas-nettoyage, pandas-dates]
+- id: assembleur
+  nom: Assembleur
+  competence: Rapprocher des fichiers et résumer des milliers de lignes en quelques chiffres.
+  notions: [pandas-agregation, pandas-jointures]
+- id: dessinateur
+  nom: Dessinateur
+  competence: Choisir le bon graphique, et le rendre lisible sans explication.
+  notions: [graphiques-bases, graphiques-distributions]
+- id: analyste
+  nom: Analyste
+  competence: Mener une analyse complète, des fichiers sales au tableau de bord.
+  boss: boss-2
 - id: lecteur-de-formules
   nom: Lecteur de formules
   competence: Lire une somme ou un produit, et le recalculer à la main puis en Python.

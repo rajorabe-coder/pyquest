@@ -35,7 +35,11 @@ export const chargerLecon = (id: string) => charger(id) as Promise<Lecon>;
 export const chargerFiche = (id: string) => charger(id) as Promise<Fiche>;
 export const chargerBoss = (id: string) => charger(id) as Promise<Boss>;
 /** Questions de révision d'une leçon ou d'une fiche. */
-export const chargerQuestions = async (id: string): Promise<QuestionNotion[]> => ((await charger(id)) as Lecon | Fiche).revision;
+export async function chargerQuestions(id: string): Promise<QuestionNotion[]> {
+  const contenu = (await charger(id)) as Lecon | Fiche;
+  const bibliotheques = 'bibliotheques' in contenu ? contenu.bibliotheques : [];
+  return contenu.revision.map((q) => ({ ...q, bibliotheques }));
+}
 
 /** Les étapes qui enseignent quelque chose et qui sont écrites. */
 export const etapesEcrites = etapes.filter((e) => estEcrite(e.id));

@@ -25,6 +25,7 @@ export function Reglages() {
           </button>
         ))}
       </div>
+      <Transfert />
       <h2>Travailler sans réseau</h2>
       <p>Les leçons et les formules sont déjà sur l’appareil. Python et ses bibliothèques se gardent ici.</p>
       <ul className="groupes">
@@ -32,7 +33,6 @@ export function Reglages() {
           <LigneGroupe key={g.groupe} {...g} />
         ))}
       </ul>
-      <Transfert />
       <h2>Installer l’app</h2>
       <p>
         <strong>iPhone :</strong> dans Safari, touche les trois points à côté de l’adresse, puis Partager, puis « Sur
@@ -44,7 +44,7 @@ export function Reglages() {
         d’installation à droite de l’adresse.
       </p>
       <h2>Tes données</h2>
-      <p>Ta progression reste sur cet appareil. Rien n’est envoyé ailleurs.</p>
+      <p>Ta progression reste sur cet appareil, même après une mise à jour. Rien n’est envoyé ailleurs.</p>
       <Effacer />
       <h2>Un problème avec Python ?</h2>
       <p>Le diagnostic teste Python et ses bibliothèques sur cet appareil, puis te donne un rapport à copier.</p>

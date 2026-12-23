@@ -176,7 +176,7 @@ function PageQuestion({
             )}
           </p>
           <Texte>{question.explication}</Texte>
-          {question.code && etape.type === 'lecon' && <Preuve key={question.code} code={question.code} />}
+          {question.code && etape.type === 'lecon' && <Preuve key={question.code} code={question.code} bibliotheques={question.bibliotheques} />}
           <div className="commandes">
             <button type="button" className="bouton principal" onClick={surSuite}>
               Continuer
@@ -194,12 +194,12 @@ function PageQuestion({
 }
 
 /** Lance le code de la question, pour voir la vraie réponse de Python. */
-function Preuve({ code }: { code: string }) {
+function Preuve({ code, bibliotheques }: { code: string; bibliotheques: QuestionNotion['bibliotheques'] }) {
   const { enCours, direct, issue, lancer } = useExecution();
   if (!enCours && !issue) {
     return (
       <div>
-        <button type="button" className="bouton secondaire" onClick={() => void lancer({ code })}>
+        <button type="button" className="bouton secondaire" onClick={() => void lancer({ code, bibliotheques })}>
           Lancer ce code
         </button>
       </div>

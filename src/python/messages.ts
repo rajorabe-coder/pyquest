@@ -25,7 +25,8 @@ export interface ResultatPython {
 
 export type Reponse =
   | { type: 'pret'; version: string }
-  | { type: 'echec'; message: string }
+  /** Python n'a pas démarré, ou une bibliothèque n'a pas pu être chargée. */
+  | { type: 'echec'; message: string; bibliotheque?: Bibliotheque }
   | { type: 'chargement'; id: number; bibliotheque: Bibliotheque }
   /** Tout est chargé : le chronomètre de 10 s démarre ici. */
   | { type: 'debut'; id: number }

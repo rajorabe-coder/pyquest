@@ -1,0 +1,225 @@
+id: 2-11
+prerequis: [2-09]
+duree_min: 10
+bibliotheques: [pandas, matplotlib]
+
+situation: |
+  Le directeur a dix secondes pour lire ton chiffre. Un bon graphique répond à **une** question, sans explication à côté. La bibliothèque **matplotlib** les dessine : `import matplotlib.pyplot as plt`.
+
+  **Quel graphique ?**
+
+  - Comparer des catégories, comme des dépôts : des **barres**, avec `plt.bar(noms, valeurs)`.
+  - Suivre une évolution dans le temps : une **courbe**, avec `plt.plot(mois, valeurs)`.
+
+  **Toujours dire ce que l'on montre.** `plt.title(...)` donne la question ou la réponse, `plt.xlabel(...)` et `plt.ylabel(...)` nomment les axes, avec l'unité.
+
+  **Plusieurs courbes.** Donne à chacune un `label="..."`, puis appelle `plt.legend()` pour afficher la légende.
+
+  **Terminer.** `plt.show()` affiche le graphique. Ce que tu dessines ensuite va dans un nouveau.
+
+  Pour comparer des barres, trie-les : la réponse saute aux yeux. Et une barre part toujours de zéro, sinon sa longueur ment.
+
+exemple:
+  intro: |
+    Deux questions, donc deux graphiques. Le premier compare, le second suit le temps. `marker="o"` ajoute un point à chaque mois.
+  code: |
+    import matplotlib.pyplot as plt
+
+    depots = ["Pau", "Lille", "Metz"]
+    totaux = [820, 600, 490]
+    plt.bar(depots, totaux)
+    plt.title("Pau vend le plus")
+    plt.ylabel("Ventes (euros)")
+    plt.show()
+
+    mois = ["janv.", "févr.", "mars"]
+    plt.plot(mois, [40, 55, 70], marker="o", label="2026")
+    plt.plot(mois, [50, 52, 90], marker="o", label="2027")
+    plt.title("Palettes livrées par mois")
+    plt.ylabel("Palettes")
+    plt.legend()
+    plt.show()
+  a_essayer: |
+    Retire le premier `plt.show()` et relance. Les barres et les courbes se retrouvent dans le même graphique, qui devient illisible.
+
+prediction:
+  question: |
+    `plt.bar` rend la liste des barres qu'il vient de dessiner. Pau apparaît deux fois. Que va afficher ce code ?
+  code: |
+    import matplotlib.pyplot as plt
+
+    depots = ["Pau", "Lille", "Pau"]
+    ventes = [500, 400, 300]
+    barres = plt.bar(depots, ventes)
+    print(len(barres))
+    plt.show()
+  choix: ["2", "3", "800"]
+  bonne: 1
+  explication: |
+    Il y a 3 barres, mais on n'en **voit** que 2 : les deux barres de Pau sont dessinées l'une devant l'autre. On lit donc 500 pour Pau, au lieu de 800. matplotlib dessine ce qu'on lui donne, il n'additionne rien : fais d'abord un `groupby`.
+
+exercices:
+  - id: barres-familles
+    type: completer
+    titre: Comparer des familles
+    consigne: |
+      Complète pour dessiner une barre par famille, avec un titre et l'unité de l'axe vertical.
+    depart: |
+      import matplotlib.pyplot as plt
+
+      familles = ["outil", "sable", "ciment"]
+      ventes = [260, 480, 1650]
+      plt.___(familles, ventes)
+      plt.___("Ventes par famille")
+      plt.ylabel("Ventes (euros)")
+      plt.show()
+    solution: |
+      import matplotlib.pyplot as plt
+
+      familles = ["outil", "sable", "ciment"]
+      ventes = [260, 480, 1650]
+      plt.bar(familles, ventes)
+      plt.title("Ventes par famille")
+      plt.ylabel("Ventes (euros)")
+      plt.show()
+    explication: |
+      Les familles sont des catégories : relier leurs points par une ligne n'aurait pas de sens. Les barres sont triées, donc on voit tout de suite que le ciment écrase le reste.
+    indices:
+      - "Des familles, est-ce une évolution dans le temps ou des catégories à comparer ?"
+      - "Le premier trou dessine des barres. Le second écrit le titre."
+      - "Le premier trou est `bar`, le second est `title`."
+    tests:
+      - verifie: "Il y a une barre par famille, à la bonne hauteur"
+        code: |
+          assert [b.get_height() for b in graphique().patches] == [260, 480, 1650]
+        aide: "On attend 3 barres : 260, 480 et 1650. Utilise `plt.bar`."
+      - verifie: "Le graphique a un titre et une unité"
+        code: |
+          assert graphique().get_title() == "Ventes par famille" and "euros" in graphique().get_ylabel()
+        aide: "Il faut un titre, avec `plt.title`, et garder la ligne `plt.ylabel`."
+
+  - id: courbe-dans-le-desordre
+    type: bug
+    titre: Une courbe qui revient en arrière
+    consigne: |
+      Lance ce programme : la ligne fait des allers et retours, car les mois ne sont pas dans l'ordre. Corrige-le en **triant le tableau** avant de dessiner.
+    depart: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      df = pd.DataFrame({
+          "mois": [3, 1, 6, 4, 2, 5],
+          "palettes": [70, 40, 80, 65, 55, 90],
+      })
+
+      plt.plot(df["mois"], df["palettes"], marker="o")
+      plt.title("Palettes livrées par mois")
+      plt.xlabel("Mois")
+      plt.ylabel("Palettes")
+      plt.show()
+    solution: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      df = pd.DataFrame({
+          "mois": [3, 1, 6, 4, 2, 5],
+          "palettes": [70, 40, 80, 65, 55, 90],
+      })
+      df = df.sort_values("mois")
+
+      plt.plot(df["mois"], df["palettes"], marker="o")
+      plt.title("Palettes livrées par mois")
+      plt.xlabel("Mois")
+      plt.ylabel("Palettes")
+      plt.show()
+    explication: |
+      `plt.plot` relie les points **dans l'ordre du tableau**, de la ligne 0 à la dernière. Trier par mois remet le temps dans le bon sens : 40, 55, 70, 65, 90, 80. Trier les palettes n'aurait aucun sens ici : c'est le temps qui commande.
+    indices:
+      - "Dans quel ordre `plt.plot` relie-t-il les points ?"
+      - "Il faut trier le tableau selon la colonne du temps, et ranger le résultat."
+      - "Avant `plt.plot`, écris `df = df.sort_values(...)` avec le nom de la bonne colonne."
+    tests:
+      - verifie: "Les mois avancent de 1 à 6"
+        code: |
+          assert list(graphique().lines[0].get_xdata()) == [1, 2, 3, 4, 5, 6]
+        aide: "On attend les mois de 1 à 6, dans cet ordre. As-tu rangé le tableau trié dans `df` ?"
+      - verifie: "Chaque mois a gardé ses palettes"
+        code: |
+          assert list(graphique().lines[0].get_ydata()) == [40, 55, 70, 65, 90, 80]
+        aide: "On attend 40, 55, 70, 65, 90 et 80. Trie le tableau entier, pas une seule colonne."
+
+  - id: graphique-des-depots
+    type: libre
+    titre: Des ventes au graphique
+    consigne: |
+      À partir de `df`, dessine un graphique en barres du **total des ventes par dépôt** :
+
+      1. calcule le total par dépôt, avec `groupby` ;
+      2. trie du plus grand au plus petit ;
+      3. dessine une barre par dépôt ;
+      4. ajoute un titre, et un nom à l'axe vertical.
+    depart: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      df = pd.DataFrame({
+          "depot": ["Metz", "Pau", "Metz", "Lille", "Pau"],
+          "ventes": [200, 500, 150, 400, 300],
+      })
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+
+      df = pd.DataFrame({
+          "depot": ["Metz", "Pau", "Metz", "Lille", "Pau"],
+          "ventes": [200, 500, 150, 400, 300],
+      })
+      bilan = df.groupby("depot")["ventes"].sum().reset_index()
+      bilan = bilan.sort_values("ventes", ascending=False)
+
+      plt.bar(bilan["depot"], bilan["ventes"])
+      plt.title("Pau représente la moitié des ventes")
+      plt.ylabel("Ventes (euros)")
+      plt.show()
+    explication: |
+      Pau fait 800, Lille 400, Metz 350, pour un total de 1550 : Pau dépasse la moitié. Un titre qui donne la réponse aide plus qu'un titre comme « Graphique des ventes ». `reset_index` rend le nom du dépôt disponible comme une colonne normale.
+    indices:
+      - "Le graphique vient en dernier. Quel petit tableau, à une ligne par dépôt, faut-il d'abord obtenir ?"
+      - "`df.groupby(\"depot\")[\"ventes\"].sum().reset_index()`, puis `sort_values`."
+      - "Donne à `plt.bar` la colonne `depot`, puis la colonne `ventes` de ton tableau trié. Finis avec `plt.title` et `plt.ylabel`."
+    tests:
+      - verifie: "Les barres vont de la plus haute à la plus basse"
+        code: |
+          assert [b.get_height() for b in graphique().patches] == [800, 400, 350]
+        aide: "On attend 3 barres : 800, 400 et 350, dans cet ordre."
+      - verifie: "Chaque barre porte le bon dépôt"
+        code: |
+          assert [t.get_text() for t in graphique().get_xticklabels()] == ["Pau", "Lille", "Metz"]
+        aide: "Sous les barres, on attend Pau, Lille, puis Metz."
+      - verifie: "Le graphique a un titre et un nom d'axe"
+        code: |
+          assert graphique().get_title() and graphique().get_ylabel()
+        aide: "Ajoute `plt.title(...)` et `plt.ylabel(...)` avant `plt.show()`."
+
+resume:
+  - "Des barres pour comparer des catégories, une courbe pour suivre le temps."
+  - "Un titre, des noms d'axes avec l'unité, et une légende s'il y a plusieurs courbes."
+  - "On trie avant de dessiner, et `plt.show()` termine le graphique."
+
+revision:
+  - notion: graphiques-bases
+    question: "Tu veux montrer l'évolution du stock de janvier à décembre. Quel graphique choisis-tu ?"
+    choix: ["Une courbe, avec `plt.plot`", "Des barres, avec `plt.bar`", "Un tableau de chiffres"]
+    bonne: 0
+    explication: "Le temps avance de façon continue : une courbe montre la tendance d'un seul coup d'œil."
+  - notion: graphiques-bases
+    question: "Tu as dessiné deux courbes avec `label=\"2026\"` et `label=\"2027\"`, mais aucun nom ne s'affiche. Que manque-t-il ?"
+    choix: ["`plt.title()`", "`plt.legend()`", "`plt.xlabel()`"]
+    bonne: 1
+    explication: "`label` donne un nom à la courbe. C'est `plt.legend()` qui affiche la légende."
+  - notion: graphiques-bases
+    question: "La courbe de tes ventes par mois fait des allers et retours. Quelle est la cause la plus probable ?"
+    choix: ["Les lignes ne sont pas triées par mois", "Il manque `plt.show()`", "Les ventes baissent"]
+    bonne: 0
+    explication: "`plt.plot` relie les points dans l'ordre du tableau. Trie par mois avant de dessiner."

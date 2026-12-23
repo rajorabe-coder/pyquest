@@ -1,0 +1,266 @@
+id: 2-10
+prerequis: [2-09]
+duree_min: 10
+bibliotheques: [pandas]
+
+fichiers:
+  commandes.csv: |
+    commande;ref;quantite
+    C01;R1;10
+    C02;R2;4
+    C03;R1;5
+    C04;R9;3
+    C05;R3;8
+  produits.csv: |
+    ref;nom;prix
+    R1;ciment;8
+    R2;sable;3
+    R3;platre;9
+    R4;chaux;11
+
+situation: |
+  Les commandes contiennent une référence et une quantité. Les prix sont dans un autre fichier. Pour calculer un montant, il faut rapprocher les deux : c'est une **jointure**, comme RECHERCHEV dans Excel.
+
+  **Rapprocher.** `commandes.merge(produits, on="ref")` cherche, pour chaque commande, la ligne de `produits` qui a la même `ref`, et colle ses colonnes à côté. `ref` est la **clé**.
+
+  **Et si la clé n'existe pas à droite ?** C'est le réglage `how` qui décide :
+
+  - `how="inner"`, le réglage par défaut : la commande **disparaît**, sans aucun message ;
+  - `how="left"` : on garde toutes les lignes de gauche, et les colonnes venues de droite restent vides (`NaN`).
+
+  **Le deuxième piège.** Si une clé est en double à droite, la commande est **copiée** pour chaque double, et les totaux gonflent.
+
+  Le réflexe : compter les lignes avant et après. Avec `how="left"`, si leur nombre a changé, la clé est en double à droite.
+
+exemple:
+  intro: |
+    La commande C04 porte la référence R9, absente de `produits.csv`. Compare les deux jointures. R4 n'est jamais commandée : elle n'apparaît dans aucun résultat.
+  code: |
+    import pandas as pd
+
+    commandes = pd.read_csv("commandes.csv", sep=";")
+    produits = pd.read_csv("produits.csv", sep=";")
+
+    interne = commandes.merge(produits, on="ref")
+    print("Avant :", len(commandes), "Après :", len(interne))
+
+    tout = commandes.merge(produits, on="ref", how="left")
+    print(tout)
+    print("Sans fiche :", tout["nom"].isna().sum())
+  a_essayer: |
+    Remplace `len(interne)` par `len(tout)` : le compte est bon. La commande sans fiche se voit alors dans le tableau, au lieu de disparaître.
+
+prediction:
+  question: |
+    Aucun réglage `how` n'est donné. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    ventes = pd.DataFrame({
+        "ref": ["A", "B", "C"],
+        "sacs": [10, 20, 30],
+    })
+    prix = pd.DataFrame({
+        "ref": ["A", "C"],
+        "prix": [5, 7],
+    })
+    r = ventes.merge(prix, on="ref")
+    print(len(r), r["sacs"].sum())
+  choix: ["3 60", "2 40", "une erreur"]
+  bonne: 1
+  explication: |
+    Par défaut, seules les clés présentes des deux côtés sont gardées. B n'a pas de prix : sa ligne disparaît, avec ses 20 sacs. Rien ne te prévient, c'est à toi de compter.
+
+exercices:
+  - id: garder-tout
+    type: completer
+    titre: Garder toutes les commandes
+    consigne: |
+      Complète la jointure pour garder **toutes** les commandes, même sans prix connu.
+    depart: |
+      import pandas as pd
+
+      commandes = pd.read_csv("commandes.csv", sep=";")
+      produits = pd.read_csv("produits.csv", sep=";")
+      df = commandes.merge(
+          produits,
+          on="___",
+          how="___",
+      )
+      print(df)
+    solution: |
+      import pandas as pd
+
+      commandes = pd.read_csv("commandes.csv", sep=";")
+      produits = pd.read_csv("produits.csv", sep=";")
+      df = commandes.merge(
+          produits,
+          on="ref",
+          how="left",
+      )
+      print(df)
+    explication: |
+      La clé commune est `ref`. Avec `how="left"`, les 5 lignes de `commandes`, le tableau de gauche, sont gardées. C04 reste, avec un nom et un prix vides.
+    indices:
+      - "Quel titre de colonne se trouve dans les deux fichiers ?"
+      - "Le second trou dit quel tableau garder en entier : celui qui est écrit avant `.merge`."
+      - "Le premier trou est `ref`. Le second est le mot anglais pour « gauche »."
+    tests:
+      - verifie: "Les 5 commandes sont là"
+        code: |
+          assert df["commande"].tolist() == ["C01", "C02", "C03", "C04", "C05"]
+        aide: "On attend les 5 commandes. S'il en manque une, vérifie `how`."
+      - verifie: "Les prix sont au bon endroit"
+        code: |
+          assert df["prix"].fillna(0).tolist() == [8, 3, 8, 0, 9]
+        aide: "On attend 8, 3, 8, un manque, puis 9."
+
+  - id: total-gonfle
+    type: bug
+    titre: Un total qui gonfle
+    consigne: |
+      Il y a 15 sacs commandés. Après la jointure, ce programme en compte 25, car la référence R1 est en double dans le catalogue. Corrige-le **sans changer les données** : une seule ligne à ajouter.
+    depart: |
+      import pandas as pd
+
+      commandes = pd.DataFrame({
+          "ref": ["R1", "R2"],
+          "sacs": [10, 5],
+      })
+      catalogue = pd.DataFrame({
+          "ref": ["R1", "R1", "R2"],
+          "nom": ["ciment", "ciment", "sable"],
+      })
+      df = commandes.merge(catalogue, on="ref", how="left")
+      total = df["sacs"].sum()
+      print(df)
+      print(total)
+    solution: |
+      import pandas as pd
+
+      commandes = pd.DataFrame({
+          "ref": ["R1", "R2"],
+          "sacs": [10, 5],
+      })
+      catalogue = pd.DataFrame({
+          "ref": ["R1", "R1", "R2"],
+          "nom": ["ciment", "ciment", "sable"],
+      })
+      catalogue = catalogue.drop_duplicates()
+      df = commandes.merge(catalogue, on="ref", how="left")
+      total = df["sacs"].sum()
+      print(df)
+      print(total)
+    explication: |
+      R1 apparaissait deux fois dans le catalogue, donc sa commande était copiée : 10 + 10 + 5 = 25. Une fois le catalogue nettoyé, chaque référence est unique, et on retrouve 15. Retirer les doublons **après** la jointure serait dangereux : deux vraies commandes identiques seraient confondues.
+    indices:
+      - "Compte les lignes de `df`. Combien devrait-il y en avoir ?"
+      - "Le problème vient du tableau de droite. Quelle action de pandas retire les lignes en double ?"
+      - "Avant la jointure, range dans `catalogue` le résultat de `catalogue.drop_duplicates()`."
+    tests:
+      - verifie: "Le total est de 15 sacs"
+        code: |
+          assert total == 15
+        aide: "`total` devrait valoir 15. Retire le doublon du catalogue avant la jointure."
+      - verifie: "Chaque commande a une seule ligne, avec son nom"
+        code: |
+          assert df["nom"].tolist() == ["ciment", "sable"]
+        aide: "`df` devrait avoir 2 lignes : ciment, puis sable."
+      - verifie: "Deux commandes identiques restent deux commandes"
+        code: |
+          import pandas
+          deux = pandas.DataFrame({"ref": ["R2", "R2"], "sacs": [5, 5]})
+          assert rejouer(commandes=deux)["total"] == 10
+        aide: "Nettoie le catalogue, pas le résultat : sinon, deux commandes identiques seraient confondues."
+
+  - id: montant-des-commandes
+    type: libre
+    titre: Le montant des commandes
+    consigne: |
+      Avec les deux fichiers fournis :
+
+      1. range dans `df` les commandes complétées par les produits, sans en perdre une seule ;
+      2. range dans `sans_fiche` la liste des commandes dont la référence est inconnue ;
+      3. ajoute une colonne `montant` (quantité fois prix), puis range dans `par_nom` le montant total par nom de produit.
+    depart: |
+      import pandas as pd
+
+      commandes = pd.read_csv("commandes.csv", sep=";")
+      produits = pd.read_csv("produits.csv", sep=";")
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      commandes = pd.read_csv("commandes.csv", sep=";")
+      produits = pd.read_csv("produits.csv", sep=";")
+      df = commandes.merge(produits, on="ref", how="left")
+      sans_fiche = df.loc[df["nom"].isna(), "commande"].tolist()
+      df["montant"] = df["quantite"] * df["prix"]
+      par_nom = df.groupby("nom")["montant"].sum()
+      print(sans_fiche)
+      print(par_nom)
+    explication: |
+      Le ciment rapporte 10 × 8 + 5 × 8 = 120, le plâtre 72 et le sable 12. La commande C04 n'a pas de nom : `groupby` l'ignore. Le total de 204 euros est donc incomplet, et `sans_fiche` permet de le dire clairement au lieu de le cacher.
+    indices:
+      - "Quel réglage de `merge` garde toutes les commandes ? Et que contient `nom` quand la référence est inconnue ?"
+      - "Après la jointure, `df[\"nom\"].isna()` est un masque. Sers-t'en avec `loc` pour prendre la colonne `commande`."
+      - "`df[\"montant\"]` multiplie deux colonnes. `par_nom` est un `groupby(\"nom\")` suivi de `[\"montant\"].sum()`."
+    tests:
+      - verifie: "Les 5 commandes sont gardées"
+        code: |
+          assert len(df) == 5
+        aide: "`df` devrait avoir 5 lignes. Utilise `how=\"left\"`."
+      - verifie: "La commande sans fiche est C04"
+        code: |
+          assert list(sans_fiche) == ["C04"]
+        aide: "On attend une liste avec seulement `C04`."
+      - verifie: "Les montants par produit sont justes"
+        code: |
+          assert par_nom["ciment"] == 120 and par_nom["platre"] == 72 and par_nom["sable"] == 12
+        aide: "On attend 120 pour le ciment, 72 pour le plâtre et 12 pour le sable."
+
+resume:
+  - "`gauche.merge(droite, on=\"cle\", how=\"left\")` garde toutes les lignes de gauche."
+  - "Sans `how`, les lignes sans correspondance disparaissent en silence."
+  - "Une clé en double à droite copie des lignes : compte toujours avant et après."
+
+revision:
+  - notion: pandas-jointures
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      a = pd.DataFrame({
+          "ref": ["X", "Y"],
+          "sacs": [1, 2],
+      })
+      b = pd.DataFrame({
+          "ref": ["X"],
+          "prix": [9],
+      })
+      print(len(a.merge(b, on="ref", how="left")))
+    choix: ["1", "2", "3"]
+    bonne: 1
+    explication: "`how=\"left\"` garde les deux lignes de gauche. Y reste, avec un prix vide."
+  - notion: pandas-jointures
+    question: "Tu as 1 000 commandes. Après une jointure `how=\"left\"` avec le catalogue, tu en as 1 040. Pourquoi ?"
+    choix: ["Des références manquent dans le catalogue", "Des références sont en double dans le catalogue", "C'est normal, le catalogue ajoute ses lignes"]
+    bonne: 1
+    explication: "Une clé en double à droite copie la ligne de gauche. Une clé absente donnerait un `NaN`, sans changer le nombre de lignes."
+  - notion: pandas-jointures
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      a = pd.DataFrame({
+          "ref": ["X", "Y"],
+          "sacs": [1, 2],
+      })
+      b = pd.DataFrame({
+          "ref": ["X", "X"],
+          "quai": ["Q1", "Q2"],
+      })
+      print(a.merge(b, on="ref")["sacs"].tolist())
+    choix: ["[1, 1]", "[1, 2]", "[1]"]
+    bonne: 0
+    explication: "X correspond à deux lignes à droite : elle est copiée. Y n'a pas de correspondance : sans `how`, elle disparaît."

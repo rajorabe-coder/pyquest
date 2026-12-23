@@ -1,0 +1,223 @@
+id: 2-05
+prerequis: [2-04, 1-11]
+duree_min: 9
+bibliotheques: [pandas]
+
+fichiers:
+  commandes.csv: |
+    commande;depot;produit;quantite;prix
+    C01;Lille;ciment;10;7,50
+    C02;Metz;sable;4;3,00
+    C03;Lille;platre;6;8,50
+    C04;Pau;ciment;20;7,50
+    C05;Lille;sable;15;3,00
+    C06;Metz;ciment;2;7,50
+
+situation: |
+  Dans le Monde 1, lire un CSV demandait d'ouvrir le fichier, de couper les lignes, de sauter les titres et de convertir les nombres. pandas le fait en une ligne : `pd.read_csv("commandes.csv")`.
+
+  **Attention au format français.** Par défaut, pandas attend une virgule entre les colonnes et un point dans les nombres. Un fichier français fait souvent l'inverse. On le précise : `sep=";"` pour le séparateur, `decimal=","` pour les nombres.
+
+  **Regarder avant de calculer.** Quatre réflexes, à chaque nouveau fichier :
+
+  - `df.head(3)` montre les 3 premières lignes ;
+  - `df.shape` donne la taille ;
+  - `df.dtypes` donne le type de chaque colonne : `int64` pour des entiers, `float64` pour des nombres à virgule, `str` pour du texte (`object` dans les anciennes versions) ;
+  - `df["depot"].value_counts()` compte les lignes de chaque dépôt.
+
+  **Écrire.** `df.to_csv("resultat.csv", sep=";", index=False)` crée un fichier. `index=False` évite d'y ajouter les numéros de lignes.
+
+exemple:
+  intro: |
+    Le fichier `commandes.csv` est fourni, tu peux le consulter sous l'éditeur. Regarde surtout les types : `prix` doit être en `float64`, sinon aucun calcul ne sera juste.
+  code: |
+    import pandas as pd
+
+    df = pd.read_csv(
+        "commandes.csv",
+        sep=";", decimal=",",
+    )
+    print(df.head(3))
+    print(df.shape)
+    print(df.dtypes)
+    print(df["depot"].value_counts())
+  a_essayer: |
+    Retire `, decimal=","` et relance. Aucune erreur ne s'affiche, mais le type de `prix` devient `str` : c'est un piège silencieux, d'où l'intérêt de `dtypes`.
+
+prediction:
+  question: |
+    La colonne `prix` a été mal lue : elle contient des textes. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "prix": ["7,5", "3,2"],
+    })
+    print(df["prix"].sum())
+  choix: ["10.7", "7,53,2", "0"]
+  bonne: 1
+  explication: |
+    Additionner deux textes les **colle** : `7,5` puis `3,2`. pandas ne prévient pas. C'est pour cela que l'on vérifie `df.dtypes` juste après la lecture.
+
+exercices:
+  - id: lecture-francaise
+    type: completer
+    titre: Lire un fichier français
+    consigne: |
+      Complète la lecture de `commandes.csv`, puis calcule le chiffre d'affaires dans `total`.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "commandes.csv",
+          sep="___",
+          decimal="___",
+      )
+      total = (df["quantite"] * df["prix"]).sum()
+      print(total)
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "commandes.csv",
+          sep=";",
+          decimal=",",
+      )
+      total = (df["quantite"] * df["prix"]).sum()
+      print(total)
+    explication: |
+      Les six montants sont 75, 12, 51, 150, 45 et 15, soit 348. Avec les bons réglages, pandas trouve tout seul que `quantite` est une colonne d'entiers et `prix` une colonne de nombres à virgule.
+    indices:
+      - "Ouvre le fichier fourni sous l'éditeur. Quel signe sépare les colonnes ? Et dans 7,50 ?"
+      - "`sep` est le signe entre les colonnes, `decimal` le signe à l'intérieur des nombres."
+      - "Le premier trou est un point-virgule, le second une virgule."
+    tests:
+      - verifie: "Le fichier a 6 lignes et 5 colonnes"
+        code: |
+          assert df.shape == (6, 5)
+        aide: "On attend `(6, 5)`. Avec un mauvais séparateur, tout tombe dans une seule colonne."
+      - verifie: "Le chiffre d'affaires est de 348 euros"
+        code: |
+          assert abs(total - 348) < 1e-9
+        aide: "On attend 348. Vérifie `decimal` : les prix doivent être des nombres."
+
+  - id: compter-puis-ecrire
+    type: bug
+    titre: Un fichier avec une colonne en trop
+    consigne: |
+      Ce programme enregistre les commandes avec leur montant dans `montants.csv`. Lance-le et regarde le fichier écrit : il commence par une colonne sans titre, et ses colonnes sont séparées par des virgules.
+
+      Corrige la dernière ligne pour obtenir un fichier séparé par des `;`, sans les numéros de lignes.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "commandes.csv",
+          sep=";", decimal=",",
+      )
+      df["montant"] = df["quantite"] * df["prix"]
+      df.to_csv("montants.csv")
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "commandes.csv",
+          sep=";", decimal=",",
+      )
+      df["montant"] = df["quantite"] * df["prix"]
+      df.to_csv("montants.csv", sep=";", index=False)
+    explication: |
+      Sans `index=False`, pandas écrit aussi l'index, dans une colonne sans titre. À la lecture suivante, elle deviendrait une vraie colonne, appelée `Unnamed: 0`. Et `sep=";"` garde le même format que le fichier de départ.
+    indices:
+      - "Deux réglages manquent dans `to_csv`. L'un est le même que pour la lecture."
+      - "Le premier réglage est `sep`. Le second concerne l'index : relis la fin de la situation."
+      - "Ajoute `sep=\";\"` et `index=False` après le nom du fichier, séparés par des virgules."
+    tests:
+      - verifie: "La ligne des titres est propre"
+        code: |
+          with open("montants.csv", encoding="utf-8") as f:
+              titres = f.read().split("\n")[0]
+          assert titres == "commande;depot;produit;quantite;prix;montant"
+        aide: "La première ligne devrait être `commande;depot;produit;quantite;prix;montant`."
+      - verifie: "Le fichier contient les 6 commandes"
+        code: |
+          with open("montants.csv", encoding="utf-8") as f:
+              lignes = f.read().strip().split("\n")
+          assert len(lignes) == 7 and lignes[1].split(";")[0] == "C01"
+        aide: "On attend une ligne de titres et 6 commandes. La première commence par `C01`."
+
+  - id: premiers-chiffres
+    type: libre
+    titre: Trois questions au fichier
+    consigne: |
+      Lis `commandes.csv`, puis réponds dans trois variables :
+
+      1. `nombre` : combien y a-t-il de commandes ?
+      2. `par_produit` : combien de commandes pour chaque produit ? Utilise `value_counts`.
+      3. `sacs` : combien de sacs ont été commandés en tout ?
+    depart: |
+      import pandas as pd
+
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv(
+          "commandes.csv",
+          sep=";", decimal=",",
+      )
+      nombre = df.shape[0]
+      par_produit = df["produit"].value_counts()
+      sacs = df["quantite"].sum()
+      print(nombre)
+      print(par_produit)
+      print(sacs)
+    explication: |
+      `df.shape` vaut `(6, 5)` : sa première valeur est le nombre de lignes. `len(df)` donne la même chose. `value_counts` compte des **lignes** : 3 commandes de ciment, mais 32 sacs. Compter des lignes et additionner des quantités sont deux questions différentes.
+    indices:
+      - "Commence par lire le fichier avec ses deux réglages. Ensuite, chaque réponse tient en une ligne."
+      - "Une ligne est une commande : le nombre de lignes est dans `df.shape`. `value_counts` s'applique à une colonne."
+      - "`df.shape[0]` pour le nombre, `df[\"produit\"].value_counts()` pour les produits, et une somme sur `quantite`."
+    tests:
+      - verifie: "Il y a 6 commandes"
+        code: |
+          assert nombre == 6
+        aide: "`nombre` devrait valoir 6, le nombre de lignes."
+      - verifie: "Le ciment a 3 commandes, le sable 2, le plâtre 1"
+        code: |
+          assert par_produit["ciment"] == 3 and par_produit["sable"] == 2 and par_produit["platre"] == 1
+        aide: "Applique `value_counts()` à la colonne `produit`."
+      - verifie: "57 sacs ont été commandés"
+        code: |
+          assert sacs == 57
+        aide: "Additionne la colonne `quantite` : on attend 57."
+
+resume:
+  - "`pd.read_csv(nom, sep=\";\", decimal=\",\")` lit un fichier au format français."
+  - "Après chaque lecture : `head`, `shape`, `dtypes`, `value_counts`."
+  - "`to_csv(nom, sep=\";\", index=False)` écrit un fichier propre."
+
+revision:
+  - notion: pandas-lecture
+    question: "Un fichier contient la ligne `vis;40;0,12`. Comment le lire correctement ?"
+    choix: ["`pd.read_csv(\"vis.csv\")`", "`pd.read_csv(\"vis.csv\", sep=\";\")`", "`pd.read_csv(\"vis.csv\", sep=\";\", decimal=\",\")`"]
+    bonne: 2
+    explication: "Le séparateur est `;` et les nombres ont une virgule. Sans `decimal=\",\"`, les prix resteraient des textes."
+  - notion: pandas-lecture
+    question: "Après la lecture, `df.dtypes` affiche `prix    str`. Qu'est-ce que cela veut dire ?"
+    choix: ["Tout va bien, les prix sont prêts", "Les prix ont été lus comme des textes", "La colonne est vide"]
+    bonne: 1
+    explication: "`str` veut dire texte. Un calcul donnerait un résultat faux ou une erreur : il faut corriger la lecture."
+  - notion: pandas-lecture
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          "depot": ["Pau", "Metz", "Pau"],
+          "sacs": [10, 50, 20],
+      })
+      print(df["depot"].value_counts()["Pau"])
+    choix: ["30", "2", "3"]
+    bonne: 1
+    explication: "`value_counts` compte les lignes, pas les sacs. Pau apparaît sur 2 lignes."

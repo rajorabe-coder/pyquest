@@ -7,12 +7,13 @@ import { allerA, ecrire, executer, lireAppareil, sansDebordement, semer, termine
 /** Une formule trop large rétrécit. Rend celles qui restent coupées à droite. */
 const formulesCoupees = (page: Page) =>
   page.evaluate(async () => {
-    // Le rétrécissement se refait une fois les lettres des formules chargées.
-    await document.fonts.ready;
-    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    return [...document.querySelectorAll('.formule.bloc')]
-      .filter((f) => f.scrollWidth > f.clientWidth + 1)
-      .map((f) => `${f.scrollWidth} > ${f.clientWidth} : ${f.querySelector('annotation')?.textContent}`);
+    const coupees = () =>
+      [...document.querySelectorAll<HTMLElement>('.formule.bloc')]
+        .filter((f) => f.scrollWidth > f.clientWidth + 1)
+        .map((f) => `${f.scrollWidth} > ${f.clientWidth}, échelle ${f.style.getPropertyValue('--echelle')} : ${f.querySelector('annotation')?.textContent}`);
+    // Les lettres des formules peuvent arriver un instant plus tard : on ne garde que ce qui reste coupé.
+    for (let essai = 0; essai < 10 && coupees().length; essai++) await new Promise((ok) => setTimeout(ok, 200));
+    return coupees();
   });
 
 const reponse = (page: Page, texte: string) => page.locator('.option').filter({ has: page.getByText(texte, { exact: true }) });

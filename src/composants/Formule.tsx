@@ -24,9 +24,13 @@ const ECHELLE_MIN = 0.75;
 
 /** Réduit un peu une formule trop large pour l'écran. Une fin de formule cachée se remarque mal. */
 function ajuster(cadre: HTMLElement) {
-  cadre.style.setProperty('--echelle', '1');
-  const rapport = cadre.clientWidth / cadre.scrollWidth;
-  if (rapport < 1) cadre.style.setProperty('--echelle', String(Math.max(ECHELLE_MIN, rapport * 0.985)));
+  let echelle = 1;
+  // La largeur ne suit pas exactement la taille des lettres : on mesure de nouveau après chaque réduction.
+  for (let essai = 0; essai < 4; essai++) {
+    cadre.style.setProperty('--echelle', String(echelle));
+    if (cadre.scrollWidth <= cadre.clientWidth || echelle === ECHELLE_MIN) return;
+    echelle = Math.max(ECHELLE_MIN, echelle * (cadre.clientWidth / cadre.scrollWidth) * 0.985);
+  }
 }
 
 export function Formule({ latex, bloc = false }: { latex: string; bloc?: boolean }) {
@@ -35,12 +39,16 @@ export function Formule({ latex, bloc = false }: { latex: string; bloc?: boolean
   useLayoutEffect(() => {
     const element = cadre.current;
     if (!element) return;
-    ajuster(element);
-    // Les lettres des formules arrivent parfois juste après le premier affichage.
-    void document.fonts?.ready.then(() => ajuster(element));
-    const suivi = new ResizeObserver(() => ajuster(element));
+    const refaire = () => ajuster(element);
+    refaire();
+    // Les lettres des formules arrivent parfois après le premier affichage.
+    document.fonts.addEventListener('loadingdone', refaire);
+    const suivi = new ResizeObserver(refaire);
     suivi.observe(element);
-    return () => suivi.disconnect();
+    return () => {
+      document.fonts.removeEventListener('loadingdone', refaire);
+      suivi.disconnect();
+    };
   }, [html]);
   const toucher = (e: MouseEvent) => {
     const zone = (e.target as Element).closest<HTMLElement>('[data-symbole]');

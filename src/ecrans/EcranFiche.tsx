@@ -189,7 +189,7 @@ function Retenir({ fiche }: { fiche: Fiche }) {
           <h2>Approfondir, si tu veux</h2>
           {fiche.approfondir.map((a) => (
             <details key={a.titre} className="approfondir">
-              <summary>{a.titre}</summary>
+              <summary>{typographie(a.titre)}</summary>
               <EtapesCalcul calcul={a} ouvert />
               <Texte>{a.conclusion}</Texte>
             </details>

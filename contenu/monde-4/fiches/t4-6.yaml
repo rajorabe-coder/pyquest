@@ -1,0 +1,240 @@
+id: t4-6
+prerequis: [m12, m16, 4-01]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Trois élèves préparent un examen avec les mêmes exercices corrigés.
+
+  Le premier apprend une seule règle, trop simple. Il se trompe partout, toujours de la même façon. Il a beaucoup de **biais**.
+
+  Le deuxième récite tout, même les fautes de frappe du corrigé. Change les exercices, et ses réponses changent complètement. Il a beaucoup de **variance**.
+
+  Le troisième retient l'idée générale, sans s'attacher aux détails. C'est lui que tu veux.
+
+  Pour un modèle, c'est pareil :
+
+  - trop simple, il **sous-apprend** : il se trompe déjà sur l'entraînement ;
+  - trop souple, il **surapprend** : parfait sur l'entraînement, mauvais sur le test ;
+  - entre les deux se trouve le bon réglage.
+
+  Il reste toujours une erreur que personne ne peut enlever : le **bruit**, comme un client absent ou une route barrée.
+
+formules:
+  - nom: Biais
+    latex: '\sym{biais}{\text{biais}} = \sym{esperance}{\mathbb{E}}[ \sym{modele-appris}{\hat{f}} ] - \sym{vraie-fonction}{f}'
+    lecture: "Le biais égale la prévision moyenne du modèle, sur tous les entraînements possibles, moins la vraie valeur."
+    symboles: [biais, esperance, modele-appris, vraie-fonction]
+  - nom: Variance d'un modèle
+    latex: '\sym{variance-modele}{\text{variance}} = \sym{esperance}{\mathbb{E}} \left[ \left( \sym{modele-appris}{\hat{f}} - \sym{esperance}{\mathbb{E}}[ \sym{modele-appris}{\hat{f}} ] \right)^2 \right]'
+    lecture: "La variance est la dispersion des prévisions quand on change les données d'entraînement."
+    symboles: [variance-modele, esperance, modele-appris]
+  - nom: Erreur attendue
+    latex: '\sym{erreur-attendue}{\text{erreur}} = \sym{biais}{\text{biais}}^2 + \sym{variance-modele}{\text{variance}} + \sym{bruit}{\text{bruit}}'
+    lecture: "L'erreur au carré attendue sur une nouvelle donnée égale le biais au carré, plus la variance, plus le bruit."
+    symboles: [erreur-attendue, biais, variance-modele, bruit]
+
+calculs:
+  - intro: |
+      **Un modèle trop simple.** La vraie durée d'une tournée est de 100 minutes. On entraîne le même modèle sur trois échantillons différents. Il prévoit 79, 80 et 81 minutes.
+    etapes:
+      - latex: '\mathbb{E}[\hat{f}] = \frac{79 + 80 + 81}{3} = 80'
+        note: "La prévision moyenne."
+        verification: 'np.mean([79, 80, 81]) == 80'
+      - latex: '\text{biais} = 80 - 100 = -20'
+        note: "Il se trompe toujours dans le même sens. Au carré : 400."
+        verification: '80 - 100 == -20 and (-20) ** 2 == 400'
+      - latex: '\text{variance} = \frac{1 + 0 + 1}{3} \approx 0{,}67'
+        note: "Ses trois réponses se ressemblent."
+        verification: 'round(np.var([79, 80, 81]), 2) == 0.67'
+      - latex: '\text{biais}^2 + \text{variance} \approx 400{,}67'
+        note: "Presque toute l'erreur vient du biais."
+        verification: 'proche(np.mean((np.array([79, 80, 81]) - 100) ** 2), 400 + 2 / 3)'
+  - intro: |
+      **Un modèle trop souple.** Sur les mêmes échantillons, il prévoit 70, 100 et 130 minutes.
+    etapes:
+      - latex: '\text{biais} = \frac{70 + 100 + 130}{3} - 100 = 0'
+        note: "En moyenne, il a raison. Mais on ne l'entraîne qu'une fois !"
+        verification: 'np.mean([70, 100, 130]) - 100 == 0'
+      - latex: '\text{variance} = \frac{900 + 0 + 900}{3} = 600'
+        note: "Selon l'échantillon, il répond 70 ou 130."
+        verification: 'np.var([70, 100, 130]) == 600'
+      - latex: '\text{biais}^2 + \text{variance} = 0 + 600 = 600'
+        note: "Pire que le modèle trop simple. Un modèle sans biais n'est donc pas forcément meilleur."
+        verification: 'np.mean((np.array([70, 100, 130]) - 100) ** 2) == 600 and 600 > 400.67'
+
+python:
+  intro: |
+    La vraie courbe est $f(x) = x^2$. On fabrique 300 petits échantillons bruités. `np.polyfit(x, y, d)` ajuste un polynôme de degré `d` par les moindres carrés : 1 est une droite, 2 une parabole, 8 une courbe très souple. `np.polyval` calcule sa valeur en un point, ici 0,9.
+  code: |
+    import numpy as np
+
+    hasard = np.random.default_rng(0)
+    x = np.array(
+        [-1, -0.8, -0.6, -0.4, -0.2,
+         0, 0.2, 0.4, 0.6, 0.8, 1]
+    )
+    vrai = 0.9 ** 2
+
+    for degre in [1, 2, 8]:
+        reponses = []
+        for essai in range(300):
+            y = x ** 2 + hasard.normal(0, 0.2, 11)
+            courbe = np.polyfit(x, y, degre)
+            valeur = np.polyval(courbe, 0.9)
+            reponses.append(valeur)
+        r = np.array(reponses)
+        biais2 = (r.mean() - vrai) ** 2
+        print("Degré", degre)
+        print("  biais au carré", round(biais2, 3))
+        print("  variance", round(r.var(), 3))
+  sortie: |
+    Degré 1
+      biais au carré 0.17
+      variance 0.01
+    Degré 2
+      biais au carré 0.0
+      variance 0.015
+    Degré 8
+      biais au carré 0.0
+      variance 0.157
+  remarque: |
+    La droite est stable, mais elle se trompe toujours. Le degré 8 tombe juste en moyenne, avec 10 fois plus de variance que la parabole. Le degré 2, celui de la vraie courbe, gagne sur les deux tableaux.
+
+graphique:
+  type: surapprentissage
+  consigne: |
+    Augmente le degré du polynôme, puis change d'échantillon. Un degré faible donne toujours la même mauvaise courbe. Un degré élevé passe près de tous les points, mais change de forme à chaque échantillon.
+
+utilite:
+  - vers: 4-07
+    pourquoi: "La validation croisée trouve le bon niveau de souplesse, sans regarder le test."
+  - vers: t4-7
+    pourquoi: "Ridge et Lasso acceptent un peu de biais pour gagner beaucoup de variance."
+  - vers: 4-11
+    pourquoi: "Une forêt fait la moyenne de nombreux arbres trop souples : la variance fond."
+
+hypotheses:
+  - "En vrai, on n'a qu'un échantillon et on ne connaît pas la vraie courbe : on ne calcule jamais le biais ni la variance. On observe seulement l'écart entre l'erreur d'entraînement et celle de test."
+  - "Le bruit est le même partout, et sa moyenne vaut 0."
+  - "Avec plus de données, la variance diminue. Le biais, lui, reste : ajouter des lignes ne sauve pas un modèle trop simple."
+
+exercices:
+  - id: faire-un-diagnostic
+    type: lecture
+    titre: Le diagnostic
+    question: |
+      Un modèle se trompe de 1 minute sur l'entraînement et de 25 minutes sur le test. Quel est le diagnostic ?
+    choix: ["Il sous-apprend : trop de biais", "Il surapprend : trop de variance", "Le bruit est trop fort"]
+    bonne: 1
+    indices:
+      - "Que vaut l'erreur sur les données qu'il a vues ?"
+      - "Il connaît presque par cœur l'entraînement. Que se passe-t-il sur des données nouvelles ?"
+      - "Quel élève de l'intuition récite tout ?"
+    explication: |
+      Presque aucune erreur à l'entraînement, une grande erreur au test : il a retenu des détails qui ne se reproduisent pas. On le simplifie, ou on lui donne plus de données. S'il sous-apprenait, il se tromperait aussi sur l'entraînement.
+
+  - id: decomposer-l-erreur
+    type: numerique
+    titre: Décompose l'erreur
+    consigne: |
+      La vraie valeur est 50. Sur trois entraînements, un modèle prévoit 44, 47 et 50. Combien vaut son **biais au carré** ?
+    reponse: 9
+    verification: '(np.mean([44, 47, 50]) - 50) ** 2 == 9'
+    indices:
+      - "Commence par la prévision moyenne."
+      - "La moyenne vaut 47. Compare-la à la vraie valeur."
+      - "Le biais vaut -3. Il reste à le mettre au carré."
+    explication: |
+      $\left( \frac{44 + 47 + 50}{3} - 50 \right)^2 = (47 - 50)^2 = 9$. Sa variance vaut $\frac{9 + 0 + 9}{3} = 6$ : ici, le biais pèse un peu plus.
+
+  - id: mesurer-biais-variance
+    type: completer
+    titre: Biais et variance en code
+    consigne: |
+      `reponses` contient les prévisions d'un modèle entraîné sur cinq échantillons. Complète la fonction qui rend le biais au carré, puis la variance.
+    depart: |
+      import numpy as np
+
+      def decomposer(reponses, vrai):
+          biais2 = (___ - vrai) ** 2
+          variance = ___
+          return biais2, variance
+
+      reponses = np.array([18, 22, 20, 25, 15])
+      b, v = decomposer(reponses, 24)
+      print(b, v)
+      print(((reponses - 24) ** 2).mean())
+    solution: |
+      import numpy as np
+
+      def decomposer(reponses, vrai):
+          biais2 = (reponses.mean() - vrai) ** 2
+          variance = reponses.var()
+          return biais2, variance
+
+      reponses = np.array([18, 22, 20, 25, 15])
+      b, v = decomposer(reponses, 24)
+      print(b, v)
+      print(((reponses - 24) ** 2).mean())
+    explication: |
+      Le biais au carré vaut 16 et la variance 11,6. Leur somme, 27,6, est exactement l'erreur quadratique moyenne affichée à la dernière ligne. La formule n'est pas une approximation : elle tombe toujours juste.
+    indices:
+      - "Le biais compare la réponse **moyenne** à la vraie valeur."
+      - "La variance est une méthode des tableaux numpy, vue au Monde 3."
+      - "`reponses.mean()` pour le premier trou, `reponses.var()` pour le second."
+    tests:
+      - verifie: "Les deux morceaux sont justes"
+        code: |
+          assert abs(b - 16) < 1e-9 and abs(v - 11.6) < 1e-9
+        aide: "On attend 16 pour le biais au carré, et 11,6 pour la variance."
+      - verifie: "Leur somme est l'erreur totale, pour d'autres nombres"
+        code: |
+          import numpy as np
+          r = np.array([3.0, 9.0, 4.0])
+          assert abs(sum(decomposer(r, 10)) - ((r - 10) ** 2).mean()) < 1e-9
+        aide: "Utilise le paramètre `vrai`, pas le nombre 24."
+
+resume:
+  - "Biais : le modèle est trop simple et se trompe toujours de la même façon. Variance : il change d'avis à chaque échantillon."
+  - "Erreur attendue : biais au carré, plus variance, plus un bruit que personne ne peut enlever."
+  - "Mauvais partout : il sous-apprend. Bon à l'entraînement et mauvais au test : il surapprend."
+
+revision:
+  - notion: biais-variance
+    question: "Un modèle se trompe de 30 minutes sur l'entraînement **et** de 31 minutes sur le test. Que faut-il essayer ?"
+    choix: ["Un modèle plus souple, ou de meilleures colonnes", "Un modèle plus simple", "Plus de lignes du même genre"]
+    bonne: 0
+    explication: "Il se trompe déjà sur ce qu'il a vu : il sous-apprend. Plus de lignes n'y changera rien, il lui faut de quoi mieux décrire les données."
+  - notion: biais-variance
+    question: "Tu passes d'une droite à un polynôme de degré 10. Que fait l'erreur sur l'**entraînement** ?"
+    choix: ["Elle baisse ou reste égale", "Elle monte", "Elle devient égale à celle du test"]
+    bonne: 0
+    verification: 'np.sum((np.polyval(np.polyfit(np.arange(12.0), np.sin(np.arange(12.0)), 5), np.arange(12.0)) - np.sin(np.arange(12.0))) ** 2) <= np.sum((np.polyval(np.polyfit(np.arange(12.0), np.sin(np.arange(12.0)), 1), np.arange(12.0)) - np.sin(np.arange(12.0))) ** 2)'
+    explication: "Plus de souplesse permet toujours de coller davantage aux points appris. C'est pour cela que l'erreur d'entraînement ne dit pas si un modèle est bon."
+  - notion: biais-variance
+    question: "Biais au carré : 9. Variance : 4. Bruit : 5. Quelle est la plus petite erreur que le meilleur modèle du monde puisse atteindre ici ?"
+    choix: ["0", "5", "18"]
+    bonne: 1
+    verification: '0 + 0 + 5 == 5 and 9 + 4 + 5 == 18'
+    explication: "Un modèle parfait ramène le biais et la variance à 0, mais le bruit reste. 18 est l'erreur du modèle actuel."
+
+approfondir:
+  - titre: D'où vient la formule
+    intro: |
+      On note $m = \mathbb{E}[\hat{f}]$ la prévision moyenne. On oublie d'abord le bruit, et on cherche la moyenne de $(\hat{f} - f)^2$. Contrôle avec les prévisions 70, 100 et 130, et une vraie valeur de 110.
+    etapes:
+      - latex: '\hat{f} - f = (\hat{f} - m) + (m - f)'
+        note: "On ajoute et on retire m. Le second morceau est le biais, un nombre fixe."
+        verification: 'all(r - 110 == (r - 100) + (100 - 110) for r in [70, 100, 130])'
+      - latex: '\begin{aligned} (\hat{f} - f)^2 = {}& (\hat{f} - m)^2 + 2 (\hat{f} - m)(m - f) \\ &+ (m - f)^2 \end{aligned}'
+        note: "Le carré d'une somme."
+        verification: 'all((r - 110) ** 2 == (r - 100) ** 2 + 2 * (r - 100) * (100 - 110) + (100 - 110) ** 2 for r in [70, 100, 130])'
+      - latex: '\begin{aligned} \mathbb{E}[2 (\hat{f} - m)(m - f)] &= 2 (m - f) \times \mathbb{E}[\hat{f} - m] \\ &= 0 \end{aligned}'
+        note: "Les écarts à la moyenne se compensent : leur moyenne est toujours nulle."
+        verification: 'np.mean([r - 100 for r in [70, 100, 130]]) == 0'
+      - latex: '\mathbb{E}[(\hat{f} - f)^2] = \text{variance} + \text{biais}^2'
+        note: "Le morceau du milieu disparaît. Ici : 600 + 100 = 700."
+        verification: 'np.mean((np.array([70, 100, 130]) - 110) ** 2) == 700 and np.var([70, 100, 130]) + (100 - 110) ** 2 == 700'
+    conclusion: |
+      Quand la valeur observée contient un bruit indépendant, de moyenne nulle, le même raisonnement ajoute sa variance à la fin. C'est le troisième terme de la formule.

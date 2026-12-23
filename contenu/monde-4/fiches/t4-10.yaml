@@ -1,0 +1,253 @@
+id: t4-10
+prerequis: [m5, m6, m7, m15]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Photographie une palette. La photo est plate, mais bien prise, elle montre presque tout. Prise pile dans l'axe d'une planche, elle ne montre qu'un petit carré. Tout dépend de l'**angle**.
+
+  L'**analyse en composantes principales**, ou ACP, cherche le meilleur angle pour un tableau de nombres. Un tableau de 10 colonnes est un nuage de points en 10 dimensions, impossible à dessiner. L'ACP trouve la direction où le nuage est **le plus étalé**, puis une deuxième, perpendiculaire à la première, et ainsi de suite.
+
+  Pourquoi l'étalement ? Parce que c'est lui qui distingue les lignes. Si tous les points tombent au même endroit sur la photo, on ne voit plus rien.
+
+  Tu connais déjà tous les outils : la **covariance** mesure les liens entre colonnes, les **vecteurs propres** de cette matrice donnent les directions, et la **projection** donne l'ombre de chaque point.
+
+formules:
+  - nom: Matrice des covariances
+    latex: '\sym{matrice-covariances}{\mathbf{S}} = \frac{1}{\sym{nombre}{n}} \, \sym{matrice-x-transposee}{\mathbf{X}^\top} \sym{matrice-x}{\mathbf{X}}'
+    lecture: "S égale X transposée fois X, divisé par n. Chaque colonne de X a d'abord été centrée : sa moyenne vaut 0."
+    symboles: [matrice-covariances, nombre, matrice-x-transposee, matrice-x]
+  - nom: Premier axe
+    latex: '\sym{matrice-covariances}{\mathbf{S}} \, \sym{axe-1}{\mathbf{v}_1} = \sym{valeur-propre-1}{\lambda_1} \, \sym{axe-1}{\mathbf{v}_1}'
+    lecture: "v 1 est le vecteur propre de S qui a la plus grande valeur propre, lambda 1. Sa longueur est 1."
+    symboles: [matrice-covariances, axe-1, valeur-propre-1]
+  - nom: Coordonnée d'une ligne sur cet axe
+    latex: '\sym{coordonnee-axe}{t_i} = \sym{point-i}{\mathbf{x}_i} \sym{produit-scalaire}{\cdot} \sym{axe-1}{\mathbf{v}_1}'
+    lecture: "t i égale x i scalaire v 1 : c'est l'ombre du point i sur l'axe."
+    symboles: [coordonnee-axe, point-i, produit-scalaire, axe-1]
+  - nom: Part expliquée par le premier axe
+    latex: '\sym{part-expliquee}{\text{part}_1} = \frac{\sym{valeur-propre-1}{\lambda_1}}{\sym{somme}{\sum}_{\sym{indice-colonne}{j}=1}^{\sym{nombre-colonnes}{d}} \sym{valeur-propre-j}{\lambda_j}}'
+    lecture: "La part du premier axe est sa valeur propre, divisée par la somme de toutes les valeurs propres."
+    symboles: [part-expliquee, valeur-propre-1, somme, indice-colonne, nombre-colonnes, valeur-propre-j]
+
+calculs:
+  - intro: |
+      **Quatre palettes, deux colonnes.** Longueurs 7, 9, 11, 13 et largeurs 4, 2, 8, 6, en décimètres. Les moyennes sont 10 et 5.
+    etapes:
+      - latex: '\mathbf{X} = \begin{pmatrix} -3 & -1 \\ -1 & -3 \\ 1 & 3 \\ 3 & 1 \end{pmatrix}'
+        note: "On centre : on enlève sa moyenne à chaque colonne. X a 4 lignes et 2 colonnes, (4 × 2)."
+        verification: '(np.array([[7, 4], [9, 2], [11, 8], [13, 6]]) - np.array([10, 5])).tolist() == [[-3, -1], [-1, -3], [1, 3], [3, 1]] and np.array([[7, 4], [9, 2], [11, 8], [13, 6]]).mean(axis=0).tolist() == [10, 5]'
+      - latex: '\text{variance de la longueur} = \frac{9 + 1 + 1 + 9}{4} = 5'
+        note: "La moyenne des écarts au carré. La largeur donne aussi (1 + 9 + 9 + 1) / 4 = 5."
+        verification: '(9 + 1 + 1 + 9) / 4 == 5 and (1 + 9 + 9 + 1) / 4 == 5 and np.var([7, 9, 11, 13]) == 5 and np.var([4, 2, 8, 6]) == 5'
+      - latex: '\begin{aligned} \operatorname{cov} &= \frac{(-3)(-1) + (-1)(-3) + 1 \times 3 + 3 \times 1}{4} \\ &= \frac{12}{4} = 3 \end{aligned}'
+        note: "La moyenne des produits d'écarts, comme dans la fiche sur la corrélation."
+        verification: '((-3) * (-1) + (-1) * (-3) + 1 * 3 + 3 * 1) / 4 == 3'
+      - latex: '\mathbf{S} = \begin{pmatrix} 5 & 3 \\ 3 & 5 \end{pmatrix}'
+        note: "(2 × 4) fois (4 × 2) donne (2 × 2) : une ligne et une colonne par colonne du tableau. Les variances sont sur la diagonale."
+        verification: '(np.array([[-3, -1], [-1, -3], [1, 3], [3, 1]]).T @ np.array([[-3, -1], [-1, -3], [1, 3], [3, 1]]) / 4).tolist() == [[5, 3], [3, 5]]'
+  - intro: |
+      **Le meilleur axe.** On cherche une flèche que $\mathbf{S}$ allonge sans la tourner. Essayons (1 ; 1), « long et large à la fois », puis (1 ; -1), « long mais étroit ».
+    etapes:
+      - latex: '\mathbf{S} \, (1 ; 1) = (5 + 3 \, ; \, 3 + 5) = (8 ; 8)'
+        note: "8 fois la flèche de départ : vecteur propre, de valeur propre 8."
+        verification: '(np.array([[5, 3], [3, 5]]) @ np.array([1, 1])).tolist() == [8 * 1, 8 * 1]'
+      - latex: '\mathbf{S} \, (1 ; -1) = (5 - 3 \, ; \, 3 - 5) = (2 ; -2)'
+        note: "2 fois la flèche de départ : l'autre vecteur propre, de valeur propre 2."
+        verification: '(np.array([[5, 3], [3, 5]]) @ np.array([1, -1])).tolist() == [2 * 1, 2 * -1]'
+      - latex: '\mathbf{v}_1 = \frac{1}{\sqrt{2}} (1 ; 1) \approx (0{,}71 ; 0{,}71)'
+        note: "On divise par la norme pour obtenir une longueur de 1."
+        verification: 'np.linalg.norm([1, 1]) == np.sqrt(2) and round(1 / np.sqrt(2), 2) == 0.71'
+      - latex: '\text{part}_1 = \frac{8}{8 + 2} = 0{,}8'
+        note: "Un seul nombre par palette garde 80 % de l'étalement : on peut l'appeler « la taille »."
+        verification: '8 / (8 + 2) == 0.8'
+      - latex: 't_4 = (3 ; 1) \cdot (0{,}71 ; 0{,}71) = \frac{3 + 1}{\sqrt{2}} \approx 2{,}83'
+        note: "La coordonnée de la quatrième palette : grande. La première donne -2,83 : petite."
+        verification: 'round((3 + 1) / np.sqrt(2), 2) == 2.83 and round((-3 - 1) / np.sqrt(2), 2) == -2.83'
+
+python:
+  intro: |
+    Les mêmes palettes. `np.linalg.eigh` range les valeurs propres de la plus petite à la plus grande : le premier axe est donc la **dernière** colonne.
+  code: |
+    import numpy as np
+
+    X = np.array([[7, 4], [9, 2], [11, 8], [13, 6]])
+    X = X - X.mean(axis=0)
+    S = X.T @ X / len(X)
+    print(S)
+
+    valeurs, vecteurs = np.linalg.eigh(S)
+    v1 = vecteurs[:, 1]
+    if v1[0] < 0:
+        v1 = -v1
+    print("valeurs", valeurs.round(2))
+    print("axe 1", v1.round(2))
+
+    part = valeurs[1] / valeurs.sum()
+    print("part", round(part, 2))
+    print("coordonnées", (X @ v1).round(2))
+  sortie: |
+    [[5. 3.]
+     [3. 5.]]
+    valeurs [2. 8.]
+    axe 1 [0.71 0.71]
+    part 0.8
+    coordonnées [-2.83 -2.83  2.83  2.83]
+  remarque: |
+    Le `if` choisit un sens. Un axe et son opposé décrivent la même droite, et numpy peut rendre l'un ou l'autre.
+
+graphique:
+  type: acp
+  consigne: |
+    Tourne la direction. Chaque point est projeté dessus, et la variance de ces ombres change. Cherche l'angle où elle est la plus grande : tu as trouvé le premier axe. Regarde ensuite l'angle perpendiculaire.
+
+utilite:
+  - vers: 4-13
+    pourquoi: "`PCA` fait ces calculs pour toi, sur un tableau d'articles à cinq colonnes."
+
+hypotheses:
+  - "Les colonnes sont toujours **centrées**. On les met aussi à la même échelle, sauf si elles ont déjà la même unité : sinon, la colonne aux plus grands nombres devient le premier axe."
+  - "L'ACP ne voit que les liens en ligne droite. Un nuage en forme de cercle ne se résume pas à un axe."
+  - "Étalé ne veut pas dire utile : une colonne peut varier peu et être décisive pour la prévision."
+  - "On divise ici par $n$, comme dans la fiche sur la corrélation. scikit-learn divise par $n - 1$. Les axes et les parts expliquées sont exactement les mêmes."
+
+exercices:
+  - id: part-de-l-axe
+    type: numerique
+    titre: La part du premier axe
+    consigne: |
+      Un tableau à 3 colonnes donne les valeurs propres 6, 3 et 1. Quel **pourcentage** de l'étalement le premier axe garde-t-il ?
+    reponse: 60
+    verification: '100 * 6 / (6 + 3 + 1) == 60'
+    indices:
+      - "Quel est l'étalement total ?"
+      - "La somme des trois valeurs propres vaut 10."
+      - "6 sur 10, en pourcentage."
+    explication: |
+      6 / 10 = 60 %. Avec les deux premiers axes, on garderait (6 + 3) / 10 = 90 % : on peut dessiner ce tableau à plat sans perdre grand-chose.
+
+  - id: dimensions-de-s
+    type: dimensions
+    titre: La taille de S
+    question: |
+      Un tableau centré $\mathbf{X}$ contient 200 articles et 6 colonnes. Quelles sont les dimensions de $\mathbf{S} = \frac{1}{n} \mathbf{X}^\top \mathbf{X}$ ?
+    choix: ["(200 × 200)", "(200 × 6)", "(6 × 6)"]
+    bonne: 2
+    verification: '(np.zeros((200, 6)).T @ np.zeros((200, 6))).shape == (6, 6)'
+    indices:
+      - "Quelles sont les dimensions de la transposée ?"
+      - "On multiplie (6 × 200) par (200 × 6)."
+      - "Les deux nombres du milieu disparaissent."
+    explication: |
+      (6 × 200) fois (200 × 6) donne (6 × 6) : une covariance pour chaque paire de colonnes. La taille de $\mathbf{S}$ ne dépend pas du nombre d'articles. Il y a donc 6 axes possibles.
+
+  - id: acp-sans-echelle
+    type: erreur
+    titre: Un axe trop parfait
+    question: |
+      Un tableau a deux colonnes : le poids en grammes, de variance 1 000 000, et le prix en euros, de variance 100. Elles ne sont pas liées. Un collègue annonce : « Le premier axe explique 99,99 %, une seule colonne suffit ! » Quelle est son erreur ?
+    choix: ["Il n'a pas mis les colonnes à la même échelle : les grammes écrasent les euros", "Une part expliquée ne peut pas dépasser 80 %", "Il aurait dû garder le dernier axe"]
+    bonne: 0
+    verification: 'round(100 * 1000000 / (1000000 + 100), 2) == 99.99 and 1 / (1 + 1) == 0.5'
+    indices:
+      - "Que deviendrait la variance du poids s'il était écrit en tonnes ?"
+      - "L'ACP cherche l'étalement. Or l'étalement dépend de l'unité."
+      - "Après mise à l'échelle, chaque colonne a une variance de 1."
+    explication: |
+      Le premier axe n'est que la colonne des grammes. À la même échelle, les deux variances valent 1, et le premier axe n'explique plus que 50 % : les deux colonnes comptent autant.
+
+  - id: coder-les-ombres
+    type: completer
+    titre: Projeter sur un axe
+    consigne: |
+      Complète la fonction `variance_sur`. Elle projette toutes les lignes de `X`, déjà centré, sur la direction `v`, de longueur 1, puis rend la variance de ces ombres.
+    depart: |
+      import numpy as np
+
+      def variance_sur(X, v):
+          t = ___
+          return (t ** 2).mean()
+
+      X = np.array([[-3, -1], [-1, -3], [1, 3], [3, 1]])
+      r = 1 / np.sqrt(2)
+      print(round(variance_sur(X, np.array([1, 0])), 2))
+      print(round(variance_sur(X, np.array([r, r])), 2))
+      print(round(variance_sur(X, np.array([r, -r])), 2))
+    solution: |
+      import numpy as np
+
+      def variance_sur(X, v):
+          t = X @ v
+          return (t ** 2).mean()
+
+      X = np.array([[-3, -1], [-1, -3], [1, 3], [3, 1]])
+      r = 1 / np.sqrt(2)
+      print(round(variance_sur(X, np.array([1, 0])), 2))
+      print(round(variance_sur(X, np.array([r, r])), 2))
+      print(round(variance_sur(X, np.array([r, -r])), 2))
+    explication: |
+      Les trois directions donnent 5, 8 et 2. La deuxième est le premier axe : aucune direction ne fait mieux que 8, sa valeur propre. `X @ v` calcule un produit scalaire par ligne : (4 × 2) fois (2 × 1) donne (4 × 1), une ombre par palette.
+    indices:
+      - "Quelle opération donne l'ombre d'un point sur une direction de longueur 1 ?"
+      - "C'est un produit scalaire, à faire pour toutes les lignes à la fois."
+      - "Le signe `@` multiplie une matrice par un vecteur."
+    tests:
+      - verifie: "Les trois variances sont 5, 8 et 2"
+        code: |
+          assert abs(variance_sur(X, np.array([1, 0])) - 5) < 1e-9 and abs(variance_sur(X, np.array([r, r])) - 8) < 1e-9 and abs(variance_sur(X, np.array([r, -r])) - 2) < 1e-9
+        aide: "Projette avec `X @ v`."
+      - verifie: "La fonction marche avec trois colonnes"
+        code: |
+          assert abs(variance_sur(np.array([[1, 2, 2], [-1, -2, -2]]), np.array([0, 0, 1])) - 4) < 1e-9
+        aide: "Utilise les paramètres `X` et `v`, sans écrire de nombre."
+
+resume:
+  - "L'ACP cherche les directions où le nuage de points est le plus étalé."
+  - "Ces axes sont les vecteurs propres de la matrice des covariances ; leur valeur propre est la variance gardée."
+  - "La part expliquée dit combien d'axes suffisent. On centre et on met à l'échelle avant."
+
+revision:
+  - notion: acp
+    question: "Les valeurs propres d'une ACP sont 7, 2 et 1. Quelle part gardent les **deux** premiers axes ?"
+    choix: ["70 %", "90 %", "100 %"]
+    bonne: 1
+    verification: '100 * (7 + 2) / (7 + 2 + 1) == 90'
+    explication: "(7 + 2) / 10 = 90 %. Le premier axe seul en garde 70 %."
+  - notion: acp
+    question: "Que représente la plus grande valeur propre de la matrice des covariances ?"
+    choix: ["Le nombre de colonnes à garder", "La variance des points projetés sur le premier axe", "La moyenne de la première colonne"]
+    bonne: 1
+    verification: 'np.array([-4, -4, 4, 4]).var() / 2 == 8'
+    explication: "Chaque valeur propre est l'étalement le long de son axe. Le premier axe est celui qui en garde le plus."
+  - notion: acp
+    question: "Deux axes de l'ACP forment toujours un angle droit. Que vaut leur produit scalaire ?"
+    choix: ["0", "1", "Cela dépend des données"]
+    bonne: 0
+    verification: 'np.array([1, 1]) @ np.array([1, -1]) == 0'
+    explication: "Deux vecteurs perpendiculaires ont un produit scalaire nul. Les axes ne racontent donc pas deux fois la même chose."
+
+approfondir:
+  - titre: Pourquoi le meilleur axe est un vecteur propre
+    intro: |
+      On veut la direction $\mathbf{v}$, de longueur 1, qui donne la plus grande variance. Les deux vecteurs propres $\mathbf{v}_1$ et $\mathbf{v}_2$ sont perpendiculaires et de longueur 1. Toute direction se compose avec eux. Contrôle avec la direction $\mathbf{v} = (1 ; 0)$ de notre exemple.
+    etapes:
+      - latex: 'V = \frac{1}{n} \sum_{i=1}^{n} (\mathbf{x}_i \cdot \mathbf{v})^2 = \mathbf{v}^\top \mathbf{S} \, \mathbf{v}'
+        note: "La variance des ombres, écrite avec la matrice : (1 × 2)(2 × 2)(2 × 1) donne un seul nombre."
+        verification: 'proche(np.mean((np.array([[-3, -1], [-1, -3], [1, 3], [3, 1]]) @ np.array([1, 0])) ** 2), np.array([1, 0]) @ np.array([[5, 3], [3, 5]]) @ np.array([1, 0]))'
+      - latex: '\mathbf{v} = a \, \mathbf{v}_1 + b \, \mathbf{v}_2 \quad \text{avec} \quad a^2 + b^2 = 1'
+        note: "On avance de a le long du premier axe, puis de b le long du second. La longueur totale est 1, d'après Pythagore."
+        verification: 'proche((1 / np.sqrt(2)) * np.array([1, 1]) / np.sqrt(2) + (1 / np.sqrt(2)) * np.array([1, -1]) / np.sqrt(2), [1, 0]) and proche((1 / np.sqrt(2)) ** 2 * 2, 1)'
+      - latex: '\mathbf{S} \, \mathbf{v} = a \lambda_1 \mathbf{v}_1 + b \lambda_2 \mathbf{v}_2'
+        note: "La matrice allonge chaque vecteur propre de sa valeur propre."
+        verification: 'proche(np.array([[5, 3], [3, 5]]) @ np.array([1, 0]), 0.5 * 8 * np.array([1, 1]) + 0.5 * 2 * np.array([1, -1]))'
+      - latex: '\mathbf{v}^\top \mathbf{S} \, \mathbf{v} = a^2 \lambda_1 + b^2 \lambda_2'
+        note: "On développe. Les termes croisés disparaissent, car v1 et v2 sont perpendiculaires, et chacun a une longueur de 1."
+        verification: 'proche(0.5 * 8 + 0.5 * 2, 5)'
+      - latex: 'V = (1 - b^2) \lambda_1 + b^2 \lambda_2 = \lambda_1 - b^2 (\lambda_1 - \lambda_2)'
+        note: "On remplace a au carré par 1 moins b au carré, puis on regroupe."
+        verification: 'all(proche((1 - b * b) * 8 + b * b * 2, 8 - b * b * (8 - 2)) for b in [0, 0.3, 0.7, 1])'
+      - latex: 'V \leq \lambda_1 \quad \text{et} \quad V = \lambda_1 \text{ quand } b = 0'
+        note: "Lambda 1 est plus grand que lambda 2 : on enlève donc toujours quelque chose, sauf si b est nul. La meilleure direction est v1."
+        verification: 'max(8 - b * b * 6 for b in [0, 0.1, 0.5, 1]) == 8'
+    conclusion: |
+      Avec plus de deux colonnes, le raisonnement est le même, avec un terme par axe. Il utilise un fait que l'on admet ici : une matrice symétrique, comme $\mathbf{S}$, possède toujours autant de vecteurs propres perpendiculaires que de colonnes.

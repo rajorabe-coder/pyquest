@@ -63,30 +63,30 @@ mondes:
     titre: Machine learning
     promesse: Entraîner un modèle et savoir s'il est fiable.
     etapes:
-      - { id: 4-01, type: lecon, titre: "Entraînement, test et modèle de référence" }
-      - { id: t4-1, type: fiche, titre: "Coût et moindres carrés" }
-      - { id: t4-2, type: fiche, titre: "Métriques de régression" }
-      - { id: 4-02, type: lecon, titre: "Régression linéaire" }
-      - { id: t4-3, type: fiche, titre: "Descente de gradient" }
-      - { id: 4-03, type: lecon, titre: "Descente de gradient codée à la main" }
-      - { id: 4-04, type: lecon, titre: "Préparer les variables" }
-      - { id: t4-4, type: fiche, titre: "Sigmoïde, vraisemblance et log-loss" }
-      - { id: 4-05, type: lecon, titre: "Régression logistique" }
-      - { id: t4-5, type: fiche, titre: "Précision, rappel, F1 et ROC" }
-      - { id: 4-06, type: lecon, titre: "Mesurer une classification" }
-      - { id: t4-6, type: fiche, titre: "Biais et variance" }
-      - { id: 4-07, type: lecon, titre: "Surapprentissage et validation croisée" }
-      - { id: t4-7, type: fiche, titre: "Régularisation L1 et L2" }
-      - { id: 4-08, type: lecon, titre: "Ridge et Lasso" }
-      - { id: 4-09, type: lecon, titre: "Fuite de données" }
-      - { id: t4-8, type: fiche, titre: "Entropie, Gini et gain d'information" }
-      - { id: 4-10, type: lecon, titre: "Arbres de décision" }
-      - { id: 4-11, type: lecon, titre: "Forêts aléatoires" }
-      - { id: t4-9, type: fiche, titre: "Distances et k-means" }
-      - { id: 4-12, type: lecon, titre: "Regrouper avec k-means" }
-      - { id: t4-10, type: fiche, titre: "ACP" }
-      - { id: 4-13, type: lecon, titre: "Réduire les dimensions" }
-      - { id: 4-14, type: lecon, titre: "Séries temporelles" }
+      - { id: 4-01, type: lecon, titre: "Entraînement, test et modèle de référence", enseigne: [train-test] }
+      - { id: t4-1, type: fiche, titre: "Coût et moindres carrés", enseigne: [moindres-carres] }
+      - { id: t4-2, type: fiche, titre: "Métriques de régression", enseigne: [metriques-regression] }
+      - { id: 4-02, type: lecon, titre: "Régression linéaire", enseigne: [regression-lineaire] }
+      - { id: t4-3, type: fiche, titre: "Descente de gradient", enseigne: [descente-gradient] }
+      - { id: 4-03, type: lecon, titre: "Descente de gradient codée à la main", enseigne: [boucle-apprentissage] }
+      - { id: 4-04, type: lecon, titre: "Préparer les variables", enseigne: [preparation-variables] }
+      - { id: t4-4, type: fiche, titre: "Sigmoïde, vraisemblance et log-loss", enseigne: [log-loss] }
+      - { id: 4-05, type: lecon, titre: "Régression logistique", enseigne: [regression-logistique] }
+      - { id: t4-5, type: fiche, titre: "Précision, rappel, F1 et ROC", enseigne: [metriques-classification] }
+      - { id: 4-06, type: lecon, titre: "Mesurer une classification", enseigne: [evaluation-classification] }
+      - { id: t4-6, type: fiche, titre: "Biais et variance", enseigne: [biais-variance] }
+      - { id: 4-07, type: lecon, titre: "Surapprentissage et validation croisée", enseigne: [validation-croisee] }
+      - { id: t4-7, type: fiche, titre: "Régularisation L1 et L2", enseigne: [regularisation] }
+      - { id: 4-08, type: lecon, titre: "Ridge et Lasso", enseigne: [ridge-lasso] }
+      - { id: 4-09, type: lecon, titre: "Fuite de données", enseigne: [fuite-donnees] }
+      - { id: t4-8, type: fiche, titre: "Entropie, Gini et gain d'information", enseigne: [impurete] }
+      - { id: 4-10, type: lecon, titre: "Arbres de décision", enseigne: [arbres] }
+      - { id: 4-11, type: lecon, titre: "Forêts aléatoires", enseigne: [forets] }
+      - { id: t4-9, type: fiche, titre: "Distances et k-means", enseigne: [k-means] }
+      - { id: 4-12, type: lecon, titre: "Regrouper avec k-means", enseigne: [regroupement] }
+      - { id: t4-10, type: fiche, titre: "ACP", enseigne: [acp] }
+      - { id: 4-13, type: lecon, titre: "Réduire les dimensions", enseigne: [reduction-dimensions] }
+      - { id: 4-14, type: lecon, titre: "Séries temporelles", enseigne: [series-temporelles] }
       - { id: boss-4, type: boss, titre: "Prévoir les ventes" }
   - numero: 5
     titre: Deep learning

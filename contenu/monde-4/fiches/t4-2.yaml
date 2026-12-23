@@ -1,0 +1,249 @@
+id: t4-2
+prerequis: [t4-1, m12]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  « Ton modèle, il est bon ? » Le chef attend un nombre qu'il comprend. Le coût des moindres carrés ne l'aide pas : il s'exprime en « sacs au carré ».
+
+  Quatre questions simples, quatre mesures :
+
+  - « De combien te trompes-tu, en général ? » C'est la **MAE**, l'erreur absolue moyenne, en sacs.
+  - « Et si l'on punit les grosses erreurs ? » C'est la **RMSE**, en sacs aussi. Elle est toujours au moins aussi grande que la MAE.
+  - « Par rapport à répondre toujours la moyenne ? » C'est le **R²**. 1 est parfait, 0 ne fait pas mieux que la moyenne.
+  - « Et en pourcentage ? » C'est la **WAPE** : le total des erreurs, divisé par le total des ventes.
+
+  Aucune n'est la meilleure. Choisis avant de regarder les résultats, selon ce que coûte une erreur dans ton métier.
+
+formules:
+  - nom: MAE, erreur absolue moyenne
+    latex: '\sym{mae}{\operatorname{MAE}} = \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} | \sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i} |'
+    lecture: "La MAE égale 1 sur n, fois la somme des écarts sans leur signe. Les deux barres droites veulent dire valeur absolue."
+    symboles: [mae, nombre, somme, indice, vraie-valeur, prevision]
+  - nom: RMSE, racine de l'erreur quadratique
+    latex: '\sym{rmse}{\operatorname{RMSE}} = \sqrt{ \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i})^2 }'
+    lecture: "La RMSE égale la racine carrée du coût des moindres carrés. La racine ramène à la bonne unité."
+    symboles: [rmse, nombre, somme, indice, vraie-valeur, prevision]
+  - nom: R², la part expliquée
+    latex: '\sym{r2}{R^2} = 1 - \frac{ \sym{somme}{\sum} (\sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i})^2 }{ \sym{somme}{\sum} (\sym{vraie-valeur}{y_i} - \sym{moyenne-y}{\bar{y}})^2 }'
+    lecture: "R deux égale 1, moins les erreurs au carré du modèle, divisées par celles de la moyenne."
+    symboles: [r2, somme, vraie-valeur, prevision, moyenne-y]
+  - nom: WAPE, erreur en part du total
+    latex: '\sym{wape}{\operatorname{WAPE}} = \frac{ \sym{somme}{\sum} | \sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i} | }{ \sym{somme}{\sum} \sym{vraie-valeur}{y_i} }'
+    lecture: "La WAPE égale la somme des écarts sans leur signe, divisée par la somme des vraies valeurs."
+    symboles: [wape, somme, vraie-valeur, prevision]
+
+calculs:
+  - intro: |
+      **MAE et RMSE.** Quatre jours de vente : 20, 22, 24 et 30 sacs. Le modèle avait prévu 21, 21, 25 et 25.
+    etapes:
+      - latex: 'y_i - \hat{y}_i : \quad -1 \quad 1 \quad -1 \quad 5'
+        note: "Le quatrième jour, une vente exceptionnelle a surpris le modèle."
+        verification: '[y - p for y, p in zip([20, 22, 24, 30], [21, 21, 25, 25])] == [-1, 1, -1, 5]'
+      - latex: '\operatorname{MAE} = \frac{1 + 1 + 1 + 5}{4} = 2'
+        note: "On se trompe de 2 sacs par jour en moyenne."
+        verification: 'np.mean(np.abs([-1, 1, -1, 5])) == 2'
+      - latex: '\operatorname{RMSE} = \sqrt{\frac{1 + 1 + 1 + 25}{4}} = \sqrt{7} \approx 2{,}65'
+        note: "La grosse erreur pèse plus : la RMSE dépasse la MAE."
+        verification: 'proche(np.mean(np.array([-1, 1, -1, 5]) ** 2), 7) and round(math.sqrt(7), 2) == 2.65'
+  - intro: |
+      **Le R².** La moyenne des ventes vaut $\sym{moyenne-y}{\bar{y}} = 24$. On compare le modèle à quelqu'un qui répond toujours 24.
+    etapes:
+      - latex: '\sum (y_i - \hat{y}_i)^2 = 1 + 1 + 1 + 25 = 28'
+        note: "Les erreurs au carré du modèle."
+        verification: '1 + 1 + 1 + 25 == 28'
+      - latex: '\sum (y_i - \bar{y})^2 = 16 + 4 + 0 + 36 = 56'
+        note: "Les erreurs au carré de la moyenne : écarts de -4, -2, 0 et 6."
+        verification: 'np.mean([20, 22, 24, 30]) == 24 and sum((y - 24) ** 2 for y in [20, 22, 24, 30]) == 56'
+      - latex: 'R^2 = 1 - \frac{28}{56} = 0{,}5'
+        note: "Le modèle supprime la moitié des erreurs au carré."
+        verification: '1 - 28 / 56 == 0.5'
+  - intro: |
+      **La WAPE.** Elle parle à tout le monde, et elle permet de comparer deux dépôts de tailles différentes.
+    etapes:
+      - latex: '\operatorname{WAPE} = \frac{1 + 1 + 1 + 5}{20 + 22 + 24 + 30} = \frac{8}{96}'
+        note: "8 sacs d'erreur au total, pour 96 sacs vendus."
+        verification: '1 + 1 + 1 + 5 == 8 and 20 + 22 + 24 + 30 == 96'
+      - latex: '\operatorname{WAPE} \approx 0{,}083 = 8{,}3\ \%'
+        note: "On se trompe de 8 sacs sur 100 environ."
+        verification: 'round(8 / 96, 3) == 0.083'
+
+python:
+  intro: |
+    Chaque formule tient en une ligne. `abs` enlève le signe de tout le tableau.
+  code: |
+    import math
+    import numpy as np
+
+    y = np.array([20, 22, 24, 30])
+    prevision = np.array([21, 21, 25, 25])
+    e = y - prevision
+
+    mae = abs(e).mean()
+    rmse = math.sqrt((e ** 2).mean())
+    moyenne = ((y - y.mean()) ** 2).sum()
+    r2 = 1 - (e ** 2).sum() / moyenne
+    wape = abs(e).sum() / y.sum()
+
+    print("MAE :", mae)
+    print("RMSE :", round(rmse, 2))
+    print("R2 :", r2)
+    print("WAPE :", round(wape, 3))
+  sortie: |
+    MAE : 2.0
+    RMSE : 2.65
+    R2 : 0.5
+    WAPE : 0.083
+
+graphique:
+  type: metriques
+  consigne: |
+    Cinq jours de prévision : quatre erreurs ordinaires, et une grosse. Augmente la grosse erreur et regarde la RMSE s'éloigner de la MAE. Quand toutes les erreurs sont égales, que se passe-t-il ?
+
+utilite:
+  - vers: 4-02
+    pourquoi: "Tu calculeras la MAE et le R² d'une vraie régression, sur des tournées jamais vues."
+  - vers: 4-14
+    pourquoi: "On compare les prévisions d'une série avec la MAE de la prévision la plus simple."
+  - vers: boss-4
+    pourquoi: "La WAPE dira au chef de combien la prévision des ventes se trompe, en pourcentage."
+
+hypotheses:
+  - "Une moyenne cache le détail : une MAE de 2 sacs peut venir de 100 petites erreurs, ou d'une seule catastrophe. Regarde aussi la plus grande erreur."
+  - "Le R² peut être **négatif** sur le test : le modèle fait alors pire que la moyenne. Ce n'est pas un bug."
+  - "La WAPE suppose des ventes positives. Elle n'a pas de sens pour une température ou un écart de stock, dont le total peut être proche de 0."
+
+exercices:
+  - id: calculer-la-wape
+    type: numerique
+    titre: L'erreur en pourcentage
+    consigne: |
+      Sur trois semaines, un dépôt a vendu 50, 70 et 80 palettes. Tu avais prévu 60, 70 et 70. Combien vaut la WAPE, en pourcentage ?
+    reponse: 10
+    verification: '100 * (abs(50 - 60) + abs(70 - 70) + abs(80 - 70)) / (50 + 70 + 80) == 10'
+    indices:
+      - "Commence par les trois écarts, sans leur signe."
+      - "Les écarts sont 10, 0 et 10. Par quel total faut-il diviser leur somme ?"
+      - "Le total des ventes est 200. Un pourcentage est une part multipliée par 100."
+    explication: |
+      $\frac{10 + 0 + 10}{50 + 70 + 80} = \frac{20}{200} = 0{,}1$, soit 10 %. Remarque que les deux erreurs vont dans des sens opposés : sans valeur absolue, on aurait trouvé 0 %.
+
+  - id: choisir-sa-mesure
+    type: lecture
+    titre: Quelle mesure choisir ?
+    question: |
+      Se tromper de 2 camions coûte 2 fois plus cher que de se tromper d'un. Mais se tromper de 10 camions arrête tout le dépôt : un désastre, bien pire que 10 petites erreurs. Quelle mesure choisis-tu ?
+    choix: ["La MAE", "La RMSE", "La moyenne des écarts, avec leur signe"]
+    bonne: 1
+    verification: 'math.sqrt(np.mean(np.array([0] * 9 + [10]) ** 2)) > math.sqrt(np.mean(np.array([1] * 10) ** 2)) and np.mean([0] * 9 + [10]) == np.mean([1] * 10)'
+    indices:
+      - "Compare dix erreurs de 1 et une seule erreur de 10 : quelle mesure les distingue ?"
+      - "La MAE vaut 1 dans les deux cas."
+      - "Il faut une mesure qui met les erreurs au carré."
+    explication: |
+      Dix erreurs de 1 donnent une MAE de 1 et une RMSE de 1. Une seule erreur de 10 sur dix jours donne une MAE de 1 aussi, mais une RMSE d'environ 3,16. Seule la RMSE voit le désastre.
+
+  - id: r2-negatif
+    type: erreur
+    titre: Un R² négatif ?
+    question: |
+      Un collègue obtient $\sym{r2}{R^2} = -0{,}4$ sur le test et dit : « Impossible, un carré est toujours positif. Le programme a un bug. » Où est son erreur ?
+    choix: ["Il a raison, il faut chercher le bug", "Malgré son nom, le R² n'est pas toujours un carré : le modèle fait pire que la moyenne", "Il a oublié d'enlever le signe : le R² vaut 0,4"]
+    bonne: 1
+    verification: 'proche(1 - 14 / 10, -0.4)'
+    indices:
+      - "Relis la formule : par quoi commence-t-elle ?"
+      - "C'est 1 moins une division. Quand cette division dépasse-t-elle 1 ?"
+      - "Compare les erreurs du modèle, en haut, et celles de la moyenne, en bas."
+    explication: |
+      Le R² est 1 moins un rapport. Si les erreurs au carré du modèle font 1,4 fois celles de la moyenne, on obtient $1 - 1{,}4 = -0{,}4$. Le message est clair : mieux vaut répondre la moyenne que d'utiliser ce modèle.
+
+  - id: fonction-r2
+    type: completer
+    titre: Écrire le R²
+    consigne: |
+      Complète la fonction. Elle doit rendre 1 pour des prévisions parfaites, et 0 si l'on répond toujours la moyenne.
+    depart: |
+      import numpy as np
+
+      def r2(y, prevision):
+          modele = ((y - prevision) ** 2).sum()
+          moyenne = ((y - ___) ** 2).sum()
+          return 1 - ___
+
+      y = np.array([10, 20, 30, 40])
+      print(r2(y, y))
+      print(r2(y, np.array([12, 18, 33, 37])))
+    solution: |
+      import numpy as np
+
+      def r2(y, prevision):
+          modele = ((y - prevision) ** 2).sum()
+          moyenne = ((y - y.mean()) ** 2).sum()
+          return 1 - modele / moyenne
+
+      y = np.array([10, 20, 30, 40])
+      print(r2(y, y))
+      print(r2(y, np.array([12, 18, 33, 37])))
+    explication: |
+      Le second modèle a pour erreurs -2, 2, -3 et 3 : leurs carrés font 26. La moyenne, 25, aurait fait 500. Donc $1 - \frac{26}{500} = 0{,}948$.
+    indices:
+      - "Dans la formule, qu'est-ce que l'on retire à chaque vraie valeur, en bas de la fraction ?"
+      - "Le premier trou est la moyenne de `y`. Le second est une division."
+      - "`y.mean()`, puis les erreurs du modèle divisées par celles de la moyenne."
+    tests:
+      - verifie: "Des prévisions parfaites donnent 1, la moyenne donne 0"
+        code: |
+          import numpy as np
+          a = np.array([3.0, 5.0, 10.0])
+          assert r2(a, a) == 1 and abs(r2(a, np.array([6.0, 6.0, 6.0]))) < 1e-12
+        aide: "En bas de la fraction, on compare `y` à sa moyenne."
+      - verifie: "Un modèle ordinaire a le bon score"
+        code: |
+          import numpy as np
+          assert abs(r2(np.array([10, 20, 30, 40]), np.array([12, 18, 33, 37])) - 0.948) < 1e-9
+        aide: "Divise `modele` par `moyenne`, puis retire le résultat de 1."
+
+resume:
+  - "MAE : l'erreur moyenne, dans l'unité du métier. RMSE : la même idée, plus sévère avec les grosses erreurs."
+  - "R² : 1 est parfait, 0 vaut la moyenne, négatif est pire que la moyenne."
+  - "WAPE : le total des erreurs divisé par le total réel, facile à dire en pourcentage."
+
+revision:
+  - notion: metriques-regression
+    question: "La MAE d'un modèle vaut 5 et sa RMSE vaut 14. Qu'est-ce que cela annonce ?"
+    choix: ["Toutes les erreurs sont proches de 5", "Il y a quelques très grosses erreurs", "Le calcul est faux, elles devraient être égales"]
+    bonne: 1
+    explication: "La RMSE est égale à la MAE seulement si toutes les erreurs ont la même taille. Un grand écart entre les deux signale quelques erreurs énormes : va les regarder."
+  - notion: metriques-regression
+    question: "Un modèle qui répond toujours la moyenne des valeurs du test a un R² de…"
+    choix: ["0", "1", "0,5"]
+    bonne: 0
+    verification: '1 - 56 / 56 == 0'
+    explication: "Ses erreurs sont exactement celles de la moyenne : le rapport vaut 1, et 1 - 1 = 0."
+  - notion: metriques-regression
+    question: "Sur deux jours, on vend 40 puis 60 sacs. On avait prévu 50 et 50. Quelle est la MAE ?"
+    choix: ["0", "10", "20"]
+    bonne: 1
+    verification: 'np.mean(np.abs(np.array([40, 60]) - 50)) == 10'
+    explication: "Les écarts sont -10 et 10. Sans leur signe, ils valent 10 et 10 : la moyenne est 10. Avec le signe, on trouverait 0 et on croirait la prévision parfaite."
+
+approfondir:
+  - titre: Pourquoi la RMSE dépasse toujours la MAE
+    intro: |
+      On appelle $a_i$ l'erreur du jour $i$ sans son signe. La MAE est la moyenne des $a_i$, la RMSE la racine de la moyenne des $a_i^2$. On utilise la variance des $a_i$, vue au Monde 3. Contrôle avec 1, 1, 1 et 5.
+    etapes:
+      - latex: '\frac{1}{n} \sum a_i^2 - \left( \frac{1}{n} \sum a_i \right)^2 = \operatorname{variance}(a)'
+        note: "La variance est la moyenne des carrés, moins le carré de la moyenne."
+        verification: 'proche(np.mean(np.array([1, 1, 1, 5]) ** 2) - np.mean([1, 1, 1, 5]) ** 2, np.var([1, 1, 1, 5]))'
+      - latex: '\operatorname{RMSE}^2 - \operatorname{MAE}^2 = \operatorname{variance}(a)'
+        note: "On reconnaît les deux mesures, au carré. Ici, 7 - 4 = 3."
+        verification: '7 - 2 ** 2 == 3 and proche(np.var([1, 1, 1, 5]), 3)'
+      - latex: '\operatorname{RMSE}^2 \ge \operatorname{MAE}^2'
+        note: "Une variance est une moyenne de carrés, elle n'est jamais négative."
+        verification: 'all(np.mean(a ** 2) >= np.mean(a) ** 2 for a in np.abs(np.random.default_rng(0).normal(0, 1, (50, 6))))'
+      - latex: '\operatorname{RMSE} \ge \operatorname{MAE}'
+        note: "Les deux nombres sont positifs : prendre la racine garde leur ordre."
+        verification: 'math.sqrt(7) >= 2'
+    conclusion: |
+      Elles sont égales seulement si la variance des $a_i$ est nulle, donc si toutes les erreurs ont la même taille. L'écart entre RMSE et MAE mesure ainsi l'irrégularité des erreurs.

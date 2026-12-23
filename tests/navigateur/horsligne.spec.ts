@@ -32,6 +32,9 @@ test('sans réseau, la leçon, Python et les formules marchent encore', async ({
   await page.goto(`${adresse}#/lecon/2-04`);
   await executer(page);
   await expect(sortie(page)).toContainText('Taille : (2, 4)');
+  await page.goto(`${adresse}#/lecon/4-02`);
+  await executer(page);
+  await expect(sortie(page)).toContainText('MAE sur le test', { timeout: 60_000 });
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.close();
 
@@ -44,10 +47,13 @@ test('sans réseau, la leçon, Python et les formules marchent encore', async ({
   await executer(coupee);
   await expect(sortie(coupee)).toHaveText('1024\n');
 
-  // pandas a servi une fois : il est gardé. matplotlib n'a jamais été téléchargé : l'app le dit et explique quoi faire.
+  // pandas et scikit-learn ont servi une fois : ils sont gardés. matplotlib n'a jamais été téléchargé : l'app le dit et explique quoi faire.
   await coupee.goto(`${adresse}#/lecon/2-04`);
   await executer(coupee);
   await expect(sortie(coupee)).toContainText('Taille : (2, 4)');
+  await coupee.goto(`${adresse}#/lecon/4-02`);
+  await executer(coupee);
+  await expect(sortie(coupee)).toContainText('MAE sur le test', { timeout: 60_000 });
   await coupee.goto(`${adresse}#/lecon/2-11`);
   await executer(coupee);
   await expect(coupee.getByText('matplotlib n’est pas encore sur cet appareil')).toBeVisible();

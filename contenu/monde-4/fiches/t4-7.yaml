@@ -1,0 +1,246 @@
+id: t4-7
+prerequis: [m3, t4-1, t4-6]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un modèle qui surapprend a souvent un signe visible : des coefficients énormes, l'un très positif, l'autre très négatif, qui se combattent. Il fait des contorsions pour passer par chaque point.
+
+  Donnons-lui un budget. Chaque coefficient **coûte** maintenant quelque chose. Il gardera un grand coefficient seulement si celui-ci supprime beaucoup d'erreurs. C'est la **régularisation** : on ajoute au coût une **pénalité** sur la taille des coefficients.
+
+  Deux façons de compter la taille :
+
+  - **Ridge**, ou L2 : la somme des coefficients au **carré**. Tous les coefficients rétrécissent, aucun ne disparaît vraiment.
+  - **Lasso**, ou L1 : la somme de leurs **valeurs absolues**. Les moins utiles tombent exactement à 0. Le modèle trie les colonnes tout seul.
+
+  Un seul réglage, $\sym{alpha}{\alpha}$, fixe la sévérité. À 0, rien ne change. Très grand, tous les coefficients sont écrasés, et le modèle ne dit plus que la moyenne.
+
+formules:
+  - nom: Coût de Ridge (L2)
+    latex: '\sym{cout}{J} = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i})^2 + \sym{alpha}{\alpha} \sym{somme}{\sum}_{\sym{indice-colonne}{j}=1}^{\sym{nombre-colonnes}{d}} \sym{coefficient-colonne}{w_j}^2'
+    lecture: "J égale la somme des erreurs au carré, plus alpha fois la somme des coefficients au carré."
+    symboles: [cout, somme, indice, nombre, vraie-valeur, prevision, alpha, indice-colonne, nombre-colonnes, coefficient-colonne]
+  - nom: Coût de Lasso (L1)
+    latex: '\sym{cout}{J} = \frac{1}{2 \sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i})^2 + \sym{alpha}{\alpha} \sym{somme}{\sum}_{\sym{indice-colonne}{j}=1}^{\sym{nombre-colonnes}{d}} | \sym{coefficient-colonne}{w_j} |'
+    lecture: "J égale les erreurs au carré, divisées par 2 n, plus alpha fois la somme des coefficients sans leur signe."
+    symboles: [cout, nombre, somme, indice, vraie-valeur, prevision, alpha, indice-colonne, nombre-colonnes, coefficient-colonne]
+
+calculs:
+  - intro: |
+      **Ridge sur une seule colonne.** Deux lignes : $x$ vaut 1 puis 2, $y$ vaut 2 puis 4. Le modèle est $\hat{y} = w \times x$. Sans pénalité, la réponse est $w = 2$. Prenons $\sym{alpha}{\alpha} = 5$.
+    etapes:
+      - latex: 'J = (2 - w)^2 + (4 - 2w)^2 + 5 w^2'
+        note: "Deux erreurs au carré, plus la pénalité."
+        verification: 'all(proche((2 - w) ** 2 + (4 - 2 * w) ** 2 + 5 * w ** 2, 5 * (w - 2) ** 2 + 5 * w ** 2) for w in [0, 1, 2.5])'
+      - latex: 'w = 2 : \quad J = 0 + 0 + 5 \times 4 = 20'
+        note: "L'ancienne réponse ne fait aucune erreur, mais elle coûte cher."
+        verification: '(2 - 2) ** 2 + (4 - 2 * 2) ** 2 + 5 * 2 ** 2 == 20'
+      - latex: 'w = 1 : \quad J = 1 + 4 + 5 \times 1 = 10'
+        note: "Un coefficient plus petit se trompe un peu, et coûte moins au total."
+        verification: '(2 - 1) ** 2 + (4 - 2 * 1) ** 2 + 5 * 1 ** 2 == 10'
+      - latex: 'w = \frac{\sum x_i y_i}{\sum x_i^2 + \alpha} = \frac{10}{5 + 5} = 1'
+        note: "La formule exacte, démontrée dans « Approfondir ». Alpha grossit le bas de la fraction : le coefficient rétrécit."
+        verification: '1 * 2 + 2 * 4 == 10 and 1 ** 2 + 2 ** 2 == 5 and derivee_juste(lambda w: 5 * (w - 2) ** 2 + 5 * w ** 2, lambda w: 20 * (w - 1))'
+  - intro: |
+      **Lasso sur les mêmes données.** Sa formule retire un nombre fixe en haut, au lieu de grossir le bas. Avec $n = 2$ lignes :
+    etapes:
+      - latex: 'w = \frac{\sum x_i y_i - n \alpha}{\sum x_i^2} = \frac{10 - 2 \alpha}{5}'
+        note: "Valable tant que le résultat est positif. Sinon, le coefficient vaut 0."
+        verification: 'all(min(np.arange(0, 3, 0.001), key=lambda w: 5 * (w - 2) ** 2 / 4 + a * w).round(3) == round((10 - 2 * a) / 5, 3) for a in [1.0, 2.5, 4.0])'
+      - latex: '\alpha = 1 : \quad w = \frac{8}{5} = 1{,}6'
+        note: "Une petite pénalité enlève un peu."
+        verification: '(10 - 2 * 1) / 5 == 1.6'
+      - latex: '\alpha = 5 : \quad w = \frac{0}{5} = 0'
+        note: "Le coefficient disparaît : la colonne n'est plus utilisée. Avec Ridge et le même alpha, il valait encore 1."
+        verification: '(10 - 2 * 5) / 5 == 0 and 10 / (5 + 5) == 1'
+
+python:
+  intro: |
+    On compare les deux formules quand $\alpha$ grandit. `max(0, ...)` empêche le coefficient de Lasso de devenir négatif.
+  code: |
+    import numpy as np
+
+    x = np.array([1, 2])
+    y = np.array([2, 4])
+    n = len(x)
+    xy = (x * y).sum()
+    xx = (x ** 2).sum()
+
+    for alpha in [0, 1, 5, 20]:
+        ridge = xy / (xx + alpha)
+        lasso = max(0, xy - n * alpha) / xx
+        print("alpha", alpha)
+        print("  Ridge", round(ridge, 2))
+        print("  Lasso", round(lasso, 2))
+  sortie: |
+    alpha 0
+      Ridge 2.0
+      Lasso 2.0
+    alpha 1
+      Ridge 1.67
+      Lasso 1.6
+    alpha 5
+      Ridge 1.0
+      Lasso 0.0
+    alpha 20
+      Ridge 0.4
+      Lasso 0.0
+  remarque: |
+    Ridge s'approche de 0 sans jamais l'atteindre. Lasso y arrive, et y reste.
+
+graphique:
+  type: regularisation
+  consigne: |
+    Augmente $\alpha$ : le coefficient de Ridge glisse vers 0, celui de Lasso y tombe d'un coup et n'en bouge plus. Puis affaiblis le lien entre la colonne et la réponse. Une colonne peu utile est éliminée plus tôt.
+
+utilite:
+  - vers: 4-08
+    pourquoi: "Tu utiliseras `Ridge` et `Lasso` sur un tableau où plusieurs colonnes disent presque la même chose."
+  - vers: t5-7
+    pourquoi: "Les réseaux de neurones utilisent la même pénalité L2, sous le nom de weight decay."
+
+hypotheses:
+  - "Les colonnes doivent être à la **même échelle** avant de pénaliser. Sinon, un poids écrit en grammes au lieu de kilos aurait un coefficient 1 000 fois plus petit, et presque aucune pénalité."
+  - "On ne pénalise jamais la hauteur $b$ : ce n'est pas une contorsion, c'est le niveau moyen."
+  - "Les deux coûts suivent les conventions de scikit-learn : une somme pour Ridge, une moyenne divisée par 2 pour Lasso. Un même $\\alpha$ n'a donc pas la même force dans les deux."
+
+exercices:
+  - id: calculer-ridge
+    type: numerique
+    titre: Un coefficient rétréci
+    consigne: |
+      Pour une colonne, $\sum x_i y_i = 60$ et $\sum x_i^2 = 20$. Sans pénalité, le coefficient vaut 3. Que vaut-il avec Ridge et $\sym{alpha}{\alpha} = 10$ ?
+    reponse: 2
+    verification: '60 / (20 + 10) == 2 and 60 / 20 == 3'
+    indices:
+      - "Avec Ridge, où se place alpha dans la fraction ?"
+      - "Alpha s'ajoute en bas : 20 + 10."
+      - "Reste à diviser 60 par 30."
+    explication: |
+      $\frac{60}{20 + 10} = 2$ au lieu de 3. Pour trouver 0, il faudrait un $\alpha$ infini : Ridge ne supprime jamais une colonne.
+
+  - id: ridge-ou-lasso
+    type: lecture
+    titre: Trop de colonnes
+    question: |
+      Tu as 80 colonnes, et tu penses que 5 ou 6 seulement sont utiles. Tu veux un modèle facile à expliquer au chef. Lequel essaies-tu d'abord ?
+    choix: ["Ridge", "Lasso", "Une régression sans pénalité"]
+    bonne: 1
+    indices:
+      - "Quel modèle peut retirer complètement une colonne ?"
+      - "Compare les deux colonnes de résultats du code Python, pour alpha égal à 5."
+      - "Un coefficient exactement égal à 0, c'est une colonne de moins à expliquer."
+    explication: |
+      Lasso met à 0 les coefficients inutiles : il reste une courte liste de colonnes. Ridge garderait les 80, avec de petits nombres partout. Si beaucoup de colonnes sont un peu utiles chacune, Ridge est souvent meilleur.
+
+  - id: oublier-l-echelle
+    type: erreur
+    titre: Grammes ou kilos
+    question: |
+      Un collègue applique Lasso sans mettre les colonnes à l'échelle. Quand le poids est en kilos, la colonne est éliminée. Quand il l'écrit en grammes, elle est gardée. Il conclut : « Les grammes sont plus précis ». Quelle est la vraie raison ?
+    choix: ["Il a raison, les grammes contiennent plus d'information", "En grammes, le coefficient est 1 000 fois plus petit, donc la pénalité presque nulle", "Lasso ne marche pas avec de grands nombres"]
+    bonne: 1
+    verification: 'proche(0.002 * 5000, 2 * 5)'
+    indices:
+      - "Si l'effet d'un kilo est de 2 minutes, quel est l'effet d'un gramme ?"
+      - "Lasso fait payer la taille du coefficient."
+      - "2 minutes par kilo, c'est 0,002 minute par gramme."
+    explication: |
+      Le modèle dit la même chose : 2 × 5 kilos ou 0,002 × 5 000 grammes font 10 minutes. Mais Lasso fait payer 2 dans un cas et 0,002 dans l'autre. Avec `StandardScaler`, toutes les colonnes paient le même tarif.
+
+  - id: cout-de-ridge
+    type: completer
+    titre: Le coût de Ridge
+    consigne: |
+      Complète la fonction qui calcule le coût de Ridge. `w` est le tableau de tous les coefficients.
+    depart: |
+      import numpy as np
+
+      def cout_ridge(y, prevision, w, alpha):
+          erreurs = ((y - prevision) ** 2).sum()
+          penalite = ___
+          return erreurs + penalite
+
+      y = np.array([10, 12])
+      prevision = np.array([9, 14])
+      w = np.array([3, -2])
+      print(cout_ridge(y, prevision, w, 0))
+      print(cout_ridge(y, prevision, w, 0.5))
+    solution: |
+      import numpy as np
+
+      def cout_ridge(y, prevision, w, alpha):
+          erreurs = ((y - prevision) ** 2).sum()
+          penalite = alpha * (w ** 2).sum()
+          return erreurs + penalite
+
+      y = np.array([10, 12])
+      prevision = np.array([9, 14])
+      w = np.array([3, -2])
+      print(cout_ridge(y, prevision, w, 0))
+      print(cout_ridge(y, prevision, w, 0.5))
+    explication: |
+      Les erreurs au carré font 1 + 4 = 5. Les coefficients au carré font 9 + 4 = 13. Avec $\alpha = 0{,}5$, le coût total vaut 5 + 6,5 = 11,5. Le coefficient -2 coûte autant qu'un coefficient 2 : le carré enlève le signe.
+    indices:
+      - "Relis la seconde moitié de la formule de Ridge."
+      - "Il faut les coefficients au carré, leur somme, puis une multiplication."
+      - "`alpha * (...).sum()`, avec le carré de `w` entre les parenthèses."
+    tests:
+      - verifie: "Le coût vaut 5 sans pénalité et 11,5 avec alpha 0,5"
+        code: |
+          assert cout_ridge(y, prevision, w, 0) == 5 and abs(cout_ridge(y, prevision, w, 0.5) - 11.5) < 1e-9
+        aide: "La pénalité est alpha fois la somme des carrés de `w`."
+      - verifie: "La fonction marche avec trois coefficients"
+        code: |
+          import numpy as np
+          a = np.array([1.0, 1.0])
+          assert abs(cout_ridge(a, a, np.array([1, 2, -2]), 2) - 18) < 1e-9
+        aide: "Utilise tous les coefficients de `w`, et le paramètre `alpha`."
+
+resume:
+  - "On ajoute au coût une pénalité sur la taille des coefficients, réglée par $\\alpha$."
+  - "Ridge rétrécit tous les coefficients. Lasso en met certains exactement à 0."
+  - "On accepte un peu de biais pour beaucoup moins de variance. Toujours mettre à l'échelle avant."
+
+revision:
+  - notion: regularisation
+    question: "Tu augmentes beaucoup $\\alpha$ dans Ridge. Que devient le modèle ?"
+    choix: ["Ses coefficients tendent vers 0, il finit par sous-apprendre", "Il surapprend de plus en plus", "Rien ne change"]
+    bonne: 0
+    verification: '10 / (5 + 10000) < 0.001'
+    explication: "Une pénalité énorme écrase tous les coefficients : le modèle ne répond plus que la moyenne. Trop de régularisation, c'est trop de biais."
+  - notion: regularisation
+    question: "Un modèle a les coefficients 3 et -4. Quelle est la somme utilisée par Lasso, avant de multiplier par $\\alpha$ ?"
+    choix: ["7", "25", "-1"]
+    bonne: 0
+    verification: 'abs(3) + abs(-4) == 7 and 3 ** 2 + (-4) ** 2 == 25'
+    explication: "Lasso additionne les valeurs absolues : 3 + 4 = 7. C'est la norme 1 du Monde 3. Ridge utiliserait 9 + 16 = 25."
+  - notion: regularisation
+    question: "Avec $\\alpha = 0$, à quoi ressemble Ridge ?"
+    choix: ["À une régression linéaire ordinaire", "À un modèle qui répond toujours 0", "À Lasso avec une forte pénalité"]
+    bonne: 0
+    verification: '10 / (5 + 0) == 2'
+    explication: "La pénalité est multipliée par 0 : il ne reste que les moindres carrés."
+
+approfondir:
+  - titre: D'où vient la formule de Ridge
+    intro: |
+      Une seule colonne, sans hauteur. On cherche le point où la pente de $J = \sum (y_i - w x_i)^2 + \alpha w^2$ est nulle. Contrôle avec nos deux lignes et $\alpha = 5$.
+    etapes:
+      - latex: '\frac{dJ}{dw} = -2 \sum x_i (y_i - w x_i) + 2 \alpha w'
+        note: "Règle de la chaîne sur chaque carré, puis la dérivée de la pénalité."
+        verification: 'derivee_juste(lambda w: (2 - w) ** 2 + (4 - 2 * w) ** 2 + 5 * w ** 2, lambda w: -2 * (1 * (2 - w) + 2 * (4 - 2 * w)) + 2 * 5 * w)'
+      - latex: '\sum x_i y_i - w \sum x_i^2 = \alpha w'
+        note: "On écrit que la pente est nulle, on divise par 2, et on développe la somme."
+        verification: 'proche(10 - 1 * 5, 5 * 1)'
+      - latex: '\sum x_i y_i = w \left( \sum x_i^2 + \alpha \right)'
+        note: "On passe tous les w du même côté, et on met w en facteur."
+        verification: '10 == 1 * (5 + 5)'
+      - latex: 'w = \frac{\sum x_i y_i}{\sum x_i^2 + \alpha}'
+        note: "On divise. Le bas n'est jamais nul si alpha est positif."
+        verification: '10 / (5 + 5) == 1'
+      - latex: '(\mathbf{X}^\top \mathbf{X} + \alpha \mathbf{I}) \, \mathbf{w} = \mathbf{X}^\top \mathbf{y}'
+        note: "La même formule avec plusieurs colonnes : alpha s'ajoute sur la diagonale de la matrice."
+        verification: 'proche((np.array([[1], [2]]).T @ np.array([[1], [2]]) + 5 * np.eye(1)) @ np.array([1]), np.array([[1], [2]]).T @ np.array([2, 4]))'
+    conclusion: |
+      Quand deux colonnes disent la même chose, la matrice $\mathbf{X}^\top \mathbf{X}$ a un déterminant nul : une infinité de solutions, donc des coefficients instables. Ajouter $\alpha$ sur la diagonale rend la solution unique. C'est le grand service que rend Ridge.

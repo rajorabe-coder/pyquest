@@ -1,0 +1,330 @@
+id: 4-08
+prerequis: [t4-7, 4-07]
+duree_min: 10
+bibliotheques: [numpy, pandas, scikit-learn]
+
+fichiers:
+  preparation.csv: |
+    lignes,poids,volume,allees,temperature,quai,semaine,duree
+    25,250,0.8,10,24,4,5,68
+    18,893,3.1,7,17,3,11,65
+    8,152,0.5,5,20,8,22,31
+    19,783,2.6,9,3,2,18,63
+    21,804,2.7,10,10,8,49,57
+    14,636,1.9,5,28,2,24,52
+    15,767,2.6,7,13,5,27,46
+    18,207,0.7,8,14,5,4,41
+    3,629,2.2,4,16,1,12,36
+    3,479,1.4,4,9,8,17,26
+    21,876,3.3,8,23,7,22,69
+    6,454,1.5,3,4,1,45,22
+    9,416,1.0,5,19,6,27,34
+    28,68,0.3,11,7,5,29,58
+    4,626,2.1,2,3,7,16,32
+    27,94,0.2,10,15,1,32,62
+    15,884,2.8,6,10,2,3,49
+    12,708,2.4,6,26,2,50,42
+    23,286,0.7,8,9,6,48,60
+    28,619,2.1,10,28,7,36,66
+    3,421,1.3,4,27,8,46,24
+    24,697,2.6,11,28,1,6,66
+    2,359,1.2,2,24,8,43,16
+    16,433,1.2,7,12,5,3,44
+    11,796,2.8,4,21,6,11,41
+    16,467,1.5,6,2,8,43,42
+    13,246,0.8,6,24,5,7,33
+    29,579,1.9,10,18,3,21,76
+    21,433,1.4,9,19,4,37,62
+    26,793,2.6,9,12,5,2,71
+    3,669,2.3,4,9,2,14,34
+    13,786,2.5,6,2,2,10,44
+    3,453,1.6,2,22,4,46,29
+    4,175,0.4,2,14,8,40,17
+    20,660,2.3,9,9,3,38,63
+    7,158,0.5,5,22,6,29,38
+    6,804,2.5,5,15,5,19,34
+    6,438,1.3,3,20,5,48,17
+    2,323,1.0,3,22,7,14,18
+    1,222,0.8,3,9,2,29,23
+    24,890,2.8,11,29,3,13,62
+    18,383,1.4,7,7,2,18,56
+    5,152,0.4,4,19,2,26,26
+    8,834,2.7,4,26,8,13,41
+    5,212,0.5,3,19,7,9,23
+    8,590,1.8,3,21,7,19,31
+    16,388,1.3,6,22,5,4,41
+    9,296,1.3,4,18,2,34,26
+    28,684,2.1,11,20,4,12,69
+    1,247,0.6,3,17,3,26,13
+    6,479,1.6,4,14,3,12,34
+    26,716,2.6,11,5,4,1,78
+    5,323,0.7,2,3,8,17,16
+    22,391,1.4,9,4,2,8,56
+    15,624,2.1,6,12,6,38,44
+    18,778,2.8,9,11,6,29,55
+    29,419,1.6,12,17,6,33,82
+    15,720,2.4,8,12,7,12,51
+    6,321,0.9,4,8,7,3,17
+    14,318,1.1,7,21,7,2,36
+
+situation: |
+  Tu veux prévoir le temps de **préparation** d'une commande, en minutes. Le tableau a 7 colonnes : lignes de commande, poids, volume, allées visitées, mais aussi la température, le numéro du quai et la semaine. Et seulement 60 commandes.
+
+  Deux ennuis guettent. Le poids et le volume disent presque la même chose : le modèle ne sait pas à qui attribuer l'effet. Et trois colonnes sont sans doute inutiles : il risque d'y trouver des liens par hasard.
+
+  `Ridge(alpha=...)` et `Lasso(alpha=...)` s'utilisent comme `LinearRegression`. On les place toujours après un `StandardScaler`, pour que la pénalité soit juste.
+
+  Dans une chaîne, `modele[-1]` désigne la dernière étape. `modele[-1].coef_` donne donc les coefficients. Comme les colonnes sont à la même échelle, on peut les comparer entre eux : le plus grand désigne la colonne qui compte le plus.
+
+exemple:
+  intro: |
+    Trois modèles, les mêmes données. Regarde le coefficient du poids dans chacun.
+  code: |
+    import pandas as pd
+    from sklearn.linear_model import Lasso, LinearRegression, Ridge
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    df = pd.read_csv("preparation.csv")
+    colonnes = [
+        "lignes", "poids", "volume", "allees",
+        "temperature", "quai", "semaine",
+    ]
+    X = df[colonnes]
+    y = df["duree"]
+
+    essais = [
+        LinearRegression(), Ridge(alpha=5), Lasso(alpha=1.5)
+    ]
+    for m in essais:
+        modele = make_pipeline(StandardScaler(), m)
+        modele.fit(X, y)
+        print(m)
+        for nom, w in zip(colonnes, modele[-1].coef_):
+            print(f"  {nom} : {w:.1f}")
+  a_essayer: |
+    Mets `Lasso(alpha=15)`. Il ne reste qu'une seule colonne. Laquelle ?
+
+prediction:
+  question: |
+    La réponse `y` ne dépend que de la première colonne. La seconde est du hasard. On compte les coefficients exactement égaux à 0. Que va afficher ce code ?
+  code: |
+    import numpy as np
+    from sklearn.linear_model import Lasso, Ridge
+
+    X = np.array(
+        [[1, 5], [2, 1], [3, 4], [4, 2], [5, 5], [6, 1]]
+    )
+    y = 10 * X[:, 0]
+
+    ridge = Ridge(alpha=1).fit(X, y)
+    lasso = Lasso(alpha=1).fit(X, y)
+    print((ridge.coef_ == 0).sum())
+    print((lasso.coef_ == 0).sum())
+  choix: ["0\n1", "1\n1", "0\n0"]
+  bonne: 0
+  explication: |
+    Ridge donne un petit coefficient à la seconde colonne, mais pas 0. Lasso l'élimine : son coefficient est exactement 0. Au passage, tu vois une écriture courte : `fit` rend le modèle, on peut donc tout écrire sur une ligne.
+
+exercices:
+  - id: ridge-dans-la-chaine
+    type: completer
+    titre: Un poids qui redevient logique
+    consigne: |
+      Sans pénalité, le coefficient du poids est **négatif** : une commande plus lourde irait plus vite ! Entraîne un **Ridge** avec `alpha=5`, après une mise à l'échelle, et range le coefficient du poids dans `w_poids`.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import Ridge
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("preparation.csv")
+      X = df[["lignes", "poids", "volume", "allees"]]
+      y = df["duree"]
+
+      modele = make_pipeline(___(), Ridge(alpha=___))
+      modele.fit(X, y)
+      w_poids = modele[-1].coef_[___]
+      print(f"Poids : {w_poids:.1f} min")
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import Ridge
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("preparation.csv")
+      X = df[["lignes", "poids", "volume", "allees"]]
+      y = df["duree"]
+
+      modele = make_pipeline(StandardScaler(), Ridge(alpha=5))
+      modele.fit(X, y)
+      w_poids = modele[-1].coef_[1]
+      print(f"Poids : {w_poids:.1f} min")
+    explication: |
+      Sans pénalité, le modèle donnait -4,5 au poids et +8,7 au volume. Ces deux colonnes montent et descendent ensemble : l'une compense les excès de l'autre. Ridge trouve cette lutte trop chère et partage l'effet : environ 1,0 pour le poids et 3,1 pour le volume. Les prévisions changent peu, mais les coefficients deviennent lisibles.
+    indices:
+      - "Que faut-il toujours placer avant une pénalité ? Et à quelle place se trouve le poids dans la liste des colonnes ?"
+      - "`StandardScaler` met à l'échelle. Les places commencent à 0 : `lignes` est à la place 0."
+      - "`StandardScaler`, puis `5`, puis la place `1`."
+    tests:
+      - verifie: "Le modèle met à l'échelle, puis pénalise"
+        code: |
+          assert [type(e).__name__ for _, e in modele.steps] == ["StandardScaler", "Ridge"] and modele[-1].alpha == 5
+        aide: "La chaîne commence par `StandardScaler()` et finit par `Ridge(alpha=5)`."
+      - verifie: "Le coefficient lu est celui du poids"
+        code: |
+          import numpy as np
+          Z = ((X - X.mean()) / X.std(ddof=0)).to_numpy()
+          w = np.linalg.solve(Z.T @ Z + 5 * np.eye(4), Z.T @ (y - y.mean()))
+          assert abs(w_poids - w[1]) < 1e-6
+        aide: "Le poids est la deuxième colonne, donc la place 1."
+
+  - id: penalite-injuste
+    type: bug
+    titre: Une pénalité injuste
+    consigne: |
+      Ce Lasso ne garde que les lignes. Pourtant, le **volume** et les **allées** comptent aussi. La cause : les colonnes n'ont pas la même échelle, et la pénalité ne les traite pas pareil. Corrige le modèle, sans changer sa sévérité.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import Lasso
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("preparation.csv")
+      colonnes = ["lignes", "volume", "allees", "quai"]
+      X = df[colonnes]
+      y = df["duree"]
+
+      modele = make_pipeline(Lasso(alpha=4))
+      modele.fit(X, y)
+      gardees = []
+      for nom, w in zip(colonnes, modele[-1].coef_):
+          if w != 0:
+              gardees.append(nom)
+      print("Colonnes gardées :", gardees)
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import Lasso
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("preparation.csv")
+      colonnes = ["lignes", "volume", "allees", "quai"]
+      X = df[colonnes]
+      y = df["duree"]
+
+      modele = make_pipeline(
+          StandardScaler(), Lasso(alpha=4)
+      )
+      modele.fit(X, y)
+      gardees = []
+      for nom, w in zip(colonnes, modele[-1].coef_):
+          if w != 0:
+              gardees.append(nom)
+      print("Colonnes gardées :", gardees)
+    explication: |
+      Le volume va de 0,2 à 3,3 : pour peser dans le calcul, il lui faut un grand coefficient, donc une grosse pénalité. Les lignes vont de 1 à 29 : un petit coefficient suffit. Une fois à la même échelle, chaque colonne est jugée sur son utilité. Le volume et les allées reviennent, et le quai reste à 0.
+    indices:
+      - "Quel outil met toutes les colonnes à la même échelle ? Il est déjà importé."
+      - "Il doit passer **avant** Lasso, dans la chaîne."
+      - "`StandardScaler()`, une virgule, puis le Lasso d'origine."
+    tests:
+      - verifie: "Le volume et les allées sont gardés, le quai est éliminé"
+        code: |
+          assert gardees == ["lignes", "volume", "allees"]
+        aide: "Ajoute `StandardScaler()` au début de `make_pipeline`."
+      - verifie: "Lasso a toujours la même sévérité"
+        code: |
+          assert modele[-1].alpha == 4
+        aide: "Garde `alpha=4` : le problème vient de l'échelle, pas de la sévérité."
+
+  - id: choisir-alpha
+    type: libre
+    titre: La bonne sévérité
+    consigne: |
+      Pour chaque valeur de `alphas`, calcule l'erreur d'une chaîne `StandardScaler` puis `Lasso`, en validation croisée (5 morceaux). Range dans `meilleur` la valeur qui donne la plus petite erreur.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import Lasso
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("preparation.csv")
+      X = df[[
+          "lignes", "poids", "volume", "allees",
+          "temperature", "quai", "semaine",
+      ]]
+      y = df["duree"]
+      mesure = "neg_mean_absolute_error"
+      alphas = [0.1, 1, 5, 15]
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import Lasso
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("preparation.csv")
+      X = df[[
+          "lignes", "poids", "volume", "allees",
+          "temperature", "quai", "semaine",
+      ]]
+      y = df["duree"]
+      mesure = "neg_mean_absolute_error"
+      alphas = [0.1, 1, 5, 15]
+
+      meilleur = 0
+      record = 1000
+      for a in alphas:
+          modele = make_pipeline(
+              StandardScaler(), Lasso(alpha=a)
+          )
+          notes = cross_val_score(
+              modele, X, y, cv=5, scoring=mesure
+          )
+          erreur = -notes.mean()
+          print(a, round(erreur, 2))
+          if erreur < record:
+              record = erreur
+              meilleur = a
+      print("Meilleur alpha :", meilleur)
+    explication: |
+      Avec 1, l'erreur est de 4,67 minutes, contre 4,93 avec 0,1. Avec 5 et 15, elle s'envole : le modèle est trop écrasé et sous-apprend. Le gain sur l'erreur est petit ici. Le vrai gain est ailleurs : avec 1, le poids, la température et la semaine sont à 0. Le modèle est plus simple, et pas moins bon.
+    indices:
+      - "C'est la même recherche que pour le degré du polynôme, avec un autre réglage."
+      - "Une boucle sur `alphas`, une chaîne par tour, puis `cross_val_score` avec `scoring=mesure`."
+      - "`erreur = -notes.mean()`, et `if erreur < record:` pour garder la meilleure valeur."
+    tests:
+      - verifie: "Le meilleur alpha est le bon"
+        code: |
+          from sklearn.linear_model import Lasso as L
+          from sklearn.model_selection import cross_val_score as c
+          from sklearn.pipeline import make_pipeline as p
+          from sklearn.preprocessing import StandardScaler as S
+          e = {a: -c(p(S(), L(alpha=a)), X, y, cv=5, scoring="neg_mean_absolute_error").mean() for a in [0.1, 1, 5, 15]}
+          assert meilleur == min(e, key=e.get)
+        aide: "Compare les erreurs positives, et garde la plus petite. As-tu mis à l'échelle avant Lasso ?"
+
+resume:
+  - "Quand des colonnes se ressemblent, Ridge répartit l'effet entre elles et calme les coefficients."
+  - "Lasso met à 0 les colonnes inutiles : il aide à choisir."
+  - "Toujours `StandardScaler` avant, et `alpha` choisi par validation croisée."
+
+revision:
+  - notion: ridge-lasso
+    question: "Que faut-il placer juste avant `Ridge` ou `Lasso` dans la chaîne ?"
+    choix: ["`StandardScaler()`", "`LinearRegression()`", "`train_test_split()`"]
+    bonne: 0
+    explication: "La pénalité dépend de la taille des coefficients, qui dépend des unités. À la même échelle, toutes les colonnes paient le même tarif."
+  - notion: ridge-lasso
+    question: "Après un `Lasso`, `coef_` vaut `[4.2, 0.0, -1.1, 0.0]`. Combien de colonnes le modèle utilise-t-il ?"
+    choix: ["1", "2", "4"]
+    bonne: 1
+    explication: "Un coefficient nul efface sa colonne de la prévision. Il en reste deux : la première, et la troisième, dont l'effet est négatif."
+  - notion: ridge-lasso
+    question: "Comment choisir la valeur de `alpha` ?"
+    choix: ["Prendre la plus petite erreur sur l'entraînement", "Comparer plusieurs valeurs en validation croisée", "Toujours garder 1, la valeur par défaut"]
+    bonne: 1
+    explication: "Sur l'entraînement, alpha = 0 gagne toujours. La validation croisée note chaque valeur sur des lignes jamais vues."

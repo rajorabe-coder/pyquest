@@ -40,6 +40,8 @@ def elements(code):
         if isinstance(noeud, ast.Import):
             trouves.update(f"Import:{a.name}" for a in noeud.names)
         if isinstance(noeud, ast.ImportFrom):
-            trouves.add(f"Import:{noeud.module}")
+            # scikit-learn est trop vaste : c'est chaque modèle importé qui doit avoir été enseigné.
+            noms = [a.name for a in noeud.names] if noeud.module.startswith("sklearn") else [noeud.module]
+            trouves.update(f"Import:{n}" for n in noms)
         trouves.add(nom)
     return json.dumps(sorted(trouves))

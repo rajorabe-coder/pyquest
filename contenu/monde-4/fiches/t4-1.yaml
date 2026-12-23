@@ -1,0 +1,267 @@
+id: t4-1
+prerequis: [m1, m5, m11, m15, 4-01]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Tu poses une règle sur un nuage de points. Chaque point est une tournée : son nombre d'arrêts, et sa durée. La règle est ta prévision. Aucun point n'est exactement dessus.
+
+  Quelle est la **meilleure** position ? Il faut une note. Pour chaque point, mesure l'écart vertical entre la vraie durée et la règle. Mets cet écart au **carré** : un écart de -3 compte autant qu'un écart de 3, et un grand écart coûte très cher. La moyenne de ces carrés est le **coût**.
+
+  Apprendre, pour un modèle, veut dire une seule chose : chercher les réglages qui donnent le coût le plus petit. Pour une droite, il y a deux réglages, la pente et la hauteur de départ. Et ici, pas besoin de tâtonner : une formule donne directement les meilleurs. C'est la méthode des **moindres carrés**.
+
+formules:
+  - nom: Prévision d'une droite
+    latex: '\sym{prevision}{\hat{y}_i} = \sym{coefficient}{w} \times \sym{valeur-indicee}{x_i} + \sym{ordonnee}{b}'
+    lecture: "y chapeau i égale w fois x i, plus b. Le chapeau signale une prévision."
+    symboles: [prevision, coefficient, valeur-indicee, ordonnee]
+  - nom: Résidu, l'erreur d'une prévision
+    latex: '\sym{residu}{e_i} = \sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i}'
+    lecture: "Le résidu numéro i égale la vraie valeur moins la prévision."
+    symboles: [residu, vraie-valeur, prevision]
+  - nom: Coût des moindres carrés
+    latex: '\sym{cout}{J} = \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{vraie-valeur}{y_i} - \sym{prevision}{\hat{y}_i})^2'
+    lecture: "J égale 1 sur n, fois la somme des résidus au carré."
+    symboles: [cout, nombre, somme, indice, vraie-valeur, prevision]
+  - nom: Meilleure pente et meilleure hauteur
+    latex: '\sym{coefficient}{w} = \frac{\sym{covariance}{\operatorname{cov}}}{\sym{variance}{\sigma^2}} \qquad \sym{ordonnee}{b} = \sym{moyenne-y}{\bar{y}} - \sym{coefficient}{w} \times \sym{moyenne}{\bar{x}}'
+    lecture: "w égale la covariance de x et y, divisée par la variance de x. b égale la moyenne de y, moins w fois la moyenne de x."
+    symboles: [coefficient, covariance, variance, ordonnee, moyenne-y, moyenne]
+
+calculs:
+  - intro: |
+      **Trouver la meilleure droite.** Trois tournées : 1, 2 et 3 arrêts, pour 2, 4 et 3 heures. Les moyennes valent $\sym{moyenne}{\bar{x}} = 2$ et $\sym{moyenne-y}{\bar{y}} = 3$.
+    etapes:
+      - latex: '\operatorname{cov} = \frac{(-1) \times (-1) + 0 \times 1 + 1 \times 0}{3} = \frac{1}{3}'
+        note: "Écarts des arrêts : -1, 0, 1. Écarts des heures : -1, 1, 0."
+        verification: 'proche(np.cov([1, 2, 3], [2, 4, 3], bias=True)[0, 1], 1 / 3)'
+      - latex: '\sigma^2 = \frac{(-1)^2 + 0^2 + 1^2}{3} = \frac{2}{3}'
+        note: "La variance du nombre d'arrêts."
+        verification: 'proche(np.var([1, 2, 3]), 2 / 3)'
+      - latex: 'w = \frac{1}{3} \div \frac{2}{3} = \frac{1}{2} = 0{,}5'
+        note: "Un arrêt de plus ajoute une demi-heure."
+        verification: 'proche((1 / 3) / (2 / 3), 0.5)'
+      - latex: 'b = 3 - 0{,}5 \times 2 = 2'
+        note: "Sans aucun arrêt, la droite prévoit 2 heures."
+        verification: '3 - 0.5 * 2 == 2'
+  - intro: |
+      **Mesurer son coût.** On calcule les trois prévisions de la droite $\hat{y} = 0{,}5 \times x + 2$, puis les trois résidus.
+    etapes:
+      - latex: '\hat{y} : \quad 2{,}5 \quad 3 \quad 3{,}5'
+        note: "0,5 × 1 + 2, puis 0,5 × 2 + 2, puis 0,5 × 3 + 2."
+        verification: '[0.5 * x + 2 for x in [1, 2, 3]] == [2.5, 3, 3.5]'
+      - latex: 'e : \quad -0{,}5 \quad 1 \quad -0{,}5'
+        note: "Vraie valeur moins prévision. Leur somme vaut 0 : les écarts se compensent, donc leur moyenne ne dirait rien."
+        verification: '[y - p for y, p in zip([2, 4, 3], [2.5, 3, 3.5])] == [-0.5, 1, -0.5]'
+      - latex: 'J = \frac{0{,}25 + 1 + 0{,}25}{3} = \frac{1{,}5}{3} = 0{,}5'
+        note: "Les carrés ne se compensent pas."
+        verification: 'proche(np.mean((np.array([2, 4, 3]) - np.array([2.5, 3, 3.5])) ** 2), 0.5)'
+  - intro: |
+      **Une autre droite, pour comparer.** Prenons $\hat{y} = 1 \times x + 1$. Ses prévisions sont 2, 3 et 4.
+    etapes:
+      - latex: 'e : \quad 0 \quad 1 \quad -1'
+        note: "Elle passe exactement par le premier point."
+        verification: '[y - p for y, p in zip([2, 4, 3], [2, 3, 4])] == [0, 1, -1]'
+      - latex: 'J = \frac{0 + 1 + 1}{3} \approx 0{,}67'
+        note: "0,67 est plus grand que 0,5 : cette droite est moins bonne, même si elle touche un point."
+        verification: 'round((0 + 1 + 1) / 3, 2) == 0.67 and 0.67 > 0.5'
+
+python:
+  intro: |
+    Le même calcul, avec les noms de la formule.
+  code: |
+    import numpy as np
+
+    x = np.array([1, 2, 3])
+    y = np.array([2, 4, 3])
+
+    dx = x - x.mean()
+    dy = y - y.mean()
+    w = (dx * dy).mean() / x.var()
+    b = y.mean() - w * x.mean()
+    print(round(w, 2), round(b, 2))
+
+    def cout(w, b):
+        prevision = w * x + b
+        return ((y - prevision) ** 2).mean()
+
+    print(round(cout(0.5, 2), 2))
+    print(round(cout(1, 1), 2))
+  sortie: |
+    0.5 2.0
+    0.5
+    0.67
+  remarque: |
+    Essaie d'autres valeurs dans `cout` : tu ne passeras jamais sous 0,5.
+
+graphique:
+  type: moindres-carres
+  consigne: |
+    Règle la pente $w$ et la hauteur $b$ pour rendre le coût le plus petit possible. Les traits pointillés sont les résidus. Un seul couple de réglages gagne.
+
+utilite:
+  - vers: 4-02
+    pourquoi: "`LinearRegression` calcule exactement ces moindres carrés, avec autant de colonnes que tu veux."
+  - vers: t4-3
+    pourquoi: "Quand aucune formule ne donne le meilleur réglage, on descend le coût pas à pas."
+  - vers: t4-7
+    pourquoi: "Ridge et Lasso ajoutent à ce coût une pénalité sur la taille des coefficients."
+
+hypotheses:
+  - "On suppose que le lien ressemble à une droite. Les moindres carrés donnent toujours une réponse, même quand le nuage est une courbe : regarde le graphique d'abord."
+  - "Le carré rend le coût très sensible à une valeur aberrante : une seule tournée de 20 heures, due à une panne, peut faire pivoter la droite."
+  - "On divise ici par n. Certains livres divisent par 2n ou ne divisent pas : le coût change, mais la meilleure droite reste la même."
+
+exercices:
+  - id: calculer-un-cout
+    type: numerique
+    titre: Le coût d'une droite
+    consigne: |
+      La droite $\hat{y} = 2 \times x$ prévoit le nombre de palettes pour trois commandes. Pour $x$ égal à 1, 2 et 3, les vraies valeurs sont 3, 4 et 4. Combien vaut le coût $\sym{cout}{J}$ ? Arrondis à 2 chiffres après la virgule.
+    reponse: 1.67
+    tolerance: 0.01
+    verification: 'proche(np.mean((np.array([3, 4, 4]) - 2 * np.array([1, 2, 3])) ** 2), 1.67, 0.01)'
+    indices:
+      - "Commence par les trois prévisions : 2 fois chaque valeur de x."
+      - "Les prévisions sont 2, 4 et 6. Calcule les trois écarts, puis mets-les au carré."
+      - "Les carrés sont 1, 0 et 4. Il reste à faire leur moyenne."
+    explication: |
+      Prévisions : 2, 4, 6. Résidus : 1, 0, -2. Carrés : 1, 0, 4. Leur moyenne vaut $\frac{5}{3} \approx 1{,}67$. À lui seul, le dernier point apporte 4 sur 5 : le carré punit surtout la plus grande erreur.
+
+  - id: pourquoi-le-carre
+    type: lecture
+    titre: Pourquoi un carré ?
+    question: |
+      Un collègue propose un coût plus simple : la moyenne des résidus $\sym{residu}{e_i}$, **sans carré**. Quel est le problème ?
+    choix: ["Les écarts positifs et négatifs se compensent", "Le calcul serait trop long", "Le résultat ne serait pas en minutes"]
+    bonne: 0
+    verification: 'sum([-0.5, 1, -0.5]) == 0'
+    indices:
+      - "Reprends les trois résidus du calcul à la main : que vaut leur somme ?"
+      - "Une droite qui se trompe de 10 heures en trop, puis de 10 heures en moins, quelle note aurait-elle ?"
+      - "Pense aux signes."
+    explication: |
+      Avec des erreurs de 10 et de -10, la moyenne vaut 0 : la note serait parfaite pour une droite très mauvaise. Le carré rend tous les écarts positifs. La valeur absolue le ferait aussi : tu la verras dans la fiche suivante.
+
+  - id: ecrire-la-droite
+    type: completer
+    titre: La meilleure droite en code
+    consigne: |
+      Complète la fonction qui rend la meilleure pente et la meilleure hauteur, pour n'importe quelles données.
+    depart: |
+      import numpy as np
+
+      def meilleure_droite(x, y):
+          dx = x - x.mean()
+          dy = y - y.mean()
+          w = (dx * dy).mean() / ___
+          b = y.mean() - ___
+          return w, b
+
+      palettes = np.array([2, 4, 6, 8])
+      minutes = np.array([30, 38, 52, 60])
+      w, b = meilleure_droite(palettes, minutes)
+      print(round(w, 2), round(b, 2))
+    solution: |
+      import numpy as np
+
+      def meilleure_droite(x, y):
+          dx = x - x.mean()
+          dy = y - y.mean()
+          w = (dx * dy).mean() / x.var()
+          b = y.mean() - w * x.mean()
+          return w, b
+
+      palettes = np.array([2, 4, 6, 8])
+      minutes = np.array([30, 38, 52, 60])
+      w, b = meilleure_droite(palettes, minutes)
+      print(round(w, 2), round(b, 2))
+    explication: |
+      La pente vaut 5,2 et la hauteur 19 : chaque palette ajoute environ 5 minutes, et il faut 19 minutes même sans palette, pour se garer et signer. Tu viens d'écrire une régression linéaire complète, sans aucune bibliothèque de machine learning.
+    indices:
+      - "Relis la dernière formule de la fiche : que trouve-t-on sous la covariance ?"
+      - "Le premier trou est la variance de x. Le second multiplie la pente par une moyenne."
+      - "`x.var()` pour le premier. Pour le second, `w` fois la moyenne de `x`."
+    tests:
+      - verifie: "La droite des palettes est la bonne"
+        code: |
+          assert abs(w - 5.2) < 1e-9 and abs(b - 19) < 1e-9
+        aide: "On attend une pente de 5,2 et une hauteur de 19."
+      - verifie: "La fonction marche avec d'autres données"
+        code: |
+          import numpy as np
+          p, h = meilleure_droite(np.array([0, 1, 5]), np.array([3, 1, -7]))
+          assert abs(p + 2) < 1e-9 and abs(h - 3) < 1e-9
+        aide: "Utilise les paramètres `x` et `y` de la fonction, pas `palettes` et `minutes`."
+
+resume:
+  - "Le coût est la moyenne des écarts au carré entre les vraies valeurs et les prévisions."
+  - "Apprendre, c'est chercher les réglages qui rendent le coût le plus petit."
+  - "Pour une droite, la meilleure pente est la covariance divisée par la variance de x."
+
+revision:
+  - notion: moindres-carres
+    question: "Deux droites. La première a pour résidus 2, 2 et 2. La seconde a 0, 0 et 5. Laquelle a le coût le plus petit ?"
+    choix: ["La première", "La seconde", "Elles sont à égalité"]
+    bonne: 0
+    verification: 'np.mean(np.array([2, 2, 2]) ** 2) < np.mean(np.array([0, 0, 5]) ** 2)'
+    explication: "Le coût de la première est (4 + 4 + 4) / 3 = 4. Celui de la seconde est 25 / 3, environ 8,3. Une seule grosse erreur coûte plus cher que trois petites."
+  - notion: moindres-carres
+    question: "La droite $\\hat{y} = 6 \\times x + 20$ prévoit une durée en minutes selon le nombre d'arrêts. Que veut dire le 6 ?"
+    choix: ["Une tournée dure au moins 6 minutes", "Un arrêt de plus ajoute 6 minutes", "Il y a 6 arrêts en moyenne"]
+    bonne: 1
+    verification: '(6 * 5 + 20) - (6 * 4 + 20) == 6'
+    explication: "C'est la pente $w$ : de combien la prévision change quand x augmente de 1. Le 20 est la durée prévue sans aucun arrêt."
+  - notion: moindres-carres
+    question: "La covariance vaut 12, la variance de x vaut 4. Quelle est la meilleure pente ?"
+    choix: ["3", "48", "0,33"]
+    bonne: 0
+    verification: '12 / 4 == 3'
+    explication: "La pente est la covariance divisée par la variance de x : 12 / 4 = 3."
+
+approfondir:
+  - titre: D'où viennent les deux formules
+    intro: |
+      Au fond du bol, les deux dérivées partielles du coût sont nulles. On part de $J = \frac{1}{n} \sum (y_i - w x_i - b)^2$. Chaque ligne est contrôlée avec nos trois tournées.
+    etapes:
+      - latex: '\frac{\partial J}{\partial b} = -\frac{2}{n} \sum (y_i - w x_i - b) = 0'
+        note: "Règle de la chaîne : la dérivée du carré est 2 fois l'intérieur, et l'intérieur a pour dérivée -1 par rapport à b."
+        verification: 'proche(pente(lambda b: np.mean((np.array([2, 4, 3]) - 0.7 * np.array([1, 2, 3]) - b) ** 2), 1.1), -2 * np.mean(np.array([2, 4, 3]) - 0.7 * np.array([1, 2, 3]) - 1.1), 1e-6)'
+      - latex: '\bar{y} - w \bar{x} - b = 0 \quad \Rightarrow \quad b = \bar{y} - w \bar{x}'
+        note: "On divise par -2, et on reconnaît des moyennes. La droite passe donc toujours par le point moyen."
+        verification: 'proche(np.mean([2, 4, 3]) - 0.5 * np.mean([1, 2, 3]), 2)'
+      - latex: 'J = \frac{1}{n} \sum \left( (y_i - \bar{y}) - w (x_i - \bar{x}) \right)^2'
+        note: "On remplace b par sa valeur, et on regroupe chaque nombre avec sa moyenne."
+        verification: 'proche(np.mean((np.array([-1, 1, 0]) - 0.8 * np.array([-1, 0, 1])) ** 2), np.mean((np.array([2, 4, 3]) - 0.8 * np.array([1, 2, 3]) - (3 - 0.8 * 2)) ** 2))'
+      - latex: 'J = \sigma_y^2 - 2 w \operatorname{cov} + w^2 \sigma^2'
+        note: "On développe le carré (a - b)² = a² - 2ab + b², puis on fait la moyenne de chaque morceau."
+        verification: 'proche(np.var([2, 4, 3]) - 2 * 0.8 / 3 + 0.8 ** 2 * 2 / 3, np.mean((np.array([-1, 1, 0]) - 0.8 * np.array([-1, 0, 1])) ** 2))'
+      - latex: '\frac{\partial J}{\partial w} = -2 \operatorname{cov} + 2 w \sigma^2 = 0'
+        note: "Le premier morceau ne contient pas w : sa dérivée est nulle."
+        verification: 'derivee_juste(lambda w: 2 / 3 - 2 * w / 3 + w ** 2 * 2 / 3, lambda w: -2 / 3 + 2 * w * 2 / 3)'
+      - latex: 'w = \frac{\operatorname{cov}}{\sigma^2}'
+        note: "On divise par 2, et on isole w."
+        verification: 'proche((1 / 3) / (2 / 3), 0.5)'
+    conclusion: |
+      Le coût est un bol en $w$ : le carré est multiplié par une variance, qui est positive. Ce point est donc bien le minimum, et il est unique. Une seule exception : si tous les $x$ sont égaux, la variance vaut 0 et la division est impossible.
+  - titre: Avec plusieurs colonnes, les matrices
+    intro: |
+      On range les données dans une matrice $\sym{matrice-x}{\mathbf{X}}$ : une ligne par tournée, une colonne par information, et une colonne de 1 pour la hauteur $b$. Les vraies valeurs forment un vecteur $\sym{vecteur-y}{\mathbf{y}}$, et tous les réglages un vecteur $\sym{vecteur-w}{\mathbf{w}}$.
+    etapes:
+      - latex: '\mathbf{X} = \begin{pmatrix} 1 & 1 \\ 2 & 1 \\ 3 & 1 \end{pmatrix} \quad \mathbf{y} = \begin{pmatrix} 2 \\ 4 \\ 3 \end{pmatrix}'
+        note: "Dimensions : (3, 2) et (3, 1). Le vecteur w aura 2 lignes : la pente et la hauteur."
+        verification: 'np.array([[1, 1], [2, 1], [3, 1]]).shape == (3, 2)'
+      - latex: '\hat{\mathbf{y}} = \mathbf{X} \mathbf{w}'
+        note: "(3, 2) fois (2, 1) donne (3, 1) : les trois prévisions en un seul produit."
+        verification: 'proche(np.array([[1, 1], [2, 1], [3, 1]]) @ np.array([0.5, 2]), [2.5, 3, 3.5])'
+      - latex: '\mathbf{X}^\top (\mathbf{y} - \mathbf{X} \mathbf{w}) = 0'
+        note: "Comme dans la fiche sur la projection : au plus près, le reste est perpendiculaire à chaque colonne."
+        verification: 'proche(np.array([[1, 1], [2, 1], [3, 1]]).T @ np.array([-0.5, 1, -0.5]), [0, 0])'
+      - latex: '\mathbf{X}^\top \mathbf{X} \mathbf{w} = \mathbf{X}^\top \mathbf{y}'
+        note: "On développe. (2, 2) fois (2, 1) donne (2, 1) : deux équations pour deux inconnues."
+        verification: 'proche(np.array([[14, 6], [6, 3]]) @ np.array([0.5, 2]), [19, 9]) and proche(np.array([[1, 1], [2, 1], [3, 1]]).T @ np.array([2, 4, 3]), [19, 9])'
+      - latex: '14 w + 6 b = 19 \qquad 6 w + 3 b = 9'
+        note: "Avec nos nombres. Vérifie : w = 0,5 et b = 2 conviennent aux deux."
+        verification: '14 * 0.5 + 6 * 2 == 19 and 6 * 0.5 + 3 * 2 == 9'
+    conclusion: |
+      Ces équations s'appellent les **équations normales**. Elles marchent avec 2 colonnes comme avec 200. Si deux colonnes disent exactement la même chose, il existe une infinité de solutions : c'est un des problèmes que Ridge résoudra.

@@ -1,0 +1,501 @@
+id: 4-09
+prerequis: [4-06, 4-07]
+duree_min: 10
+bibliotheques: [pandas, scikit-learn]
+
+fichiers:
+  suivi.csv: |
+    client,distance,arrets,pluie,appels,retard
+    C38,82,10,0,0,0
+    C41,77,4,1,3,1
+    C61,70,5,1,3,1
+    C77,22,12,0,0,0
+    C03,37,6,0,0,0
+    C12,96,11,0,3,1
+    C66,81,9,1,0,1
+    C76,108,4,0,1,1
+    C20,47,9,0,0,0
+    C25,67,11,0,3,1
+    C70,94,9,1,3,1
+    C34,43,6,1,0,0
+    C22,38,10,1,1,1
+    C67,37,9,0,0,0
+    C21,96,3,1,0,0
+    C33,64,7,0,0,0
+    C52,93,1,0,2,1
+    C44,101,11,0,0,0
+    C07,82,5,0,0,0
+    C03,82,3,0,0,0
+    C70,113,9,0,1,1
+    C61,45,8,1,0,0
+    C68,101,8,0,0,0
+    C44,9,3,0,0,0
+    C66,102,5,0,0,0
+    C27,24,12,0,0,0
+    C37,48,10,1,0,0
+    C64,60,11,0,0,0
+    C10,79,6,0,0,0
+    C25,53,5,1,0,0
+    C10,45,8,0,0,0
+    C37,71,4,0,0,0
+    C79,100,10,1,1,1
+    C11,44,1,0,0,0
+    C31,70,2,0,0,0
+    C33,68,6,0,2,1
+    C73,117,11,1,1,1
+    C17,40,1,1,0,0
+    C41,78,5,0,0,0
+    C21,26,6,0,0,0
+    C02,44,11,1,0,0
+    C61,66,5,0,0,0
+    C05,72,7,0,0,0
+    C23,52,1,1,0,0
+    C40,40,3,1,3,1
+    C39,117,3,0,0,0
+    C10,94,5,0,0,0
+    C79,37,9,0,0,0
+    C60,35,5,0,0,0
+    C77,6,10,1,0,0
+    C08,16,7,0,0,0
+    C58,91,4,0,1,1
+    C24,32,1,0,0,0
+    C44,8,10,1,0,0
+    C74,48,6,0,0,0
+    C23,84,7,0,0,0
+    C59,72,8,1,2,1
+    C13,43,9,1,0,0
+    C26,63,9,0,0,0
+    C78,118,6,1,1,1
+    C34,116,1,1,0,0
+    C42,42,2,0,0,0
+    C24,18,1,1,0,0
+    C10,48,7,0,0,0
+    C34,17,4,0,0,0
+    C50,53,3,0,0,0
+    C37,56,3,1,1,1
+    C63,67,12,0,1,1
+    C30,84,1,1,0,1
+    C50,87,6,0,0,0
+    C62,60,11,1,3,1
+    C74,101,12,1,1,1
+    C35,87,5,0,0,0
+    C04,104,8,0,0,1
+    C58,36,10,0,0,0
+    C43,39,5,0,0,0
+    C70,12,11,0,0,0
+    C37,58,5,1,1,1
+    C30,117,3,1,3,1
+    C05,91,6,1,3,1
+    C37,93,12,1,2,1
+    C52,9,12,1,0,0
+    C62,12,10,1,2,1
+    C69,115,12,0,1,1
+    C18,64,6,1,0,0
+    C48,17,12,1,0,0
+    C65,81,3,0,0,0
+    C21,91,9,1,2,1
+    C28,9,6,0,0,0
+    C68,116,10,1,1,1
+    C47,31,1,0,0,0
+    C41,100,7,0,0,0
+    C54,45,7,0,0,0
+    C41,16,4,0,0,0
+    C79,10,12,1,0,0
+    C61,66,6,0,0,0
+    C05,114,2,0,1,1
+    C12,12,5,0,0,0
+    C44,49,10,1,1,0
+    C66,56,12,0,2,1
+    C06,78,8,1,3,1
+    C55,11,1,1,0,0
+    C61,66,3,0,0,0
+    C63,55,10,1,3,1
+    C70,77,1,0,0,0
+    C16,38,1,0,0,0
+    C45,34,4,0,0,0
+    C65,89,12,0,2,1
+    C29,107,7,1,2,1
+    C16,101,12,0,1,1
+    C39,88,10,0,1,1
+    C07,12,8,1,0,0
+    C18,19,7,1,0,0
+    C69,11,3,1,0,0
+    C54,43,8,1,0,0
+    C69,86,12,0,0,0
+    C68,98,4,0,0,0
+    C71,56,2,0,1,0
+    C25,7,7,0,0,0
+    C38,113,3,0,2,1
+    C50,96,4,1,3,1
+    C22,62,7,1,2,1
+    C74,54,4,1,0,0
+    C01,99,12,0,2,1
+    C68,30,1,1,0,0
+    C52,57,5,0,0,0
+    C21,59,11,0,1,1
+    C58,81,11,0,1,1
+    C34,58,3,0,0,0
+    C67,33,12,1,2,1
+    C80,98,6,0,0,0
+    C23,86,7,0,2,1
+    C38,5,8,0,0,0
+    C18,99,3,1,1,1
+    C56,70,4,0,0,0
+    C52,30,9,0,1,1
+    C68,96,11,1,1,1
+    C65,47,6,0,0,0
+    C79,76,9,0,1,1
+    C78,23,2,0,0,0
+    C72,5,12,0,0,0
+    C13,8,5,0,0,0
+    C04,113,6,1,1,1
+    C39,81,9,1,0,0
+    C28,112,7,0,0,0
+    C72,45,4,1,0,0
+    C64,6,6,1,0,0
+    C34,23,9,0,0,0
+    C47,102,3,0,0,0
+    C48,116,3,0,0,0
+    C72,38,8,0,0,0
+    C02,65,2,0,0,0
+    C40,33,9,0,0,0
+    C54,54,11,1,3,1
+    C37,69,12,0,0,0
+    C74,47,7,1,1,0
+    C77,33,8,1,0,0
+    C67,85,12,1,2,1
+    C38,117,2,0,0,0
+    C71,40,2,0,0,0
+    C06,89,7,0,3,1
+    C53,13,6,0,1,0
+    C22,29,10,0,0,0
+    C20,20,5,0,0,0
+    C55,81,5,1,1,1
+    C62,84,5,1,0,1
+    C72,102,9,0,2,1
+    C17,18,9,0,0,0
+    C70,93,6,1,0,0
+    C67,81,5,1,0,0
+    C26,69,4,1,0,0
+    C06,114,7,0,1,1
+    C62,61,9,1,0,0
+    C67,25,6,0,0,0
+    C37,101,4,0,0,0
+    C14,97,2,0,0,0
+    C12,54,5,1,0,0
+    C31,65,2,0,0,0
+    C61,80,6,0,3,1
+    C26,42,6,0,0,0
+    C03,80,1,1,0,0
+    C56,28,6,1,2,1
+    C60,63,5,0,0,0
+    C15,94,10,1,1,1
+    C45,73,6,0,0,0
+    C32,101,10,0,2,1
+    C41,107,12,0,3,1
+    C01,96,4,0,0,0
+    C51,116,5,0,1,1
+    C21,99,10,0,2,1
+    C45,113,10,0,0,0
+    C34,68,10,1,1,1
+    C49,15,11,1,1,1
+    C09,50,12,0,1,1
+    C30,38,5,1,1,1
+    C51,119,1,0,0,0
+    C62,44,2,0,0,0
+    C31,68,8,0,3,1
+    C02,27,10,0,0,0
+    C59,23,2,1,0,0
+  pesees.csv: |
+    colis,poids
+    P01,12
+    P02,35
+    P03,8
+    P02,35
+    P04,
+    P05,22
+    P06,41
+    P07,15
+    P07,15
+    P08,30
+    P09,
+    P10,18
+    P11,27
+    P12,9
+    P12,9
+    P13,33
+    P14,
+    P15,25
+    P16,14
+    P17,38
+    P17,38
+    P18,21
+    P19,11
+    P20,29
+
+situation: |
+  Ton modèle de retards passe de 78 % à **98 %** de bonnes réponses. Tu l'installes. Le lundi, il ne voit presque aucun retard. Que s'est-il passé ? Une **fuite de données** : pendant l'entraînement, le modèle a vu une information qu'il n'aura pas le jour où l'on s'en sert.
+
+  Les fuites entrent par trois portes :
+
+  1. **Une colonne remplie après coup.** Ici, `appels` compte les appels du client mécontent. Il appelle parce que la livraison **est** en retard.
+  2. **Un calcul fait sur toutes les lignes avant le découpage** : une moyenne, une échelle, un choix de colonnes. Les lignes de test ont alors participé à la préparation.
+  3. **La même ligne des deux côtés** : un doublon présent à la fois dans l'entraînement et dans le test.
+
+  Pour chaque colonne, pose-toi une seule question : **« Au moment où je dois prévoir, est-ce que je connais déjà cette valeur ? »** Si la réponse est non, elle sort du modèle.
+
+  Un score trop beau n'est pas une bonne nouvelle, c'est un signal d'alarme.
+
+exemple:
+  intro: |
+    Le modèle est noté deux fois sur les mêmes livraisons : avec le fichier complété le soir, puis comme au départ du camion, quand aucun client n'a encore appelé.
+  code: |
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import recall_score
+    from sklearn.model_selection import train_test_split
+
+    df = pd.read_csv("suivi.csv")
+    X = df[["distance", "arrets", "pluie", "appels"]]
+    y = df["retard"]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=0
+    )
+    modele = LogisticRegression()
+    modele.fit(X_train, y_train)
+
+    def bilan(titre, X):
+        r = modele.predict(X)
+        justes = (r == y_test).mean()
+        rappel = recall_score(y_test, r)
+        print(titre)
+        print(f"  bonnes réponses : {100 * justes:.0f} %")
+        print(f"  retards trouvés : {100 * rappel:.0f} %")
+
+    bilan("Le soir, fichier complet", X_test)
+
+    matin = X_test[["distance", "arrets", "pluie"]]
+    matin["appels"] = 0
+    bilan("Le matin, au départ", matin)
+  a_essayer: |
+    Retire `"appels"` de la liste des colonnes, et les trois dernières lignes. Le modèle honnête trouve 71 % des retards, avec 78 % de bonnes réponses.
+
+prediction:
+  question: |
+    On prépare la moyenne des poids de deux façons. La ligne de test est la dernière, une très grosse palette. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({"poids": [10, 20, 30, 180]})
+    train = df[:3]
+    test = df[3:]
+
+    print(df["poids"].mean())
+    print(train["poids"].mean())
+  choix: ["60.0\n20.0", "20.0\n20.0", "60.0\n60.0"]
+  bonne: 0
+  explication: |
+    La première moyenne, 60, contient déjà la grosse palette du test. Remplir un trou avec 60, c'est laisser le test souffler la réponse. La seconde, 20, n'utilise que l'entraînement : c'est la seule permise.
+
+exercices:
+  - id: colonnes-connues
+    type: completer
+    titre: Trier les colonnes
+    consigne: |
+      Tu dois prévoir le retard **au moment du départ**. Garde dans `colonnes` toutes les colonnes connues à cet instant, et seulement elles, puis calcule le rappel honnête.
+
+      - `distance` et `arrets` : écrits sur la feuille de route
+      - `pluie` : la météo, lue le matin
+      - `appels` : les appels du client, notés le soir
+      - `client` : du texte, on ne l'utilise pas ici
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import recall_score
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("suivi.csv")
+      colonnes = [___]
+      X = df[colonnes]
+      y = df["retard"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+      r = modele.predict(X_test)
+      rappel = recall_score(___, ___)
+      print(f"Retards trouvés : {100 * rappel:.0f} %")
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import recall_score
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("suivi.csv")
+      colonnes = ["distance", "arrets", "pluie"]
+      X = df[colonnes]
+      y = df["retard"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+      r = modele.predict(X_test)
+      rappel = recall_score(y_test, r)
+      print(f"Retards trouvés : {100 * rappel:.0f} %")
+    explication: |
+      Sans les appels, le modèle trouve 71 % des retards au lieu de 100 %. C'est moins beau, mais c'est vrai : lundi matin, il fera à peu près cela. Avec les appels, il n'en trouvait que 21 % au moment du départ.
+    indices:
+      - "Pour chaque colonne : la connais-tu quand le camion quitte le dépôt ?"
+      - "Trois colonnes passent le test. Pour le rappel, la vérité vient en premier."
+      - "`\"distance\"`, `\"arrets\"` et `\"pluie\"`, puis `recall_score(y_test, r)`."
+    tests:
+      - verifie: "Les colonnes sont les trois que l'on connaît au départ"
+        code: |
+          assert sorted(colonnes) == ["arrets", "distance", "pluie"]
+        aide: "`appels` est noté le soir, `client` est du texte. Garde les trois autres."
+      - verifie: "Le rappel est calculé dans le bon sens"
+        code: |
+          from sklearn.metrics import recall_score as rs
+          assert abs(rappel - rs(y_test, modele.predict(X_test))) < 1e-9
+        aide: "`recall_score` reçoit la vérité, `y_test`, puis les réponses du modèle."
+
+  - id: moyenne-qui-triche
+    type: bug
+    titre: Une moyenne qui triche
+    consigne: |
+      Idée : ajouter au tableau le **taux de retard de chaque client**. Le score monte à 84 %. Mais ce taux est calculé avec les réponses du test ! Corrige le programme pour qu'il n'utilise que les lignes d'entraînement.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("suivi.csv")
+      train, test = train_test_split(
+          df, test_size=0.25, random_state=0
+      )
+
+      source = df
+      taux = source.groupby("client").agg(
+          taux=("retard", "mean")
+      ).reset_index()
+      milieu = source["retard"].mean()
+
+      train = train.merge(taux, on="client", how="left")
+      test = test.merge(taux, on="client", how="left")
+      test["taux"] = test["taux"].fillna(milieu)
+
+      cols = ["distance", "arrets", "pluie", "taux"]
+      modele = LogisticRegression()
+      modele.fit(train[cols], train["retard"])
+      r = modele.predict(test[cols])
+      score = (r == test["retard"]).mean()
+      print(f"Bonnes réponses : {100 * score:.0f} %")
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("suivi.csv")
+      train, test = train_test_split(
+          df, test_size=0.25, random_state=0
+      )
+
+      source = train
+      taux = source.groupby("client").agg(
+          taux=("retard", "mean")
+      ).reset_index()
+      milieu = source["retard"].mean()
+
+      train = train.merge(taux, on="client", how="left")
+      test = test.merge(taux, on="client", how="left")
+      test["taux"] = test["taux"].fillna(milieu)
+
+      cols = ["distance", "arrets", "pluie", "taux"]
+      modele = LogisticRegression()
+      modele.fit(train[cols], train["retard"])
+      r = modele.predict(test[cols])
+      score = (r == test["retard"]).mean()
+      print(f"Bonnes réponses : {100 * score:.0f} %")
+    explication: |
+      Le score tombe à 74 %. C'est même moins que les 78 % du modèle sans cette colonne : l'idée n'apporte rien. Chaque client n'a que deux ou trois livraisons, donc son taux calculé sur tout le fichier contenait presque la réponse cherchée. Les clients jamais vus à l'entraînement reçoivent la moyenne générale, grâce à `fillna`.
+    indices:
+      - "Sur quelles lignes la moyenne par client est-elle calculée ?"
+      - "La variable `source` décide de tout. Que contient-elle ?"
+      - "Le tableau `df` contient les réponses du test. `train`, non."
+    tests:
+      - verifie: "Le taux par client vient de l'entraînement seul"
+        code: |
+          from sklearn.model_selection import train_test_split as couper
+          a, b = couper(df, test_size=0.25, random_state=0)
+          vrai = a.groupby("client")["retard"].mean()
+          t = taux.set_index("client")["taux"]
+          assert len(t) == len(vrai) and abs(t.sort_index() - vrai.sort_index()).max() < 1e-9
+        aide: "Calcule les moyennes avec `train`, jamais avec `df`."
+      - verifie: "La moyenne générale aussi"
+        code: |
+          from sklearn.model_selection import train_test_split as couper
+          a, b = couper(df, test_size=0.25, random_state=0)
+          assert abs(milieu - a["retard"].mean()) < 1e-9
+        aide: "`milieu` remplit les clients inconnus : elle doit aussi venir de `train`."
+      - verifie: "Le test garde ses 50 lignes et le score est recalculé"
+        code: |
+          assert len(test) == 50 and abs(score - (modele.predict(test[cols]) == test["retard"]).mean()) < 1e-9
+        aide: "Ne change que la source des moyennes."
+
+  - id: ordre-sans-fuite
+    type: ordre
+    titre: L'ordre qui évite les fuites
+    consigne: |
+      `pesees.csv` contient des lignes en double et des poids manquants. Remets les lignes en ordre : aucun colis ne doit se trouver des deux côtés, et les trous du test sont remplis avec la médiane de l'entraînement.
+    lignes:
+      - 'import pandas as pd'
+      - 'from sklearn.model_selection import train_test_split'
+      - 'df = pd.read_csv("pesees.csv")'
+      - 'df = df.drop_duplicates()'
+      - 'train, test = train_test_split(df, random_state=0)'
+      - 'milieu = train["poids"].median()'
+      - 'test["poids"] = test["poids"].fillna(milieu)'
+      - 'print(test)'
+    explication: |
+      Si l'on retire les doublons **après** le découpage, il est trop tard : trois colis sont déjà des deux côtés, et le modèle serait noté sur des lignes apprises par cœur. La médiane vient juste après le découpage, car elle a besoin de `train`.
+    indices:
+      - "Un doublon est dangereux à partir de quel moment ?"
+      - "On nettoie les doublons, on découpe, puis seulement on calcule la médiane."
+      - "Les deux importations, la lecture, les doublons, le découpage. Il te reste trois lignes."
+    tests:
+      - verifie: "Aucun colis n'est des deux côtés"
+        code: |
+          assert not set(train["colis"]) & set(test["colis"])
+        aide: "`drop_duplicates` doit passer avant `train_test_split`."
+      - verifie: "Le test n'a plus de trou"
+        code: |
+          assert test["poids"].isna().sum() == 0 and abs(milieu - train["poids"].median()) < 1e-9
+        aide: "Calcule `milieu` avec `train`, puis remplis les trous de `test`."
+      - verifie: "Le tableau complet est affiché"
+        code: |
+          assert "NaN" not in sortie and "poids" in sortie
+        aide: "`print` vient en dernier, une fois les trous remplis."
+
+resume:
+  - "Une fuite, c'est une information du test ou du futur qui entre dans l'entraînement."
+  - "Une question par colonne : est-ce que je la connais au moment de prévoir ?"
+  - "D'abord découper, ensuite calculer. La chaîne `make_pipeline` le fait pour toi."
+
+revision:
+  - notion: fuite-donnees
+    question: "Tu veux prévoir si une commande sera annulée. Quelle colonne provoque une fuite ?"
+    choix: ["La date de la commande", "Le montant commandé", "Le motif d'annulation"]
+    bonne: 2
+    explication: "Le motif n'existe que si la commande a déjà été annulée. Le modèle lirait la réponse dans la question."
+  - notion: fuite-donnees
+    question: "Quand faut-il calculer la moyenne qui remplacera les valeurs manquantes ?"
+    choix: ["Avant le découpage, sur toutes les lignes", "Après le découpage, sur l'entraînement seul", "Après le découpage, sur le test seul"]
+    bonne: 1
+    explication: "La moyenne est apprise sur l'entraînement, puis appliquée telle quelle au test, comme le ferait le modèle en service."
+  - notion: fuite-donnees
+    question: "Le même jour, ton erreur passe de 15 minutes à 0,3 minute après l'ajout d'une colonne. Quel est le bon réflexe ?"
+    choix: ["Mettre le modèle en service tout de suite", "Vérifier quand et comment cette colonne est remplie", "Ajouter d'autres colonnes du même genre"]
+    bonne: 1
+    explication: "Un progrès trop beau vient presque toujours d'une fuite. On cherche à quel moment la valeur est connue."

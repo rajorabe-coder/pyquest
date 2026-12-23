@@ -164,6 +164,7 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
     const r = python.executer(lecon.exemple.code, [], lecon.fichiers);
     expect(r.erreur).toBeNull();
     expect(r.sortie + r.images.join('')).not.toBe('');
+    expect(r.sortie, 'un avertissement s’affiche à la place du résultat').not.toMatch(/Warning/);
     expect(nonEnseignes(lecon.id, lecon.exemple.code)).toEqual([]);
   });
   it('a une prédiction égale à la vraie sortie', () => {
@@ -180,6 +181,19 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
     expect(new Set(lecon.exercices.map((e) => e.id)).size).toBe(lecon.exercices.length);
   });
   it('a au moins deux questions de révision justes par notion', () => verifierRevision(lecon.id, lecon.revision));
+});
+
+describe('liens entre la théorie et la pratique', () => {
+  const ecrites = new Map([...lecons.map((l) => l.lecon), ...fiches.map((f) => f.fiche), ...lesBoss.map((b) => b.boss)].map((e) => [e.id, e.prerequis]));
+  it.each(fiches)('$fiche.id : chaque étape annoncée dans « à quoi ça sert » la cite dans ses prérequis', ({ fiche }) => {
+    expect(fiche.utilite.map((u) => u.vers).filter((v) => ecrites.has(v) && !ecrites.get(v)!.includes(fiche.id))).toEqual([]);
+  });
+  // À partir du Monde 4, chaque algorithme est relié à sa fiche, dans les deux sens.
+  const suites = lecons.map((l) => l.lecon).filter((l) => Number(l.id[0]) >= 4);
+  it.each(suites)('leçon $id : ses fiches du même monde mènent à elle', ({ id, prerequis }) => {
+    const siennes = fiches.map((f) => f.fiche).filter((f) => prerequis.includes(f.id) && f.id.startsWith(`t${id[0]}-`));
+    expect(siennes.filter((f) => !f.utilite.some((u) => u.vers === id)).map((f) => f.id)).toEqual([]);
+  });
 });
 
 describe.each(lesBoss)('boss $boss.id', ({ boss, monde }) => {

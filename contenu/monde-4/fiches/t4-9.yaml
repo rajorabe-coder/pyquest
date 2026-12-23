@@ -1,0 +1,233 @@
+id: t4-9
+prerequis: [m3, m12]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Jusqu'ici, on donnait toujours la bonne réponse au modèle. Ici, personne ne la connaît. Tu as 90 clients et tu veux les ranger en quelques familles qui se ressemblent. C'est l'apprentissage **non supervisé**.
+
+  Imagine que tu dois placer 2 points de retrait dans une ville. Tu les poses un peu au hasard. Puis :
+
+  1. chaque client va au point **le plus proche** ;
+  2. chaque point se déplace **au milieu** de ses clients ;
+  3. comme les points ont bougé, certains clients changent de point. On recommence.
+
+  Au bout de quelques tours, plus rien ne bouge. Voilà l'algorithme **k-means**, ou « k moyennes ». Tout repose sur deux idées déjà connues : la distance et la moyenne.
+
+formules:
+  - nom: Distance entre un point et un centre
+    latex: '\sym{distance}{\text{dist}}(\sym{point-i}{\mathbf{x}_i}, \sym{centre-groupe}{\mathbf{c}_k}) = \sqrt{\sym{somme}{\sum}_{\sym{indice-colonne}{j}=1}^{\sym{nombre-colonnes}{d}} (\sym{valeur-colonne}{x_{ij}} - \sym{coordonnee-centre}{c_{kj}})^2}'
+    lecture: "La distance entre le point x i et le centre c k est la racine de la somme des écarts au carré, colonne par colonne."
+    symboles: [distance, point-i, centre-groupe, somme, indice-colonne, nombre-colonnes, valeur-colonne, coordonnee-centre]
+  - nom: Nouveau centre d'un groupe
+    latex: '\sym{centre-groupe}{\mathbf{c}_k} = \frac{1}{\sym{taille-groupe}{n_k}} \sym{somme}{\sum}_{\sym{indice}{i} \, \text{dans le groupe} \, \sym{numero-groupe}{k}} \sym{point-i}{\mathbf{x}_i}'
+    lecture: "Le centre c k est la moyenne de tous les points du groupe k."
+    symboles: [centre-groupe, taille-groupe, somme, indice, numero-groupe, point-i]
+  - nom: Inertie
+    latex: '\sym{inertie}{J} = \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{distance}{\text{dist}}(\sym{point-i}{\mathbf{x}_i}, \sym{centre-du-point}{\mathbf{c}_{(i)}})^2'
+    lecture: "J égale la somme, sur tous les points, du carré de la distance au centre de leur groupe."
+    symboles: [inertie, somme, indice, nombre, distance, point-i, centre-du-point]
+
+calculs:
+  - intro: |
+      **Six clients sur une seule colonne** : le nombre de commandes par an. Les valeurs sont 1, 2, 3, 10, 11, 12. On veut 2 groupes. Centres de départ, mal placés exprès : $c_1 = 1$ et $c_2 = 3$.
+    etapes:
+      - latex: '\text{client } 2 : \quad |2 - 1| = 1 \quad \text{et} \quad |2 - 3| = 1'
+        note: "Égalité ! On choisit alors le premier centre. Avec une seule colonne, la distance est une simple valeur absolue."
+        verification: 'abs(2 - 1) == 1 and abs(2 - 3) == 1 and np.sqrt((2 - 1) ** 2) == 1'
+      - latex: '\text{groupe 1} = (1, 2) \qquad \text{groupe 2} = (3, 10, 11, 12)'
+        note: "Tour 1, étape A : chacun rejoint le centre le plus proche."
+        verification: '[int(np.argmin([abs(x - 1), abs(x - 3)])) for x in [1, 2, 3, 10, 11, 12]] == [0, 0, 1, 1, 1, 1]'
+      - latex: 'c_1 = \frac{1 + 2}{2} = 1{,}5 \qquad c_2 = \frac{3 + 10 + 11 + 12}{4} = 9'
+        note: "Tour 1, étape B : chaque centre va au milieu de son groupe."
+        verification: '(1 + 2) / 2 == 1.5 and (3 + 10 + 11 + 12) / 4 == 9'
+      - latex: '\text{client } 3 : \quad |3 - 1{,}5| = 1{,}5 \quad \text{et} \quad |3 - 9| = 6'
+        note: "Tour 2 : le client 3 change de groupe."
+        verification: 'abs(3 - 1.5) == 1.5 and abs(3 - 9) == 6'
+      - latex: 'c_1 = \frac{1 + 2 + 3}{3} = 2 \qquad c_2 = \frac{10 + 11 + 12}{3} = 11'
+        note: "Les nouveaux centres. Au tour 3, personne ne change : c'est fini."
+        verification: '(1 + 2 + 3) / 3 == 2 and (10 + 11 + 12) / 3 == 11 and [int(np.argmin([abs(x - 2), abs(x - 11)])) for x in [1, 2, 3, 10, 11, 12]] == [0, 0, 0, 1, 1, 1]'
+  - intro: |
+      **L'inertie** mesure à quel point les groupes sont serrés. Plus elle est petite, mieux c'est.
+    etapes:
+      - latex: '\begin{aligned} &\text{après le tour 1 :} \\ &0{,}5^2 + 0{,}5^2 + 6^2 + 1^2 + 2^2 + 3^2 = 50{,}5 \end{aligned}'
+        note: "Chaque client avec le centre de son groupe, 1,5 ou 9."
+        verification: 'sum((x - 1.5) ** 2 for x in [1, 2]) + sum((x - 9) ** 2 for x in [3, 10, 11, 12]) == 50.5 and 0.5 ** 2 + 0.5 ** 2 + 6 ** 2 + 1 ** 2 + 2 ** 2 + 3 ** 2 == 50.5'
+      - latex: '\text{à la fin :} \quad 1^2 + 0^2 + 1^2 + 1^2 + 0^2 + 1^2 = 4'
+        note: "Avec les centres 2 et 11, les groupes sont bien serrés."
+        verification: 'sum((x - 2) ** 2 for x in [1, 2, 3]) + sum((x - 11) ** 2 for x in [10, 11, 12]) == 4'
+
+python:
+  intro: |
+    Le même algorithme, avec les mêmes nombres. `np.argmin` donne la **place** du plus petit nombre : ici, le numéro du centre le plus proche.
+  code: |
+    import numpy as np
+
+    x = np.array([1, 2, 3, 10, 11, 12])
+    centres = [1, 3]
+
+    for tour in [1, 2, 3]:
+        d1 = abs(x - centres[0])
+        d2 = abs(x - centres[1])
+        groupe = np.argmin([d1, d2], axis=0)
+        centres = [
+            float(x[groupe == 0].mean()),
+            float(x[groupe == 1].mean()),
+        ]
+        print(tour, groupe, centres)
+  sortie: |
+    1 [0 0 1 1 1 1] [1.5, 9.0]
+    2 [0 0 0 1 1 1] [2.0, 11.0]
+    3 [0 0 0 1 1 1] [2.0, 11.0]
+  remarque: |
+    Les tours 2 et 3 sont identiques : l'algorithme a terminé. Avec plusieurs colonnes, seule la formule de distance change.
+
+graphique:
+  type: k-means
+  consigne: |
+    Avance tour par tour. Les points rejoignent le centre le plus proche, puis les centres se déplacent, et l'inertie baisse à chaque fois. Change ensuite le départ : un mauvais départ peut finir sur de mauvais groupes.
+
+utilite:
+  - vers: 4-12
+    pourquoi: "`KMeans` fait ces tours pour toi, avec plusieurs départs, pour regrouper des clients."
+
+hypotheses:
+  - "Le nombre de groupes est choisi **par toi**, avant de commencer. L'algorithme ne le trouve pas."
+  - "Les colonnes doivent être à la même échelle. Sinon, la colonne aux plus grands nombres décide seule de la distance."
+  - "k-means cherche des groupes ronds et de tailles proches. Il donne **toujours** des groupes, même quand il n'y en a aucun dans les données."
+  - "L'inertie baisse à chaque tour, mais l'algorithme peut s'arrêter sur une réponse moyenne. On essaie donc plusieurs départs et on garde la meilleure inertie."
+
+exercices:
+  - id: distance-deux-colonnes
+    type: numerique
+    titre: Loin du centre
+    consigne: |
+      Un client est au point (7 ; 9) et le centre de son groupe au point (4 ; 5). Quelle est la distance entre les deux ?
+    reponse: 5
+    verification: 'np.sqrt((7 - 4) ** 2 + (9 - 5) ** 2) == 5'
+    indices:
+      - "Quel est l'écart sur chaque colonne ?"
+      - "3 sur la première, 4 sur la seconde. Mets-les au carré et additionne."
+      - "9 + 16 = 25. Il reste la racine carrée."
+    explication: |
+      $\sqrt{3^2 + 4^2} = \sqrt{25} = 5$. C'est la norme du vecteur qui va du centre au client, comme dans le Monde 3.
+
+  - id: nouveau-centre
+    type: numerique
+    titre: Le centre se déplace
+    consigne: |
+      Après une étape A, un groupe contient trois points : (2 ; 6), (4 ; 9) et (6 ; 3). Quelle est la **première** coordonnée du nouveau centre ?
+    reponse: 4
+    verification: '(2 + 4 + 6) / 3 == 4 and (6 + 9 + 3) / 3 == 6'
+    indices:
+      - "Le centre est la moyenne des points. Combien y a-t-il de points ?"
+      - "Pour la première coordonnée, on ne regarde que 2, 4 et 6."
+      - "2 + 4 + 6 = 12, à diviser par 3."
+    explication: |
+      $(2 + 4 + 6) / 3 = 4$. On fait pareil pour la seconde : $(6 + 9 + 3) / 3 = 6$. Le nouveau centre est (4 ; 6). Il n'y a pas forcément de client à cet endroit.
+
+  - id: inertie-qui-baisse
+    type: erreur
+    titre: Le meilleur nombre de groupes
+    question: |
+      Un collègue essaie 2, 3, 5 puis 90 groupes pour ses 90 clients, tous différents. Avec 90 groupes, l'inertie vaut 0. Il conclut : « 90 est le meilleur choix ». Où est l'erreur ?
+    choix: ["L'inertie ne peut pas valoir 0", "Avec un groupe par client, l'inertie est nulle mais les groupes ne résument plus rien", "Il aurait dû choisir la plus grande inertie"]
+    bonne: 1
+    verification: 'sum((x - x) ** 2 for x in [4, 8, 15]) == 0'
+    indices:
+      - "Où se trouve le centre d'un groupe qui contient un seul client ?"
+      - "L'inertie baisse toujours quand on ajoute des groupes."
+      - "À quoi servent des familles d'un seul client ?"
+    explication: |
+      Chaque client est son propre centre, donc à distance 0. L'inertie seule ne choisit pas. On cherche plutôt le **coude** : le moment où un groupe de plus ne la fait presque plus baisser.
+
+  - id: coder-inertie
+    type: completer
+    titre: L'inertie en Python
+    consigne: |
+      Complète la fonction `inertie` pour une seule colonne : `x` contient les valeurs, et `centre` contient, pour **chaque** valeur, le centre de son groupe.
+    depart: |
+      import numpy as np
+
+      def inertie(x, centre):
+          return ___
+
+      x = np.array([1, 2, 3, 10, 11, 12])
+      groupe = np.array([0, 0, 0, 1, 1, 1])
+      centres = np.array([2, 11])
+      centre = centres[groupe]
+      print(centre)
+      print(inertie(x, centre))
+    solution: |
+      import numpy as np
+
+      def inertie(x, centre):
+          return ((x - centre) ** 2).sum()
+
+      x = np.array([1, 2, 3, 10, 11, 12])
+      groupe = np.array([0, 0, 0, 1, 1, 1])
+      centres = np.array([2, 11])
+      centre = centres[groupe]
+      print(centre)
+      print(inertie(x, centre))
+    explication: |
+      `centres[groupe]` va chercher, pour chaque client, le centre de son groupe : 2, 2, 2, 11, 11, 11. Les écarts sont -1, 0, 1, -1, 0, 1, et leurs carrés font 4. C'est la même forme que le coût des moindres carrés : une somme d'écarts au carré.
+    indices:
+      - "Les deux tableaux ont la même longueur. Que donne leur différence ?"
+      - "Il faut le carré de chaque écart, puis la somme."
+      - "`((x - centre) ** 2)`, suivi de la méthode qui additionne tout."
+    tests:
+      - verifie: "L'inertie vaut 4 pour les groupes finaux"
+        code: |
+          assert inertie(x, centre) == 4
+        aide: "Additionne les carrés des écarts, sans faire la moyenne."
+      - verifie: "La fonction est juste avec d'autres groupes"
+        code: |
+          import numpy as np
+          assert abs(inertie(np.array([1, 2, 3, 10, 11, 12]), np.array([1.5, 1.5, 9, 9, 9, 9])) - 50.5) < 1e-9
+        aide: "Utilise les deux paramètres `x` et `centre`."
+
+resume:
+  - "k-means répète deux étapes : rejoindre le centre le plus proche, puis déplacer chaque centre au milieu."
+  - "L'inertie, somme des distances au carré, mesure si les groupes sont serrés."
+  - "C'est toi qui choisis le nombre de groupes, et l'échelle des colonnes compte beaucoup."
+
+revision:
+  - notion: k-means
+    question: "Un client est à une distance de 3 du centre 1 et de 7 du centre 2. Que fait k-means ?"
+    choix: ["Il le met dans le groupe 1", "Il le met dans le groupe 2", "Il crée un nouveau groupe"]
+    bonne: 0
+    verification: '[3, 7].index(min(3, 7)) == 0'
+    explication: "Chaque point rejoint le centre le plus proche. Le nombre de groupes ne change jamais en route."
+  - notion: k-means
+    question: "Un groupe contient les valeurs 4, 6 et 11. Où va son centre ?"
+    choix: ["6", "7", "21"]
+    bonne: 1
+    verification: '(4 + 6 + 11) / 3 == 7'
+    explication: "Le centre va à la **moyenne** : 21 / 3 = 7. La valeur 6 est la médiane."
+  - notion: k-means
+    question: "On passe de 3 à 4 groupes. Que fait la meilleure inertie possible ?"
+    choix: ["Elle baisse, ou reste la même", "Elle augmente toujours", "Elle devient nulle"]
+    bonne: 0
+    verification: 'sum((x - 6.5) ** 2 for x in [1, 2, 3, 10, 11, 12]) > 4'
+    explication: "Un centre de plus ne peut que rapprocher les points. C'est pour cela que l'inertie seule ne donne pas le bon nombre de groupes."
+
+approfondir:
+  - titre: Pourquoi le centre est la moyenne
+    intro: |
+      L'étape B déplace chaque centre à la moyenne de son groupe. C'est le meilleur endroit possible pour l'inertie. Preuve avec une colonne, et contrôle avec les valeurs 3, 10, 11, 12.
+    etapes:
+      - latex: 'J(c) = \sum_{i=1}^{n} (x_i - c)^2'
+        note: "L'inertie d'un seul groupe, selon la position c de son centre."
+        verification: 'sum((x - 9) ** 2 for x in [3, 10, 11, 12]) == 50'
+      - latex: "J'(c) = -2 \\sum_{i=1}^{n} (x_i - c)"
+        note: "Règle de la chaîne sur chaque carré."
+        verification: 'derivee_juste(lambda c: sum((x - c) ** 2 for x in [3, 10, 11, 12]), lambda c: -2 * sum(x - c for x in [3, 10, 11, 12]))'
+      - latex: '\sum_{i=1}^{n} x_i - n c = 0'
+        note: "On écrit que la pente est nulle, et on divise par -2. La somme de n fois c vaut n c."
+        verification: 'sum([3, 10, 11, 12]) - 4 * 9 == 0'
+      - latex: 'c = \frac{1}{n} \sum_{i=1}^{n} x_i'
+        note: "On isole c : c'est la moyenne."
+        verification: 'sum([3, 10, 11, 12]) / 4 == 9'
+    conclusion: |
+      L'étape A ne peut que baisser l'inertie, car chaque point choisit le centre le plus proche. L'étape B aussi, d'après ce calcul. L'inertie descend donc à chaque tour. Comme il n'y a qu'un nombre fini de façons de répartir les points, l'algorithme s'arrête toujours.

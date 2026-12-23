@@ -25,8 +25,12 @@ export function Manipuler({ type, consigne }: { type: NomGraphique; consigne: st
               <figcaption className="legende">
                 {legende.map((l) => (
                   <span key={l.nom}>
-                    <svg viewBox="0 0 24 8" aria-hidden="true">
-                      <line className={`trace ${l.trait}`} strokeDasharray={l.tirets ? '6 4' : undefined} x1={0} x2={24} y1={4} y2={4} />
+                    <svg viewBox="0 0 24 10" aria-hidden="true">
+                      {l.points ? (
+                        <circle className={`rond ${l.trait}`} cx={16} cy={5} r={5} />
+                      ) : (
+                        <line className={`trace ${l.trait}`} strokeDasharray={l.tirets ? '6 4' : undefined} x1={0} x2={24} y1={5} y2={5} />
+                      )}
                     </svg>
                     {l.nom}
                   </span>

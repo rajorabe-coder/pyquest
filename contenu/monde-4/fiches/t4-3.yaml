@@ -1,0 +1,234 @@
+id: t4-3
+prerequis: [m8, m9, m11, t4-1]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Tu es dans le brouillard, sur le bord d'une cuvette. Tu veux rejoindre le fond. Tu ne vois rien, mais tu sens la pente sous tes pieds. Alors tu fais un pas vers le bas, tu tâtes de nouveau, et tu recommences.
+
+  C'est la **descente de gradient**. La cuvette est le coût, ta position est le réglage du modèle. Au départ, le réglage est quelconque et le modèle se trompe beaucoup. À chaque pas, il se trompe un peu moins.
+
+  Tout dépend de la longueur des pas, le **taux d'apprentissage** :
+
+  - trop petit, tu mettras des heures ;
+  - bien choisi, tu arrives vite ;
+  - trop grand, tu sautes par-dessus le fond, et tu remontes de l'autre côté, de plus en plus haut.
+
+  Pour une droite, les moindres carrés donnent la réponse d'un coup. Alors pourquoi descendre pas à pas ? Parce que pour la plupart des modèles, dont les réseaux de neurones, aucune formule directe n'existe.
+
+formules:
+  - nom: Un pas de descente
+    latex: '\sym{coefficient}{w} \; \sym{devient}{\leftarrow} \; \sym{coefficient}{w} - \sym{taux-apprentissage}{\eta} \times \frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{coefficient}{w} }'
+    lecture: "w devient w, moins êta fois la pente du coût. Êta est la longueur du pas. Le signe moins fait descendre."
+    symboles: [coefficient, devient, taux-apprentissage, derivee-partielle, cout]
+  - nom: Pente du coût pour w
+    latex: '\frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{coefficient}{w} } = \frac{2}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{prevision}{\hat{y}_i} - \sym{vraie-valeur}{y_i}) \times \sym{valeur-indicee}{x_i}'
+    lecture: "La pente du coût par rapport à w égale 2 sur n, fois la somme des écarts, prévision moins vraie valeur, multipliés par x i."
+    symboles: [derivee-partielle, cout, coefficient, nombre, somme, indice, prevision, vraie-valeur, valeur-indicee]
+  - nom: Pente du coût pour b
+    latex: '\frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{ordonnee}{b} } = \frac{2}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} (\sym{prevision}{\hat{y}_i} - \sym{vraie-valeur}{y_i})'
+    lecture: "La pente du coût par rapport à b égale 2 fois la moyenne des écarts."
+    symboles: [derivee-partielle, cout, ordonnee, nombre, somme, indice, prevision, vraie-valeur]
+
+calculs:
+  - intro: |
+      **Trois pas vers le fond.** Deux tournées : 1 et 2 palettes, pour 2 et 4 minutes. Le modèle est $\hat{y} = w \times x$, sans hauteur. On part de $\sym{coefficient}{w} = 0$, avec $\sym{taux-apprentissage}{\eta} = 0{,}1$. La bonne réponse est $w = 2$.
+    etapes:
+      - latex: '\frac{\partial J}{\partial w} = \frac{2}{2} \left( (0 - 2) \times 1 + (0 - 4) \times 2 \right) = -10'
+        note: "Avec w = 0, les deux prévisions valent 0. La pente est négative : le coût descend quand w augmente."
+        verification: 'proche(pente(lambda w: ((w - 2) ** 2 + (2 * w - 4) ** 2) / 2, 0), -10, 1e-6) and (0 - 2) * 1 + (0 - 4) * 2 == -10'
+      - latex: 'w \leftarrow 0 - 0{,}1 \times (-10) = 1'
+        note: "Moins fois moins donne plus : w avance."
+        verification: '0 - 0.1 * (-10) == 1'
+      - latex: '\frac{\partial J}{\partial w} = \frac{2}{2} \left( (1 - 2) \times 1 + (2 - 4) \times 2 \right) = -5'
+        note: "On recalcule la pente au nouvel endroit. Elle est deux fois moins forte."
+        verification: 'proche(pente(lambda w: ((w - 2) ** 2 + (2 * w - 4) ** 2) / 2, 1), -5, 1e-6)'
+      - latex: 'w \leftarrow 1 - 0{,}1 \times (-5) = 1{,}5'
+        note: "Le pas est plus court, sans rien changer à êta : la pente s'en charge."
+        verification: '1 - 0.1 * (-5) == 1.5'
+      - latex: 'w \leftarrow 1{,}5 - 0{,}1 \times (-2{,}5) = 1{,}75'
+        note: "Même calcul au troisième pas. On s'approche de 2 sans jamais le dépasser."
+        verification: 'proche(1.5 - 0.1 * pente(lambda w: ((w - 2) ** 2 + (2 * w - 4) ** 2) / 2, 1.5), 1.75, 1e-6)'
+  - intro: |
+      **Un pas trop grand.** Même départ, mais avec $\sym{taux-apprentissage}{\eta} = 0{,}5$.
+    etapes:
+      - latex: 'w \leftarrow 0 - 0{,}5 \times (-10) = 5'
+        note: "On visait 2 : on l'a dépassé de 3."
+        verification: '0 - 0.5 * (-10) == 5'
+      - latex: 'w \leftarrow 5 - 0{,}5 \times 15 = -2{,}5'
+        note: "La pente vaut maintenant 15. On repart dans l'autre sens, encore plus loin de 2."
+        verification: 'proche(pente(lambda w: ((w - 2) ** 2 + (2 * w - 4) ** 2) / 2, 5), 15, 1e-6) and 5 - 0.5 * 15 == -2.5'
+      - latex: '|-2{,}5 - 2| = 4{,}5 > 3'
+        note: "La distance au but grandit : 2, puis 3, puis 4,5. L'apprentissage **diverge**."
+        verification: 'abs(-2.5 - 2) == 4.5 and abs(5 - 2) == 3'
+
+python:
+  intro: |
+    La même descente, avec trois longueurs de pas différentes. Chaque liste montre `w` après chaque pas.
+  code: |
+    import numpy as np
+
+    x = np.array([1, 2])
+    y = np.array([2, 4])
+
+    def pente(w):
+        ecarts = w * x - y
+        return 2 * (ecarts * x).mean()
+
+    for eta in [0.1, 0.3, 0.5]:
+        w = 0
+        chemin = []
+        for pas in range(5):
+            w = float(w - eta * pente(w))
+            chemin.append(round(w, 2))
+        print(eta, chemin)
+  sortie: |
+    0.1 [1.0, 1.5, 1.75, 1.88, 1.94]
+    0.3 [3.0, 1.5, 2.25, 1.88, 2.06]
+    0.5 [5.0, -2.5, 8.75, -8.12, 17.19]
+  remarque: |
+    Avec 0,3, la descente passe d'un côté à l'autre du fond, mais elle s'en approche. Avec 0,5, elle s'enfuit.
+
+graphique:
+  type: descente
+  consigne: |
+    Avance pas à pas, puis change le taux $\eta$. Trouve celui qui arrive au fond en un seul pas, puis celui qui rebondit sans fin.
+
+utilite:
+  - vers: 4-03
+    pourquoi: "Tu écriras cette boucle toi-même, et tu verras un modèle apprendre."
+  - vers: 4-05
+    pourquoi: "La régression logistique n'a pas de formule directe : elle s'entraîne par une descente."
+  - vers: t5-6
+    pourquoi: "Les réseaux de neurones apprennent avec des descentes plus malignes, qui adaptent leurs pas en route."
+
+hypotheses:
+  - "Le coût doit avoir une pente partout. C'est le cas de l'erreur au carré."
+  - "Le fond atteint est le meilleur si le coût est un bol, donc convexe. Un coût à plusieurs vallées peut piéger la descente dans l'une d'elles."
+  - "On calcule ici la pente avec **toutes** les lignes à chaque pas. Avec des millions de lignes, on en prend un petit paquet à chaque fois : tu verras cela au Monde 5."
+
+exercices:
+  - id: un-pas
+    type: numerique
+    titre: Fais un pas
+    consigne: |
+      Le réglage vaut $\sym{coefficient}{w} = 6$. La pente du coût à cet endroit vaut 8, et $\sym{taux-apprentissage}{\eta} = 0{,}25$. Que vaut $w$ après un pas ?
+    reponse: 4
+    verification: '6 - 0.25 * 8 == 4'
+    indices:
+      - "La pente est positive : le coût monte quand w augmente. Faut-il augmenter ou diminuer w ?"
+      - "Le pas mesure êta fois la pente."
+      - "0,25 × 8 = 2. Reste à l'enlever."
+    explication: |
+      $6 - 0{,}25 \times 8 = 6 - 2 = 4$. Une pente positive fait reculer, une pente négative fait avancer. Le signe moins de la formule s'occupe de tout.
+
+  - id: lire-la-panne
+    type: lecture
+    titre: Le coût explose
+    question: |
+      Tu lances un entraînement. Le coût affiché à chaque pas est : 40, 90, 202, 455. Que fais-tu en premier ?
+    choix: ["Je diminue le taux d'apprentissage", "J'augmente le nombre de pas", "J'augmente le taux d'apprentissage"]
+    bonne: 0
+    verification: '(1 - 5 * 0.5) ** 2 > 1 and (1 - 5 * 0.1) ** 2 < 1'
+    indices:
+      - "Le coût devrait descendre. Que fait-il ici ?"
+      - "Reviens au second calcul à la main : qu'est-ce qui éloignait w de la bonne valeur ?"
+      - "Les pas sautent par-dessus le fond."
+    explication: |
+      Un coût qui grandit à chaque pas est le signe d'un pas trop long. Faire plus de pas ne ferait qu'empirer les choses. On divise souvent le taux par 3 ou par 10, puis on relance.
+
+  - id: signe-du-pas
+    type: bug
+    titre: Une descente qui monte
+    consigne: |
+      Cette descente devrait amener `w` tout près de 2. Elle s'en éloigne. Trouve l'erreur.
+    depart: |
+      import numpy as np
+
+      x = np.array([1, 2])
+      y = np.array([2, 4])
+      eta = 0.1
+      w = 0
+
+      for pas in range(30):
+          ecarts = w * x - y
+          pente = 2 * (ecarts * x).mean()
+          w = w + eta * pente
+
+      print(round(float(w), 3))
+    solution: |
+      import numpy as np
+
+      x = np.array([1, 2])
+      y = np.array([2, 4])
+      eta = 0.1
+      w = 0
+
+      for pas in range(30):
+          ecarts = w * x - y
+          pente = 2 * (ecarts * x).mean()
+          w = w - eta * pente
+
+      print(round(float(w), 3))
+    explication: |
+      Le gradient montre la direction où le coût **monte**. Avec un `+`, on suit cette direction : `w` part vers moins l'infini. Avec un `-`, on va à l'opposé, et on arrive à 2.
+    indices:
+      - "Dans quelle direction pointe le gradient : vers le haut ou vers le bas de la cuvette ?"
+      - "Compare la dernière ligne de la boucle avec la première formule de la fiche."
+      - "Un seul signe est faux."
+    tests:
+      - verifie: "w arrive à 2"
+        code: |
+          assert abs(w - 2) < 1e-3
+        aide: "La descente retire êta fois la pente."
+      - verifie: "La descente marche aussi depuis un autre départ"
+        code: |
+          assert abs(rejouer(w=10)["w"] - 2) < 1e-3
+        aide: "Garde la boucle et la ligne de départ `w = 0`, ne donne pas directement la réponse."
+
+resume:
+  - "On calcule la pente du coût, on fait un petit pas à l'opposé, et on recommence."
+  - "Le taux d'apprentissage règle le pas : trop petit, c'est lent ; trop grand, le coût explose."
+  - "Près du fond, la pente diminue : les pas raccourcissent tout seuls."
+
+revision:
+  - notion: descente-gradient
+    question: "Au réglage actuel, la pente du coût est de -4. Avec $\\eta = 0{,}5$, comment change $w$ ?"
+    choix: ["Il augmente de 2", "Il diminue de 2", "Il ne change pas"]
+    bonne: 0
+    verification: '-0.5 * (-4) == 2'
+    explication: "On retire êta fois la pente : -0,5 × (-4) = +2. Le coût descend quand w augmente, donc on augmente w."
+  - notion: descente-gradient
+    question: "La pente du coût vaut exactement 0. Que fait le pas suivant ?"
+    choix: ["Rien, w ne bouge plus", "Il repart dans l'autre sens", "Il double le taux d'apprentissage"]
+    bonne: 0
+    verification: '3 - 0.1 * 0 == 3'
+    explication: "Zéro fois êta fait zéro. On est à un endroit plat : le fond du bol, si le coût est convexe."
+  - notion: descente-gradient
+    question: "Le coût passe de 100 à 99,9 puis à 99,8. Il baisse, mais très lentement. Que peux-tu essayer ?"
+    choix: ["Un taux d'apprentissage plus grand", "Un taux d'apprentissage plus petit", "Changer le signe du pas"]
+    bonne: 0
+    explication: "Le sens est bon, les pas sont trop courts. On augmente le taux, en surveillant que le coût continue de baisser."
+
+approfondir:
+  - titre: Quel est le plus grand pas possible ?
+    intro: |
+      Dans notre exemple, $J = \frac{1}{2} \left( (w - 2)^2 + (2w - 4)^2 \right)$. On cherche pour quels taux $\eta$ la descente arrive à 2.
+    etapes:
+      - latex: 'J = \frac{5}{2} (w - 2)^2'
+        note: "2w - 4 = 2 (w - 2), donc son carré vaut 4 (w - 2)². On additionne 1 + 4 = 5."
+        verification: 'all(proche(((w - 2) ** 2 + (2 * w - 4) ** 2) / 2, 2.5 * (w - 2) ** 2) for w in [-3, 0, 1.5, 7])'
+      - latex: '\frac{\partial J}{\partial w} = 5 (w - 2)'
+        note: "Le 2 du carré se simplifie avec le 2 du dessous."
+        verification: 'derivee_juste(lambda w: 2.5 * (w - 2) ** 2, lambda w: 5 * (w - 2))'
+      - latex: 'w - 2 \; \leftarrow \; (w - 2) - 5 \eta (w - 2)'
+        note: "On retire 2 des deux côtés du pas de descente, pour suivre la distance au but."
+        verification: 'all(proche((w - e * 5 * (w - 2)) - 2, (w - 2) - 5 * e * (w - 2)) for w in [0, 5] for e in [0.1, 0.5])'
+      - latex: 'w - 2 \; \leftarrow \; (1 - 5 \eta) \times (w - 2)'
+        note: "On met (w - 2) en facteur : à chaque pas, la distance est multipliée par le même nombre."
+        verification: 'all(proche((w - 2) - 5 * e * (w - 2), (1 - 5 * e) * (w - 2)) for w in [0, 5] for e in [0.1, 0.5])'
+      - latex: '-1 < 1 - 5 \eta < 1 \quad \Rightarrow \quad 0 < \eta < 0{,}4'
+        note: "La distance diminue si ce nombre est entre -1 et 1."
+        verification: 'abs(1 - 5 * 0.39) < 1 and abs(1 - 5 * 0.41) > 1 and proche(1 - 5 * 0.4, -1)'
+    conclusion: |
+      Avec $\eta = 0{,}2$, le multiplicateur vaut 0 : on arrive en un seul pas. Avec 0,4, il vaut -1 : on rebondit sans fin entre 0 et 4. La limite dépend de la courbure du bol, ici 5. Voilà pourquoi des colonnes de tailles très différentes gênent la descente : le même pas est trop grand pour l'une et trop petit pour l'autre.

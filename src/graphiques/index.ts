@@ -1,7 +1,9 @@
 // Tous les graphiques à curseurs des fiches, par nom. Le contenu les appelle avec `graphique: { type: … }`.
 import { exponentielle, norme, produitMatriciel, produitScalaire, projection, vecteursPropres } from './algebre.ts';
 import { convexite, gradient, tangente } from './analyse.ts';
+import { acp, kMeans } from './groupes.ts';
 import { bayes, correlation, dispersion, intervalles, loiNormale, vraisemblance } from './hasard.ts';
+import { coupure, descente, metriques, moindresCarres, regularisation, seuil, sigmoide, surapprentissage } from './modeles.ts';
 import type { Graphique } from './types.ts';
 
 export const GRAPHIQUES = {
@@ -20,5 +22,15 @@ export const GRAPHIQUES = {
   correlation,
   intervalles,
   vraisemblance,
+  'moindres-carres': moindresCarres,
+  metriques,
+  descente,
+  sigmoide,
+  seuil,
+  surapprentissage,
+  regularisation,
+  coupure,
+  'k-means': kMeans,
+  acp,
 } satisfies Record<string, Graphique>;
 export type NomGraphique = keyof typeof GRAPHIQUES;

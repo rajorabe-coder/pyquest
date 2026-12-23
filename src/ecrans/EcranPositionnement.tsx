@@ -1,4 +1,4 @@
-// Test de positionnement, séparé pour Python et pour les maths. Il propose, l'apprenant décide.
+// Tests de positionnement : Python, maths, machine learning. Ils proposent, l'apprenant décide.
 import { useState } from 'react';
 import { Charger } from '../composants/Charger.tsx';
 import { ChoixMultiple } from '../composants/Exercices.tsx';
@@ -10,17 +10,18 @@ import { avancer, choisirQuestions, debut, type EtapeAQuestions } from '../progr
 import { pluriel } from './mots.ts';
 
 const TESTS = [
-  { type: 'lecon', nom: 'Python' },
-  { type: 'fiche', nom: 'Mathématiques' },
-] as const;
+  { nom: 'Python', mondes: [1, 2] },
+  { nom: 'Mathématiques', mondes: [3] },
+  { nom: 'Machine learning et IA', mondes: [4, 5, 6] },
+];
 type Test = (typeof TESTS)[number];
 
 export function EcranPositionnement() {
   const p = useProgression();
   const [test, setTest] = useState<Test | null>(null);
   if (!p) return null;
-  const restantes = (t: Test) => etapesEcrites.filter((e) => e.type === t.type && !p.etapes[e.id]?.terminee).map((e) => e.id);
-  if (test) return <Passage key={test.type} test={test} ids={restantes(test)} surFin={() => setTest(null)} />;
+  const restantes = (t: Test) => etapesEcrites.filter((e) => t.mondes.includes(e.monde) && e.enseigne.length > 0 && !p.etapes[e.id]?.terminee).map((e) => e.id);
+  if (test) return <Passage key={test.nom} test={test} ids={restantes(test)} surFin={() => setTest(null)} />;
   return (
     <div className="lecture seule">
       <h1>Tests de positionnement</h1>
@@ -31,7 +32,7 @@ export function EcranPositionnement() {
       {TESTS.map((t) => {
         const n = restantes(t).length;
         return (
-          <section key={t.type} className="carte">
+          <section key={t.nom} className="carte">
             <h2>{t.nom}</h2>
             {n === 0 ? (
               <p className="discret">Tu as déjà terminé toutes les étapes écrites.</p>
@@ -81,7 +82,7 @@ function Questions({ test, etapes, surFin }: { test: Test; etapes: EtapeAQuestio
     <div className="lecture seule">
       <p className="genre">{typographie(`Test ${test.nom}, étape ${avancee.etape + 1} sur ${etapes.length} : ${etape.titre}`)}</p>
       <h1>{notions[question.notion]!.nom}</h1>
-      <ChoixMultiple key={question.question + (question.code ?? '')} question={question} choisi={choisi} corrigee={choisi !== null} texteChoix={test.type === 'fiche'} surChoix={setChoisi} />
+      <ChoixMultiple key={question.question + (question.code ?? '')} question={question} choisi={choisi} corrigee={choisi !== null} texteChoix={trouverEtape(etape.id)!.type === 'fiche'} surChoix={setChoisi} />
       {choisi === null ? (
         <div className="commandes">
           <button type="button" className="bouton secondaire" onClick={() => setChoisi(NE_SAIS_PAS)}>

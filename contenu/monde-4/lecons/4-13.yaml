@@ -1,0 +1,328 @@
+id: 4-13
+prerequis: [m7, t4-10]
+duree_min: 10
+bibliotheques: [numpy, pandas, scikit-learn, matplotlib]
+
+fichiers:
+  articles.csv: |
+    longueur,largeur,poids,prix,rotation
+    136,76,37.5,70,12.6
+    177,85,35.3,41,21.0
+    110,60,19.7,63,12.6
+    94,39,12.5,43,19.8
+    165,80,38.6,45,21.8
+    96,55,20.4,33,27.4
+    110,63,21.3,41,22.9
+    77,35,11.8,45,14.2
+    103,55,24.4,49,19.4
+    177,74,39.3,23,28.4
+    79,43,12.6,41,20.3
+    119,48,21.0,39,23.0
+    74,44,11.1,45,21.6
+    168,72,29.8,21,28.9
+    113,56,21.3,53,14.9
+    49,19,7.0,30,20.1
+    160,71,33.2,54,14.6
+    94,54,21.4,51,16.3
+    52,33,9.5,46,21.4
+    132,78,30.4,51,19.8
+    166,81,34.3,40,20.8
+    135,53,23.0,36,26.6
+    145,65,27.2,49,18.9
+    39,30,6.1,39,20.2
+    146,63,25.8,62,14.0
+    146,68,32.1,51,19.5
+    176,95,36.4,60,19.7
+    123,65,25.3,41,24.1
+    133,67,24.3,27,27.3
+    144,67,37.0,26,33.4
+    184,78,40.7,53,15.5
+    83,35,16.9,60,11.5
+    95,49,24.7,32,26.8
+    80,45,12.0,27,27.8
+    116,58,30.4,39,23.5
+    89,46,16.2,56,9.4
+    142,66,28.1,38,22.9
+    122,66,29.1,38,19.9
+    89,53,21.3,53,15.5
+    116,61,18.5,22,28.2
+    100,53,16.8,67,13.4
+    130,64,28.1,43,20.5
+    137,71,29.4,37,18.9
+    189,95,38.1,26,25.6
+    137,70,30.6,27,27.1
+    122,69,23.7,28,24.0
+    141,59,26.9,32,25.4
+    114,61,26.5,5,37.2
+    147,64,31.0,47,19.5
+    149,65,28.7,36,24.6
+    112,50,22.4,54,12.7
+    77,29,15.5,63,12.9
+    140,70,32.9,67,6.0
+    78,33,8.2,40,21.8
+    141,70,30.9,35,20.4
+    186,78,39.9,89,0.1
+    98,49,24.3,33,23.8
+    167,92,47.2,30,27.5
+    89,47,15.8,25,25.0
+    90,40,14.6,27,30.2
+
+situation: |
+  Un catalogue décrit 60 articles avec 5 nombres : longueur, largeur, poids, prix, et rotation (combien de fois le stock se vend dans l'année). Tu voudrais tous les voir sur **un seul dessin**. Mais un dessin n'a que deux axes.
+
+  `PCA` fait l'analyse en composantes principales de la fiche. PCA est son nom anglais.
+
+  ```
+  acp = PCA(n_components=2)
+  T = acp.fit_transform(X)
+  ```
+
+  - `n_components` est le nombre d'axes à garder ;
+  - `T` contient les nouvelles coordonnées : une ligne par article, une colonne par axe ;
+  - `acp.explained_variance_ratio_` donne la part expliquée par chaque axe ;
+  - `acp.components_` donne la recette de chaque axe : une **ligne** par axe, une colonne par colonne de départ.
+
+  Dans la recette, on regarde les nombres loin de 0. Le signe dit seulement quelles colonnes montent ensemble, et lesquelles s'opposent.
+
+exemple:
+  intro: |
+    De 5 colonnes à 2 axes. Lis d'abord les parts, puis la recette de chaque axe.
+  code: |
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    from sklearn.decomposition import PCA
+    from sklearn.preprocessing import StandardScaler
+
+    df = pd.read_csv("articles.csv")
+    echelle = StandardScaler()
+    X = echelle.fit_transform(df)
+    acp = PCA(n_components=2)
+    T = acp.fit_transform(X)
+
+    print(df.shape, "devient", T.shape)
+    parts = acp.explained_variance_ratio_
+    print("Parts :", parts.round(2))
+    for axe in acp.components_:
+        print("Un axe :")
+        for nom, poids in zip(df.columns, axe):
+            print(f"  {nom} : {poids:.2f}")
+
+    plt.scatter(T[:, 0], T[:, 1])
+    plt.xlabel("axe 1")
+    plt.ylabel("axe 2")
+    plt.show()
+  a_essayer: |
+    Mets `n_components=5`. Les trois dernières parts sont minuscules : ces axes n'apportent presque rien.
+
+prediction:
+  question: |
+    La seconde colonne vaut toujours 3 fois la première. On demande les parts des deux axes. Que va afficher ce code ?
+  code: |
+    import numpy as np
+    from sklearn.decomposition import PCA
+
+    X = np.array([[1, 3], [2, 6], [3, 9], [4, 12]])
+    acp = PCA(n_components=2)
+    acp.fit(X)
+    parts = acp.explained_variance_ratio_
+    print(parts.round(2))
+  choix: ["[1. 0.]", "[0.5 0.5]", "[0.75 0.25]"]
+  bonne: 0
+  explication: |
+    Les points sont parfaitement alignés : un seul axe suffit pour tout dire. La seconde colonne n'apporte aucune information nouvelle, même si ses nombres sont différents.
+
+exercices:
+  - id: deux-axes
+    type: completer
+    titre: Garder deux axes
+    consigne: |
+      Réduis le tableau à 2 axes, puis range dans `total` la part expliquée par les deux axes **ensemble**.
+    depart: |
+      import pandas as pd
+      from sklearn.decomposition import PCA
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("articles.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+
+      acp = PCA(___=2)
+      T = acp.___(X)
+      parts = acp.explained_variance_ratio_
+      total = parts.___()
+      print(f"Deux axes gardent {100 * total:.0f} %")
+    solution: |
+      import pandas as pd
+      from sklearn.decomposition import PCA
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("articles.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+
+      acp = PCA(n_components=2)
+      T = acp.fit_transform(X)
+      parts = acp.explained_variance_ratio_
+      total = parts.sum()
+      print(f"Deux axes gardent {100 * total:.0f} %")
+    explication: |
+      Le premier axe garde 57 %, le second 38 % : ensemble, 95 %. Le dessin en deux dimensions est donc presque fidèle. On n'a perdu que 5 % de l'étalement, alors que le tableau est passé de 5 colonnes à 2.
+    indices:
+      - "Quel réglage donne le nombre d'axes ? Relis la situation."
+      - "La même méthode que `StandardScaler` apprend et transforme en une fois. Et pour additionner un tableau ?"
+      - "`n_components`, `fit_transform`, puis `sum`."
+    tests:
+      - verifie: "Le tableau réduit a 60 lignes et 2 colonnes"
+        code: |
+          assert T.shape == (60, 2)
+        aide: "Demande 2 axes, et range le résultat de `fit_transform` dans `T`."
+      - verifie: "Les deux parts sont additionnées"
+        code: |
+          v = X.var(axis=0).sum()
+          assert abs(total - T.var(axis=0).sum() / v) < 1e-6
+        aide: "Additionne les deux nombres de `parts`."
+
+  - id: ligne-ou-colonne
+    type: bug
+    titre: La recette du second axe
+    consigne: |
+      On veut les deux colonnes de départ qui pèsent le plus dans le **deuxième axe**. Le programme répond le poids et la longueur... mais il a lu une colonne de `components_` au lieu d'une ligne. Aucun message d'erreur ne le signale. Corrige-le.
+    depart: |
+      import pandas as pd
+      from sklearn.decomposition import PCA
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("articles.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      acp = PCA(n_components=5)
+      acp.fit(X)
+
+      axe2 = acp.components_[:, 1]
+      recette = pd.DataFrame({
+          "colonne": df.columns, "force": abs(axe2),
+      })
+      recette = recette.sort_values(
+          "force", ascending=False
+      )
+      print(recette.round(2))
+      fortes = recette["colonne"].tolist()[:2]
+      print("Axe 2 :", fortes)
+    solution: |
+      import pandas as pd
+      from sklearn.decomposition import PCA
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("articles.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      acp = PCA(n_components=5)
+      acp.fit(X)
+
+      axe2 = acp.components_[1]
+      recette = pd.DataFrame({
+          "colonne": df.columns, "force": abs(axe2),
+      })
+      recette = recette.sort_values(
+          "force", ascending=False
+      )
+      print(recette.round(2))
+      fortes = recette["colonne"].tolist()[:2]
+      print("Axe 2 :", fortes)
+    explication: |
+      Le deuxième axe oppose le prix et la rotation : les articles chers tournent lentement. Le premier axe, lui, mélange longueur, largeur et poids : c'est la taille. Deux idées simples résument donc cinq colonnes. Pour ne pas te tromper, vérifie la forme : `components_` a une ligne par axe.
+    indices:
+      - "Dans `components_`, que représente une ligne ? Et une colonne ?"
+      - "`[:, 1]` prend la colonne 1. Tu veux la ligne 1."
+      - "Un seul nombre entre les crochets suffit pour prendre une ligne."
+    tests:
+      - verifie: "La recette est celle du deuxième axe"
+        code: |
+          assert abs(axe2 - acp.components_[1]).max() < 1e-9
+        aide: "Prends la ligne 1 de `components_`, sans les deux-points."
+      - verifie: "Les deux colonnes les plus fortes sont trouvées"
+        code: |
+          assert sorted(fortes) == ["prix", "rotation"]
+        aide: "Garde `abs`, qui enlève le signe, et le tri du plus fort au plus faible."
+
+  - id: combien-d-axes
+    type: libre
+    titre: Combien d'axes garder ?
+    consigne: |
+      Écris la fonction `nombre_axes(parts, seuil)`. Elle additionne les parts une par une, et rend le nombre d'axes nécessaires pour atteindre **au moins** `seuil`. Avec les articles et un seuil de 0,9, elle doit rendre 2.
+    depart: |
+      import pandas as pd
+      from sklearn.decomposition import PCA
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("articles.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      acp = PCA(n_components=5)
+      acp.fit(X)
+      parts = acp.explained_variance_ratio_
+      print(parts.round(3))
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.decomposition import PCA
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("articles.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      acp = PCA(n_components=5)
+      acp.fit(X)
+      parts = acp.explained_variance_ratio_
+      print(parts.round(3))
+
+      def nombre_axes(parts, seuil):
+          total = 0
+          compte = 0
+          for part in parts:
+              total = total + part
+              compte = compte + 1
+              if total >= seuil:
+                  return compte
+          return compte
+
+      print(nombre_axes(parts, 0.5))
+      print(nombre_axes(parts, 0.9))
+      print(nombre_axes(parts, 0.96))
+    explication: |
+      Le total vaut 0,57 après un axe, puis 0,95 après deux : le seuil de 0,9 est atteint. Pour 0,96, il faut déjà un troisième axe. Le seuil est un choix : pour un dessin, on garde 2 axes ; pour préparer un modèle, on garde souvent 90 ou 95 %.
+    indices:
+      - "Il te faut deux compteurs : le total des parts, et le nombre d'axes."
+      - "Une boucle sur `parts`, un `if total >= seuil:` dans la boucle, et un `return`."
+      - "`for part in parts:`, puis `total = total + part`, puis `compte = compte + 1`."
+    tests:
+      - verifie: "Avec les articles, 1, 2 et 3 axes selon le seuil"
+        code: |
+          assert [nombre_axes(parts, s) for s in [0.5, 0.9, 0.96]] == [1, 2, 3]
+        aide: "Compte l'axe avant de comparer le total au seuil."
+      - verifie: "La fonction marche avec d'autres parts"
+        code: |
+          assert nombre_axes([0.5, 0.25, 0.25], 0.75) == 2 and nombre_axes([0.5, 0.25, 0.25], 1) == 3
+        aide: "Au moins le seuil : utilise `>=`, et les paramètres de la fonction."
+
+resume:
+  - "`PCA` résume plusieurs colonnes liées en quelques axes, à dessiner ou à donner à un modèle."
+  - "`explained_variance_ratio_` dit ce que l'on garde, `components_` dit de quoi chaque axe est fait."
+  - "On met à l'échelle avant. Le prix à payer : un axe est moins facile à expliquer qu'une colonne."
+
+revision:
+  - notion: reduction-dimensions
+    question: "`explained_variance_ratio_` vaut `[0.7, 0.2, 0.1]`. Quelle part perd-on en gardant deux axes ?"
+    choix: ["10 %", "20 %", "90 %"]
+    bonne: 0
+    explication: "Les deux premiers axes gardent 70 + 20 = 90 %. On perd le dernier, soit 10 %."
+  - notion: reduction-dimensions
+    question: "`X` a 500 lignes et 12 colonnes. Quelle est la forme de `PCA(n_components=3).fit_transform(X)` ?"
+    choix: ["(500, 3)", "(3, 12)", "(500, 9)"]
+    bonne: 0
+    explication: "On garde toutes les lignes et 3 nouvelles colonnes, une par axe. (3, 12) est la forme de `components_`."
+  - notion: reduction-dimensions
+    question: "Dans la recette d'un axe, une colonne a un poids de 0,02. Que faut-il comprendre ?"
+    choix: ["Elle ne compte presque pas dans cet axe", "Elle est inutile pour toute analyse", "Elle est mal mesurée"]
+    bonne: 0
+    explication: "Elle peut très bien compter dans un autre axe : ici, le prix pèse 0,03 dans le premier axe et beaucoup dans le deuxième."

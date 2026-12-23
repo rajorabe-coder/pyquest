@@ -25,8 +25,8 @@ export interface Vue {
   formules: string[];
   /** Ce qu'il faut retenir de la position actuelle, en une phrase. */
   phrase: string;
-  /** Pour les courbes et les droites qui n'ont pas leur nom écrit à côté. */
-  legende?: { trait: Trait; nom: string; tirets?: boolean }[];
+  /** Pour les courbes, les droites et les points qui n'ont pas leur nom écrit à côté. */
+  legende?: { trait: Trait; nom: string; tirets?: boolean; points?: boolean }[];
   /** Résultats bruts, comparés à Python par les tests. */
   valeurs: Record<string, number>;
   cadre?: Cadre;

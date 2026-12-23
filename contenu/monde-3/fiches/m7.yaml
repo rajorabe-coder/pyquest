@@ -92,7 +92,7 @@ utilite:
   - vers: t4-10
     pourquoi: "L'ACP cherche les directions où les données s'étalent le plus : ce sont des vecteurs propres."
   - vers: 4-13
-    pourquoi: "Tu réduiras un tableau de 10 colonnes à 2, sans perdre l'essentiel."
+    pourquoi: "Tu réduiras un tableau de 5 colonnes à 2, sans perdre l'essentiel."
   - vers: t5-5
     pourquoi: "Multiplier de nombreuses fois par la même matrice fait exploser ou disparaître un signal, selon ses valeurs propres."
 

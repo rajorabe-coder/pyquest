@@ -1,5 +1,5 @@
 id: m17
-prerequis: [m2, m8, m13]
+prerequis: [m1, m2, m8, m13]
 duree_min: 10
 bibliotheques: [numpy]
 

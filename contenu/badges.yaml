@@ -80,3 +80,35 @@
   nom: Gardien du stock
   competence: Transformer des statistiques en décision, avec un stock de sécurité justifié.
   boss: boss-3
+- id: prevoyant
+  nom: Prévoyant
+  competence: Entraîner un modèle qui prévoit un nombre, et chiffrer son erreur honnêtement.
+  notions: [train-test, moindres-carres, metriques-regression, regression-lineaire, preparation-variables]
+- id: descendeur
+  nom: Descendeur
+  competence: Écrire soi-même la boucle qui fait apprendre un modèle, et régler son pas.
+  notions: [descente-gradient, boucle-apprentissage]
+- id: arbitre
+  nom: Arbitre
+  competence: Prévoir une réponse par oui ou non, et choisir le bon seuil d'alerte.
+  notions: [log-loss, regression-logistique, metriques-classification, evaluation-classification]
+- id: sceptique
+  nom: Sceptique
+  competence: Démasquer un modèle trop beau pour être vrai, et choisir le bon niveau de complexité.
+  notions: [biais-variance, validation-croisee, regularisation, ridge-lasso, fuite-donnees]
+- id: forestier
+  nom: Forestier
+  competence: Construire un arbre de décision, le lire à voix haute et en faire une forêt.
+  notions: [impurete, arbres, forets]
+- id: cartographe
+  nom: Cartographe
+  competence: Trouver des groupes et des directions dans des données sans réponse connue.
+  notions: [k-means, regroupement, acp, reduction-dimensions]
+- id: chronologue
+  nom: Chronologue
+  competence: Prévoir la suite d'une série de dates sans jamais regarder le futur.
+  notions: [series-temporelles]
+- id: previsionniste
+  nom: Prévisionniste
+  competence: Livrer une prévision de ventes complète, comparée à une référence et prête à servir.
+  boss: boss-4

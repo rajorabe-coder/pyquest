@@ -1,0 +1,374 @@
+id: 4-12
+prerequis: [t4-9]
+duree_min: 10
+bibliotheques: [pandas, scikit-learn, matplotlib]
+
+fichiers:
+  clients.csv: |
+    commandes,panier
+    31,153
+    29,157
+    29,93
+    25,135
+    6,251
+    15,892
+    8,210
+    7,175
+    12,882
+    4,163
+    14,960
+    28,126
+    4,169
+    4,123
+    3,838
+    21,160
+    39,123
+    6,194
+    3,94
+    2,230
+    5,150
+    3,281
+    24,41
+    30,144
+    4,235
+    5,140
+    5,187
+    8,188
+    8,136
+    3,224
+    28,116
+    27,156
+    7,218
+    10,157
+    21,76
+    4,263
+    3,242
+    3,191
+    6,140
+    17,901
+    5,189
+    9,1073
+    8,85
+    6,174
+    5,172
+    3,180
+    16,1015
+    36,115
+    4,171
+    5,188
+    5,153
+    23,150
+    24,84
+    28,99
+    16,1040
+    29,143
+    10,871
+    6,225
+    27,160
+    29,154
+    12,912
+    28,188
+    11,952
+    10,174
+    9,210
+    4,154
+    25,115
+    12,986
+    14,796
+    15,886
+    8,1008
+    34,125
+    31,86
+    5,201
+    31,120
+    13,823
+    32,193
+    14,791
+    36,116
+    18,930
+    30,69
+    33,143
+    7,203
+    5,228
+    9,98
+    31,119
+    11,778
+    23,118
+    6,215
+    9,860
+
+situation: |
+  Le service commercial veut trois discours différents pour trois familles de clients. Mais lesquelles ? Personne n'a écrit la famille dans le fichier. On connaît seulement le nombre de commandes par an et le panier moyen en euros.
+
+  Il n'y a donc pas de `y`. On utilise `KMeans`, l'algorithme de la fiche :
+
+  ```
+  modele = KMeans(n_clusters=3, n_init=10, random_state=0)
+  groupes = modele.fit_predict(X)
+  ```
+
+  - `n_clusters` est le nombre de groupes, que tu choisis ;
+  - `n_init=10` fait 10 départs différents et garde la meilleure inertie ;
+  - `fit_predict` trouve les centres **et** rend le numéro de groupe de chaque ligne ;
+  - `modele.inertia_` donne l'inertie finale.
+
+  Deux réflexes. D'abord, mettre à l'échelle, car tout repose sur des distances. Ensuite, **décrire** les groupes avec un `groupby` : le modèle donne des numéros, c'est à toi de leur trouver un nom.
+
+exemple:
+  intro: |
+    On range les clients en 3 groupes, puis on regarde qui ils sont. Les moyennes sont calculées sur les vraies colonnes, en commandes et en euros.
+  code: |
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    from sklearn.cluster import KMeans
+    from sklearn.preprocessing import StandardScaler
+
+    df = pd.read_csv("clients.csv")
+    echelle = StandardScaler()
+    X = echelle.fit_transform(df)
+    modele = KMeans(
+        n_clusters=3, n_init=10, random_state=0
+    )
+    df["groupe"] = modele.fit_predict(X)
+
+    bilan = df.groupby("groupe").agg(
+        clients=("panier", "count"),
+        commandes=("commandes", "mean"),
+        panier=("panier", "mean"),
+    )
+    print(bilan.round(0))
+
+    for g in [0, 1, 2]:
+        d = df[df["groupe"] == g]
+        plt.scatter(d["commandes"], d["panier"], label=g)
+    plt.xlabel("commandes par an")
+    plt.ylabel("panier moyen (euros)")
+    plt.legend()
+    plt.show()
+  a_essayer: |
+    Mets `n_clusters=2`. Quels groupes ont été réunis ? L'algorithme obéit toujours, même si 2 n'est pas une bonne idée.
+
+prediction:
+  question: |
+    Quatre clients, deux groupes. On compte les clients de chaque groupe, du plus grand au plus petit. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+    from sklearn.cluster import KMeans
+
+    df = pd.DataFrame({"commandes": [1, 2, 3, 50]})
+    modele = KMeans(
+        n_clusters=2, n_init=10, random_state=0
+    )
+    df["groupe"] = modele.fit_predict(df)
+    tailles = df["groupe"].value_counts()
+    print(tailles.tolist())
+  choix: ["[3, 1]", "[2, 2]", "[4, 0]"]
+  bonne: 0
+  explication: |
+    50 est très loin des autres. Le mettre seul donne une inertie de 2 ; toute autre répartition est bien pire. Une seule valeur extrême peut donc prendre un groupe entier : on cherche les erreurs de saisie avant de regrouper.
+
+exercices:
+  - id: famille-de-chacun
+    type: completer
+    titre: Trouver les gros paniers
+    consigne: |
+      Range les clients en 3 groupes, puis trouve le groupe dont le **panier moyen** est le plus grand. `idx` contient les numéros des groupes, du plus petit au plus grand panier.
+    depart: |
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("clients.csv")
+      echelle = StandardScaler()
+      X = echelle.___(df)
+      modele = KMeans(
+          ___=3, n_init=10, random_state=0
+      )
+      df["groupe"] = modele.___(X)
+
+      paniers = df.groupby("groupe").agg(
+          panier=("panier", "mean")
+      ).reset_index()
+      paniers = paniers.sort_values("panier")
+      idx = paniers["groupe"].tolist()
+      gros = df[df["groupe"] == idx[2]]
+      print("Clients à gros panier :", len(gros))
+    solution: |
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("clients.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      modele = KMeans(
+          n_clusters=3, n_init=10, random_state=0
+      )
+      df["groupe"] = modele.fit_predict(X)
+
+      paniers = df.groupby("groupe").agg(
+          panier=("panier", "mean")
+      ).reset_index()
+      paniers = paniers.sort_values("panier")
+      idx = paniers["groupe"].tolist()
+      gros = df[df["groupe"] == idx[2]]
+      print("Clients à gros panier :", len(gros))
+    explication: |
+      20 clients forment ce groupe : ils commandent une douzaine de fois par an, pour environ 910 euros à chaque fois. On passe par le panier moyen, et jamais par « le groupe 2 », car les numéros sont donnés au hasard du départ.
+    indices:
+      - "Quelle méthode apprend l'échelle et transforme en une seule fois ?"
+      - "Le nombre de groupes est `n_clusters`. Pour obtenir les numéros, relis la situation."
+      - "`fit_transform`, `n_clusters`, puis `fit_predict`."
+    tests:
+      - verifie: "Les 90 clients sont répartis en 3 groupes"
+        code: |
+          assert df["groupe"].value_counts().tolist() == [40, 30, 20]
+        aide: "Mets à l'échelle avec `fit_transform`, puis demande 3 groupes."
+      - verifie: "Le groupe trouvé est celui des gros paniers"
+        code: |
+          assert len(gros) == 20 and gros["panier"].min() > 700
+        aide: "Garde la fin du programme : elle trie les groupes par panier."
+
+  - id: euros-trop-forts
+    type: bug
+    titre: Les euros décident de tout
+    consigne: |
+      Dans le groupe des petits clients, on trouve des clients à 2 commandes et d'autres à 32 ! Les paniers vont jusqu'à 1 073, les commandes jusqu'à 39 : la distance ne voit que les euros. Corrige le programme.
+    depart: |
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("clients.csv")
+      X = df[["commandes", "panier"]]
+      modele = KMeans(
+          n_clusters=3, n_init=10, random_state=0
+      )
+      df["groupe"] = modele.fit_predict(X)
+
+      bilan = df.groupby("groupe").agg(
+          mini=("commandes", "min"),
+          maxi=("commandes", "max"),
+          panier=("panier", "mean"),
+      )
+      print(bilan.round(0))
+    solution: |
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("clients.csv")
+      X = df[["commandes", "panier"]]
+      echelle = StandardScaler()
+      X = echelle.fit_transform(X)
+      modele = KMeans(
+          n_clusters=3, n_init=10, random_state=0
+      )
+      df["groupe"] = modele.fit_predict(X)
+
+      bilan = df.groupby("groupe").agg(
+          mini=("commandes", "min"),
+          maxi=("commandes", "max"),
+          panier=("panier", "mean"),
+      )
+      print(bilan.round(0))
+    explication: |
+      Un écart de 100 euros comptait autant que 100 commandes. Une fois à l'échelle, les deux colonnes pèsent pareil, et trois familles claires apparaissent : 2 à 10 commandes, 21 à 39 commandes, et les gros paniers.
+    indices:
+      - "Quel outil, déjà importé, n'est utilisé nulle part ?"
+      - "Il doit transformer `X` avant `fit_predict`."
+      - "`echelle = StandardScaler()`, puis `X = echelle.fit_transform(X)`."
+    tests:
+      - verifie: "Les groupes ne mélangent plus petits et grands habitués"
+        code: |
+          e = bilan["maxi"] - bilan["mini"]
+          assert sorted(df["groupe"].value_counts().tolist()) == [20, 30, 40] and e.max() <= 20
+        aide: "Mets `X` à l'échelle juste avant de créer le modèle."
+
+  - id: chercher-le-coude
+    type: libre
+    titre: Combien de familles ?
+    consigne: |
+      Pour chaque nombre de groupes de 1 à 6, entraîne un `KMeans` (`n_init=10`, `random_state=0`) sur `X`, et ajoute son inertie à la liste `inerties`. Trace la courbe, puis range dans `coude` le nombre de groupes que tu choisirais.
+    depart: |
+      import matplotlib.pyplot as plt
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("clients.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      nombres = [1, 2, 3, 4, 5, 6]
+      inerties = []
+      # Écris la suite ici
+    solution: |
+      import matplotlib.pyplot as plt
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      df = pd.read_csv("clients.csv")
+      echelle = StandardScaler()
+      X = echelle.fit_transform(df)
+      nombres = [1, 2, 3, 4, 5, 6]
+      inerties = []
+
+      for k in nombres:
+          modele = KMeans(
+              n_clusters=k, n_init=10, random_state=0
+          )
+          modele.fit(X)
+          i = modele.inertia_
+          inerties.append(i)
+          print(k, round(i, 1))
+
+      plt.plot(nombres, inerties, marker="o")
+      plt.xlabel("nombre de groupes")
+      plt.ylabel("inertie")
+      plt.show()
+      coude = 3
+    explication: |
+      L'inertie passe de 180 à 86, puis à 11 avec 3 groupes. Ensuite elle descend à peine : 8, 7, 6. Le bras se plie à 3 : c'est le **coude**. Un quatrième groupe ne ferait que couper en deux une famille déjà homogène. Ici le coude est net. Sur de vraies données il l'est rarement, et l'usage que l'on fera des groupes compte aussi.
+    indices:
+      - "C'est une boucle sur `nombres`. Que faut-il garder à chaque tour ?"
+      - "Après `modele.fit(X)`, l'inertie est dans `modele.inertia_`."
+      - "`inerties.append(modele.inertia_)`, puis `plt.plot(nombres, inerties)` après la boucle."
+    tests:
+      - verifie: "Les six inerties sont justes"
+        code: |
+          from sklearn.cluster import KMeans as K
+          vrai = [K(k, n_init=10, random_state=0).fit(X).inertia_ for k in range(1, 7)]
+          assert len(inerties) == 6 and all(abs(a - b) < 0.01 for a, b in zip(inerties, vrai))
+        aide: "Crée un nouveau modèle à chaque tour, avec `n_clusters=k`."
+      - verifie: "La courbe est tracée"
+        code: |
+          c = graphique(0).lines[0]
+          assert len(c.get_ydata()) == 6 and all(abs(a - b) < 0.01 for a, b in zip(c.get_ydata(), inerties))
+        aide: "Après la boucle : `plt.plot(nombres, inerties)`, puis `plt.show()`."
+      - verifie: "Le coude est bien lu"
+        code: |
+          assert coude == 3
+        aide: "Cherche le dernier nombre de groupes qui fait encore beaucoup baisser l'inertie."
+
+resume:
+  - "Sans réponse connue, `KMeans` regroupe les lignes qui se ressemblent."
+  - "On met à l'échelle avant, on cherche le coude, et on décrit chaque groupe après."
+  - "Les numéros de groupe n'ont aucun sens : c'est `groupby` qui raconte qui est qui."
+
+revision:
+  - notion: regroupement
+    question: "Tu relances `KMeans` avec un autre `random_state`. Le groupe 0 contient maintenant les gros paniers, qui étaient dans le groupe 2. Est-ce une erreur ?"
+    choix: ["Oui, le modèle est instable", "Non, seuls les numéros ont changé", "Oui, il faut plus de groupes"]
+    bonne: 1
+    explication: "Les numéros dépendent du départ. Ce qui compte, c'est que les mêmes clients restent ensemble."
+  - notion: regroupement
+    question: "Que contient `modele.inertia_` ?"
+    choix: ["Le nombre de tours", "La somme des distances au carré entre chaque ligne et son centre", "Le pourcentage de clients bien classés"]
+    bonne: 1
+    explication: "C'est la formule de la fiche. Il n'y a pas de « bien classé » ici, car personne ne connaît la bonne réponse."
+  - notion: regroupement
+    question: "Les inerties pour 1 à 5 groupes sont 900, 400, 120, 105 et 95. Combien de groupes choisir ?"
+    choix: ["2", "3", "5"]
+    bonne: 1
+    explication: "Jusqu'à 3, chaque groupe fait beaucoup baisser l'inertie. Après, le gain est minuscule : le coude est à 3."

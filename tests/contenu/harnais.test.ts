@@ -5,7 +5,7 @@ import { demarrer } from './python.ts';
 let python: Awaited<ReturnType<typeof demarrer>>;
 beforeAll(async () => {
   python = await demarrer();
-  await python.charger(['numpy', 'pandas', 'matplotlib']);
+  await python.charger(['numpy', 'pandas', 'matplotlib', 'scikit-learn']);
 }, 60_000);
 
 const erreur = (code: string) => {
@@ -79,6 +79,7 @@ describe('erreurs en français', () => {
   const NP = 'import numpy as np\na = np.array([1, 2])\n';
   const PD = 'import pandas as pd\ndf = pd.DataFrame({"stock": ["12", "?"]})\n';
   const PL = 'import matplotlib.pyplot as plt\n';
+  const SK = 'import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\ndf = pd.DataFrame({"depot": ["Pau", "Dax", "Pau"], "km": [10, None, 30], "arrets": [1, 2, 3], "duree": [1.5, 2.5, 3.5]})\nm = LinearRegression()\n';
   const cas: [string, string, number, RegExp][] = [
     ['valeur = ___', 'NameError', 1, /trou/],
     ['stock = 3\nprint(stok)', 'NameError', 2, /`stok`.*`stock`/s],
@@ -119,6 +120,22 @@ describe('erreurs en français', () => {
     [`${PD}df.merge(pd.concat([df, df]), on="stock", validate="many_to_one")`, 'MergeError', 3, /double/],
     [`${PL}plt.bar(["a", "b"], [1, 2, 3])`, 'ValueError', 2, /autant de valeurs/],
     [`${PL}plt.plot([1, 2], [1, 2, 3])`, 'ValueError', 2, /autant de valeurs/],
+    [`${PD}df.___()`, 'AttributeError', 3, /trou/],
+    [`${SK}m.___(df)`, 'AttributeError', 6, /trou/],
+    [`${SK}KMeans(___=3)`, 'TypeError', 6, /trou/],
+    [`${SK}KMeans(n_cluster=3)`, 'TypeError', 6, /`KMeans`.*`n_clusters`/],
+    [`${SK}m.fit(df["arrets"], df["duree"])`, 'ValueError', 6, /deux paires de crochets/],
+    [`${SK}m.fit([1, 2], [1, 2])`, 'ValueError', 6, /deux paires de crochets/],
+    [`${SK}m.fit(df[["depot"]], df["duree"])`, 'ValueError', 6, /`'Pau'`.*OneHotEncoder/],
+    [`${SK}m.fit(df[["km"]], df["duree"])`, 'ValueError', 6, /cases vides/],
+    [`${SK}m.fit(df[["arrets"]], [1, 2])`, 'ValueError', 6, /3 lignes, de l’autre 2/],
+    [`${SK}LogisticRegression().fit(df[["arrets"]], df["duree"])`, 'ValueError', 6, /classes/],
+    [`${SK}LogisticRegression().fit(df[["arrets"]], [1, 1, 1])`, 'ValueError', 6, /identiques/],
+    [`${SK}m.predict(df[["arrets"]])`, 'NotFittedError', 6, /`fit`/],
+    [`${SK}print(m.coef_)`, 'AttributeError', 6, /`coef_`.*`fit`/],
+    [`${SK}m.fit(df[["arrets"]], df["duree"])\nm.predict(df[["duree"]])`, 'ValueError', 7, /mêmes noms/],
+    [`${SK}m.fit([[1], [2]], [1, 2])\nm.predict([[1, 2]])`, 'ValueError', 7, /1 colonne\(s\).*2/],
+    [`${SK}KMeans(n_clusters=5).fit(df[["arrets"]])`, 'ValueError', 6, /5 groupes.*3 lignes/],
   ];
   it.each(cas)('%j', (code, type, ligne, motif) => {
     const e = erreur(code);

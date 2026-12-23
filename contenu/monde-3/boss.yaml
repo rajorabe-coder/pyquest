@@ -1,5 +1,5 @@
 id: boss-3
-prerequis: [2-12, m13, m16]
+prerequis: [2-12, m12, m13, m16]
 duree_min: 60
 bibliotheques: [numpy, pandas, matplotlib]
 

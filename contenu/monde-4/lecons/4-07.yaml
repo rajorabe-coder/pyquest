@@ -1,0 +1,373 @@
+id: 4-07
+prerequis: [t4-6, 4-04, m16]
+duree_min: 10
+bibliotheques: [numpy, pandas, matplotlib, scikit-learn]
+
+fichiers:
+  ciment.csv: |
+    temperature,sacs
+    15.4,242
+    2.2,94
+    8.2,195
+    26.8,206
+    16.8,235
+    24.1,223
+    8.9,190
+    7.9,195
+    1.8,107
+    4.3,141
+    24.0,209
+    14.5,243
+    31.6,113
+    16.5,221
+    2.8,130
+    1.2,83
+    25.0,245
+    30.0,177
+    16.0,199
+    -0.8,73
+    27.7,175
+    6.4,152
+    15.3,228
+    24.1,204
+    26.5,214
+    25.3,191
+    25.9,193
+    -0.1,63
+    28.0,185
+    14.0,217
+    -2.7,42
+    22.9,199
+    7.1,168
+    20.0,242
+    31.7,150
+    14.4,219
+    12.2,228
+    -2.1,64
+    30.1,137
+    28.9,169
+
+situation: |
+  Les ventes de ciment dépendent de la température : peu quand il gèle, beaucoup au printemps, moins sous la canicule. C'est une bosse, pas une droite.
+
+  **Une régression qui se courbe.** `PolynomialFeatures(2)` ajoute la colonne « température au carré ». Avec 15, il ajoute les puissances jusqu'à 15 : une courbe très souple. Le **degré** règle la souplesse. Lequel choisir ?
+
+  L'erreur d'entraînement ne sait pas répondre : elle préfère toujours le plus souple. Et le test doit rester une surprise.
+
+  **La validation croisée.** On coupe les données en 5 morceaux. On apprend sur 4 et on note sur le 5e. Puis on recommence 5 fois, en changeant le morceau qui note. Chaque ligne sert donc une fois, et une seule, à noter. La moyenne des 5 notes est bien plus fiable qu'un seul tirage.
+
+  `cross_val_score(modele, X, y, cv=5, scoring=...)` fait tout cela. Un détail surprend : scikit-learn veut que « plus grand » soit toujours « meilleur ». L'erreur est donc rendue **négative**, d'où son nom `"neg_mean_absolute_error"`. On remet un signe moins devant.
+
+exemple:
+  intro: |
+    Trois degrés : trop simple, juste, trop souple. Compare les deux erreurs de chaque ligne.
+  code: |
+    import pandas as pd
+    from sklearn.linear_model import LinearRegression
+    from sklearn.metrics import mean_absolute_error
+    from sklearn.model_selection import cross_val_score
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+    df = pd.read_csv("ciment.csv")
+    X = df[["temperature"]]
+    y = df["sacs"]
+    mesure = "neg_mean_absolute_error"
+
+    for d in [1, 2, 15]:
+        modele = make_pipeline(
+            PolynomialFeatures(d),
+            StandardScaler(),
+            LinearRegression(),
+        )
+        notes = cross_val_score(
+            modele, X, y, cv=5,
+            scoring=mesure,
+        )
+        modele.fit(X, y)
+        appris = mean_absolute_error(y, modele.predict(X))
+        print("Degré", d)
+        print(f"  déjà vues : {appris:.1f} sacs")
+        print(f"  nouvelles : {-notes.mean():.1f} sacs")
+  a_essayer: |
+    Ajoute `print(-notes.round(1))` dans la boucle. Avec le degré 15, un des cinq morceaux donne une erreur énorme : le modèle a inventé une courbe folle là où il manquait de points.
+
+prediction:
+  question: |
+    Une validation croisée sur huit lignes, en 4 morceaux. Que va afficher ce code ?
+  code: |
+    import numpy as np
+    from sklearn.linear_model import LinearRegression
+    from sklearn.model_selection import cross_val_score
+
+    X = np.array([[1], [2], [3], [4], [5], [6], [7], [8]])
+    y = np.array([3, 4, 8, 7, 12, 11, 15, 16])
+    mesure = "neg_mean_absolute_error"
+
+    notes = cross_val_score(
+        LinearRegression(), X, y, cv=4,
+        scoring=mesure,
+    )
+    print(len(notes), notes.max() < 0)
+  choix: ["4 True", "8 True", "4 False"]
+  bonne: 0
+  explication: |
+    Une note par morceau, donc 4. Et toutes sont négatives, même la meilleure : ce sont des erreurs changées de signe. Pour annoncer une erreur, écris `-notes.mean()`.
+
+exercices:
+  - id: noter-en-cinq-morceaux
+    type: completer
+    titre: Cinq notes au lieu d'une
+    consigne: |
+      Note une parabole (degré **2**) avec une validation croisée en **5** morceaux, puis calcule son erreur moyenne en sacs.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import PolynomialFeatures
+
+      df = pd.read_csv("ciment.csv")
+      X = df[["temperature"]]
+      y = df["sacs"]
+      mesure = "neg_mean_absolute_error"
+
+      modele = make_pipeline(
+          PolynomialFeatures(___), LinearRegression()
+      )
+      notes = cross_val_score(
+          modele, X, y, cv=___,
+          scoring=mesure,
+      )
+      erreur = ___notes.mean()
+      print(f"Erreur : {erreur:.1f} sacs")
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import PolynomialFeatures
+
+      df = pd.read_csv("ciment.csv")
+      X = df[["temperature"]]
+      y = df["sacs"]
+      mesure = "neg_mean_absolute_error"
+
+      modele = make_pipeline(
+          PolynomialFeatures(2), LinearRegression()
+      )
+      notes = cross_val_score(
+          modele, X, y, cv=5,
+          scoring=mesure,
+      )
+      erreur = -notes.mean()
+      print(f"Erreur : {erreur:.1f} sacs")
+    explication: |
+      La parabole se trompe de 13,3 sacs en moyenne sur des températures jamais vues. Chaque note vient de 8 lignes que le modèle n'avait pas apprises. Tu as utilisé tes 40 lignes pour apprendre **et** pour noter, sans jamais tricher.
+    indices:
+      - "Les deux premiers trous sont dans la consigne. Que faut-il faire d'une erreur négative ?"
+      - "`cv` est le nombre de morceaux. Le dernier trou est un seul signe."
+      - "`2`, puis `5`, puis le signe `-`."
+    tests:
+      - verifie: "Il y a 5 notes"
+        code: |
+          assert len(notes) == 5
+        aide: "`cv` est le nombre de morceaux."
+      - verifie: "L'erreur est positive, et c'est celle d'une parabole"
+        code: |
+          import numpy as np
+          t, v = X["temperature"].to_numpy(), y.to_numpy()
+          e = []
+          for k in range(5):
+              m = np.arange(40) // 8 == k
+              e.append(abs(np.polyval(np.polyfit(t[~m], v[~m], 2), t[m]) - v[m]).mean())
+          assert abs(erreur - np.mean(e)) < 1e-6
+        aide: "Degré 2, et un signe moins devant la moyenne des notes."
+
+  - id: le-plus-souple-gagne
+    type: bug
+    titre: Le plus souple gagne toujours
+    consigne: |
+      Ce programme choisit le degré qui a la plus petite erreur. Il choisit 12, une courbe absurde. Le défaut : il se note sur des lignes déjà vues. Remplace la ligne `erreur = ...` par une **validation croisée** en 5 morceaux.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.metrics import mean_absolute_error
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+      df = pd.read_csv("ciment.csv")
+      X = df[["temperature"]]
+      y = df["sacs"]
+      mesure = "neg_mean_absolute_error"
+
+      meilleur = 0
+      record = 1000
+      for d in [1, 2, 12]:
+          modele = make_pipeline(
+              PolynomialFeatures(d),
+              StandardScaler(),
+              LinearRegression(),
+          )
+          modele.fit(X, y)
+          erreur = mean_absolute_error(y, modele.predict(X))
+          print(d, round(erreur, 1))
+          if erreur < record:
+              record = erreur
+              meilleur = d
+      print("Degré choisi :", meilleur)
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+      df = pd.read_csv("ciment.csv")
+      X = df[["temperature"]]
+      y = df["sacs"]
+      mesure = "neg_mean_absolute_error"
+
+      meilleur = 0
+      record = 1000
+      for d in [1, 2, 12]:
+          modele = make_pipeline(
+              PolynomialFeatures(d),
+              StandardScaler(),
+              LinearRegression(),
+          )
+          notes = cross_val_score(
+              modele, X, y, cv=5,
+              scoring=mesure,
+          )
+          erreur = -notes.mean()
+          print(d, round(erreur, 1))
+          if erreur < record:
+              record = erreur
+              meilleur = d
+      print("Degré choisi :", meilleur)
+    explication: |
+      Sur des lignes déjà vues, le degré 12 paraît le meilleur : 10,6 sacs d'erreur, contre 12,3 pour la parabole. En validation croisée, tout s'inverse : 19,1 contre 13,3. Le degré 12 avait appris le bruit. Tu peux aussi laisser `modele.fit(X, y)` : `cross_val_score` n'en a pas besoin, il entraîne ses propres copies.
+    indices:
+      - "Sur quelles lignes le modèle est-il noté ? Les a-t-il déjà vues ?"
+      - "`cross_val_score` entraîne et note tout seul, sur des morceaux différents. Il rend 5 notes négatives."
+      - "`notes = cross_val_score(modele, X, y, cv=5, scoring=mesure)`, puis `erreur = -notes.mean()`."
+    tests:
+      - verifie: "Le degré choisi est 2"
+        code: |
+          assert meilleur == 2
+        aide: "Avec la validation croisée, la parabole doit gagner. As-tu bien mis un signe moins devant la moyenne ?"
+      - verifie: "L'erreur retenue vient de la validation croisée"
+        code: |
+          import numpy as np
+          t, v = X["temperature"].to_numpy(), y.to_numpy()
+          e = []
+          for k in range(5):
+              m = np.arange(40) // 8 == k
+              e.append(abs(np.polyval(np.polyfit(t[~m], v[~m], 2), t[m]) - v[m]).mean())
+          assert abs(record - np.mean(e)) < 1e-6
+        aide: "Range dans `erreur` la moyenne des 5 notes, avec un signe moins."
+
+  - id: courbe-en-u
+    type: libre
+    titre: La courbe en U
+    consigne: |
+      Pour chaque degré de **1 à 10**, calcule l'erreur en validation croisée (5 morceaux) et range-la dans la liste `erreurs`. Puis trace cette liste en fonction du degré, avec un titre et le nom des deux axes.
+    depart: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+      df = pd.read_csv("ciment.csv")
+      X = df[["temperature"]]
+      y = df["sacs"]
+      mesure = "neg_mean_absolute_error"
+      degres = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      import matplotlib.pyplot as plt
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.pipeline import make_pipeline
+      from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+      df = pd.read_csv("ciment.csv")
+      X = df[["temperature"]]
+      y = df["sacs"]
+      mesure = "neg_mean_absolute_error"
+      degres = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+      erreurs = []
+      for d in degres:
+          modele = make_pipeline(
+              PolynomialFeatures(d),
+              StandardScaler(),
+              LinearRegression(),
+          )
+          notes = cross_val_score(
+              modele, X, y, cv=5,
+              scoring=mesure,
+          )
+          erreurs.append(-notes.mean())
+
+      plt.plot(degres, erreurs, marker="o")
+      plt.title("Trop simple, juste, trop souple")
+      plt.xlabel("Degré du polynôme")
+      plt.ylabel("Erreur (sacs)")
+      plt.show()
+    explication: |
+      À gauche, la droite est trop simple : 41,6 sacs. L'erreur plonge à 13 pour les degrés 2 et 3, puis remonte lentement jusqu'à 18 au degré 10 : le modèle devient trop souple. Entre deux degrés presque à égalité, prends le plus simple.
+    indices:
+      - "Une boucle sur les degrés, une erreur par tour, puis un seul graphique à la fin."
+      - "Reprends la chaîne et l'appel à `cross_val_score` de l'exemple. Ajoute `-notes.mean()` à la liste."
+      - "Après la boucle : `plt.plot(degres, erreurs)`, puis `plt.title`, `plt.xlabel`, `plt.ylabel` et `plt.show`."
+    tests:
+      - verifie: "Il y a une erreur positive par degré"
+        code: |
+          assert len(erreurs) == 10 and min(erreurs) > 0
+        aide: "On attend 10 erreurs positives : une par degré, avec un signe moins devant la moyenne des notes."
+      - verifie: "La droite et la parabole ont les bonnes erreurs"
+        code: |
+          import numpy as np
+          t, v = X["temperature"].to_numpy(), y.to_numpy()
+          for d in (1, 2):
+              e = []
+              for k in range(5):
+                  m = np.arange(40) // 8 == k
+                  e.append(abs(np.polyval(np.polyfit(t[~m], v[~m], d), t[m]) - v[m]).mean())
+              assert abs(erreurs[d - 1] - np.mean(e)) < 1e-6
+        aide: "Donne le degré de la boucle à `PolynomialFeatures`, et utilise `cv=5`."
+      - verifie: "Le graphique montre les erreurs, avec un titre et des noms d'axes"
+        code: |
+          g = graphique()
+          assert len(g.lines[0].get_ydata()) == 10 and g.get_title() and g.get_xlabel() and g.get_ylabel()
+        aide: "Trace `erreurs` en fonction de `degres`, et ajoute un titre et les deux noms d'axes."
+
+resume:
+  - "L'erreur d'entraînement préfère toujours le modèle le plus souple : elle ne sert pas à choisir."
+  - "Validation croisée : chaque morceau note à son tour, et on fait la moyenne des notes."
+  - "scikit-learn rend des erreurs négatives : écris `-notes.mean()`."
+
+revision:
+  - notion: validation-croisee
+    question: "Une validation croisée en 5 morceaux porte sur 100 lignes. Combien de fois chaque ligne sert-elle à **noter** le modèle ?"
+    choix: ["1 fois", "4 fois", "5 fois"]
+    bonne: 0
+    explication: "Chaque ligne appartient à un seul morceau, et chaque morceau note une seule fois. Elle sert à apprendre les 4 autres fois."
+  - notion: validation-croisee
+    question: "`cross_val_score` rend `[-12, -14, -10]` avec `\"neg_mean_absolute_error\"`. Quelle est l'erreur moyenne ?"
+    choix: ["-12", "12", "36"]
+    bonne: 1
+    verification: '-np.mean([-12, -14, -10]) == 12'
+    explication: "Le signe moins ne sert qu'à ranger les modèles du pire au meilleur. L'erreur réelle est de 12 en moyenne."
+  - notion: validation-croisee
+    question: "Un modèle A a pour erreurs, sur 5 morceaux, 10, 11, 10, 9, 10. Un modèle B a 5, 6, 5, 4 et 40. Lequel préfères-tu pour un usage quotidien ?"
+    choix: ["Le modèle A, régulier", "Le modèle B, meilleur 4 fois sur 5", "Peu importe, ils se valent"]
+    bonne: 0
+    verification: 'np.mean([10, 11, 10, 9, 10]) == 10 and np.mean([5, 6, 5, 4, 40]) == 12'
+    explication: "La moyenne de B est de 12, contre 10 pour A, et surtout B s'effondre sur un morceau. Regarde toujours les notes une par une, pas seulement leur moyenne."

@@ -1,0 +1,257 @@
+id: t4-4
+prerequis: [m2, m10, m13, m17, t4-3]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Cette livraison sera-t-elle en retard ? La réponse est **oui ou non**, pas un nombre de minutes. On code « en retard » par 1 et « à l'heure » par 0.
+
+  Une droite convient mal : pour une tournée très longue, elle prévoirait 1,8, et pour une très courte, -0,4. On veut une **probabilité**, toujours entre 0 et 1.
+
+  L'astuce tient en deux temps. D'abord un **score**, calculé comme dans une régression : plus la tournée est longue, plus il monte. Puis on fait passer ce score dans la **sigmoïde**, une courbe en S qui écrase n'importe quel nombre entre 0 et 1. Un score de 0 donne une chance sur deux.
+
+  Reste à noter le modèle. Il annonce « 90 % de risque de retard » et la livraison est en retard : presque rien à lui reprocher. Il annonce « 1 % de risque » et elle est en retard : il était sûr de lui, et il avait tort. La **log-loss** punit très fort ce second cas.
+
+formules:
+  - nom: Score linéaire
+    latex: '\sym{score}{z} = \sym{coefficient}{w} \times \sym{variable}{x} + \sym{ordonnee}{b}'
+    lecture: "z égale w fois x, plus b. Attention : z désignait une cote au Monde 3. Ici, c'est un score."
+    symboles: [score, coefficient, variable, ordonnee]
+  - nom: Sigmoïde, du score à la probabilité
+    latex: '\sym{sigmoide}{\sigma}(\sym{score}{z}) = \frac{1}{1 + \sym{exponentielle}{e}^{-\sym{score}{z}}}'
+    lecture: "Sigma de z égale 1, divisé par 1 plus e puissance moins z. Suivie de parenthèses, sigma est la sigmoïde, pas un écart-type."
+    symboles: [sigmoide, score, exponentielle]
+  - nom: Vraisemblance de réponses oui ou non
+    latex: '\sym{vraisemblance}{L} = \sym{produit}{\prod}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{proba-predite}{\hat{p}_i}^{\sym{classe}{y_i}} \times (1 - \sym{proba-predite}{\hat{p}_i})^{1 - \sym{classe}{y_i}}'
+    lecture: "L égale le produit, pour chaque ligne, de p chapeau i si la réponse est oui, ou de 1 moins p chapeau i si elle est non. L'exposant 0 ou 1 garde le bon morceau."
+    symboles: [vraisemblance, produit, indice, nombre, proba-predite, classe]
+  - nom: Log-loss
+    latex: '\sym{cout}{J} = -\frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \left( \sym{classe}{y_i} \sym{logarithme}{\ln} \sym{proba-predite}{\hat{p}_i} + (1 - \sym{classe}{y_i}) \sym{logarithme}{\ln} (1 - \sym{proba-predite}{\hat{p}_i}) \right)'
+    lecture: "J égale moins la moyenne, sur toutes les lignes, du logarithme de la probabilité donnée à la vraie réponse."
+    symboles: [cout, nombre, somme, indice, classe, logarithme, proba-predite]
+
+calculs:
+  - intro: |
+      **Du score à la probabilité.** Le modèle a les réglages $\sym{coefficient}{w} = 1$ et $\sym{ordonnee}{b} = -3$. $\sym{variable}{x}$ est la distance, en dizaines de kilomètres.
+    etapes:
+      - latex: 'z = 1 \times 5 - 3 = 2'
+        note: "Une livraison à 50 km."
+        verification: '1 * 5 - 3 == 2'
+      - latex: '\sigma(2) = \frac{1}{1 + e^{-2}} \approx \frac{1}{1 + 0{,}135} \approx 0{,}88'
+        note: "88 % de risque de retard."
+        verification: 'round(math.exp(-2), 3) == 0.135 and round(1 / (1 + math.exp(-2)), 2) == 0.88'
+      - latex: '\sigma(0) = \frac{1}{1 + e^0} = \frac{1}{1 + 1} = 0{,}5'
+        note: "À 30 km, le score vaut 0 : une chance sur deux. C'est la frontière entre oui et non."
+        verification: '1 * 3 - 3 == 0 and 1 / (1 + math.exp(0)) == 0.5'
+      - latex: '\sigma(-2) = \frac{1}{1 + e^2} \approx \frac{1}{1 + 7{,}389} \approx 0{,}12'
+        note: "À 10 km. Remarque : 0,12 = 1 - 0,88. La courbe est symétrique autour de 0,5."
+        verification: 'round(math.exp(2), 3) == 7.389 and round(1 / (1 + math.exp(2)), 2) == 0.12 and proche(1 / (1 + math.exp(2)), 1 - 1 / (1 + math.exp(-2)))'
+  - intro: |
+      **La log-loss.** Trois livraisons, à 50, 10 et 30 km. Les vraies réponses sont 1, 0 et 1. Le modèle avait annoncé 0,88, 0,12 et 0,5.
+    etapes:
+      - latex: '-\ln(0{,}88) \approx 0{,}128'
+        note: "En retard, et annoncé à 88 % : petite punition."
+        verification: 'round(-math.log(0.88), 3) == 0.128'
+      - latex: '-\ln(1 - 0{,}12) = -\ln(0{,}88) \approx 0{,}128'
+        note: "À l'heure : on prend la probabilité d'être à l'heure, 1 moins 0,12."
+        verification: 'round(-math.log(1 - 0.12), 3) == 0.128'
+      - latex: '-\ln(0{,}5) \approx 0{,}693'
+        note: "Le modèle hésitait. L'hésitation coûte plus cher qu'une bonne réponse assurée."
+        verification: 'round(-math.log(0.5), 3) == 0.693'
+      - latex: 'J \approx \frac{0{,}128 + 0{,}128 + 0{,}693}{3} \approx 0{,}316'
+        note: "La moyenne des trois punitions."
+        verification: 'round((0.128 + 0.128 + 0.693) / 3, 3) == 0.316'
+      - latex: '-\ln(0{,}01) \approx 4{,}6'
+        note: "Pour comparer : un retard annoncé à 1 % seulement. Se tromper en étant sûr de soi coûte très cher."
+        verification: 'round(-math.log(0.01), 1) == 4.6'
+
+python:
+  intro: |
+    Les mêmes trois livraisons, sans arrondir en route. `y` contient des 0 et des 1 : chaque ligne garde donc un seul des deux logarithmes.
+  code: |
+    import numpy as np
+
+    def sigmoide(z):
+        return 1 / (1 + np.exp(-z))
+
+    x = np.array([5, 1, 3])
+    y = np.array([1, 0, 1])
+    p = sigmoide(1 * x - 3)
+    print("Probabilités :", p.round(2))
+
+    pertes = -(y * np.log(p)
+        + (1 - y) * np.log(1 - p))
+    print("Punitions :", pertes.round(3))
+    print("Log-loss :", round(pertes.mean(), 3))
+  sortie: |
+    Probabilités : [0.88 0.12 0.5 ]
+    Punitions : [0.127 0.127 0.693]
+    Log-loss : 0.316
+  remarque: |
+    La punition est de 0,127 et non de 0,128 : à la main, on avait arrondi 0,8808 à 0,88. Dans un programme, garde tous les chiffres et n'arrondis qu'à l'affichage.
+
+graphique:
+  type: sigmoide
+  consigne: |
+    Huit livraisons : en haut celles en retard, en bas celles à l'heure. Règle $w$ pour rendre la courbe plus raide, et $b$ pour la déplacer. Fais baisser la log-loss autant que possible.
+
+utilite:
+  - vers: 4-05
+    pourquoi: "`LogisticRegression` cherche les réglages qui rendent cette log-loss la plus petite."
+  - vers: t5-2
+    pourquoi: "La sigmoïde fait partie des fonctions placées à la sortie d'un neurone."
+  - vers: t5-3
+    pourquoi: "Avec plus de deux réponses possibles, la sigmoïde devient le softmax, et la log-loss l'entropie croisée."
+
+hypotheses:
+  - "Les livraisons sont indépendantes : c'est ce qui permet de multiplier les probabilités dans la vraisemblance."
+  - "Le risque monte ou descend toujours dans le même sens avec chaque colonne. Un risque fort pour les tournées très courtes **et** très longues échapperait au modèle."
+  - "La probabilité n'atteint jamais 0 ni 1. Heureusement : le logarithme de 0 n'existe pas."
+
+exercices:
+  - id: probabilite-de-retard
+    type: numerique
+    titre: Un score, une probabilité
+    consigne: |
+      Un modèle donne un score $\sym{score}{z} = 1$. Quelle probabilité de retard annonce-t-il ? On donne $e^{-1} \approx 0{,}37$. Arrondis à 2 chiffres après la virgule.
+    reponse: 0.73
+    tolerance: 0.005
+    verification: 'round(1 / (1 + math.exp(-1)), 2) == 0.73'
+    indices:
+      - "Remplace z par 1 dans la formule de la sigmoïde."
+      - "En bas de la fraction, tu obtiens 1 + 0,37."
+      - "Il reste à calculer 1 divisé par 1,37."
+    explication: |
+      $\sigma(1) = \frac{1}{1 + 0{,}37} = \frac{1}{1{,}37} \approx 0{,}73$. Le score est positif, donc la probabilité dépasse une chance sur deux.
+
+  - id: qui-est-le-plus-puni
+    type: lecture
+    titre: Sûr de soi, et faux
+    question: |
+      Une livraison arrive **à l'heure**. Quatre modèles avaient annoncé un risque de retard. Lequel reçoit la plus forte punition de la log-loss ?
+    choix: ["Celui qui annonçait 10 %", "Celui qui annonçait 50 %", "Celui qui annonçait 80 %", "Celui qui annonçait 99 %"]
+    bonne: 3
+    verification: '-math.log(1 - 0.99) > -math.log(1 - 0.8) > -math.log(1 - 0.5) > -math.log(1 - 0.1)'
+    indices:
+      - "La livraison est à l'heure : quelle probabilité chaque modèle donnait-il à cette réponse ?"
+      - "C'est 1 moins le risque annoncé. Le logarithme d'un nombre proche de 0 est énorme."
+      - "Qui était le plus loin de la vérité, avec le plus d'assurance ?"
+    explication: |
+      Un risque de 99 % ne laissait que 1 % à la bonne réponse : la punition vaut $-\ln(0{,}01) \approx 4{,}6$. Avec 80 %, elle vaut $-\ln(0{,}2) \approx 1{,}6$, et avec 10 %, seulement 0,1.
+
+  - id: coder-la-log-loss
+    type: completer
+    titre: La log-loss en code
+    consigne: |
+      Complète la fonction. `y` contient des 0 et des 1, `p` les probabilités annoncées pour la réponse 1.
+    depart: |
+      import numpy as np
+
+      def log_loss(y, p):
+          oui = y * np.log(___)
+          non = (1 - y) * np.log(___)
+          return -(oui + non).mean()
+
+      y = np.array([1, 0, 1, 0])
+      prudent = np.array([0.6, 0.4, 0.6, 0.4])
+      trop_sur = np.array([0.99, 0.01, 0.99, 0.95])
+      print(round(log_loss(y, prudent), 2))
+      print(round(log_loss(y, trop_sur), 2))
+    solution: |
+      import numpy as np
+
+      def log_loss(y, p):
+          oui = y * np.log(p)
+          non = (1 - y) * np.log(1 - p)
+          return -(oui + non).mean()
+
+      y = np.array([1, 0, 1, 0])
+      prudent = np.array([0.6, 0.4, 0.6, 0.4])
+      trop_sur = np.array([0.99, 0.01, 0.99, 0.95])
+      print(round(log_loss(y, prudent), 2))
+      print(round(log_loss(y, trop_sur), 2))
+    explication: |
+      Le modèle prudent a 0,51. Le modèle trop sûr a 0,76, alors qu'il est presque parfait sur trois livraisons : sa seule grosse erreur, 95 % de risque pour une livraison à l'heure, lui coûte plus que tout le reste.
+    indices:
+      - "Si la réponse est 1, quelle probabilité le modèle lui donnait-il ? Et si la réponse est 0 ?"
+      - "Le premier trou est la probabilité du oui. Le second est la probabilité du non."
+      - "Les deux probabilités font 1 ensemble."
+    tests:
+      - verifie: "Le modèle prudent a la bonne note"
+        code: |
+          import math
+          assert abs(log_loss(y, prudent) + math.log(0.6)) < 1e-9
+        aide: "Le modèle prudent donne 0,6 à la bonne réponse à chaque fois."
+      - verifie: "La fonction marche avec d'autres réponses"
+        code: |
+          import math
+          import numpy as np
+          v = log_loss(np.array([0, 1]), np.array([0.2, 0.5]))
+          assert abs(v + (math.log(0.8) + math.log(0.5)) / 2) < 1e-9
+        aide: "Pour une réponse 0, il faut le logarithme de 1 moins p."
+
+resume:
+  - "Le modèle calcule un score, comme une régression, puis la sigmoïde en fait une probabilité."
+  - "Score 0 : une chance sur deux. Score positif : plutôt oui. Score négatif : plutôt non."
+  - "La log-loss punit surtout les erreurs faites avec assurance. C'est la vraisemblance, avec un logarithme et un signe moins."
+
+revision:
+  - notion: log-loss
+    question: "Le score d'une commande est très négatif, par exemple -8. Que vaut à peu près la probabilité ?"
+    choix: ["Presque 0", "0,5", "-0,8"]
+    bonne: 0
+    verification: '1 / (1 + math.exp(8)) < 0.001'
+    explication: "La sigmoïde écrase tout entre 0 et 1. Un score très négatif donne une probabilité tout près de 0, jamais un nombre négatif."
+  - notion: log-loss
+    question: "Une livraison est en retard. Le modèle A annonçait 70 % de risque, le modèle B 40 %. Lequel a la plus petite log-loss sur cette ligne ?"
+    choix: ["Le modèle A", "Le modèle B", "Ils sont à égalité, les deux hésitaient"]
+    bonne: 0
+    verification: '-math.log(0.7) < -math.log(0.4)'
+    explication: "La punition est moins le logarithme de la probabilité donnée à la vraie réponse : 0,36 pour A, 0,92 pour B. Plus on croyait à la vérité, moins on est puni."
+  - notion: log-loss
+    question: "Que vaut $\\sigma(0)$ ?"
+    choix: ["0", "0,5", "1"]
+    bonne: 1
+    verification: '1 / (1 + math.exp(0)) == 0.5'
+    explication: "e puissance 0 vaut 1, donc 1 / (1 + 1) = 0,5. Un score nul est la frontière entre oui et non."
+
+approfondir:
+  - titre: La dérivée de la sigmoïde
+    intro: |
+      Pour descendre le coût, il faut la pente de la sigmoïde. On l'écrit comme une fonction dans une fonction : $\sigma = \frac{1}{u}$, avec $u = 1 + e^{-z}$.
+    etapes:
+      - latex: '\frac{d\sigma}{du} = -\frac{1}{u^2}'
+        note: "Dérivée de 1 sur u."
+        verification: 'derivee_juste(lambda u: 1 / u, lambda u: -1 / u ** 2, (0.8, 1.5, 3.0))'
+      - latex: '\frac{du}{dz} = -e^{-z}'
+        note: "L'exponentielle est sa propre dérivée, et le signe moins de l'exposant sort devant."
+        verification: 'derivee_juste(lambda z: 1 + math.exp(-z), lambda z: -math.exp(-z))'
+      - latex: "\\sigma'(z) = -\\frac{1}{u^2} \\times (-e^{-z}) = \\frac{e^{-z}}{(1 + e^{-z})^2}"
+        note: "Règle de la chaîne : on multiplie les deux pentes. Moins par moins donne plus."
+        verification: 'derivee_juste(lambda z: 1 / (1 + math.exp(-z)), lambda z: math.exp(-z) / (1 + math.exp(-z)) ** 2)'
+      - latex: '\frac{e^{-z}}{1 + e^{-z}} = 1 - \frac{1}{1 + e^{-z}} = 1 - \sigma(z)'
+        note: "On retire 1 et on l'ajoute en haut de la fraction : e⁻ᶻ = (1 + e⁻ᶻ) - 1."
+        verification: 'all(proche(math.exp(-z) / (1 + math.exp(-z)), 1 - 1 / (1 + math.exp(-z))) for z in [-2, 0, 1.3])'
+      - latex: "\\sigma'(z) = \\sigma(z) \\times (1 - \\sigma(z))"
+        note: "On sépare la fraction en deux facteurs, et on les reconnaît."
+        verification: 'derivee_juste(lambda z: 1 / (1 + math.exp(-z)), lambda z: (1 / (1 + math.exp(-z))) * (1 - 1 / (1 + math.exp(-z))))'
+    conclusion: |
+      La pente est la plus forte en $z = 0$, où elle vaut $0{,}5 \times 0{,}5 = 0{,}25$. Loin de 0, elle est presque nulle : la courbe est plate. Au Monde 5, cette platitude posera un vrai problème aux réseaux profonds.
+  - titre: La pente de la log-loss
+    intro: |
+      Pour une seule ligne en retard, $y = 1$, le coût vaut $J = -\ln \hat{p}$, avec $\hat{p} = \sigma(z)$ et $z = w x + b$. On enchaîne trois pentes.
+    etapes:
+      - latex: '\frac{dJ}{d\hat{p}} = -\frac{1}{\hat{p}}'
+        note: "Dérivée du logarithme."
+        verification: 'derivee_juste(lambda p: -math.log(p), lambda p: -1 / p, (0.1, 0.4, 0.9))'
+      - latex: '\frac{dJ}{dz} = -\frac{1}{\hat{p}} \times \hat{p} \times (1 - \hat{p}) = \hat{p} - 1'
+        note: "On multiplie par la pente de la sigmoïde. Le p chapeau se simplifie."
+        verification: 'derivee_juste(lambda z: -math.log(1 / (1 + math.exp(-z))), lambda z: 1 / (1 + math.exp(-z)) - 1)'
+      - latex: '\frac{\partial J}{\partial w} = (\hat{p} - 1) \times x'
+        note: "La pente de z par rapport à w est x. Contrôle avec x = 1,7 et b = -0,4."
+        verification: 'derivee_juste(lambda w: -math.log(1 / (1 + math.exp(-(w * 1.7 - 0.4)))), lambda w: (1 / (1 + math.exp(-(w * 1.7 - 0.4))) - 1) * 1.7)'
+      - latex: '\frac{\partial J}{\partial w} = (\hat{p} - y) \times x'
+        note: "Pour une réponse 0, le même calcul donne p chapeau fois x. Cette écriture réunit les deux cas."
+        verification: 'derivee_juste(lambda w: -math.log(1 - 1 / (1 + math.exp(-(w * 1.7 - 0.4)))), lambda w: (1 / (1 + math.exp(-(w * 1.7 - 0.4))) - 0) * 1.7)'
+    conclusion: |
+      Écart multiplié par $x$ : c'est la même forme que pour la régression linéaire. La boucle que tu as écrite dans la leçon 4-03 entraîne donc aussi une régression logistique, si l'on ajoute la sigmoïde dans la prévision.

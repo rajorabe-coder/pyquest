@@ -498,3 +498,387 @@ estimation:
   lecture: "p chapeau"
   definition: "La valeur de p qui rend nos données les plus probables. Le chapeau signale une estimation."
   fiche: m17
+prevision:
+  latex: '\hat{y}_i'
+  nom: "Prévision"
+  lecture: "y chapeau indice i"
+  definition: "Ce que le modèle répond pour la ligne i. Le chapeau signale une estimation."
+  fiche: t4-1
+coefficient:
+  latex: 'w'
+  nom: "Coefficient, ou pente"
+  lecture: "w"
+  definition: "Le réglage qui multiplie la colonne : de combien la prévision change quand x augmente de 1. w vient de l'anglais weight, poids."
+  fiche: t4-1
+ordonnee:
+  latex: 'b'
+  nom: "Hauteur au départ"
+  lecture: "b"
+  definition: "Le réglage que l'on ajoute : la prévision quand x vaut 0. On dit aussi ordonnée à l'origine, ou biais."
+  fiche: t4-1
+residu:
+  latex: 'e_i'
+  nom: "Résidu"
+  lecture: "e indice i"
+  definition: "L'écart entre la vraie valeur et la prévision, pour la ligne i. Positif si le modèle a prévu trop bas."
+  fiche: t4-1
+vraie-valeur:
+  latex: 'y_i'
+  nom: "Vraie valeur"
+  lecture: "y indice i"
+  definition: "Ce qui s'est vraiment passé pour la ligne i : la réponse que le modèle cherche à retrouver."
+  fiche: t4-1
+cout:
+  latex: 'J'
+  nom: "Coût"
+  lecture: "J"
+  definition: "Un seul nombre qui mesure à quel point le modèle se trompe. Apprendre, c'est le rendre le plus petit possible."
+  fiche: t4-1
+matrice-x:
+  latex: '\mathbf{X}'
+  nom: "Matrice des données"
+  lecture: "matrice X"
+  definition: "Le tableau des informations connues : une ligne par exemple, une colonne par information."
+  fiche: t4-1
+vecteur-y:
+  latex: '\mathbf{y}'
+  nom: "Vecteur des réponses"
+  lecture: "vecteur y"
+  definition: "Toutes les vraies valeurs, l'une sous l'autre."
+  fiche: t4-1
+vecteur-w:
+  latex: '\mathbf{w}'
+  nom: "Vecteur des coefficients"
+  lecture: "vecteur w"
+  definition: "Tous les réglages du modèle rangés ensemble, un par colonne."
+  fiche: t4-1
+mae:
+  latex: '\operatorname{MAE}'
+  nom: "Erreur absolue moyenne"
+  lecture: "M A E"
+  definition: "La moyenne des erreurs sans leur signe. Elle se lit dans l'unité de départ. De l'anglais mean absolute error."
+  fiche: t4-2
+rmse:
+  latex: '\operatorname{RMSE}'
+  nom: "Racine de l'erreur quadratique moyenne"
+  lecture: "R M S E"
+  definition: "La racine carrée de la moyenne des erreurs au carré. Les grosses erreurs y pèsent plus lourd."
+  fiche: t4-2
+r2:
+  latex: 'R^2'
+  nom: "Coefficient de détermination"
+  lecture: "R deux"
+  definition: "La part des variations que le modèle explique. 1 est parfait, 0 ne fait pas mieux que la moyenne."
+  fiche: t4-2
+wape:
+  latex: '\operatorname{WAPE}'
+  nom: "Erreur en part du total"
+  lecture: "W A P E"
+  definition: "La somme des erreurs sans leur signe, divisée par la somme des vraies valeurs."
+  fiche: t4-2
+devient:
+  latex: '\leftarrow'
+  nom: "Devient"
+  lecture: "devient"
+  definition: "Remplace la valeur de gauche par le résultat de droite. C'est le signe = de Python."
+  fiche: t4-3
+taux-apprentissage:
+  latex: '\eta'
+  nom: "Taux d'apprentissage"
+  lecture: "êta"
+  definition: "La lettre grecque êta. Elle règle la longueur de chaque pas de la descente."
+  fiche: t4-3
+score:
+  latex: 'z'
+  nom: "Score"
+  lecture: "z"
+  definition: "Le résultat de la partie linéaire du modèle, avant la sigmoïde. Il peut prendre n'importe quelle valeur."
+  fiche: t4-4
+sigmoide:
+  latex: '\sigma'
+  nom: "Sigmoïde"
+  lecture: "sigma de"
+  definition: "Une fonction en forme de S qui transforme tout nombre en une valeur entre 0 et 1. Ici, sigma n'est pas un écart-type."
+  fiche: t4-4
+proba-predite:
+  latex: '\hat{p}_i'
+  nom: "Probabilité annoncée"
+  lecture: "p chapeau indice i"
+  definition: "La probabilité que le modèle donne à la réponse 1, pour la ligne i."
+  fiche: t4-4
+classe:
+  latex: 'y_i'
+  nom: "Vraie réponse, 0 ou 1"
+  lecture: "y indice i"
+  definition: "1 si l'événement a eu lieu, 0 sinon. Par exemple : la livraison i était-elle en retard ?"
+  fiche: t4-4
+precision:
+  latex: '\text{précision}'
+  nom: "Précision"
+  lecture: "précision"
+  definition: "Parmi les alertes lancées, la part qui était justifiée."
+  fiche: t4-5
+rappel:
+  latex: '\text{rappel}'
+  nom: "Rappel"
+  lecture: "rappel"
+  definition: "Parmi les vrais cas, la part que le modèle a trouvée."
+  fiche: t4-5
+vrais-positifs:
+  latex: 'VP'
+  nom: "Vrais positifs"
+  lecture: "vrais positifs"
+  definition: "Les alertes justes : le modèle a dit oui, et c'était oui."
+  fiche: t4-5
+faux-positifs:
+  latex: 'FP'
+  nom: "Faux positifs"
+  lecture: "faux positifs"
+  definition: "Les fausses alertes : le modèle a dit oui, mais c'était non."
+  fiche: t4-5
+faux-negatifs:
+  latex: 'FN'
+  nom: "Faux négatifs"
+  lecture: "faux négatifs"
+  definition: "Les cas ratés : le modèle a dit non, mais c'était oui."
+  fiche: t4-5
+vrais-negatifs:
+  latex: 'VN'
+  nom: "Vrais négatifs"
+  lecture: "vrais négatifs"
+  definition: "Les cas tranquilles : le modèle a dit non, et c'était non."
+  fiche: t4-5
+f1:
+  latex: 'F_1'
+  nom: "Score F1"
+  lecture: "F un"
+  definition: "Une moyenne de la précision et du rappel qui reste basse si l'un des deux est bas."
+  fiche: t4-5
+taux-fausses-alertes:
+  latex: '\text{fausses alertes}'
+  nom: "Taux de fausses alertes"
+  lecture: "taux de fausses alertes"
+  definition: "Parmi les cas où il ne se passait rien, la part qui a déclenché une alerte."
+  fiche: t4-5
+biais:
+  latex: '\text{biais}'
+  nom: "Biais"
+  lecture: "biais"
+  definition: "L'écart entre la réponse moyenne du modèle et la vérité. Un modèle trop simple a un grand biais."
+  fiche: t4-6
+modele-appris:
+  latex: '\hat{f}'
+  nom: "Modèle appris"
+  lecture: "f chapeau"
+  definition: "La fonction que le modèle a trouvée avec son échantillon. Avec un autre échantillon, elle serait différente."
+  fiche: t4-6
+vraie-fonction:
+  latex: 'f'
+  nom: "Vraie fonction"
+  lecture: "f"
+  definition: "Le vrai lien entre x et y, que personne ne connaît dans la réalité."
+  fiche: t4-6
+variance-modele:
+  latex: '\text{variance}'
+  nom: "Variance du modèle"
+  lecture: "variance"
+  definition: "De combien les réponses du modèle changent quand on change d'échantillon."
+  fiche: t4-6
+erreur-attendue:
+  latex: '\text{erreur}'
+  nom: "Erreur attendue"
+  lecture: "erreur"
+  definition: "L'erreur au carré que l'on fait en moyenne sur un cas nouveau."
+  fiche: t4-6
+bruit:
+  latex: '\text{bruit}'
+  nom: "Bruit"
+  lecture: "bruit"
+  definition: "La part de hasard qu'aucun modèle ne peut prévoir."
+  fiche: t4-6
+alpha:
+  latex: '\alpha'
+  nom: "Force de la pénalité"
+  lecture: "alpha"
+  definition: "La lettre grecque alpha. À 0, aucune pénalité. Plus alpha est grand, plus les coefficients sont petits."
+  fiche: t4-7
+indice-colonne:
+  latex: 'j'
+  nom: "Numéro de colonne"
+  lecture: "j"
+  definition: "Il désigne une colonne du tableau. Il avance de 1 en 1, jusqu'à d."
+  fiche: t4-7
+nombre-colonnes:
+  latex: 'd'
+  nom: "Nombre de colonnes"
+  lecture: "d"
+  definition: "Combien le tableau a de colonnes, donc combien le modèle a de coefficients. On l'appelle aussi la dimension."
+  fiche: t4-7
+coefficient-colonne:
+  latex: 'w_j'
+  nom: "Coefficient de la colonne j"
+  lecture: "w indice j"
+  definition: "Le réglage qui multiplie la colonne j."
+  fiche: t4-7
+gini:
+  latex: 'G'
+  nom: "Indice de Gini"
+  lecture: "G"
+  definition: "Une mesure du mélange d'un tas. 0 si tout le monde a la même réponse, 0,5 pour un tas moitié-moitié."
+  fiche: t4-8
+classe-k:
+  latex: 'k'
+  nom: "Numéro de classe"
+  lecture: "k"
+  definition: "Il parcourt toutes les réponses possibles, par exemple « en retard » puis « à l'heure »."
+  fiche: t4-8
+proportion-classe:
+  latex: 'p_k'
+  nom: "Proportion de la classe k"
+  lecture: "p indice k"
+  definition: "La part du tas qui appartient à la classe k. Toutes ces parts additionnées font 1."
+  fiche: t4-8
+entropie:
+  latex: 'H'
+  nom: "Entropie"
+  lecture: "H"
+  definition: "Une autre mesure du mélange : le nombre moyen de questions oui ou non pour deviner la réponse."
+  fiche: t4-8
+log-base-2:
+  latex: '\log_2'
+  nom: "Logarithme en base 2"
+  lecture: "log base 2 de"
+  definition: "À quelle puissance élever 2 pour obtenir ce nombre. Le logarithme en base 2 de 8 vaut 3."
+  fiche: t4-8
+gain:
+  latex: '\text{gain}'
+  nom: "Gain d'information"
+  lecture: "gain"
+  definition: "Le mélange qu'une question fait disparaître. L'arbre choisit la question qui a le plus grand gain."
+  fiche: t4-8
+impurete:
+  latex: 'I'
+  nom: "Impureté du tas de départ"
+  lecture: "I"
+  definition: "Le mélange avant la question, mesuré avec Gini ou avec l'entropie."
+  fiche: t4-8
+taille-gauche:
+  latex: 'n_g'
+  nom: "Taille du tas de gauche"
+  lecture: "n indice g"
+  definition: "Combien de lignes vont à gauche, du côté « non »."
+  fiche: t4-8
+impurete-gauche:
+  latex: 'I_g'
+  nom: "Impureté du tas de gauche"
+  lecture: "I indice g"
+  definition: "Le mélange qui reste dans le tas de gauche."
+  fiche: t4-8
+taille-droite:
+  latex: 'n_d'
+  nom: "Taille du tas de droite"
+  lecture: "n indice d"
+  definition: "Combien de lignes vont à droite, du côté « oui »."
+  fiche: t4-8
+impurete-droite:
+  latex: 'I_d'
+  nom: "Impureté du tas de droite"
+  lecture: "I indice d"
+  definition: "Le mélange qui reste dans le tas de droite."
+  fiche: t4-8
+distance:
+  latex: '\text{dist}'
+  nom: "Distance"
+  lecture: "distance de"
+  definition: "La longueur du trajet en ligne droite entre deux points."
+  fiche: t4-9
+point-i:
+  latex: '\mathbf{x}_i'
+  nom: "Ligne i du tableau"
+  lecture: "vecteur x indice i"
+  definition: "Toutes les informations d'un seul exemple, vues comme un point."
+  fiche: t4-9
+centre-groupe:
+  latex: '\mathbf{c}_k'
+  nom: "Centre du groupe k"
+  lecture: "vecteur c indice k"
+  definition: "Le point placé au milieu du groupe k."
+  fiche: t4-9
+valeur-colonne:
+  latex: 'x_{ij}'
+  nom: "Case ligne i, colonne j"
+  lecture: "x indice i j"
+  definition: "La valeur de la colonne j pour la ligne i."
+  fiche: t4-9
+coordonnee-centre:
+  latex: 'c_{kj}'
+  nom: "Coordonnée du centre"
+  lecture: "c indice k j"
+  definition: "La valeur du centre k sur la colonne j."
+  fiche: t4-9
+taille-groupe:
+  latex: 'n_k'
+  nom: "Taille du groupe k"
+  lecture: "n indice k"
+  definition: "Combien de points se trouvent dans le groupe k."
+  fiche: t4-9
+numero-groupe:
+  latex: 'k'
+  nom: "Numéro de groupe"
+  lecture: "k"
+  definition: "Il désigne un groupe et son centre."
+  fiche: t4-9
+inertie:
+  latex: 'J'
+  nom: "Inertie"
+  lecture: "J"
+  definition: "La somme des distances au carré entre chaque point et son centre. C'est le coût que k-means fait baisser."
+  fiche: t4-9
+centre-du-point:
+  latex: '\mathbf{c}_{(i)}'
+  nom: "Centre du point i"
+  lecture: "centre du point i"
+  definition: "Le centre du groupe où se trouve le point i."
+  fiche: t4-9
+matrice-covariances:
+  latex: '\mathbf{S}'
+  nom: "Matrice des covariances"
+  lecture: "matrice S"
+  definition: "Une ligne et une colonne par information. Les variances sont sur la diagonale, les covariances ailleurs."
+  fiche: t4-10
+matrice-x-transposee:
+  latex: '\mathbf{X}^\top'
+  nom: "Transposée de X"
+  lecture: "X transposée"
+  definition: "Le tableau X dont les lignes sont devenues des colonnes."
+  fiche: t4-10
+axe-1:
+  latex: '\mathbf{v}_1'
+  nom: "Premier axe"
+  lecture: "vecteur v 1"
+  definition: "La direction, de longueur 1, où les points sont le plus étalés."
+  fiche: t4-10
+valeur-propre-1:
+  latex: '\lambda_1'
+  nom: "Plus grande valeur propre"
+  lecture: "lambda 1"
+  definition: "La variance des points le long du premier axe."
+  fiche: t4-10
+coordonnee-axe:
+  latex: 't_i'
+  nom: "Coordonnée sur l'axe"
+  lecture: "t indice i"
+  definition: "La position de l'ombre du point i sur l'axe."
+  fiche: t4-10
+part-expliquee:
+  latex: '\text{part}_1'
+  nom: "Part expliquée"
+  lecture: "part 1"
+  definition: "La part de l'étalement total que garde le premier axe."
+  fiche: t4-10
+valeur-propre-j:
+  latex: '\lambda_j'
+  nom: "Valeur propre de l'axe j"
+  lecture: "lambda indice j"
+  definition: "La variance des points le long de l'axe j."
+  fiche: t4-10

@@ -163,7 +163,7 @@ export const schemaParcours = z.strictObject({
 
 export const schemaNotions = z.record(
   identifiant,
-  z.strictObject({ nom: texte, domaine: z.enum(['python', 'maths']), python: z.array(texte).default([]) }),
+  z.strictObject({ nom: texte, domaine: z.enum(['python', 'maths', 'ia']), python: z.array(texte).default([]) }),
 );
 
 /** Badges : chacun correspond à une compétence, donc à des notions ou à un projet boss. */

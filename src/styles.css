@@ -319,8 +319,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .calcul + .calcul { margin-top: 1rem; }
 .approfondir { background: var(--surface); padding: 0 1rem; border-radius: 4px; }
 .approfondir summary { min-height: 2.75rem; padding: 0.6rem 0; font-weight: 650; cursor: pointer; }
-.approfondir[open] { padding-bottom: 1rem; display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); }
+.approfondir[open] { padding-bottom: 1rem; }
 .approfondir .calcul ol li { background: var(--creux); }
+/* L’espace d’une grille ne traverse pas le contenu d’un « details » : la marge le donne. */
+.approfondir .calcul { margin-bottom: 0.75rem; }
 
 .barres { display: flex; gap: 0.6rem; align-items: end; border-bottom: 2px solid var(--encre); }
 .barre { flex: 1; display: grid; justify-items: center; gap: 0.2rem; }
@@ -349,7 +351,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .rond { fill: var(--serie); stroke: var(--surface); stroke-width: 2; }
 .legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
 .legende span { display: flex; align-items: center; gap: 0.5rem; }
-.legende svg { width: 1.5rem; height: 0.5rem; }
+.legende svg { width: 1.5rem; height: 0.625rem; overflow: visible; }
 .commande { display: grid; gap: 0.75rem; align-content: start; grid-template-columns: minmax(0, 1fr); }
 /* Hauteurs réservées : la page ne saute pas quand un nombre change. */
 .constat { min-height: 3.1em; }

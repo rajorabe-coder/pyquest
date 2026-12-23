@@ -117,7 +117,7 @@ function Prerequis({ ids }: { ids: string[] }) {
       Cette étape s’appuie sur{' '}
       {manquants.map((e, i) => (
         <span key={e.id}>
-          {i > 0 && ' et '}
+          {i > 0 && (i === manquants.length - 1 ? ' et ' : ', ')}
           <a href={lienVers(e)}>
             <EnLigne>{e.titre}</EnLigne>
           </a>

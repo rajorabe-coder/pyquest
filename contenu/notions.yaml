@@ -1,5 +1,6 @@
 # Notions du parcours. Le champ « python » liste les éléments de code que la notion autorise :
 # nom de nœud du module ast, « Call:fonction », « Methode:nom » ou « Import:module ».
+# Pour scikit-learn, « Import:LinearRegression » autorise un modèle précis, pas toute la bibliothèque.
 # Un test refuse tout code qui utilise un élément pas encore enseigné.
 variables: { nom: "Variables", domaine: python, python: [Assign] }
 calculs: { nom: "Calculs", domaine: python, python: [BinOp, Add, Sub, Mult, Div, UnaryOp, USub] }
@@ -49,3 +50,27 @@ bayes: { nom: "Bayes", domaine: maths }
 correlation: { nom: "Corrélation", domaine: maths, python: ["Methode:corrcoef"] }
 echantillonnage: { nom: "Échantillonnage", domaine: maths, python: ["Attribut:random", "Methode:default_rng", "Methode:normal"] }
 vraisemblance: { nom: "Vraisemblance", domaine: maths, python: ["Methode:arange"] }
+train-test: { nom: "Entraînement et test", domaine: ia, python: ["Import:train_test_split"] }
+moindres-carres: { nom: "Moindres carrés", domaine: ia }
+metriques-regression: { nom: "Métriques de régression", domaine: ia }
+regression-lineaire: { nom: "Régression linéaire", domaine: ia, python: ["Import:LinearRegression", "Import:mean_absolute_error", "Import:r2_score", "Methode:fit", "Methode:predict", "Attribut:coef_", "Attribut:intercept_"] }
+descente-gradient: { nom: "Descente de gradient", domaine: ia }
+boucle-apprentissage: { nom: "Boucle d'apprentissage", domaine: ia }
+preparation-variables: { nom: "Préparation des variables", domaine: ia, python: ["Import:OneHotEncoder", "Import:StandardScaler", "Import:make_column_transformer", "Import:make_pipeline", "Methode:fit_transform", "Methode:round"] }
+log-loss: { nom: "Sigmoïde et log-loss", domaine: ia }
+regression-logistique: { nom: "Régression logistique", domaine: ia, python: ["Import:LogisticRegression", "Methode:predict_proba"] }
+metriques-classification: { nom: "Précision, rappel et ROC", domaine: ia }
+evaluation-classification: { nom: "Mesure d'une classification", domaine: ia, python: ["Import:confusion_matrix", "Import:precision_score", "Import:recall_score", "Import:f1_score", "Import:roc_auc_score"] }
+biais-variance: { nom: "Biais et variance", domaine: ia, python: ["Methode:polyfit", "Methode:polyval"] }
+validation-croisee: { nom: "Validation croisée", domaine: ia, python: ["Import:cross_val_score", "Import:PolynomialFeatures"] }
+regularisation: { nom: "Régularisation", domaine: ia }
+ridge-lasso: { nom: "Ridge et Lasso", domaine: ia, python: ["Import:Ridge", "Import:Lasso"] }
+fuite-donnees: { nom: "Fuite de données", domaine: ia }
+impurete: { nom: "Entropie et Gini", domaine: ia, python: ["Methode:log2"] }
+arbres: { nom: "Arbres de décision", domaine: ia, python: ["Import:DecisionTreeClassifier", "Import:DecisionTreeRegressor", "Import:export_text"] }
+forets: { nom: "Forêts aléatoires", domaine: ia, python: ["Import:RandomForestClassifier", "Import:RandomForestRegressor", "Attribut:feature_importances_"] }
+k-means: { nom: "Distances et k-means", domaine: ia, python: ["Methode:argmin"] }
+regroupement: { nom: "Regroupement", domaine: ia, python: ["Import:KMeans", "Methode:fit_predict", "Attribut:inertia_"] }
+acp: { nom: "ACP", domaine: ia, python: ["Methode:cov"] }
+reduction-dimensions: { nom: "Réduction de dimensions", domaine: ia, python: ["Import:PCA", "Attribut:explained_variance_ratio_", "Attribut:components_"] }
+series-temporelles: { nom: "Séries temporelles", domaine: ia, python: ["Methode:shift", "Methode:rolling"] }

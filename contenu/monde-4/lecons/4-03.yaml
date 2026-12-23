@@ -1,0 +1,240 @@
+id: 4-03
+prerequis: [t4-3, 2-11]
+duree_min: 10
+bibliotheques: [numpy, matplotlib]
+
+situation: |
+  `fit` a trouvé la meilleure droite en une ligne. Que se passe-t-il à l'intérieur d'un modèle qui apprend pas à pas ? Tu vas l'écrire toi-même. La même boucle servira au Monde 5 pour les réseaux de neurones, avec plus de réglages.
+
+  Un tour de **boucle d'apprentissage** fait toujours les mêmes choses :
+
+  1. **prévoir** avec les réglages actuels ;
+  2. **mesurer** les écarts, et noter le coût ;
+  3. calculer la **pente** du coût pour chaque réglage ;
+  4. **corriger** chaque réglage d'un petit pas.
+
+  La liste des coûts forme la **courbe d'apprentissage**. C'est l'électrocardiogramme du modèle : elle doit descendre, puis devenir plate.
+
+  Avant de commencer, on **centre et on réduit** la colonne : on enlève sa moyenne, puis on divise par son écart-type. Les nombres tournent alors autour de 0, et un même taux d'apprentissage convient à tous les réglages.
+
+exemple:
+  intro: |
+    Six tournées, avec leur nombre d'arrêts et leur durée. On part de `w = 0` et `b = 0` : au début, le modèle prévoit 0 minute partout.
+  code: |
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    arrets = np.array([2, 4, 5, 7, 8, 10])
+    y = np.array([60, 85, 90, 115, 130, 150])
+    x = (arrets - arrets.mean()) / arrets.std()
+
+    w = 0
+    b = 0
+    eta = 0.1
+    couts = []
+    for pas in range(40):
+        ecarts = w * x + b - y
+        couts.append((ecarts ** 2).mean())
+        w = w - eta * 2 * (ecarts * x).mean()
+        b = b - eta * 2 * ecarts.mean()
+
+    print(f"w = {w:.1f} et b = {b:.1f}")
+    print(f"Premier coût : {couts[0]:.0f}")
+    print(f"Dernier coût : {couts[-1]:.1f}")
+
+    plt.plot(couts)
+    plt.title("Le modèle apprend")
+    plt.xlabel("Pas")
+    plt.ylabel("Coût")
+    plt.show()
+  a_essayer: |
+    Mets `eta = 0.01`, puis `eta = 1.1`. Dans le premier cas, la courbe n'a pas le temps de devenir plate. Dans le second, elle s'envole.
+
+prediction:
+  question: |
+    La même boucle, mais on a oublié de centrer et de réduire la colonne. Après 3 pas, le coût est-il plus grand qu'au départ ? Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    x = np.array([2, 4, 5, 7, 8, 10])
+    y = np.array([60, 85, 90, 115, 130, 150])
+
+    w = 0
+    couts = []
+    for pas in range(3):
+        ecarts = w * x - y
+        couts.append((ecarts ** 2).mean())
+        w = w - 0.1 * 2 * (ecarts * x).mean()
+
+    print(couts[-1] > couts[0])
+  choix: ["True", "False", "une erreur"]
+  bonne: 0
+  explication: |
+    Le coût passe de 11 925 à 39 millions, et `w` de 0 à 142, puis à -936. Les nombres d'arrêts vont jusqu'à 10 : la pente est énorme, et le pas de 0,1 saute par-dessus le fond. Avec la colonne centrée et réduite, le même taux marche très bien. C'est la vraie raison de ce réglage.
+
+exercices:
+  - id: boucle-en-desordre
+    type: ordre
+    titre: La boucle dans l'ordre
+    consigne: |
+      Remets les lignes en ordre. Le programme cherche `w` pour que `w * x` retrouve `y`, puis affiche 3.0.
+    lignes:
+      - "import numpy as np"
+      - "x = np.array([-1, 0, 1])"
+      - "y = np.array([-3, 0, 3])"
+      - "w = 0"
+      - "for pas in range(100):"
+      - "    ecarts = w * x - y"
+      - "    pente = 2 * (ecarts * x).mean()"
+      - "    w = w - 0.1 * pente"
+      - "print(round(float(w), 2))"
+    explication: |
+      Dans la boucle, l'ordre est imposé : il faut les écarts pour calculer la pente, et la pente pour corriger `w`. Le tour suivant repart avec le nouveau `w`.
+    indices:
+      - "Que doit-on connaître avant d'entrer dans la boucle ?"
+      - "Dans la boucle : prévoir et mesurer les écarts, puis calculer la pente, puis corriger."
+      - "La boucle commence après `w = 0`, et sa dernière ligne corrige `w`."
+    tests:
+      - verifie: "Le modèle apprend que w vaut 3"
+        code: |
+          assert abs(w - 3) < 1e-3 and "3.0" in sortie
+        aide: "Vérifie que les trois lignes décalées sont dans l'ordre : écarts, pente, correction."
+
+  - id: ecarts-figes
+    type: bug
+    titre: Un modèle qui ne s'arrête plus
+    consigne: |
+      `w` devrait s'approcher de 3 et s'y arrêter. Ici, il grandit sans fin. Pourtant, le signe et le taux sont bons. Trouve la ligne mal placée.
+    depart: |
+      import numpy as np
+
+      x = np.array([-1, 0, 1])
+      y = np.array([-3, 0, 3])
+      eta = 0.1
+      w = 0
+
+      ecarts = w * x - y
+      for pas in range(100):
+          pente = 2 * (ecarts * x).mean()
+          w = w - eta * pente
+
+      print(round(float(w), 2))
+    solution: |
+      import numpy as np
+
+      x = np.array([-1, 0, 1])
+      y = np.array([-3, 0, 3])
+      eta = 0.1
+      w = 0
+
+      for pas in range(100):
+          ecarts = w * x - y
+          pente = 2 * (ecarts * x).mean()
+          w = w - eta * pente
+
+      print(round(float(w), 2))
+    explication: |
+      Les écarts étaient calculés une seule fois, avec `w = 0`. La pente restait donc la même pendant 100 pas, comme si tu marchais les yeux fermés : `w` atteignait 40. Il faut mesurer les écarts à **chaque** pas, avec le `w` du moment.
+    indices:
+      - "Quand `w` change, qu'est-ce qui devrait changer aussi ?"
+      - "Une ligne placée avant la boucle n'est lue qu'une fois."
+      - "Déplace la ligne `ecarts = ...` à l'intérieur de la boucle, avec son décalage."
+    tests:
+      - verifie: "w s'arrête à 3"
+        code: |
+          assert abs(w - 3) < 1e-3
+        aide: "On attend 3. Les écarts doivent être recalculés à chaque tour."
+      - verifie: "La boucle s'adapte à d'autres données"
+        code: |
+          import numpy as np
+          assert abs(rejouer(y=np.array([5, 0, -5]))["w"] + 5) < 1e-3
+        aide: "Garde `w = 0` au départ, et laisse la boucle trouver la réponse."
+
+  - id: ta-fonction-fit
+    type: libre
+    titre: Ta propre fonction fit
+    consigne: |
+      Écris la fonction `apprendre(x, y, eta, tours)`. Elle part de `w = 0` et `b = 0`, fait le nombre de tours demandé, et rend **trois** choses : `w`, `b` et la liste des coûts.
+
+      Les deux dernières lignes l'essaient sur nos six tournées.
+    depart: |
+      import numpy as np
+
+      # Écris la fonction ici
+
+
+      arrets = np.array([2, 4, 5, 7, 8, 10])
+      y = np.array([60, 85, 90, 115, 130, 150])
+      x = (arrets - arrets.mean()) / arrets.std()
+      w, b, couts = apprendre(x, y, 0.1, 100)
+      print(round(w, 2), round(b, 2), len(couts))
+    solution: |
+      import numpy as np
+
+      def apprendre(x, y, eta, tours):
+          w = 0
+          b = 0
+          couts = []
+          for pas in range(tours):
+              ecarts = w * x + b - y
+              couts.append((ecarts ** 2).mean())
+              w = w - eta * 2 * (ecarts * x).mean()
+              b = b - eta * 2 * ecarts.mean()
+          return w, b, couts
+
+
+      arrets = np.array([2, 4, 5, 7, 8, 10])
+      y = np.array([60, 85, 90, 115, 130, 150])
+      x = (arrets - arrets.mean()) / arrets.std()
+      w, b, couts = apprendre(x, y, 0.1, 100)
+      print(round(w, 2), round(b, 2), len(couts))
+    explication: |
+      Comme `x` est centré, `b` est simplement la durée moyenne : 105 minutes. `w` vaut 29,92 minutes pour un écart-type d'arrêts, soit 2,65 arrêts : environ 11,3 minutes par arrêt. `LinearRegression` trouve exactement la même droite. Tu sais maintenant ce que peut cacher un `fit`.
+    indices:
+      - "Reprends les quatre gestes : prévoir, mesurer, calculer les pentes, corriger. Que faut-il créer avant la boucle ?"
+      - "La boucle de l'exemple convient presque telle quelle. Remplace 40 par `tours`, et termine par `return`."
+      - "Dans la boucle : `ecarts`, puis `couts.append(...)`, puis les corrections de `w` et de `b`. À la fin : `return w, b, couts`."
+    tests:
+      - verifie: "La fonction trouve la meilleure droite"
+        code: |
+          assert abs(w - 29.92) < 0.02 and abs(b - 105) < 0.02
+        aide: "On attend w ≈ 29,92 et b ≈ 105. Vérifie le signe moins et le `2 *` des deux pentes."
+      - verifie: "Le coût baisse à chaque tour"
+        code: |
+          assert len(couts) == 100 and couts[0] > couts[1] > couts[2] > couts[-1]
+        aide: "Range un coût par tour dans la liste, avant de corriger les réglages."
+      - verifie: "Elle marche avec d'autres données"
+        code: |
+          import numpy as np
+          p, h, c = apprendre(np.array([-1.0, 0.0, 1.0]), np.array([1.0, 3.0, 5.0]), 0.2, 200)
+          assert abs(p - 2) < 1e-6 and abs(h - 3) < 1e-6 and len(c) == 200
+        aide: "Utilise les paramètres `x`, `y`, `eta` et `tours` dans la fonction."
+
+resume:
+  - "Prévoir, mesurer, calculer la pente, corriger : la boucle de presque tous les modèles."
+  - "On recalcule les écarts à chaque tour, avec les réglages du moment."
+  - "La courbe des coûts doit descendre puis devenir plate. Si elle monte, le taux est trop grand."
+
+revision:
+  - notion: boucle-apprentissage
+    question: "Dans la boucle, dans quel ordre se suivent les gestes ?"
+    choix: ["Corriger, prévoir, calculer la pente", "Calculer la pente, corriger, mesurer les écarts", "Prévoir et mesurer les écarts, calculer la pente, corriger"]
+    bonne: 2
+    explication: "La pente dépend des écarts, et la correction dépend de la pente. Chaque geste a besoin du précédent."
+  - notion: boucle-apprentissage
+    question: "Combien de coûts contient la liste après ce programme ?"
+    code: |
+      w = 10
+      couts = []
+      for pas in range(3):
+          couts.append(w ** 2)
+          w = w - 0.5 * 2 * w
+      print(len(couts), couts[-1])
+    choix: ["3 0.0", "3 100", "1 0.0"]
+    bonne: 0
+    explication: "Un coût par tour, donc 3. Avec un taux de 0,5, `w` passe de 10 à 10 - 0,5 × 20 = 0 dès le premier pas : le fond est atteint, et le coût reste à 0."
+  - notion: boucle-apprentissage
+    question: "Ta courbe d'apprentissage descend encore nettement au dernier pas. Que fais-tu ?"
+    choix: ["J'arrête, le modèle est prêt", "J'ajoute des pas, il n'a pas fini d'apprendre", "Je change le signe de la correction"]
+    bonne: 1
+    explication: "Tant que la courbe descend, il reste du progrès à faire. On s'arrête quand elle devient plate."

@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 import traceback
+import warnings
 
 FICHIER = "ton_code.py"
 LIMITE_SORTIE = 20_000  # caractères affichés au maximum
@@ -105,9 +106,20 @@ def preparer(bibliotheque):
         matplotlib.use("agg")
         import matplotlib.pyplot  # noqa: F401
     elif bibliotheque == "scikit-learn":
+        # Tout ce que les leçons utilisent : ces imports lents ne comptent pas dans les 10 secondes.
+        import sklearn.cluster
+        import sklearn.compose
+        import sklearn.decomposition
         import sklearn.ensemble
         import sklearn.linear_model
-        import sklearn.model_selection  # noqa: F401
+        import sklearn.metrics
+        import sklearn.model_selection
+        import sklearn.pipeline
+        import sklearn.preprocessing
+        import sklearn.tree  # noqa: F401
+
+        # Un outil interne de scikit-learn se plaint du navigateur : l'apprenant n'y peut rien.
+        warnings.filterwarnings("ignore", message="JsProxy")
 
 
 # Taille et police choisies pour rester lisibles sur 370 points de large. Le reste est le style normal de matplotlib.

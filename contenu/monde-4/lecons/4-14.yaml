@@ -1,0 +1,412 @@
+id: 4-14
+prerequis: [t4-2, 4-02, 4-09]
+duree_min: 10
+bibliotheques: [pandas, scikit-learn, matplotlib]
+
+fichiers:
+  colis.csv: |
+    jour,colis
+    2026-01-05,423
+    2026-01-06,368
+    2026-01-07,342
+    2026-01-08,399
+    2026-01-09,444
+    2026-01-10,214
+    2026-01-11,83
+    2026-01-12,430
+    2026-01-13,361
+    2026-01-14,310
+    2026-01-15,334
+    2026-01-16,404
+    2026-01-17,165
+    2026-01-18,17
+    2026-01-19,369
+    2026-01-20,314
+    2026-01-21,292
+    2026-01-22,351
+    2026-01-23,446
+    2026-01-24,185
+    2026-01-25,76
+    2026-01-26,395
+    2026-01-27,366
+    2026-01-28,378
+    2026-01-29,418
+    2026-01-30,468
+    2026-01-31,237
+    2026-02-01,115
+    2026-02-02,444
+    2026-02-03,411
+    2026-02-04,393
+    2026-02-05,414
+    2026-02-06,483
+    2026-02-07,258
+    2026-02-08,98
+    2026-02-09,426
+    2026-02-10,398
+    2026-02-11,405
+    2026-02-12,417
+    2026-02-13,502
+    2026-02-14,227
+    2026-02-15,115
+    2026-02-16,433
+    2026-02-17,400
+    2026-02-18,408
+    2026-02-19,436
+    2026-02-20,503
+    2026-02-21,248
+    2026-02-22,107
+    2026-02-23,393
+    2026-02-24,368
+    2026-02-25,389
+    2026-02-26,384
+    2026-02-27,475
+    2026-02-28,220
+    2026-03-01,122
+    2026-03-02,433
+    2026-03-03,389
+    2026-03-04,378
+    2026-03-05,434
+    2026-03-06,497
+    2026-03-07,230
+    2026-03-08,118
+    2026-03-09,426
+    2026-03-10,369
+    2026-03-11,350
+    2026-03-12,370
+    2026-03-13,497
+    2026-03-14,233
+    2026-03-15,107
+    2026-03-16,461
+    2026-03-17,417
+    2026-03-18,384
+    2026-03-19,444
+    2026-03-20,528
+    2026-03-21,261
+    2026-03-22,135
+    2026-03-23,457
+    2026-03-24,395
+    2026-03-25,405
+    2026-03-26,430
+    2026-03-27,505
+    2026-03-28,258
+    2026-03-29,127
+    2026-03-30,455
+    2026-03-31,412
+    2026-04-01,384
+    2026-04-02,393
+    2026-04-03,497
+    2026-04-04,259
+    2026-04-05,129
+    2026-04-06,473
+    2026-04-07,434
+    2026-04-08,438
+    2026-04-09,458
+    2026-04-10,521
+    2026-04-11,276
+    2026-04-12,171
+    2026-04-13,512
+    2026-04-14,467
+    2026-04-15,421
+    2026-04-16,460
+    2026-04-17,563
+    2026-04-18,261
+    2026-04-19,158
+    2026-04-20,504
+    2026-04-21,410
+    2026-04-22,418
+    2026-04-23,446
+    2026-04-24,491
+    2026-04-25,249
+    2026-04-26,125
+    2026-04-27,461
+    2026-04-28,403
+    2026-04-29,375
+    2026-04-30,418
+    2026-05-01,512
+    2026-05-02,278
+    2026-05-03,181
+    2026-05-04,494
+    2026-05-05,467
+    2026-05-06,438
+    2026-05-07,474
+    2026-05-08,511
+    2026-05-09,255
+    2026-05-10,106
+    2026-05-11,472
+    2026-05-12,411
+    2026-05-13,426
+    2026-05-14,457
+    2026-05-15,539
+    2026-05-16,293
+    2026-05-17,161
+    2026-05-18,491
+    2026-05-19,425
+    2026-05-20,401
+    2026-05-21,489
+    2026-05-22,545
+    2026-05-23,268
+    2026-05-24,178
+
+situation: |
+  Combien de colis partiront demain ? Tu as 140 jours d'historique, dans l'ordre. C'est une **série temporelle** : une suite de mesures où l'ordre compte.
+
+  Deux habitudes doivent changer.
+
+  **On ne mélange plus les lignes.** `train_test_split` prendrait des jours au hasard : le modèle apprendrait mardi et jeudi pour deviner mercredi. Le jour venu, jeudi n'existe pas encore. On garde les **derniers** jours pour le test.
+
+  **On fabrique les colonnes avec le passé.**
+
+  - `df["colis"].shift(1)` décale tout d'une ligne vers le bas : chaque jour reçoit la valeur de la **veille** ;
+  - `shift(7)` donne la valeur du même jour, la semaine d'avant ;
+  - `df["colis"].shift(1).rolling(7).mean()` fait la moyenne des 7 jours **précédents**. `rolling(7)` est une fenêtre qui glisse.
+
+  Les premières lignes n'ont pas de passé : elles reçoivent `NaN`, et on les retire avec `dropna`.
+
+  Avant tout modèle, mesure une prévision **naïve** : « comme la semaine dernière ». Si ton modèle ne la bat pas, il ne sert à rien.
+
+exemple:
+  intro: |
+    Deux prévisions naïves, sans aucun modèle, notées sur les 28 derniers jours.
+  code: |
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    from sklearn.metrics import mean_absolute_error
+
+    df = pd.read_csv("colis.csv")
+    df["jour"] = pd.to_datetime(df["jour"])
+    df["hier"] = df["colis"].shift(1)
+    df["semaine"] = df["colis"].shift(7)
+    print(df.head(9))
+
+    df = df.dropna()
+    test = df[-28:]
+    vrai = test["colis"]
+    for nom in ["hier", "semaine"]:
+        e = mean_absolute_error(vrai, test[nom])
+        print(f"{nom} : {e:.0f} colis d'erreur")
+
+    plt.plot(range(28), vrai, label="réel")
+    plt.plot(range(28), test["semaine"], label="naïf")
+    plt.xlabel("jours du test")
+    plt.ylabel("colis")
+    plt.legend()
+    plt.show()
+  a_essayer: |
+    Remplace `shift(7)` par `shift(6)`. L'erreur explose : on compare un lundi à un mardi, et un samedi à un dimanche.
+
+prediction:
+  question: |
+    On décale trois jours d'un cran. Que va afficher ce code ?
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({"colis": [10, 20, 30]})
+    veille = df["colis"].shift(1)
+    print(veille.tolist())
+  choix: ["[nan, 10.0, 20.0]", "[20.0, 30.0, nan]", "[30, 10, 20]"]
+  bonne: 0
+  explication: |
+    Chaque ligne reçoit la valeur de la ligne du dessus. Le premier jour n'a pas de veille : pandas écrit `nan`, et tous les nombres deviennent des nombres à virgule. `shift(-1)` ferait l'inverse : il montrerait demain, ce qui serait une fuite.
+
+exercices:
+  - id: colonnes-du-passe
+    type: completer
+    titre: Fabriquer le passé
+    consigne: |
+      Ajoute trois colonnes : `semaine`, la valeur 7 jours avant ; `quinzaine`, la valeur 14 jours avant ; `moyenne`, la moyenne des 7 jours **précédents**. Puis retire les lignes incomplètes.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("colis.csv")
+      df["semaine"] = df["colis"].shift(___)
+      df["quinzaine"] = df["colis"].shift(___)
+      passe = df["colis"].shift(1)
+      df["moyenne"] = passe.___(7).mean()
+      df = df.___()
+      print(len(df), "jours complets")
+      print(df.head(3))
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("colis.csv")
+      df["semaine"] = df["colis"].shift(7)
+      df["quinzaine"] = df["colis"].shift(14)
+      passe = df["colis"].shift(1)
+      df["moyenne"] = passe.rolling(7).mean()
+      df = df.dropna()
+      print(len(df), "jours complets")
+      print(df.head(3))
+    explication: |
+      Il reste 126 jours : les 14 premiers n'ont pas de valeur deux semaines avant. C'est le prix du passé : plus on regarde loin, plus on perd de lignes au début.
+    indices:
+      - "De combien de lignes faut-il décaler pour reculer d'une semaine ? Et de deux ?"
+      - "La fenêtre qui glisse s'appelle `rolling`. Pour retirer les lignes incomplètes, c'est une méthode du nettoyage."
+      - "`7`, `14`, `rolling`, puis `dropna`."
+    tests:
+      - verifie: "Les trois colonnes regardent le bon passé"
+        code: |
+          import pandas as pd
+          s = pd.read_csv("colis.csv")["colis"].tolist()
+          i = df.index[0]
+          assert i == 14 and df["semaine"].tolist()[0] == s[7] and df["quinzaine"].tolist()[0] == s[0] and abs(df["moyenne"].tolist()[0] - sum(s[7:14]) / 7) < 1e-9
+        aide: "Décale de 7 et de 14. La moyenne porte sur 7 jours, à partir de la veille."
+      - verifie: "Il n'y a plus de trou"
+        code: |
+          assert len(df) == 126 and df.isna().sum().sum() == 0
+        aide: "Termine par `dropna()`."
+
+  - id: moyenne-du-futur
+    type: bug
+    titre: Zéro erreur, zéro surprise ?
+    consigne: |
+      Ce modèle annonce **0 colis** d'erreur. Trop beau ! La colonne `moyenne` devrait porter sur les deux jours **précédents**. Mais que contient sa fenêtre ? Corrige-la.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.metrics import mean_absolute_error
+
+      df = pd.read_csv("colis.csv")
+      df["hier"] = df["colis"].shift(1)
+      df["semaine"] = df["colis"].shift(7)
+      df["moyenne"] = df["colis"].rolling(2).mean()
+      df = df.dropna()
+
+      cols = ["hier", "semaine", "moyenne"]
+      train = df[:-28]
+      test = df[-28:]
+      modele = LinearRegression()
+      modele.fit(train[cols], train["colis"])
+      p = modele.predict(test[cols])
+      vrai = test["colis"]
+      erreur = mean_absolute_error(vrai, p)
+      print(f"Erreur : {erreur:.1f} colis")
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.metrics import mean_absolute_error
+
+      df = pd.read_csv("colis.csv")
+      df["hier"] = df["colis"].shift(1)
+      df["semaine"] = df["colis"].shift(7)
+      passe = df["colis"].shift(1)
+      df["moyenne"] = passe.rolling(2).mean()
+      df = df.dropna()
+
+      cols = ["hier", "semaine", "moyenne"]
+      train = df[:-28]
+      test = df[-28:]
+      modele = LinearRegression()
+      modele.fit(train[cols], train["colis"])
+      p = modele.predict(test[cols])
+      vrai = test["colis"]
+      erreur = mean_absolute_error(vrai, p)
+      print(f"Erreur : {erreur:.1f} colis")
+    explication: |
+      `moyenne` contenait la valeur du jour lui-même. Le modèle n'avait qu'à calculer 2 × moyenne - hier pour retrouver la réponse exacte. Avec `shift(1)`, la fenêtre s'arrête à la veille, et l'erreur réelle apparaît : 31,4 colis, à peine mieux que « la semaine dernière » (32,4).
+    indices:
+      - "`rolling(2)` prend la ligne actuelle et celle d'avant. La ligne actuelle, c'est la réponse cherchée !"
+      - "Il faut d'abord reculer d'un jour, puis faire glisser la fenêtre."
+      - "`shift(1)` avant `rolling(2)`."
+    tests:
+      - verifie: "La moyenne ne regarde que les jours d'avant"
+        code: |
+          import pandas as pd
+          s = pd.read_csv("colis.csv")["colis"].tolist()
+          i = df.index[0]
+          assert abs(df["moyenne"].tolist()[0] - (s[i - 1] + s[i - 2]) / 2) < 1e-9
+        aide: "Ajoute `.shift(1)` avant `.rolling(2)`."
+      - verifie: "L'erreur est recalculée sur les 28 derniers jours"
+        code: |
+          assert len(test) == 28 and erreur > 10 and abs(erreur - abs(test["colis"] - p).mean()) < 1e-9
+        aide: "Ne change que la colonne `moyenne`."
+
+  - id: battre-la-semaine
+    type: libre
+    titre: Battre la semaine dernière
+    consigne: |
+      `elan` compare hier au même jour de la semaine d'avant : est-on dans une bonne période ? Garde les 28 derniers jours pour le test, entraîne une régression linéaire sur `cols`, puis range dans `naif` l'erreur de la prévision `semaine`, et dans `erreur` celle du modèle.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.metrics import mean_absolute_error
+
+      df = pd.read_csv("colis.csv")
+      c = df["colis"]
+      df["semaine"] = c.shift(7)
+      df["quinzaine"] = c.shift(14)
+      df["elan"] = c.shift(1) - c.shift(8)
+      df = df.dropna()
+      cols = ["semaine", "quinzaine", "elan"]
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LinearRegression
+      from sklearn.metrics import mean_absolute_error
+
+      df = pd.read_csv("colis.csv")
+      c = df["colis"]
+      df["semaine"] = c.shift(7)
+      df["quinzaine"] = c.shift(14)
+      df["elan"] = c.shift(1) - c.shift(8)
+      df = df.dropna()
+      cols = ["semaine", "quinzaine", "elan"]
+
+      train = df[:-28]
+      test = df[-28:]
+      modele = LinearRegression()
+      modele.fit(train[cols], train["colis"])
+      p = modele.predict(test[cols])
+
+      vrai = test["colis"]
+      naif = mean_absolute_error(vrai, test["semaine"])
+      erreur = mean_absolute_error(vrai, p)
+      print(f"Semaine d'avant : {naif:.1f} colis")
+      print(f"Modèle : {erreur:.1f} colis")
+    explication: |
+      Le modèle passe de 32,4 à 22,3 colis d'erreur : environ 30 % de mieux que la prévision naïve. Il combine trois idées simples : la semaine dernière, celle d'avant, et l'élan du moment. Ici, de bonnes colonnes ont fait plus qu'un modèle compliqué. Pour aller plus loin, scikit-learn propose `TimeSeriesSplit`, une validation croisée qui respecte l'ordre du temps.
+    indices:
+      - "Comment prendre toutes les lignes sauf les 28 dernières ? Et seulement les 28 dernières ?"
+      - "`df[:-28]` et `df[-28:]`. Ensuite, `fit` sur le début, `predict` sur la fin."
+      - "`naif` compare `test[\"colis\"]` à `test[\"semaine\"]`, et `erreur` le compare aux prévisions."
+    tests:
+      - verifie: "L'erreur naïve est juste"
+        code: |
+          import pandas as pd
+          s = pd.read_csv("colis.csv")["colis"]
+          assert abs(naif - (s - s.shift(7)).abs()[-28:].mean()) < 1e-6
+        aide: "Compare `colis` et `semaine`, sur les 28 derniers jours seulement."
+      - verifie: "Le modèle a appris sur le début, et il est noté sur la fin"
+        code: |
+          from sklearn.linear_model import LinearRegression as L
+          a, b = df.dropna()[:-28], df.dropna()[-28:]
+          q = L().fit(a[["semaine", "quinzaine", "elan"]], a["colis"]).predict(b[["semaine", "quinzaine", "elan"]])
+          assert abs(erreur - abs(b["colis"] - q).mean()) < 1e-6
+        aide: "Entraîne sur `df[:-28]` avec les trois colonnes, puis prévois `df[-28:]`."
+
+resume:
+  - "Une série temporelle se découpe dans l'ordre : le passé pour apprendre, la fin pour tester."
+  - "`shift` va chercher le passé, `rolling` fait glisser une moyenne, toujours après un `shift(1)`."
+  - "Un modèle doit battre une prévision naïve, comme « la semaine dernière »."
+
+revision:
+  - notion: series-temporelles
+    question: "Quel est le bon découpage pour prévoir les ventes du mois prochain ?"
+    choix: ["Tirer les jours de test au hasard", "Garder les derniers jours pour le test", "Garder les premiers jours pour le test"]
+    bonne: 1
+    explication: "On imite la réalité : on connaît le passé, et on prévoit la suite. Un tirage au hasard donnerait au modèle des jours du futur."
+  - notion: series-temporelles
+    question: "Que va afficher ce code ?"
+    code: |
+      import pandas as pd
+
+      s = pd.DataFrame({"v": [4, 6, 11]})["v"]
+      m = s.rolling(2).mean()
+      print(m.tolist())
+    choix: ["[nan, 5.0, 8.5]", "[5.0, 8.5, nan]", "[4.0, 5.0, 7.0]"]
+    bonne: 0
+    explication: "La fenêtre contient la ligne actuelle et la précédente : (4 + 6) / 2, puis (6 + 11) / 2. La première ligne n'a pas de voisine au-dessus."
+  - notion: series-temporelles
+    question: "Tes données sont **par mois**. Quel décalage donne la valeur du même mois, l'année d'avant ?"
+    choix: ["`shift(1)`", "`shift(7)`", "`shift(12)`"]
+    bonne: 2
+    explication: "Une ligne vaut un mois : il faut reculer de 12 lignes. Le bon décalage dépend toujours de ce que représente une ligne."

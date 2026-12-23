@@ -29,14 +29,13 @@ const NOMS: Record<string, string> = {
 };
 const nommer = (type: string) => NOMS[type] ?? `un objet de type \`${type}\``;
 
+const TROU: Traduction = { titre: 'Il reste un trou', explication: 'Remplace les tirets `___` par ta réponse, puis relance.' };
+
 type Regle = [motif: RegExp, traduire: (m: RegExpExecArray, code: string) => Traduction];
 
 const REGLES: Record<string, Regle[]> = {
   NameError: [
-    [
-      /name '_+' is not defined/,
-      () => ({ titre: 'Il reste un trou', explication: 'Remplace les tirets `___` par ta réponse, puis relance.' }),
-    ],
+    [/name '_+' is not defined/, () => TROU],
     [
       /name '(.+?)' is not defined/,
       (m, code) => {
@@ -58,6 +57,14 @@ const REGLES: Record<string, Regle[]> = {
     ],
   ],
   TypeError: [
+    [/unexpected keyword argument '_+'/, () => TROU],
+    [
+      /(?:(\w+)\.)?(\w+)\(\) got an unexpected keyword argument '(.+?)'(?:\. Did you mean '(.+?)')?/,
+      (m) => ({
+        titre: 'Réglage inconnu',
+        explication: `\`${m[2] === '__init__' ? m[1] : m[2]}\` n’a pas de réglage \`${m[3]}\`. ${m[4] ? `Voulais-tu écrire \`${m[4]}\` ?` : 'Vérifie l’orthographe, et que ce réglage est bien pour cette fonction.'}`,
+      }),
+    ],
     [
       /unsupported operand type\(s\) for (.+?): 'list' and 'list'/,
       (m, code) => ({
@@ -145,6 +152,69 @@ const REGLES: Record<string, Regle[]> = {
   ],
   ValueError: [
     [
+      /Expected a 2-dimensional container|Expected 2D array/,
+      () => ({
+        titre: 'Le modèle attend un tableau',
+        explication: 'Il veut des lignes et des colonnes, même pour une seule colonne. Avec pandas, mets deux paires de crochets : `df[["distance"]]`. Sans pandas, une liste de lignes : `[[10], [20]]`.',
+      }),
+    ],
+    [
+      /contains NaN|Input contains NaN/,
+      () => ({
+        titre: 'Il manque des valeurs',
+        explication: 'Ce modèle refuse les cases vides (`NaN`). Compte-les avec `df.isna().sum()`, puis remplis-les ou retire les lignes avec `dropna`.',
+      }),
+    ],
+    [
+      /inconsistent numbers of samples: \[(\d+), (\d+)\]/,
+      (m) => ({
+        titre: 'Nombres de lignes différents',
+        explication: `D’un côté il y a ${m[1]} lignes, de l’autre ${m[2]}. Il faut une réponse par ligne. As-tu mélangé l’entraînement et le test ?`,
+      }),
+    ],
+    [
+      /Unknown label type|mix of continuous and binary/,
+      () => ({
+        titre: 'Des classes, pas des nombres à virgule',
+        explication: 'Cette fonction attend des classes, comme 0 et 1. Tu lui donnes des nombres à virgule. Pour prévoir une quantité, il faut un modèle de régression. Pour passer d’une probabilité à une classe, compare-la à un seuil.',
+      }),
+    ],
+    [
+      /feature names should match/,
+      () => ({
+        titre: 'Pas les mêmes colonnes',
+        explication: 'Le modèle a appris avec certaines colonnes. Pour prévoir, il lui faut exactement les mêmes, avec les mêmes noms et dans le même ordre.',
+      }),
+    ],
+    [
+      /X has (\d+) features, but (\w+) is expecting (\d+)/,
+      (m) => ({
+        titre: 'Pas le bon nombre de colonnes',
+        explication: `Le modèle a appris avec ${m[3]} colonne(s), et tu lui en donnes ${m[1]}. Utilise les mêmes colonnes pour apprendre et pour prévoir.`,
+      }),
+    ],
+    [
+      /only one class/,
+      () => ({
+        titre: 'Une seule classe',
+        explication: 'Toutes les réponses d’entraînement sont identiques : le modèle n’a rien à distinguer. Vérifie la colonne donnée comme réponse.',
+      }),
+    ],
+    [
+      /unknown categories \[(.+?)\]/,
+      (m) => ({
+        titre: 'Catégorie jamais vue',
+        explication: `\`${m[1]}\` n’était pas dans les lignes d’entraînement. Avec \`OneHotEncoder(handle_unknown="ignore")\`, une catégorie inconnue donne des zéros au lieu d’une erreur.`,
+      }),
+    ],
+    [
+      /n_samples=(\d+) should be >= n_clusters=(\d+)|n_splits=(\d+) greater than the number of samples: n_samples=(\d+)/,
+      (m) => ({
+        titre: 'Pas assez de lignes',
+        explication: m[1] ? `Tu demandes ${m[2]} groupes avec seulement ${m[1]} lignes.` : `Tu demandes ${m[3]} morceaux avec seulement ${m[4]} lignes.`,
+      }),
+    ],
+    [
       /truth value of an? (?:array|Series|DataFrame)/,
       () => ({
         titre: 'Vrai ou faux pour toute une colonne ?',
@@ -209,9 +279,11 @@ const REGLES: Record<string, Regle[]> = {
     ],
     [
       /could not convert string to float: (.+)/,
-      (m) => ({
+      (m, code) => ({
         titre: 'Conversion impossible',
-        explication: `\`float\` ne sait pas transformer \`${m[1]}\` en nombre. Vérifie qu’il n’y a ni lettre, ni virgule : en Python, on écrit \`7.5\`.`,
+        explication: /sklearn/.test(code)
+          ? `Le modèle ne calcule qu’avec des nombres, et une colonne contient le texte \`${m[1]}\`. Retire cette colonne, ou transforme-la avec \`OneHotEncoder\`.`
+          : `\`float\` ne sait pas transformer \`${m[1]}\` en nombre. Vérifie qu’il n’y a ni lettre, ni virgule : en Python, on écrit \`7.5\`.`,
       }),
     ],
     [
@@ -299,6 +371,24 @@ const REGLES: Record<string, Regle[]> = {
       }),
     ],
   ],
+  NotFittedError: [
+    [
+      /./,
+      () => ({
+        titre: 'Le modèle n’a pas encore appris',
+        explication: 'Avant `predict` ou `transform`, il faut entraîner le modèle avec `fit`, sur les lignes d’entraînement.',
+      }),
+    ],
+  ],
+  InvalidParameterError: [
+    [
+      /The '(.+?)' parameter of (\w+)/,
+      (m) => ({
+        titre: 'Valeur de réglage refusée',
+        explication: `\`${m[2]}\` n’accepte pas cette valeur pour \`${m[1]}\`. Compare avec l’exemple de la leçon, lettre par lettre.`,
+      }),
+    ],
+  ],
   MergeError: [
     [
       /not unique in right|not a many-to-one/,
@@ -309,6 +399,14 @@ const REGLES: Record<string, Regle[]> = {
     ],
   ],
   AttributeError: [
+    [/has no attribute '_+'/, () => TROU],
+    [
+      /'(.+?)' object has no attribute '(\w+_)'/,
+      (m) => ({
+        titre: 'Le modèle n’a pas encore appris',
+        explication: `\`${m[2]}\` finit par un tiret bas : cette valeur n’existe qu’après l’entraînement. Appelle d’abord \`fit\`, puis relance.`,
+      }),
+    ],
     [
       /Can only use \.(\w+) accessor with (string|datetime)/,
       (m) => ({

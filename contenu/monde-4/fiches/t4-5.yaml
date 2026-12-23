@@ -1,0 +1,267 @@
+id: t4-5
+prerequis: [m14, 4-05]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un portique contrôle des colis. Sur 100 colis, 10 sont abîmés. Un portique en panne, qui ne sonne **jamais**, a raison 90 fois sur 100. Son score est de 90 %, et il ne sert à rien !
+
+  Il faut donc compter quatre cas séparément :
+
+  - il sonne, et le colis est abîmé : **vrai positif** ;
+  - il sonne pour rien : **faux positif**, une fausse alerte ;
+  - il se tait, et le colis est abîmé : **faux négatif**, un raté ;
+  - il se tait, et tout va bien : **vrai négatif**.
+
+  « Positif » veut dire « le modèle a dit oui », pas « bonne nouvelle ».
+
+  Deux questions, deux mesures. Quand ça sonne, dois-je le croire ? C'est la **précision**. Parmi les colis abîmés, combien ai-je attrapés ? C'est le **rappel**. Un portique très sensible attrape tout, mais sonne souvent pour rien : on gagne en rappel, on perd en précision. Le **seuil** règle cet équilibre.
+
+formules:
+  - nom: Précision
+    latex: '\sym{precision}{\text{précision}} = \frac{ \sym{vrais-positifs}{VP} }{ \sym{vrais-positifs}{VP} + \sym{faux-positifs}{FP} }'
+    lecture: "La précision égale les vrais positifs, divisés par toutes les alertes."
+    symboles: [precision, vrais-positifs, faux-positifs]
+  - nom: Rappel
+    latex: '\sym{rappel}{\text{rappel}} = \frac{ \sym{vrais-positifs}{VP} }{ \sym{vrais-positifs}{VP} + \sym{faux-negatifs}{FN} }'
+    lecture: "Le rappel égale les vrais positifs, divisés par tous les cas à trouver."
+    symboles: [rappel, vrais-positifs, faux-negatifs]
+  - nom: Score F1
+    latex: '\sym{f1}{F_1} = 2 \times \frac{ \sym{precision}{\text{précision}} \times \sym{rappel}{\text{rappel}} }{ \sym{precision}{\text{précision}} + \sym{rappel}{\text{rappel}} }'
+    lecture: "F1 égale 2 fois le produit de la précision et du rappel, divisé par leur somme. Il reste bas si l'un des deux est bas."
+    symboles: [f1, precision, rappel]
+  - nom: Taux de fausses alertes
+    latex: '\sym{taux-fausses-alertes}{\text{fausses alertes}} = \frac{ \sym{faux-positifs}{FP} }{ \sym{faux-positifs}{FP} + \sym{vrais-negatifs}{VN} }'
+    lecture: "Le taux de fausses alertes égale les faux positifs, divisés par tous les cas où tout allait bien. C'est l'axe horizontal de la courbe ROC."
+    symboles: [taux-fausses-alertes, faux-positifs, vrais-negatifs]
+
+calculs:
+  - intro: |
+      **Lire un tableau de comptes.** Sur 100 livraisons, 20 sont en retard. Le modèle lance 16 alertes : 12 justes et 4 fausses. Donc $\sym{vrais-positifs}{VP} = 12$ et $\sym{faux-positifs}{FP} = 4$.
+    etapes:
+      - latex: 'FN = 20 - 12 = 8'
+        note: "Retards que le modèle n'a pas vus."
+        verification: '20 - 12 == 8'
+      - latex: 'VN = 80 - 4 = 76'
+        note: "Livraisons à l'heure, laissées tranquilles. Les quatre cas font bien 100."
+        verification: '80 - 4 == 76 and 12 + 4 + 8 + 76 == 100'
+      - latex: '\text{précision} = \frac{12}{12 + 4} = 0{,}75'
+        note: "Une alerte sur quatre est fausse."
+        verification: '12 / (12 + 4) == 0.75'
+      - latex: '\text{rappel} = \frac{12}{12 + 8} = 0{,}6'
+        note: "Le modèle attrape 6 retards sur 10."
+        verification: '12 / (12 + 8) == 0.6'
+      - latex: 'F_1 = 2 \times \frac{0{,}75 \times 0{,}6}{0{,}75 + 0{,}6} = \frac{0{,}9}{1{,}35} \approx 0{,}67'
+        note: "Un seul nombre pour les deux, plus proche du plus faible."
+        verification: 'round(2 * 0.75 * 0.6 / (0.75 + 0.6), 2) == 0.67 and proche(2 * 0.75 * 0.6, 0.9)'
+      - latex: '\frac{12 + 76}{100} = 0{,}88'
+        note: "La part de bonnes réponses, ou exactitude. « Toujours à l'heure » ferait déjà 0,80."
+        verification: '(12 + 76) / 100 == 0.88 and 80 / 100 == 0.8'
+  - intro: |
+      **La courbe ROC et son aire.** Quatre livraisons, avec leur risque annoncé. Deux sont en retard, à 0,9 et 0,4. Deux sont à l'heure, à 0,6 et 0,2. On compare chaque retard à chaque livraison à l'heure.
+    etapes:
+      - latex: '0{,}9 > 0{,}6 \qquad 0{,}9 > 0{,}2 \qquad 0{,}4 > 0{,}2'
+        note: "Trois paires bien rangées : le retard a le plus grand risque."
+        verification: '0.9 > 0.6 and 0.9 > 0.2 and 0.4 > 0.2'
+      - latex: '0{,}4 < 0{,}6'
+        note: "Une paire mal rangée."
+        verification: '0.4 < 0.6'
+      - latex: '\text{AUC} = \frac{3}{4} = 0{,}75'
+        note: "L'aire sous la courbe ROC est exactement cette part de paires bien rangées."
+        verification: 'np.mean([r > h for r in [0.9, 0.4] for h in [0.6, 0.2]]) == 0.75'
+
+python:
+  intro: |
+    `y` contient les vraies réponses, `alerte` celles du modèle. Un masque avec `&` compte chaque cas.
+  code: |
+    import numpy as np
+
+    y = np.array([1, 1, 1, 0, 0, 0, 0, 0])
+    risque = np.array(
+        [0.9, 0.7, 0.3, 0.6, 0.4, 0.2, 0.1, 0.1]
+    )
+
+    for seuil in [0.5, 0.25]:
+        alerte = risque >= seuil
+        vp = (alerte & (y == 1)).sum()
+        fp = (alerte & (y == 0)).sum()
+        fn = ((risque < seuil) & (y == 1)).sum()
+        precision = vp / (vp + fp)
+        rappel = vp / (vp + fn)
+        print("Seuil", seuil)
+        print("  précision", round(precision, 2))
+        print("  rappel", round(rappel, 2))
+  sortie: |
+    Seuil 0.5
+      précision 0.67
+      rappel 0.67
+    Seuil 0.25
+      précision 0.6
+      rappel 1.0
+  remarque: |
+    En baissant le seuil, on attrape le dernier retard, à 0,3. Mais une livraison à l'heure, à 0,4, déclenche aussi une alerte : la précision baisse un peu.
+
+graphique:
+  type: seuil
+  consigne: |
+    Chaque point est une livraison, placée selon son risque annoncé. Déplace le seuil : tout ce qui est à sa droite déclenche une alerte. Cherche le seuil qui attrape tous les retards. Combien de fausses alertes coûte-t-il ?
+
+utilite:
+  - vers: 4-06
+    pourquoi: "Tu calculeras ces mesures avec scikit-learn, et tu choisiras un seuil selon ce que coûte chaque erreur."
+  - vers: boss-5
+    pourquoi: "Les retards sont rares : la précision et le rappel diront si ton réseau de neurones est vraiment utile."
+  - vers: 6-07
+    pourquoi: "Un moteur de recherche se juge aussi avec la précision et le rappel des documents trouvés."
+
+hypotheses:
+  - "On a choisi le retard comme réponse « positive ». Si l'on choisit l'inverse, la précision et le rappel changent. Dis toujours quel est le oui."
+  - "La précision dépend de la part de retards dans les données. Un modèle testé avec 20 % de retards aura une précision plus faible le jour où il n'y en a que 5 %."
+  - "Si le modèle ne lance aucune alerte, la précision est une division par 0 : elle n'existe pas."
+
+exercices:
+  - id: calculer-le-rappel
+    type: numerique
+    titre: Combien de retards attrapés ?
+    consigne: |
+      Il y avait 50 retards. Le modèle a lancé 60 alertes, dont 40 étaient justes. Quel est son **rappel** ?
+    reponse: 0.8
+    tolerance: 0.001
+    verification: '40 / 50 == 0.8'
+    indices:
+      - "Le rappel regarde les retards, pas les alertes."
+      - "Parmi les 50 retards, combien ont déclenché une alerte ?"
+      - "40 alertes étaient justes : ce sont les vrais positifs."
+    explication: |
+      $\frac{40}{50} = 0{,}8$ : 8 retards sur 10 sont attrapés. Les 60 alertes serviraient pour la précision : $\frac{40}{60} \approx 0{,}67$.
+
+  - id: baisser-le-seuil
+    type: lecture
+    titre: Baisser le seuil
+    question: |
+      Tu passes le seuil d'alerte de 0,5 à 0,2. Que devient le **rappel** ?
+    choix: ["Il augmente ou reste égal", "Il diminue ou reste égal", "On ne peut pas savoir"]
+    bonne: 0
+    verification: '(np.array([0.9, 0.7, 0.3]) >= 0.2).mean() >= (np.array([0.9, 0.7, 0.3]) >= 0.5).mean()'
+    indices:
+      - "Avec un seuil plus bas, y a-t-il plus ou moins d'alertes ?"
+      - "Les retards déjà attrapés le restent. D'autres peuvent s'ajouter."
+      - "Le nombre total de retards, lui, ne change pas."
+    explication: |
+      Toutes les anciennes alertes restent, et de nouvelles s'ajoutent : on ne peut qu'attraper plus de retards. La précision, elle, baisse souvent, mais pas toujours : cela dépend des nouvelles alertes.
+
+  - id: quatre-vingt-dix-huit
+    type: erreur
+    titre: 98 % de bonnes réponses
+    question: |
+      Un fournisseur vend un détecteur de fraude : « 98 % de bonnes réponses, prouvé sur 10 000 commandes ». Or 200 de ces commandes étaient frauduleuses. Quelle est la faille ?
+    choix: ["10 000 commandes, c'est trop peu", "Un détecteur qui ne dit jamais fraude ferait aussi 98 %", "98 % est impossible à atteindre"]
+    bonne: 1
+    verification: '(10000 - 200) / 10000 == 0.98'
+    indices:
+      - "Quelle part des commandes est frauduleuse ?"
+      - "Quel score obtient un détecteur éteint ?"
+      - "10 000 - 200 = 9 800 commandes honnêtes."
+    explication: |
+      9 800 commandes sur 10 000 sont honnêtes. Un détecteur éteint a donc raison 98 fois sur 100, avec un rappel de 0. Quand les cas à trouver sont rares, demande toujours la précision et le rappel.
+
+  - id: precision-rappel
+    type: completer
+    titre: Les deux mesures en code
+    consigne: |
+      Complète la fonction qui rend la précision, puis le rappel. `alerte` et `y` contiennent des 0 et des 1.
+    depart: |
+      import numpy as np
+
+      def mesurer(y, alerte):
+          vp = ((alerte == 1) & (y == 1)).sum()
+          fp = ((alerte == 1) & (y == 0)).sum()
+          fn = ((alerte == 0) & (y == 1)).sum()
+          precision = vp / (vp + ___)
+          rappel = vp / (vp + ___)
+          return precision, rappel
+
+      y = np.array([1, 1, 1, 1, 0, 0, 0, 0])
+      alerte = np.array([1, 1, 1, 0, 1, 0, 0, 0])
+      print(mesurer(y, alerte))
+    solution: |
+      import numpy as np
+
+      def mesurer(y, alerte):
+          vp = ((alerte == 1) & (y == 1)).sum()
+          fp = ((alerte == 1) & (y == 0)).sum()
+          fn = ((alerte == 0) & (y == 1)).sum()
+          precision = vp / (vp + fp)
+          rappel = vp / (vp + fn)
+          return precision, rappel
+
+      y = np.array([1, 1, 1, 1, 0, 0, 0, 0])
+      alerte = np.array([1, 1, 1, 0, 1, 0, 0, 0])
+      precision, rappel = mesurer(y, alerte)
+      print(precision, rappel)
+    explication: |
+      Ici, 4 alertes dont 3 justes : précision de 0,75. Et 4 retards dont 3 attrapés : rappel de 0,75 aussi. Un moyen de s'en souvenir : la **p**récision regarde ce que le modèle a **p**roposé, le **r**appel ce qu'il fallait **r**etrouver.
+    indices:
+      - "En bas de la précision, il y a toutes les alertes. En bas du rappel, tous les retards."
+      - "Toutes les alertes : les justes et les fausses. Tous les retards : les attrapés et les ratés."
+      - "Un trou est `fp`, l'autre est `fn`."
+    tests:
+      - verifie: "La précision est juste"
+        code: |
+          import numpy as np
+          assert abs(mesurer(np.array([1, 0, 0, 1, 1]), np.array([1, 1, 1, 1, 0]))[0] - 0.5) < 1e-9
+        aide: "La précision divise par toutes les alertes : vrais et faux positifs."
+      - verifie: "Le rappel est juste"
+        code: |
+          import numpy as np
+          assert abs(mesurer(np.array([1, 0, 0, 1, 1]), np.array([1, 1, 1, 1, 0]))[1] - 2 / 3) < 1e-9
+        aide: "Le rappel divise par tous les cas à trouver : vrais positifs et faux négatifs."
+
+resume:
+  - "Précision : parmi mes alertes, combien sont justes ? Rappel : parmi les cas à trouver, combien ai-je attrapés ?"
+  - "Baisser le seuil augmente le rappel, au prix de fausses alertes. F1 résume les deux."
+  - "Quand les cas sont rares, la part de bonnes réponses trompe. L'AUC, elle, juge le classement : 0,5 au hasard, 1 parfait."
+
+revision:
+  - notion: metriques-classification
+    question: "Un modèle lance 5 alertes, toutes justes, mais il y avait 50 retards. Que dire ?"
+    choix: ["Précision parfaite, rappel très faible", "Rappel parfait, précision très faible", "Les deux sont parfaits"]
+    bonne: 0
+    verification: '5 / 5 == 1 and 5 / 50 == 0.1'
+    explication: "Aucune fausse alerte : la précision vaut 1. Mais 5 retards trouvés sur 50 : le rappel vaut 0,1. Ce modèle ne parle que lorsqu'il est très sûr."
+  - notion: metriques-classification
+    question: "Un appel coûte 1 €, un retard non annoncé fait perdre un client. Que privilégies-tu ?"
+    choix: ["Le rappel, quitte à appeler pour rien", "La précision, quitte à rater des retards", "La part de bonnes réponses"]
+    bonne: 0
+    explication: "Rater un retard coûte bien plus cher qu'un appel inutile. On baisse donc le seuil, pour attraper le plus de retards possible."
+  - notion: metriques-classification
+    question: "L'AUC d'un modèle vaut 0,5. Que fait-il ?"
+    choix: ["Il classe les livraisons au hasard", "Il a raison une fois sur deux, c'est moyen", "Il est parfait"]
+    bonne: 0
+    explication: "0,5 veut dire qu'un retard pris au hasard a une chance sur deux d'être mieux classé qu'une livraison à l'heure. Autant tirer à pile ou face."
+  - notion: metriques-classification
+    question: "Vrais positifs : 30. Faux positifs : 10. Faux négatifs : 30. Quelle est la précision ?"
+    choix: ["0,5", "0,75", "0,43"]
+    bonne: 1
+    verification: '30 / (30 + 10) == 0.75'
+    explication: "30 alertes justes sur 40 alertes : 0,75. Les 30 ratés comptent pour le rappel, qui vaut 30 / 60 = 0,5."
+
+approfondir:
+  - titre: Pourquoi F1 n'est pas une moyenne ordinaire
+    intro: |
+      Un portique qui sonne toujours a un rappel de 1 et, si 2 % des colis sont abîmés, une précision de 0,02. On note $p$ la précision et $r$ le rappel.
+    etapes:
+      - latex: '\frac{p + r}{2} = \frac{0{,}02 + 1}{2} = 0{,}51'
+        note: "La moyenne ordinaire est flatteuse, pour un portique inutile."
+        verification: 'proche((0.02 + 1) / 2, 0.51)'
+      - latex: 'F_1 = \frac{2 p r}{p + r} = \frac{0{,}04}{1{,}02} \approx 0{,}04'
+        note: "F1 reste collé à la plus mauvaise des deux mesures."
+        verification: 'round(2 * 0.02 * 1 / (0.02 + 1), 2) == 0.04'
+      - latex: '\frac{1}{F_1} = \frac{p + r}{2 p r} = \frac{1}{2} \left( \frac{1}{p} + \frac{1}{r} \right)'
+        note: "On retourne la fraction, puis on la sépare en deux. F1 est l'inverse de la moyenne des inverses : la moyenne harmonique."
+        verification: 'proche((0.75 + 0.6) / (2 * 0.75 * 0.6), 0.5 * (1 / 0.75 + 1 / 0.6))'
+      - latex: 'F_1 = \frac{2 VP}{2 VP + FP + FN}'
+        note: "Avec les comptes de la fiche : 24 / (24 + 4 + 8) ≈ 0,67. On retrouve le même résultat."
+        verification: 'proche(2 * 12 / (2 * 12 + 4 + 8), 2 * 0.75 * 0.6 / (0.75 + 0.6))'
+    conclusion: |
+      La dernière forme montre que F1 ignore les vrais négatifs : les milliers de cas faciles ne gonflent pas la note. C'est une bonne chose quand les cas à trouver sont rares.

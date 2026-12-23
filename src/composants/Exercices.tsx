@@ -255,6 +255,8 @@ export function ChoixMultiple({
   corrigee?: boolean;
 }) {
   const ordre = useMemo(() => melangerChoix(question.choix), [question]);
+  // Une réponse est ce qu'un programme affiche, ou bien une phrase, avec sa mise en forme.
+  const phrases = texteChoix || !question.code;
   return (
     <fieldset className="choix">
       <legend>
@@ -268,7 +270,7 @@ export function ChoixMultiple({
           const etat = choisi === i ? (bonne ? 'ok' : 'non') : corrigee && bonne ? 'ok' : '';
           return (
             <button key={c} type="button" aria-pressed={choisi === i} disabled={corrigee} className={`option ${etat}`} onClick={() => surChoix(i)}>
-              {texteChoix ? <EnLigne>{c}</EnLigne> : <code>{c}</code>}
+              {phrases ? <EnLigne>{c}</EnLigne> : <code>{c}</code>}
               {corrigee && bonne && <span className="sr"> (bonne réponse)</span>}
             </button>
           );

@@ -1,0 +1,361 @@
+id: 4-01
+prerequis: [2-05, m12]
+duree_min: 10
+bibliotheques: [pandas, scikit-learn]
+
+fichiers:
+  tournees.csv: |
+    depot,distance,arrets,poids,duree
+    Pau,22,3,7.3,72
+    Lille,17,3,4.2,79
+    Lille,32,9,1.5,158
+    Pau,125,7,4.2,210
+    Lille,106,10,2.9,246
+    Pau,95,9,3.0,197
+    Lille,136,12,3.2,296
+    Lille,96,8,4.5,222
+    Metz,15,4,3.7,69
+    Pau,89,9,8.4,206
+    Metz,92,4,6.8,178
+    Lille,95,4,7.6,200
+    Lille,99,4,4.1,195
+    Pau,53,11,1.4,170
+    Metz,62,11,1.7,173
+    Metz,114,5,7.9,201
+    Metz,83,6,5.7,179
+    Metz,114,3,6.8,186
+    Lille,84,12,2.2,231
+    Pau,87,3,8.7,132
+    Metz,112,5,1.0,202
+    Pau,18,2,2.1,45
+    Metz,121,7,3.0,202
+    Lille,51,11,8.7,214
+    Lille,39,10,6.5,175
+    Metz,49,9,3.6,142
+    Lille,97,10,4.9,248
+    Pau,99,4,4.7,164
+    Pau,73,12,7.1,202
+    Metz,97,2,5.0,162
+    Lille,106,9,3.7,247
+    Metz,22,6,3.5,115
+    Metz,73,2,5.1,123
+    Lille,121,8,6.8,267
+    Lille,119,11,7.4,272
+    Pau,100,4,4.6,184
+    Metz,45,7,3.2,150
+    Metz,33,8,1.4,115
+    Pau,61,5,1.2,129
+    Pau,55,7,3.9,143
+    Lille,54,4,8.4,176
+    Lille,118,3,2.9,195
+    Lille,40,8,8.5,171
+    Metz,113,6,6.2,208
+    Pau,139,2,5.1,194
+    Lille,42,2,5.5,112
+    Pau,110,11,5.1,232
+    Pau,42,2,4.0,99
+    Metz,42,3,3.9,101
+    Pau,138,9,3.1,253
+    Metz,109,6,7.2,203
+    Metz,82,3,4.3,164
+    Metz,84,3,0.5,136
+    Pau,42,10,6.3,148
+    Metz,96,11,6.3,222
+    Pau,34,8,6.2,119
+    Metz,97,4,7.2,184
+    Metz,16,2,5.1,80
+    Lille,93,6,3.8,189
+    Metz,36,9,1.2,142
+    Pau,124,3,1.7,170
+    Pau,16,11,3.9,126
+    Lille,60,10,1.9,188
+    Metz,65,9,6.6,177
+    Pau,115,5,4.2,171
+    Metz,88,5,8.0,165
+    Pau,81,5,5.7,152
+    Lille,136,11,1.6,276
+    Metz,65,8,6.8,165
+    Pau,31,9,6.2,148
+    Pau,95,10,6.4,211
+    Metz,81,5,4.2,161
+    Pau,36,5,0.6,115
+    Lille,37,12,2.5,189
+    Metz,37,9,4.6,143
+    Metz,123,11,4.4,248
+    Pau,114,5,4.7,184
+    Pau,94,8,2.1,186
+    Lille,130,3,0.7,221
+    Pau,33,5,1.7,90
+    Metz,113,2,4.9,171
+    Pau,111,7,7.5,191
+    Pau,20,2,7.9,81
+    Lille,134,9,7.1,281
+    Lille,105,4,2.4,190
+    Metz,99,12,0.6,237
+    Lille,124,12,0.9,282
+    Lille,30,5,4.4,131
+    Lille,132,3,8.5,240
+    Lille,130,12,3.3,305
+    Lille,12,12,6.3,168
+    Metz,49,10,1.8,164
+    Metz,90,2,7.6,149
+    Lille,99,4,2.4,187
+    Lille,18,9,3.1,143
+    Lille,41,10,5.5,176
+    Metz,101,12,3.3,246
+    Lille,74,4,5.6,178
+    Lille,49,9,7.3,176
+    Metz,115,2,1.1,169
+    Metz,75,2,5.9,133
+    Metz,80,2,8.7,149
+    Pau,65,10,2.8,163
+    Metz,106,4,5.0,183
+    Metz,76,3,2.0,133
+    Pau,89,3,2.3,154
+    Pau,50,5,1.2,117
+    Lille,34,2,1.0,107
+    Pau,112,9,2.1,229
+    Metz,132,10,6.2,255
+    Lille,79,12,4.9,248
+    Pau,69,2,5.6,124
+    Metz,92,4,3.0,168
+    Pau,72,4,3.7,130
+    Lille,118,4,2.3,225
+    Lille,60,6,3.4,155
+    Metz,126,12,1.8,254
+    Lille,118,8,3.4,255
+    Metz,98,12,2.6,232
+    Pau,117,2,1.1,154
+
+situation: |
+  Combien de temps prendra la tournée de demain ? Tu as l'historique de 120 tournées. Au lieu d'écrire la règle toi-même, tu vas laisser l'ordinateur la trouver dans ces exemples. C'est le **machine learning**, ou apprentissage automatique. La règle trouvée s'appelle un **modèle**.
+
+  **Deux morceaux de tableau.** `X` contient ce que l'on sait **avant** de partir : la distance, le nombre d'arrêts. `y` contient ce que l'on veut prévoir : la durée.
+
+  **Le piège.** Un élève qui a déjà vu les réponses de l'examen aura 20 sur 20, sans avoir rien compris. Pour noter un modèle, il faut donc des tournées qu'il n'a **jamais vues**. On coupe les données au hasard :
+
+  - l'**entraînement** (train en anglais), pour apprendre ;
+  - le **test**, gardé de côté pour la note finale.
+
+  **La référence.** Avant tout modèle, calcule l'erreur de la prévision la plus simple : répondre toujours la moyenne. Un modèle qui ne fait pas mieux ne sert à rien.
+
+  La bibliothèque **scikit-learn**, que Python appelle `sklearn`, fait la coupe avec `train_test_split`. C'est elle qui servira dans tout ce monde.
+
+exemple:
+  intro: |
+    `train_test_split` rend quatre morceaux, toujours dans cet ordre : les deux de `X`, puis les deux de `y`. `test_size=0.25` garde un quart des lignes pour le test. `random_state=0` fixe le hasard : tu retrouves la même coupe à chaque lancement.
+
+    L'erreur est l'écart entre la vraie durée et la prévision, sans tenir compte du signe.
+  code: |
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
+
+    df = pd.read_csv("tournees.csv")
+    X = df[["distance", "arrets"]]
+    y = df["duree"]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=0
+    )
+    print(len(y_train), "tournées pour apprendre")
+    print(len(y_test), "tournées pour le test")
+
+    reference = y_train.mean()
+    print(f"Je réponds toujours {reference:.0f} min")
+
+    erreurs = abs(y_test - reference)
+    print(f"Erreur moyenne : {erreurs.mean():.1f} min")
+  a_essayer: |
+    Remplace `random_state=0` par `random_state=1`. La coupe change, donc l'erreur aussi. Une note de test dépend toujours un peu du tirage.
+
+prediction:
+  question: |
+    Ce modèle apprend ses trois tournées par cœur. On l'interroge sur une tournée connue de 30 km, puis sur une nouvelle de 31 km qui a duré 97 min. Que va afficher ce code ?
+  code: |
+    memoire = {12: 60, 30: 95, 45: 130}
+
+    def prevoir(distance):
+        return memoire.get(distance, 0)
+
+    connue = abs(95 - prevoir(30))
+    nouvelle = abs(97 - prevoir(31))
+    print(connue, nouvelle)
+  choix: ["0 2", "0 97", "0 0"]
+  bonne: 1
+  explication: |
+    Sur une tournée apprise, l'erreur est de 0 : le modèle a l'air parfait. Sur une tournée nouvelle, il ne trouve rien, répond 0, et se trompe de 97 minutes. Il a **récité**, il n'a pas appris. Voilà pourquoi seule l'erreur sur le test compte.
+
+exercices:
+  - id: couper-en-deux
+    type: completer
+    titre: Mettre un cinquième de côté
+    consigne: |
+      Garde **20 %** des tournées pour le test, puis calcule la référence avec la moyenne des durées d'entraînement.
+    depart: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("tournees.csv")
+      X = df[["distance", "arrets"]]
+      y = df["duree"]
+
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=___, random_state=0
+      )
+      reference = ___.mean()
+      print(len(y_test), "tournées de test")
+      print(round(reference, 1), "min")
+    solution: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("tournees.csv")
+      X = df[["distance", "arrets"]]
+      y = df["duree"]
+
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.2, random_state=0
+      )
+      reference = y_train.mean()
+      print(len(y_test), "tournées de test")
+      print(round(reference, 1), "min")
+    explication: |
+      20 % de 120 tournées, cela fait 24 pour le test et 96 pour apprendre. La référence se calcule sur l'entraînement seul : le jour où tu prévois, les durées du test n'existent pas encore.
+    indices:
+      - "`test_size` est une part, entre 0 et 1. Comment écrit-on 20 % ainsi ?"
+      - "La référence vient des tournées que le modèle a le droit de voir : lequel des quatre morceaux contient leurs durées ?"
+      - "Le premier trou est `0.2`. Le second commence par `y_`."
+    tests:
+      - verifie: "Le test contient 24 tournées"
+        code: |
+          assert len(y_test) == 24 and len(X_train) == 96
+        aide: "20 % de 120 font 24 tournées. Une part s'écrit avec un point : `0.2`."
+      - verifie: "La référence vient de l'entraînement"
+        code: |
+          assert abs(reference - y_train.mean()) < 1e-9
+        aide: "Prends la moyenne de `y_train`, pas celle de `y` ni de `y_test`."
+
+  - id: morceaux-melanges
+    type: bug
+    titre: Les morceaux sont mélangés
+    consigne: |
+      Ce programme affiche 90 distances et 30 durées pour l'entraînement. Il devrait y en avoir autant ! Trouve l'erreur et corrige-la.
+    depart: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("tournees.csv")
+      X = df[["distance", "arrets"]]
+      y = df["duree"]
+
+      X_train, y_train, X_test, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      print(len(X_train), "lignes dans X_train")
+      print(len(y_train), "lignes dans y_train")
+    solution: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("tournees.csv")
+      X = df[["distance", "arrets"]]
+      y = df["duree"]
+
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      print(len(X_train), "lignes dans X_train")
+      print(len(y_train), "lignes dans y_train")
+    explication: |
+      `train_test_split` rend d'abord les deux morceaux de `X`, puis les deux morceaux de `y`. Avec les noms dans le mauvais ordre, `y_train` contenait en réalité les distances et les arrêts du test. Python ne dit rien, car il ne connaît pas le sens de tes noms. Compter les lignes de chaque morceau est un bon réflexe.
+    indices:
+      - "Python range les quatre résultats dans l'ordre où ils arrivent. Dans quel ordre arrivent-ils ?"
+      - "Compare avec l'exemple de la première page : seuls les noms à gauche du `=` sont en cause."
+      - "Échange `y_train` et `X_test`."
+    tests:
+      - verifie: "Entraînement et test ont le bon nombre de lignes"
+        code: |
+          assert [len(X_train), len(y_train), len(X_test), len(y_test)] == [90, 90, 30, 30]
+        aide: "On attend 90 lignes dans `X_train` et dans `y_train`, 30 dans les deux autres."
+      - verifie: "Les durées sont bien dans y_train et y_test"
+        code: |
+          assert y_train.name == "duree" and list(X_test.columns) == ["distance", "arrets"]
+        aide: "L'ordre est : `X_train`, `X_test`, `y_train`, `y_test`."
+
+  - id: battre-la-reference
+    type: libre
+    titre: La règle du chef
+    consigne: |
+      Le chef a sa règle : **2 minutes par kilomètre, plus 5 minutes par arrêt**. Est-elle meilleure que la référence ? Compare-les sur le **test** :
+
+      1. range dans `erreur_ref` l'erreur moyenne de la référence ;
+      2. range dans `erreur_chef` l'erreur moyenne de la règle du chef.
+    depart: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("tournees.csv")
+      X = df[["distance", "arrets"]]
+      y = df["duree"]
+
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("tournees.csv")
+      X = df[["distance", "arrets"]]
+      y = df["duree"]
+
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      reference = y_train.mean()
+      erreur_ref = abs(y_test - reference).mean()
+
+      chef = 2 * X_test["distance"] + 5 * X_test["arrets"]
+      erreur_chef = abs(y_test - chef).mean()
+
+      print(f"Référence : {erreur_ref:.1f} min")
+      print(f"Règle du chef : {erreur_chef:.1f} min")
+    explication: |
+      La règle du chef se trompe de 31,4 min en moyenne, contre 36,7 pour la référence. Elle apporte donc quelque chose, mais peu : elle compte trop les kilomètres et pas assez les arrêts. Dans quelques étapes, la régression linéaire trouvera toute seule de meilleurs nombres que 2 et 5.
+    indices:
+      - "Pour chaque règle, il faut une prévision, puis l'écart avec les vraies durées du test."
+      - "La référence est `y_train.mean()`. La règle du chef se calcule avec les colonnes de `X_test`."
+      - "`chef = 2 * X_test[\"distance\"] + 5 * X_test[\"arrets\"]`, puis `abs(y_test - chef).mean()`."
+    tests:
+      - verifie: "L'erreur de la référence est juste"
+        code: |
+          assert abs(erreur_ref - abs(y_test - y_train.mean()).mean()) < 1e-9
+        aide: "Écart entre `y_test` et la moyenne de `y_train`, sans le signe, puis la moyenne de ces écarts."
+      - verifie: "L'erreur de la règle du chef est juste"
+        code: |
+          p = 2 * X_test["distance"] + 5 * X_test["arrets"]
+          assert abs(erreur_chef - abs(y_test - p).mean()) < 1e-9
+        aide: "La prévision du chef : 2 fois la distance, plus 5 fois les arrêts, avec les colonnes de `X_test`."
+
+resume:
+  - "`X` : ce que l'on sait avant. `y` : ce que l'on veut prévoir. Le modèle va de l'un à l'autre."
+  - "On apprend sur l'entraînement, on note sur le test : des lignes jamais vues."
+  - "Un modèle doit battre la référence, par exemple « toujours la moyenne »."
+
+revision:
+  - notion: train-test
+    question: "Ton modèle se trompe de 2 min sur l'entraînement et de 30 min sur le test. Quelle erreur annonces-tu au chef ?"
+    choix: ["2 min", "30 min", "16 min, la moyenne des deux"]
+    bonne: 1
+    explication: "Demain, les tournées seront nouvelles, comme celles du test. Le grand écart entre 2 et 30 montre aussi que le modèle a surtout récité."
+  - notion: train-test
+    question: "Répondre toujours la moyenne donne 8 min d'erreur sur le test. Ton modèle donne 9 min. Que conclus-tu ?"
+    choix: ["Le modèle est bon, 9 min c'est peu", "Le modèle n'apporte rien pour l'instant", "Il faut tester sur l'entraînement"]
+    bonne: 1
+    explication: "Une erreur n'est ni grande ni petite toute seule : elle se compare à la référence. Ici, la moyenne fait mieux, et elle ne coûte rien."
+  - notion: train-test
+    question: "À quoi sert `random_state=0` dans `train_test_split` ?"
+    choix: ["À refaire exactement la même coupe", "À ne pas mélanger les lignes", "À mettre 0 ligne dans le test"]
+    bonne: 0
+    explication: "Les lignes sont bien tirées au hasard, mais la graine fixe ce hasard. Deux personnes avec la même graine obtiennent la même coupe."

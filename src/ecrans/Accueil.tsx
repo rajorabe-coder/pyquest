@@ -14,6 +14,8 @@ const NOMS_ETAT: Record<Etat, string> = {
   ouverte: 'disponible',
   'a-venir': 'à venir',
 };
+/** Au premier pas dans un monde qui a son propre test de positionnement, l'app le propose. */
+const DEJA: Record<number, string> = { 3: 'une partie de ces maths', 4: 'une partie du machine learning' };
 const NOMS_TYPE = { lecon: 'Leçon', fiche: 'Maths', notebook: 'Notebook', boss: 'Projet boss' };
 
 const iphoneDansSafari =
@@ -35,7 +37,8 @@ export function Accueil() {
 
   const points = pointsTotal(p);
   const nouveau = Object.keys(p.etapes).length === 0;
-  const decouvreLesMaths = suivante?.type === 'fiche' && !ecrites.some((e) => e.type === 'fiche' && etat(e.id) === 'finie');
+  const mondeNeuf = suivante && !ecrites.some((e) => e.monde === suivante.monde && etat(e.id) === 'finie');
+  const deja = nouveau ? 'un peu Python ou les maths' : mondeNeuf ? DEJA[suivante.monde] : undefined;
   return (
     <div className="accueil">
       <header>
@@ -72,9 +75,9 @@ export function Accueil() {
           <a href="#/reglages">Copie-la ici depuis les réglages</a>.
         </p>
       )}
-      {(nouveau || decouvreLesMaths) && (
+      {deja && (
         <p>
-          Tu connais déjà {nouveau ? 'un peu Python ou les maths' : 'une partie de ces maths'} ?{' '}
+          Tu connais déjà {deja} ?{' '}
           <a href="#/positionnement">Passe le test de positionnement</a> pour commencer au bon endroit.
         </p>
       )}

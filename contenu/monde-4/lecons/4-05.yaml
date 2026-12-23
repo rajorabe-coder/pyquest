@@ -1,0 +1,470 @@
+id: 4-05
+prerequis: [t4-4, 4-04, t4-3]
+duree_min: 10
+bibliotheques: [numpy, pandas, scikit-learn]
+
+fichiers:
+  livraisons.csv: |
+    distance,arrets,pluie,retard
+    82,10,0,0
+    77,4,1,1
+    70,5,1,1
+    22,12,0,0
+    37,6,0,0
+    96,11,0,1
+    81,9,1,1
+    108,4,0,1
+    47,9,0,0
+    67,11,0,1
+    94,9,1,1
+    43,6,1,0
+    38,10,1,1
+    37,9,0,0
+    96,3,1,0
+    64,7,0,0
+    93,1,0,1
+    101,11,0,0
+    82,5,0,0
+    82,3,0,0
+    113,9,0,1
+    45,8,1,0
+    101,8,0,0
+    9,3,0,0
+    102,5,0,0
+    24,12,0,0
+    48,10,1,0
+    60,11,0,0
+    79,6,0,0
+    53,5,1,0
+    45,8,0,0
+    71,4,0,0
+    100,10,1,1
+    44,1,0,0
+    70,2,0,0
+    68,6,0,1
+    117,11,1,1
+    40,1,1,0
+    78,5,0,0
+    26,6,0,0
+    44,11,1,0
+    66,5,0,0
+    72,7,0,0
+    52,1,1,0
+    40,3,1,1
+    117,3,0,0
+    94,5,0,0
+    37,9,0,0
+    35,5,0,0
+    6,10,1,0
+    16,7,0,0
+    91,4,0,1
+    32,1,0,0
+    8,10,1,0
+    48,6,0,0
+    84,7,0,0
+    72,8,1,1
+    43,9,1,0
+    63,9,0,0
+    118,6,1,1
+    116,1,1,0
+    42,2,0,0
+    18,1,1,0
+    48,7,0,0
+    17,4,0,0
+    53,3,0,0
+    56,3,1,1
+    67,12,0,1
+    84,1,1,1
+    87,6,0,0
+    60,11,1,1
+    101,12,1,1
+    87,5,0,0
+    104,8,0,1
+    36,10,0,0
+    39,5,0,0
+    12,11,0,0
+    58,5,1,1
+    117,3,1,1
+    91,6,1,1
+    93,12,1,1
+    9,12,1,0
+    12,10,1,1
+    115,12,0,1
+    64,6,1,0
+    17,12,1,0
+    81,3,0,0
+    91,9,1,1
+    9,6,0,0
+    116,10,1,1
+    31,1,0,0
+    100,7,0,0
+    45,7,0,0
+    16,4,0,0
+    10,12,1,0
+    66,6,0,0
+    114,2,0,1
+    12,5,0,0
+    49,10,1,0
+    56,12,0,1
+    78,8,1,1
+    11,1,1,0
+    66,3,0,0
+    55,10,1,1
+    77,1,0,0
+    38,1,0,0
+    34,4,0,0
+    89,12,0,1
+    107,7,1,1
+    101,12,0,1
+    88,10,0,1
+    12,8,1,0
+    19,7,1,0
+    11,3,1,0
+    43,8,1,0
+    86,12,0,0
+    98,4,0,0
+    56,2,0,0
+    7,7,0,0
+    113,3,0,1
+    96,4,1,1
+    62,7,1,1
+    54,4,1,0
+    99,12,0,1
+    30,1,1,0
+    57,5,0,0
+    59,11,0,1
+    81,11,0,1
+    58,3,0,0
+    33,12,1,1
+    98,6,0,0
+    86,7,0,1
+    5,8,0,0
+    99,3,1,1
+    70,4,0,0
+    30,9,0,1
+    96,11,1,1
+    47,6,0,0
+    76,9,0,1
+    23,2,0,0
+    5,12,0,0
+    8,5,0,0
+    113,6,1,1
+    81,9,1,0
+    112,7,0,0
+    45,4,1,0
+    6,6,1,0
+    23,9,0,0
+    102,3,0,0
+    116,3,0,0
+    38,8,0,0
+    65,2,0,0
+    33,9,0,0
+    54,11,1,1
+    69,12,0,0
+    47,7,1,0
+    33,8,1,0
+    85,12,1,1
+    117,2,0,0
+    40,2,0,0
+    89,7,0,1
+    13,6,0,0
+    29,10,0,0
+    20,5,0,0
+    81,5,1,1
+    84,5,1,1
+    102,9,0,1
+    18,9,0,0
+    93,6,1,0
+    81,5,1,0
+    69,4,1,0
+    114,7,0,1
+    61,9,1,0
+    25,6,0,0
+    101,4,0,0
+    97,2,0,0
+    54,5,1,0
+    65,2,0,0
+    80,6,0,1
+    42,6,0,0
+    80,1,1,0
+    28,6,1,1
+    63,5,0,0
+    94,10,1,1
+    73,6,0,0
+    101,10,0,1
+    107,12,0,1
+    96,4,0,0
+    116,5,0,1
+    99,10,0,1
+    113,10,0,0
+    68,10,1,1
+    15,11,1,1
+    50,12,0,1
+    38,5,1,1
+    119,1,0,0
+    44,2,0,0
+    68,8,0,1
+    27,10,0,0
+    23,2,1,0
+
+situation: |
+  Le service client veut appeler **avant** les clients dont la livraison risque d'arriver en retard. Tu as 200 livraisons passées : distance, nombre d'arrêts, pluie (1 s'il pleuvait), et retard (1 si oui).
+
+  Prévoir une réponse parmi quelques-unes s'appelle une **classification**. Le modèle de la fiche précédente porte un nom trompeur : la **régression logistique**. Malgré son nom, il répond oui ou non.
+
+  Les gestes ne changent pas : `LogisticRegression()`, `fit`, `predict`. Il y a un geste de plus, `predict_proba`, qui rend les **probabilités**. Il donne une colonne par réponse : d'abord 0 (à l'heure), puis 1 (en retard). La colonne utile est donc `[:, 1]`.
+
+  `predict` répond 1 quand la probabilité dépasse 0,5. Tu peux choisir un autre **seuil** : avec 0,3, tu préviens plus de clients, dont certains pour rien. C'est un choix de métier, pas de mathématiques.
+
+exemple:
+  intro: |
+    On compare trois livraisons de demain. Seule la distance change entre la première et la deuxième ; il pleut sur la troisième.
+  code: |
+    import pandas as pd
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import train_test_split
+
+    df = pd.read_csv("livraisons.csv")
+    X = df[["distance", "arrets", "pluie"]]
+    y = df["retard"]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=0
+    )
+
+    modele = LogisticRegression()
+    modele.fit(X_train, y_train)
+    for nom, w in zip(X.columns, modele.coef_[0]):
+        print(f"{nom} : {w:.2f}")
+
+    demain = pd.DataFrame({
+        "distance": [20, 90, 90],
+        "arrets": [6, 6, 6],
+        "pluie": [0, 0, 1],
+    })
+    risques = modele.predict_proba(demain)[:, 1]
+    print("Risques :", risques.round(2))
+    print("Réponses :", modele.predict(demain))
+  a_essayer: |
+    Change les nombres d'arrêts de `demain` : mets 1, puis 12. Le risque glisse doucement, alors que la réponse de `predict` saute d'un coup de 0 à 1.
+
+prediction:
+  question: |
+    Le modèle apprend sur six livraisons, puis on lui donne deux nouvelles distances. Que va afficher ce code ?
+  code: |
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+
+    distance = np.array([[1], [2], [3], [7], [8], [9]])
+    retard = np.array([0, 0, 0, 1, 1, 1])
+
+    modele = LogisticRegression()
+    modele.fit(distance, retard)
+    p = modele.predict_proba([[2], [8]])
+    print(p.shape)
+  choix: ["(2, 1)", "(2, 2)", "(2,)"]
+  bonne: 1
+  explication: |
+    Deux livraisons, donc deux lignes. Et une colonne par réponse possible : la probabilité d'être à l'heure, puis celle d'être en retard. Sur chaque ligne, les deux font 1 ensemble. C'est pour cela qu'on écrit `[:, 1]` pour garder seulement le retard.
+
+exercices:
+  - id: choisir-son-seuil
+    type: completer
+    titre: Qui faut-il prévenir ?
+    consigne: |
+      Récupère la probabilité de **retard** de chaque livraison du test, puis préviens les clients dont le risque atteint **0,3** ou plus.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("livraisons.csv")
+      X = df[["distance", "arrets", "pluie"]]
+      y = df["retard"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+
+      risques = modele.___(X_test)[:, ___]
+      a_prevenir = risques >= 0.3
+      print(a_prevenir.sum(), "clients à prévenir")
+      normal = modele.predict(X_test)
+      print(normal.sum(), "avec un seuil de 0.5")
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("livraisons.csv")
+      X = df[["distance", "arrets", "pluie"]]
+      y = df["retard"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+
+      risques = modele.predict_proba(X_test)[:, 1]
+      a_prevenir = risques >= 0.3
+      print(a_prevenir.sum(), "clients à prévenir")
+      normal = modele.predict(X_test)
+      print(normal.sum(), "avec un seuil de 0.5")
+    explication: |
+      Avec un seuil de 0,3, on prévient 23 clients sur 50. Avec 0,5, seulement 17. Les 6 clients de plus ont un risque entre 30 % et 50 % : certains seront livrés à l'heure, et auront reçu un appel pour rien. Est-ce grave ? C'est au service client de le dire.
+    indices:
+      - "Quel geste rend des probabilités, et pas des 0 et des 1 ?"
+      - "Il rend deux colonnes. Le retard est codé 1, sa colonne porte le même numéro."
+      - "`predict_proba` pour le premier trou. Pour le second, le numéro de la colonne du retard."
+    tests:
+      - verifie: "Les risques sont ceux du retard"
+        code: |
+          assert abs(risques - modele.predict_proba(X_test)[:, 1]).max() < 1e-12
+        aide: "Prends la colonne 1 de `predict_proba` : la colonne 0 est la probabilité d'être à l'heure."
+      - verifie: "Les bons clients sont prévenus"
+        code: |
+          assert list(a_prevenir) == list(modele.predict_proba(X_test)[:, 1] >= 0.3)
+        aide: "Compare `risques` au seuil 0.3."
+
+  - id: mauvaise-colonne
+    type: bug
+    titre: Le client le plus tranquille
+    consigne: |
+      Ce programme devrait annoncer la livraison la **plus risquée** de demain. Il répond « Vis », à 10 km sous le soleil, alors que « Sable » part à 110 km sous la pluie. Corrige-le.
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+
+      df = pd.read_csv("livraisons.csv")
+      colonnes = ["distance", "arrets", "pluie"]
+      modele = LogisticRegression()
+      modele.fit(df[colonnes], df["retard"])
+
+      demain = pd.DataFrame({
+          "produit": ["Vis", "Sable", "Ciment"],
+          "distance": [10, 110, 55],
+          "arrets": [2, 9, 6],
+          "pluie": [0, 1, 0],
+      })
+      X = demain[colonnes]
+      p = modele.predict_proba(X)
+      demain["risque"] = p[:, 0]
+      demain = demain.sort_values("risque", ascending=False)
+      pire = demain["produit"].tolist()[0]
+      print("Le plus risqué :", pire)
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+
+      df = pd.read_csv("livraisons.csv")
+      colonnes = ["distance", "arrets", "pluie"]
+      modele = LogisticRegression()
+      modele.fit(df[colonnes], df["retard"])
+
+      demain = pd.DataFrame({
+          "produit": ["Vis", "Sable", "Ciment"],
+          "distance": [10, 110, 55],
+          "arrets": [2, 9, 6],
+          "pluie": [0, 1, 0],
+      })
+      X = demain[colonnes]
+      p = modele.predict_proba(X)
+      demain["risque"] = p[:, 1]
+      demain = demain.sort_values("risque", ascending=False)
+      pire = demain["produit"].tolist()[0]
+      print("Le plus risqué :", pire)
+    explication: |
+      La colonne 0 est la probabilité d'être **à l'heure**. Le programme classait donc les livraisons de la plus tranquille à la plus risquée. Avec la colonne 1, le sable arrive en tête avec 94 % de risque. Les vis, elles, ont moins de 1 % de risque.
+    indices:
+      - "Affiche `p` : que représente chacune des deux colonnes ?"
+      - "La colonne 0 correspond à la réponse 0, donc à l'heure."
+      - "Le risque de retard est dans la colonne 1."
+    tests:
+      - verifie: "La livraison la plus risquée est le sable"
+        code: |
+          assert pire == "Sable"
+        aide: "Prends la probabilité de la réponse 1, le retard."
+      - verifie: "La colonne risque contient des probabilités de retard"
+        code: |
+          r = dict(zip(demain["produit"], demain["risque"]))
+          assert r["Sable"] > 0.9 and r["Vis"] < 0.1
+        aide: "Garde le tri du plus grand au plus petit, et change seulement la colonne de `p`."
+
+  - id: part-de-bonnes-reponses
+    type: libre
+    titre: Mieux que de ne rien dire ?
+    consigne: |
+      Sur le test, compare deux façons de répondre :
+
+      1. `score` : la part de bonnes réponses du modèle, avec le seuil habituel ;
+      2. `reference` : la part de bonnes réponses de quelqu'un qui dit toujours « à l'heure ».
+    depart: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("livraisons.csv")
+      X = df[["distance", "arrets", "pluie"]]
+      y = df["retard"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      df = pd.read_csv("livraisons.csv")
+      X = df[["distance", "arrets", "pluie"]]
+      y = df["retard"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+
+      reponses = modele.predict(X_test)
+      score = (reponses == y_test).mean()
+      reference = (y_test == 0).mean()
+      print(f"Modèle : {100 * score:.0f} %")
+      print(f"Toujours à l'heure : {100 * reference:.0f} %")
+    explication: |
+      Le modèle donne 78 % de bonnes réponses, et « toujours à l'heure » 72 %. L'écart est mince ! Pourtant, le modèle repère des retards, alors que la référence n'en repère aucun. La part de bonnes réponses cache cette différence : il faut de meilleures mesures. C'est le sujet de la prochaine fiche.
+    indices:
+      - "Une bonne réponse, c'est une prévision égale à la vraie valeur. Comment compter les vrais d'un masque ?"
+      - "La moyenne d'un masque donne la part de vrais. La référence compare `y_test` à 0."
+      - "`score = (modele.predict(X_test) == y_test).mean()`, après avoir entraîné le modèle."
+    tests:
+      - verifie: "Le score du modèle est juste"
+        code: |
+          from sklearn.linear_model import LogisticRegression as L
+          m = L().fit(X_train, y_train)
+          assert abs(score - (m.predict(X_test) == y_test).mean()) < 1e-9
+        aide: "Entraîne sur `X_train`, compare `modele.predict(X_test)` à `y_test`, puis fais la moyenne."
+      - verifie: "La référence est la part de livraisons à l'heure"
+        code: |
+          assert abs(reference - (y_test == 0).mean()) < 1e-9
+        aide: "Dire toujours « à l'heure » est juste chaque fois que `y_test` vaut 0."
+
+resume:
+  - "Une classification prévoit une réponse, pas une quantité. Ici : 1 en retard, 0 à l'heure."
+  - "`predict_proba` rend une colonne par réponse : `[:, 1]` est la probabilité du oui."
+  - "Le seuil est un choix de métier : le baisser signale plus de cas, dont plus de fausses alertes."
+
+revision:
+  - notion: regression-logistique
+    question: "Tu veux savoir de combien de **minutes** une livraison sera en retard. Quel modèle essaies-tu ?"
+    choix: ["Une régression logistique", "Une régression linéaire", "Les deux conviennent"]
+    bonne: 1
+    explication: "Un nombre de minutes est une quantité : c'est une régression. La régression logistique répond à une question par oui ou non."
+  - notion: regression-logistique
+    question: "Une livraison a une probabilité de retard de 0,42. Que répond `predict` ?"
+    choix: ["0, à l'heure", "1, en retard", "0,42"]
+    bonne: 0
+    explication: "`predict` compare à 0,5. Sous ce seuil, il répond 0. Seul `predict_proba` montre que le modèle hésitait."
+  - notion: regression-logistique
+    question: "Le coefficient de la pluie est positif. Que dit-il ?"
+    choix: ["La pluie augmente le risque de retard, à distance et arrêts égaux", "Il pleut souvent dans les données", "La pluie est la cause de tous les retards"]
+    bonne: 0
+    explication: "Un coefficient positif fait monter le score, donc la probabilité. Il décrit un lien dans les données apprises, il ne prouve pas une cause."

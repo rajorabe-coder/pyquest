@@ -1,0 +1,268 @@
+id: t4-8
+prerequis: [m2, m8, t4-4]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Imagine un jeu : je pense à une livraison, tu dois deviner si elle sera en retard. Tu as droit à une question, du genre « Est-elle à plus de 60 km ? » Une bonne question sépare les livraisons en deux tas **presque purs** : d'un côté presque que des retards, de l'autre presque que des livraisons à l'heure.
+
+  Un **arbre de décision** fait exactement cela. Il essaie toutes les questions possibles et garde celle qui rend les tas les plus purs. Puis il recommence dans chaque tas.
+
+  Il faut donc un nombre qui mesure le mélange d'un tas. On l'appelle l'**impureté** :
+
+  - un tas où tout le monde a la même réponse a une impureté de **0** ;
+  - un tas moitié-moitié a l'impureté la plus forte.
+
+  Deux mesures sont courantes : l'**indice de Gini** et l'**entropie**. Le **gain d'information** d'une question, c'est l'impureté qu'elle fait disparaître.
+
+formules:
+  - nom: Indice de Gini
+    latex: '\sym{gini}{G} = 1 - \sym{somme}{\sum}_{\sym{classe-k}{k}} \sym{proportion-classe}{p_k}^2'
+    lecture: "G égale 1 moins la somme, sur toutes les classes, des proportions au carré."
+    symboles: [gini, somme, classe-k, proportion-classe]
+  - nom: Entropie
+    latex: '\sym{entropie}{H} = - \sym{somme}{\sum}_{\sym{classe-k}{k}} \sym{proportion-classe}{p_k} \, \sym{log-base-2}{\log_2}(\sym{proportion-classe}{p_k})'
+    lecture: "H égale moins la somme, sur toutes les classes, de p k fois son logarithme en base 2."
+    symboles: [entropie, somme, classe-k, proportion-classe, log-base-2]
+  - nom: Gain d'une question
+    latex: '\sym{gain}{\text{gain}} = \sym{impurete}{I} - \left( \frac{\sym{taille-gauche}{n_g}}{\sym{nombre}{n}} \sym{impurete-gauche}{I_g} + \frac{\sym{taille-droite}{n_d}}{\sym{nombre}{n}} \sym{impurete-droite}{I_d} \right)'
+    lecture: "Le gain égale l'impureté de départ, moins la moyenne des impuretés des deux tas, chacun comptant selon sa taille."
+    symboles: [gain, impurete, taille-gauche, nombre, impurete-gauche, taille-droite, impurete-droite]
+
+calculs:
+  - intro: |
+      **Le tas de départ.** 10 livraisons, dont 4 en retard et 6 à l'heure. Les proportions sont 0,4 et 0,6.
+    etapes:
+      - latex: 'G = 1 - (0{,}4^2 + 0{,}6^2)'
+        note: "On remplace les deux proportions dans la formule."
+        verification: 'proche(4 / 10, 0.4) and proche(6 / 10, 0.6)'
+      - latex: 'G = 1 - (0{,}16 + 0{,}36) = 1 - 0{,}52 = 0{,}48'
+        note: "Le maximum, pour deux classes, est 0,5 : ce tas est très mélangé."
+        verification: 'proche(1 - (0.4 ** 2 + 0.6 ** 2), 0.48) and proche(1 - (0.5 ** 2 + 0.5 ** 2), 0.5)'
+  - intro: |
+      **La question « plus de 60 km ? »** Elle envoie 5 livraisons à gauche (non), toutes à l'heure. Les 5 autres vont à droite (oui) : 4 en retard et 1 à l'heure.
+    etapes:
+      - latex: 'G_g = 1 - (0^2 + 1^2) = 0'
+        note: "À gauche, aucun retard : un tas parfaitement pur."
+        verification: 'proche(1 - (0 ** 2 + (5 / 5) ** 2), 0)'
+      - latex: 'G_d = 1 - (0{,}8^2 + 0{,}2^2) = 1 - 0{,}68 = 0{,}32'
+        note: "À droite, 4 retards sur 5 : presque pur."
+        verification: 'proche(1 - ((4 / 5) ** 2 + (1 / 5) ** 2), 0.32) and proche(0.8 ** 2 + 0.2 ** 2, 0.68)'
+      - latex: '\frac{5}{10} \times 0 + \frac{5}{10} \times 0{,}32 = 0{,}16'
+        note: "La moyenne des deux tas. Chacun pèse la moitié des livraisons."
+        verification: 'proche(5 / 10 * 0 + 5 / 10 * 0.32, 0.16)'
+      - latex: '\text{gain} = 0{,}48 - 0{,}16 = 0{,}32'
+        note: "La question enlève les deux tiers du mélange. L'arbre garde la question qui a le plus grand gain."
+        verification: 'proche(0.48 - 0.16, 0.32) and proche(0.32 / 0.48, 2 / 3)'
+  - intro: |
+      **Le même tas de départ, avec l'entropie.** Le logarithme en base 2 répond à : « 2 puissance combien ? »
+    etapes:
+      - latex: 'H = -(0{,}4 \times \log_2 0{,}4 + 0{,}6 \times \log_2 0{,}6)'
+        note: "On remplace les proportions."
+        verification: 'proche(2 ** np.log2(0.4), 0.4)'
+      - latex: 'H \approx -(0{,}4 \times (-1{,}322) + 0{,}6 \times (-0{,}737))'
+        note: "Le logarithme d'un nombre entre 0 et 1 est négatif. Le signe moins de la formule rend le total positif."
+        verification: 'round(float(np.log2(0.4)), 3) == -1.322 and round(float(np.log2(0.6)), 3) == -0.737'
+      - latex: 'H \approx 0{,}529 + 0{,}442 = 0{,}971'
+        note: "Le maximum est 1, pour un tas moitié-moitié."
+        verification: 'round(float(-(0.4 * np.log2(0.4) + 0.6 * np.log2(0.6))), 3) == 0.971 and proche(0.529 + 0.442, 0.971) and -(0.5 * np.log2(0.5) * 2) == 1'
+
+python:
+  intro: |
+    On calcule le gain de plusieurs questions sur les 10 livraisons, puis on garde la meilleure. C'est le cœur d'un arbre de décision.
+  code: |
+    import numpy as np
+
+    km = np.array([10, 20, 30, 40, 55, 65, 70, 80, 90, 95])
+    retard = np.array([0, 0, 0, 0, 0, 1, 1, 0, 1, 1])
+
+    def gini(tas):
+        p = tas.mean()
+        return 1 - (p ** 2 + (1 - p) ** 2)
+
+    def gain(seuil):
+        g = retard[km <= seuil]
+        d = retard[km > seuil]
+        n = len(retard)
+        apres = (len(g) * gini(g) + len(d) * gini(d)) / n
+        return gini(retard) - apres
+
+    print("départ", round(gini(retard), 2))
+    for seuil in [25, 60, 75, 85]:
+        print("seuil", seuil, "gain", round(gain(seuil), 3))
+  sortie: |
+    départ 0.48
+    seuil 25 gain 0.08
+    seuil 60 gain 0.32
+    seuil 75 gain 0.061
+    seuil 85 gain 0.18
+  remarque: |
+    La colonne `retard` ne contient que des 0 et des 1 : sa moyenne est donc la proportion de retards. La question « plus de 60 km ? » gagne largement.
+
+graphique:
+  type: coupure
+  consigne: |
+    Déplace le seuil sur la ligne des distances. Regarde l'impureté de chaque tas, et le gain. Cherche le seuil le plus utile, puis un seuil qui ne sert presque à rien. Un point posé sur le trait reste dans le tas de gauche.
+
+utilite:
+  - vers: 4-10
+    pourquoi: "`DecisionTreeClassifier` fait ce calcul pour chaque colonne et chaque seuil possible."
+  - vers: 4-11
+    pourquoi: "Une forêt mesure l'importance d'une colonne par le gain qu'elle apporte dans tous ses arbres."
+
+hypotheses:
+  - "Les deux tas comptent selon leur **taille**. Sans cela, isoler une seule livraison paraîtrait toujours une excellente idée."
+  - "Quand une proportion vaut 0, on prend $0 \\times \\log_2 0 = 0$. Le logarithme de 0 n'existe pas, mais le produit s'approche bien de 0."
+  - "Gini et entropie donnent presque toujours le même arbre. Gini est le choix par défaut de scikit-learn, car il évite le logarithme."
+  - "L'arbre choisit la meilleure question **du moment**, sans regarder plus loin. Ce n'est pas forcément le meilleur arbre possible."
+
+exercices:
+  - id: gini-d-un-tas
+    type: numerique
+    titre: Le Gini d'un tas
+    consigne: |
+      Un tas contient 10 commandes : 9 livrées complètes et 1 incomplète. Calcule son indice de Gini.
+    reponse: 0.18
+    verification: 'proche(1 - (0.9 ** 2 + 0.1 ** 2), 0.18)'
+    indices:
+      - "Quelles sont les deux proportions ?"
+      - "0,9 et 0,1. Mets chacune au carré, puis additionne."
+      - "0,81 + 0,01 = 0,82. Il reste une soustraction."
+    explication: |
+      $G = 1 - (0{,}81 + 0{,}01) = 0{,}18$. C'est faible : presque tout le tas a la même réponse. On peut aussi lire ce nombre ainsi : si l'on tire deux commandes au hasard en remettant la première, il y a 18 % de chances qu'elles soient différentes.
+
+  - id: lire-entropie
+    type: lecture
+    titre: Le tas le plus mélangé
+    question: |
+      Trois tas de livraisons. Lequel a la plus grande entropie ?
+    choix: ["20 en retard, 0 à l'heure", "10 en retard, 10 à l'heure", "5 en retard, 15 à l'heure"]
+    bonne: 1
+    verification: '-(0.5 * np.log2(0.5) * 2) > -(0.25 * np.log2(0.25) + 0.75 * np.log2(0.75)) > 0'
+    indices:
+      - "Dans quel tas est-il le plus difficile de deviner la réponse ?"
+      - "Un tas où tout est pareil a une entropie de 0."
+      - "Compare les proportions : 100 % contre 0 %, 50 % contre 50 %, 25 % contre 75 %."
+    explication: |
+      Moitié-moitié, on ne peut rien deviner : l'entropie vaut 1, son maximum. Avec 25 % contre 75 %, elle vaut environ 0,81. Avec un tas pur, elle vaut 0.
+
+  - id: oublier-les-tailles
+    type: erreur
+    titre: Un gain trop beau
+    question: |
+      Un tas de 10 livraisons a un Gini de 0,48. Une question isole **une seule** livraison en retard à droite (Gini 0). À gauche, il reste 9 livraisons, dont 3 en retard (Gini 0,444). Un collègue calcule : gain = 0,48 - (0 + 0,444) / 2 = 0,258. Où est l'erreur ?
+    choix: ["Le Gini d'un tas d'une seule livraison ne peut pas être 0", "Il a donné le même poids à 1 livraison et à 9", "Il fallait additionner les deux Gini, sans diviser"]
+    bonne: 1
+    verification: 'round(1 - ((3 / 9) ** 2 + (6 / 9) ** 2), 3) == 0.444 and proche(0.48 - 0.444 / 2, 0.258) and proche(0.48 - 0.9 * (4 / 9), 0.08)'
+    indices:
+      - "Combien de livraisons y a-t-il dans chaque tas ?"
+      - "Relis la formule du gain : par quoi chaque impureté est-elle multipliée ?"
+      - "Le tas de gauche devrait compter pour 9 dixièmes."
+    explication: |
+      Le bon calcul est 0,48 - (0,9 × 0,444 + 0,1 × 0) = 0,08. Le gain réel est faible : la question n'a réglé le sort que d'une livraison. Avec l'erreur, l'arbre passerait son temps à isoler des cas particuliers.
+
+  - id: coder-entropie
+    type: completer
+    titre: L'entropie en Python
+    consigne: |
+      Complète la fonction `entropie`. Elle reçoit la proportion `p` de retards dans un tas. L'autre classe a donc la proportion `1 - p`.
+    depart: |
+      import numpy as np
+
+      def entropie(p):
+          if p == 0 or p == 1:
+              return 0
+          q = 1 - p
+          return ___
+
+      for p in [0, 0.1, 0.5, 0.9]:
+          print(p, round(entropie(p), 2))
+    solution: |
+      import numpy as np
+
+      def entropie(p):
+          if p == 0 or p == 1:
+              return 0
+          q = 1 - p
+          return -(p * np.log2(p) + q * np.log2(q))
+
+      for p in [0, 0.1, 0.5, 0.9]:
+          print(p, round(entropie(p), 2))
+    explication: |
+      Les valeurs sont 0, 0,47, 1 et 0,47. Un tas avec 10 % de retards est aussi pur qu'un tas avec 90 % de retards : l'entropie mesure le mélange, pas la gravité. Le `if` évite de calculer le logarithme de 0.
+    indices:
+      - "La formule a un terme par classe. Combien y a-t-il de classes ici ?"
+      - "Chaque terme est une proportion fois `np.log2` de cette proportion. N'oublie pas le signe moins."
+      - "`-(p * np.log2(p) + ...)`, avec le même terme pour `q`."
+    tests:
+      - verifie: "Un tas moitié-moitié a une entropie de 1"
+        code: |
+          assert abs(entropie(0.5) - 1) < 1e-9
+        aide: "Additionne les deux termes, puis change le signe."
+      - verifie: "La fonction est juste pour d'autres proportions"
+        code: |
+          assert abs(entropie(0.25) - 0.8112781244591328) < 1e-9 and abs(entropie(0.9) - entropie(0.1)) < 1e-9
+        aide: "Utilise `np.log2`, et non `np.log`."
+
+resume:
+  - "L'impureté mesure le mélange d'un tas : 0 s'il est pur, maximale s'il est moitié-moitié."
+  - "Gini : 1 moins la somme des proportions au carré. Entropie : la même idée, avec un logarithme."
+  - "Le gain est l'impureté enlevée par une question, chaque tas comptant selon sa taille."
+
+revision:
+  - notion: impurete
+    question: "Un tas contient 6 retards et 0 livraison à l'heure. Quel est son indice de Gini ?"
+    choix: ["0", "0,5", "1"]
+    bonne: 0
+    verification: '1 - (1 ** 2 + 0 ** 2) == 0'
+    explication: "Le tas est pur : 1 - 1² = 0. Que tout soit en retard ou à l'heure ne change rien, l'impureté mesure le mélange."
+  - notion: impurete
+    question: "Une question coupe un tas en deux, mais la proportion de retards reste la même des deux côtés. Quel est son gain ?"
+    choix: ["Le gain est nul", "Le gain est maximal", "Le gain est négatif"]
+    bonne: 0
+    verification: 'proche(0.48 - (0.5 * 0.48 + 0.5 * 0.48), 0)'
+    explication: "Les deux tas sont aussi mélangés que le tas de départ. La question n'a rien appris : gain 0."
+  - notion: impurete
+    question: "Quel est l'indice de Gini d'un tas moitié-moitié, avec deux classes ?"
+    choix: ["0,25", "0,5", "1"]
+    bonne: 1
+    verification: '1 - (0.5 ** 2 + 0.5 ** 2) == 0.5'
+    explication: "1 - (0,25 + 0,25) = 0,5. C'est le maximum pour deux classes. Pour l'entropie, ce maximum vaut 1."
+
+approfondir:
+  - titre: Pourquoi le mélange est maximal à moitié-moitié
+    intro: |
+      Avec deux classes, l'indice de Gini ne dépend que de la proportion $p$ de retards. On cherche où il est le plus grand, avec une dérivée.
+    etapes:
+      - latex: 'G(p) = 1 - p^2 - (1 - p)^2'
+        note: "L'autre classe a la proportion 1 - p."
+        verification: 'proche(1 - 0.4 ** 2 - (1 - 0.4) ** 2, 0.48)'
+      - latex: '\begin{aligned} G(p) &= 1 - p^2 - 1 + 2p - p^2 \\ &= 2p - 2p^2 = 2p(1 - p) \end{aligned}'
+        note: "On développe le carré, puis on met 2p en facteur."
+        verification: 'all(proche(1 - p ** 2 - (1 - p) ** 2, 2 * p * (1 - p)) for p in [0, 0.1, 0.35, 0.8, 1])'
+      - latex: "G'(p) = 2 - 4p"
+        note: "Dérivée de 2p, puis de 2p au carré."
+        verification: 'derivee_juste(lambda p: 2 * p - 2 * p ** 2, lambda p: 2 - 4 * p)'
+      - latex: "G'(p) = 0 \\quad \\text{quand} \\quad p = \\frac{2}{4} = 0{,}5"
+        note: "Avant 0,5 la pente est positive, après elle est négative : c'est bien un sommet."
+        verification: '2 - 4 * 0.5 == 0 and 2 - 4 * 0.3 > 0 and 2 - 4 * 0.7 < 0'
+      - latex: 'G(0{,}5) = 2 \times 0{,}5 \times 0{,}5 = 0{,}5'
+        note: "La valeur maximale."
+        verification: '2 * 0.5 * 0.5 == 0.5'
+    conclusion: |
+      La forme $2p(1-p)$ se lit bien : c'est la probabilité de tirer deux livraisons de classes différentes, « retard puis à l'heure » ou « à l'heure puis retard ».
+  - titre: D'où vient la formule de l'entropie
+    intro: |
+      L'entropie compte le nombre moyen de questions oui/non pour connaître la réponse. Prenons quatre quais équiprobables : $p_k = 0{,}25$ pour chacun.
+    etapes:
+      - latex: '\log_2 \frac{1}{0{,}25} = \log_2 4 = 2'
+        note: "Il faut 2 questions : « quai 1 ou 2 ? », puis « le premier des deux ? »."
+        verification: 'np.log2(1 / 0.25) == 2 and 2 ** 2 == 4'
+      - latex: '\log_2 \frac{1}{p_k} = -\log_2 p_k'
+        note: "Le logarithme d'un inverse est l'opposé du logarithme. Voilà d'où vient le signe moins."
+        verification: 'all(proche(np.log2(1 / p), -np.log2(p)) for p in [0.25, 0.4, 0.9])'
+      - latex: 'H = \sum_k p_k \times (-\log_2 p_k) = 4 \times 0{,}25 \times 2 = 2'
+        note: "La moyenne du nombre de questions, chaque réponse comptant selon sa probabilité."
+        verification: '-sum(0.25 * np.log2(0.25) for _ in range(4)) == 2'
+    conclusion: |
+      Avec plus de deux classes, l'entropie peut donc dépasser 1. Quand $H$ est petit, la réponse est presque connue d'avance. Cette même quantité reviendra dans les réseaux de neurones, sous le nom d'entropie croisée : la log-loss en est un cas.

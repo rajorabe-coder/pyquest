@@ -1,0 +1,538 @@
+id: 4-11
+prerequis: [t4-6, t4-8, 4-10]
+duree_min: 10
+bibliotheques: [pandas, scikit-learn]
+
+fichiers:
+  vehicules.csv: |
+    poids,longueur,etroit,vehicule
+    120,1.2,0,camionnette
+    700,2.5,1,camionnette
+    570,3.0,0,camionnette
+    9640,1.2,0,semi
+    80,8.0,1,porteur
+    1500,2.5,0,porteur
+    520,1.2,0,camionnette
+    1880,1.2,0,porteur
+    5120,4.0,0,porteur
+    3580,6.0,1,porteur
+    880,1.2,0,camionnette
+    320,3.0,0,camionnette
+    200,4.0,0,porteur
+    220,6.0,1,porteur
+    1670,8.0,0,porteur
+    120,1.2,1,camionnette
+    350,2.5,0,camionnette
+    230,3.0,0,camionnette
+    510,3.0,0,camionnette
+    1290,1.2,0,porteur
+    1170,4.0,0,porteur
+    220,4.0,0,porteur
+    570,2.5,1,camionnette
+    1240,8.0,0,semi
+    5440,4.0,0,porteur
+    900,2.5,1,camionnette
+    1780,3.0,1,porteur
+    2760,1.2,1,porteur
+    2240,2.5,1,porteur
+    170,1.2,1,camionnette
+    8750,1.2,0,semi
+    11990,1.2,0,porteur
+    1520,1.2,0,porteur
+    80,1.2,0,camionnette
+    2290,2.5,1,porteur
+    520,4.0,0,porteur
+    180,2.5,0,camionnette
+    80,2.5,0,camionnette
+    2230,6.0,0,porteur
+    2260,2.5,0,porteur
+    890,1.2,0,porteur
+    2010,2.5,0,camionnette
+    6460,8.0,1,porteur
+    600,1.2,0,camionnette
+    920,4.0,0,porteur
+    700,2.5,0,camionnette
+    230,3.0,1,camionnette
+    6660,1.2,0,semi
+    640,4.0,0,porteur
+    2280,2.5,0,porteur
+    1040,2.5,0,porteur
+    170,1.2,0,camionnette
+    300,1.2,0,camionnette
+    230,6.0,0,porteur
+    7670,2.5,0,semi
+    990,8.0,0,semi
+    410,1.2,1,camionnette
+    1080,2.5,0,porteur
+    110,1.2,0,camionnette
+    3940,3.0,0,porteur
+    200,8.0,1,porteur
+    260,1.2,0,camionnette
+    680,8.0,1,semi
+    8810,2.5,0,semi
+    2390,3.0,0,porteur
+    1730,1.2,0,porteur
+    240,4.0,1,porteur
+    290,4.0,0,porteur
+    350,2.5,1,camionnette
+    3120,1.2,1,porteur
+    120,1.2,0,camionnette
+    1910,4.0,1,porteur
+    650,2.5,1,camionnette
+    1170,6.0,0,porteur
+    6690,1.2,1,porteur
+    150,1.2,0,semi
+    4030,2.5,1,porteur
+    2280,3.0,0,porteur
+    120,1.2,0,camionnette
+    3310,1.2,0,porteur
+    300,6.0,1,porteur
+    590,2.5,0,camionnette
+    170,2.5,0,camionnette
+    2390,6.0,1,semi
+    110,1.2,1,camionnette
+    950,2.5,1,camionnette
+    5900,2.5,0,porteur
+    2700,2.5,0,porteur
+    1570,3.0,0,semi
+    100,2.5,0,camionnette
+    120,6.0,0,porteur
+    100,1.2,0,camionnette
+    990,4.0,0,porteur
+    2750,2.5,1,porteur
+    8480,1.2,0,semi
+    330,3.0,1,camionnette
+    6440,6.0,0,semi
+    10850,2.5,0,semi
+    2950,1.2,0,porteur
+    3490,8.0,0,semi
+    2750,4.0,1,porteur
+    260,4.0,0,semi
+    6330,3.0,1,porteur
+    170,3.0,1,camionnette
+    280,6.0,0,porteur
+    300,1.2,0,camionnette
+    890,1.2,0,porteur
+    10120,3.0,0,semi
+    90,3.0,1,camionnette
+    370,4.0,0,porteur
+    10470,2.5,0,semi
+    1010,2.5,0,porteur
+    2050,2.5,1,porteur
+    6440,6.0,0,camionnette
+    860,4.0,1,porteur
+    2820,3.0,0,porteur
+    120,1.2,1,camionnette
+    110,1.2,1,camionnette
+    680,1.2,1,camionnette
+    5020,2.5,0,porteur
+    420,2.5,1,semi
+    840,1.2,0,semi
+    680,3.0,1,camionnette
+    120,2.5,0,camionnette
+    4160,1.2,1,porteur
+    920,3.0,1,camionnette
+    3360,4.0,1,porteur
+    90,2.5,0,camionnette
+    160,3.0,1,camionnette
+    130,1.2,0,camionnette
+    11890,6.0,1,porteur
+    710,1.2,1,camionnette
+    100,8.0,0,semi
+    9130,1.2,1,porteur
+    420,2.5,1,camionnette
+    6160,2.5,0,porteur
+    140,6.0,0,porteur
+    880,3.0,1,porteur
+    130,1.2,1,camionnette
+    1150,6.0,0,porteur
+    1010,1.2,1,porteur
+    640,3.0,0,camionnette
+    160,4.0,0,porteur
+    170,3.0,1,camionnette
+    2020,3.0,0,porteur
+    1490,1.2,1,porteur
+    2160,1.2,0,porteur
+    110,2.5,0,camionnette
+    430,1.2,1,camionnette
+    380,4.0,0,porteur
+    180,8.0,1,porteur
+    6330,1.2,0,semi
+    2820,1.2,0,porteur
+    4300,1.2,0,porteur
+    790,1.2,0,camionnette
+    3630,8.0,0,semi
+    2090,8.0,0,semi
+    3030,3.0,1,porteur
+    960,2.5,1,camionnette
+    440,6.0,1,porteur
+    1340,4.0,0,porteur
+    2060,3.0,0,porteur
+    670,2.5,0,camionnette
+    100,2.5,0,camionnette
+    1650,1.2,1,porteur
+    5030,3.0,0,porteur
+    80,1.2,1,semi
+    170,2.5,0,camionnette
+    350,2.5,1,camionnette
+    120,6.0,0,porteur
+    7600,2.5,0,semi
+    2560,2.5,0,porteur
+    2320,8.0,1,porteur
+    240,8.0,0,semi
+    750,4.0,0,porteur
+    630,1.2,1,camionnette
+    90,8.0,1,porteur
+    800,2.5,0,camionnette
+    570,8.0,1,porteur
+    180,4.0,0,porteur
+  preparation.csv: |
+    lignes,poids,volume,allees,temperature,quai,semaine,duree
+    25,250,0.8,10,24,4,5,68
+    18,893,3.1,7,17,3,11,65
+    8,152,0.5,5,20,8,22,31
+    19,783,2.6,9,3,2,18,63
+    21,804,2.7,10,10,8,49,57
+    14,636,1.9,5,28,2,24,52
+    15,767,2.6,7,13,5,27,46
+    18,207,0.7,8,14,5,4,41
+    3,629,2.2,4,16,1,12,36
+    3,479,1.4,4,9,8,17,26
+    21,876,3.3,8,23,7,22,69
+    6,454,1.5,3,4,1,45,22
+    9,416,1.0,5,19,6,27,34
+    28,68,0.3,11,7,5,29,58
+    4,626,2.1,2,3,7,16,32
+    27,94,0.2,10,15,1,32,62
+    15,884,2.8,6,10,2,3,49
+    12,708,2.4,6,26,2,50,42
+    23,286,0.7,8,9,6,48,60
+    28,619,2.1,10,28,7,36,66
+    3,421,1.3,4,27,8,46,24
+    24,697,2.6,11,28,1,6,66
+    2,359,1.2,2,24,8,43,16
+    16,433,1.2,7,12,5,3,44
+    11,796,2.8,4,21,6,11,41
+    16,467,1.5,6,2,8,43,42
+    13,246,0.8,6,24,5,7,33
+    29,579,1.9,10,18,3,21,76
+    21,433,1.4,9,19,4,37,62
+    26,793,2.6,9,12,5,2,71
+    3,669,2.3,4,9,2,14,34
+    13,786,2.5,6,2,2,10,44
+    3,453,1.6,2,22,4,46,29
+    4,175,0.4,2,14,8,40,17
+    20,660,2.3,9,9,3,38,63
+    7,158,0.5,5,22,6,29,38
+    6,804,2.5,5,15,5,19,34
+    6,438,1.3,3,20,5,48,17
+    2,323,1.0,3,22,7,14,18
+    1,222,0.8,3,9,2,29,23
+    24,890,2.8,11,29,3,13,62
+    18,383,1.4,7,7,2,18,56
+    5,152,0.4,4,19,2,26,26
+    8,834,2.7,4,26,8,13,41
+    5,212,0.5,3,19,7,9,23
+    8,590,1.8,3,21,7,19,31
+    16,388,1.3,6,22,5,4,41
+    9,296,1.3,4,18,2,34,26
+    28,684,2.1,11,20,4,12,69
+    1,247,0.6,3,17,3,26,13
+    6,479,1.6,4,14,3,12,34
+    26,716,2.6,11,5,4,1,78
+    5,323,0.7,2,3,8,17,16
+    22,391,1.4,9,4,2,8,56
+    15,624,2.1,6,12,6,38,44
+    18,778,2.8,9,11,6,29,55
+    29,419,1.6,12,17,6,33,82
+    15,720,2.4,8,12,7,12,51
+    6,321,0.9,4,8,7,3,17
+    14,318,1.1,7,21,7,2,36
+
+situation: |
+  Un arbre seul est fragile : change quelques lignes, et toutes ses questions changent. C'est la **variance** de la fiche sur le surapprentissage. Que faire ? Demander l'avis de 100 arbres différents, et les faire **voter**.
+
+  C'est la **forêt aléatoire**. Pour que les arbres ne soient pas tous pareils, chacun reçoit :
+
+  - ses propres lignes, tirées au hasard dans le tableau, avec des répétitions ;
+  - à chaque question, seulement quelques colonnes au choix.
+
+  Chaque arbre fait des erreurs, mais pas les mêmes. Le vote les efface en grande partie.
+
+  - `RandomForestClassifier` fait voter les arbres pour choisir une classe ;
+  - `RandomForestRegressor` fait la **moyenne** de leurs réponses pour prévoir un nombre ;
+  - `n_estimators` est le nombre d'arbres ;
+  - `feature_importances_` donne la part de chaque colonne dans les décisions. Le total vaut 1.
+
+  Le prix à payer : on ne peut plus lire le modèle comme un arbre unique.
+
+exemple:
+  intro: |
+    Un arbre sans frein contre 100 arbres sans frein, sur les mêmes livraisons.
+  code: |
+    import pandas as pd
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.model_selection import train_test_split
+    from sklearn.tree import DecisionTreeClassifier
+
+    df = pd.read_csv("vehicules.csv")
+    X = df[["poids", "longueur", "etroit"]]
+    y = df["vehicule"]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=0
+    )
+
+    arbre = DecisionTreeClassifier(
+        random_state=0
+    )
+    foret = RandomForestClassifier(
+        n_estimators=100, random_state=0
+    )
+    for m in [arbre, foret]:
+        m.fit(X_train, y_train)
+        justes = (m.predict(X_test) == y_test).mean()
+        print(m)
+        print(f"  bonnes réponses : {100 * justes:.0f} %")
+
+    parts = foret.feature_importances_
+    for nom, part in zip(X.columns, parts):
+        print(f"{nom} : {100 * part:.0f} %")
+  a_essayer: |
+    Mets `n_estimators=5`, puis 200. Plus d'arbres ne fait pas surapprendre : au bout d'un moment, la note ne bouge presque plus, et le calcul devient seulement plus long.
+
+prediction:
+  question: |
+    Les deux modèles ont vu des valeurs de `y` entre 10 et 40. On les interroge pour 10, loin des données. Que va afficher ce code ?
+  code: |
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.linear_model import LinearRegression
+
+    X = [[1], [2], [3], [4]]
+    y = [10, 20, 30, 40]
+
+    droite = LinearRegression().fit(X, y)
+    foret = RandomForestRegressor(
+        random_state=0
+    )
+    foret.fit(X, y)
+
+    print(droite.predict([[10]])[0] > 40)
+    print(foret.predict([[10]])[0] > 40)
+  choix: ["True\nFalse", "True\nTrue", "False\nFalse"]
+  bonne: 0
+  explication: |
+    La droite se prolonge : elle répond 100. La forêt fait des moyennes de valeurs déjà vues : elle ne peut jamais dépasser 40. Si tes ventes augmentent chaque année, une forêt seule ne verra pas la hausse. Ce piège reviendra avec les séries temporelles.
+
+exercices:
+  - id: premiere-foret
+    type: completer
+    titre: Faire voter 50 arbres
+    consigne: |
+      Entraîne une forêt de **50** arbres, puis range dans `part` la part des arbres qui votent « semi » pour la livraison `demain`. `predict_proba` donne une colonne par classe, dans l'ordre de l'alphabet : camionnette, porteur, semi.
+    depart: |
+      import pandas as pd
+      from sklearn.ensemble import RandomForestClassifier
+
+      df = pd.read_csv("vehicules.csv")
+      X = df[["poids", "longueur", "etroit"]]
+      y = df["vehicule"]
+
+      foret = RandomForestClassifier(
+          ___=50, random_state=0
+      )
+      foret.fit(X, y)
+
+      demain = pd.DataFrame({
+          "poids": [6700], "longueur": [4], "etroit": [0],
+      })
+      votes = foret.predict_proba(demain)
+      part = votes[0, ___]
+      print(votes.round(2))
+      print(f"Semi : {100 * part:.0f} % des votes")
+    solution: |
+      import pandas as pd
+      from sklearn.ensemble import RandomForestClassifier
+
+      df = pd.read_csv("vehicules.csv")
+      X = df[["poids", "longueur", "etroit"]]
+      y = df["vehicule"]
+
+      foret = RandomForestClassifier(
+          n_estimators=50, random_state=0
+      )
+      foret.fit(X, y)
+
+      demain = pd.DataFrame({
+          "poids": [6700], "longueur": [4], "etroit": [0],
+      })
+      votes = foret.predict_proba(demain)
+      part = votes[0, 2]
+      print(votes.round(2))
+      print(f"Semi : {100 * part:.0f} % des votes")
+    explication: |
+      Les votes sont partagés : 14 % pour la camionnette, 42 % pour le porteur, 44 % pour le semi. `predict` répondrait « semi » sans rien dire de son doute. Les votes, eux, te préviennent : ce cas mérite l'avis d'une personne.
+    indices:
+      - "Comment s'appelle le nombre d'arbres ? Relis la liste de la situation."
+      - "Les classes sont rangées par ordre alphabétique, et les places commencent à 0."
+      - "`n_estimators`, puis la place `2`."
+    tests:
+      - verifie: "La forêt a 50 arbres"
+        code: |
+          assert foret.n_estimators == 50
+        aide: "Écris `n_estimators=50`."
+      - verifie: "La part est celle du semi"
+        code: |
+          assert abs(part - foret.predict_proba(demain)[0, list(foret.classes_).index("semi")]) < 1e-9
+        aide: "« semi » est la troisième classe, donc la place 2."
+
+  - id: importances-melangees
+    type: bug
+    titre: Des étiquettes mélangées
+    consigne: |
+      Ce programme affirme que la **semaine** décide de la durée de préparation. Absurde ! Les importances sont justes, mais elles ne sont plus en face du bon nom. Corrige le programme : `top` doit contenir le nom de la colonne la plus importante.
+    depart: |
+      import pandas as pd
+      from sklearn.ensemble import RandomForestRegressor
+
+      df = pd.read_csv("preparation.csv")
+      X = df[["lignes", "volume", "allees", "semaine"]]
+      foret = RandomForestRegressor(
+          n_estimators=50, random_state=0
+      )
+      foret.fit(X, df["duree"])
+
+      parts = foret.feature_importances_
+      parts = sorted(parts)
+      parts = pd.DataFrame({
+          "colonne": X.columns, "part": parts,
+      })
+      parts = parts.sort_values("part", ascending=False)
+      print(parts)
+      top = parts["colonne"].tolist()[0]
+      print("La plus importante :", top)
+    solution: |
+      import pandas as pd
+      from sklearn.ensemble import RandomForestRegressor
+
+      df = pd.read_csv("preparation.csv")
+      X = df[["lignes", "volume", "allees", "semaine"]]
+      foret = RandomForestRegressor(
+          n_estimators=50, random_state=0
+      )
+      foret.fit(X, df["duree"])
+
+      parts = foret.feature_importances_
+      parts = pd.DataFrame({
+          "colonne": X.columns, "part": parts,
+      })
+      parts = parts.sort_values("part", ascending=False)
+      print(parts)
+      top = parts["colonne"].tolist()[0]
+      print("La plus importante :", top)
+    explication: |
+      `sorted` range les nombres du plus petit au plus grand, mais `X.columns` garde son ordre. Les noms et les nombres ne vont plus ensemble. En réalité, `lignes` pèse 79 % et `semaine` 3 %. Aucune erreur ne s'affiche dans ce cas : seul le bon sens permet de la voir.
+    indices:
+      - "Dans quel ordre scikit-learn donne-t-il les importances ? Le même que les colonnes de `X`."
+      - "Une fonction change cet ordre trop tôt. Laquelle ?"
+      - "Le tri se fait déjà plus bas, avec `sort_values`. Le premier tri est de trop."
+    tests:
+      - verifie: "Chaque part est en face de sa colonne"
+        code: |
+          vrai = dict(zip(X.columns, foret.feature_importances_))
+          assert all(abs(vrai[c] - p) < 1e-9 for c, p in zip(parts["colonne"], parts["part"]))
+        aide: "Donne les importances telles quelles, sans les trier avant de construire le tableau."
+      - verifie: "La colonne la plus importante est la bonne"
+        code: |
+          assert top == "lignes" and parts["part"].tolist() == sorted(parts["part"], reverse=True)
+        aide: "Garde `sort_values`, puis lis la première ligne."
+
+  - id: droite-ou-foret
+    type: libre
+    titre: Droite, arbre ou forêt
+    consigne: |
+      Compare trois modèles pour prévoir `duree`, en validation croisée (5 morceaux) : une régression linéaire, un arbre et une forêt de 50 arbres. Range dans le dictionnaire `erreurs` l'erreur moyenne en minutes, avec les clés `"droite"`, `"arbre"` et `"foret"`. Mets `random_state=0` pour l'arbre et la forêt.
+    depart: |
+      import pandas as pd
+      from sklearn.ensemble import RandomForestRegressor
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.tree import DecisionTreeRegressor
+
+      df = pd.read_csv("preparation.csv")
+      X = df[[
+          "lignes", "poids", "volume", "allees",
+          "temperature", "quai", "semaine",
+      ]]
+      y = df["duree"]
+      mesure = "neg_mean_absolute_error"
+      erreurs = {}
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.ensemble import RandomForestRegressor
+      from sklearn.linear_model import LinearRegression
+      from sklearn.model_selection import cross_val_score
+      from sklearn.tree import DecisionTreeRegressor
+
+      df = pd.read_csv("preparation.csv")
+      X = df[[
+          "lignes", "poids", "volume", "allees",
+          "temperature", "quai", "semaine",
+      ]]
+      y = df["duree"]
+      mesure = "neg_mean_absolute_error"
+      erreurs = {}
+
+      modeles = {
+          "droite": LinearRegression(),
+          "arbre": DecisionTreeRegressor(
+              random_state=0
+          ),
+          "foret": RandomForestRegressor(
+              n_estimators=50, random_state=0
+          ),
+      }
+      for nom, m in modeles.items():
+          notes = cross_val_score(
+              m, X, y, cv=5, scoring=mesure
+          )
+          erreurs[nom] = -notes.mean()
+          print(nom, round(erreurs[nom], 2))
+    explication: |
+      L'arbre seul se trompe de 6,78 minutes. La forêt descend à 4,73, un peu mieux que la droite, à 4,97. L'écart entre les deux derniers est petit : avec 60 commandes, il pourrait venir du hasard. Si l'on doit expliquer le modèle, la droite reste un très bon choix. Le modèle le plus compliqué n'est pas toujours le meilleur.
+    indices:
+      - "Range les trois modèles dans un dictionnaire, comme tu l'as fait pour comparer des degrés."
+      - "Dans une boucle, `cross_val_score(m, X, y, cv=5, scoring=mesure)` donne des notes négatives."
+      - "`for nom, m in modeles.items():`, puis `erreurs[nom] = -notes.mean()`."
+    tests:
+      - verifie: "Les trois erreurs sont justes et positives"
+        code: |
+          from sklearn.ensemble import RandomForestRegressor as F
+          from sklearn.linear_model import LinearRegression as L
+          from sklearn.model_selection import cross_val_score as c
+          from sklearn.tree import DecisionTreeRegressor as A
+          e = {"droite": L(), "arbre": A(random_state=0), "foret": F(n_estimators=50, random_state=0)}
+          assert all(abs(erreurs[k] + c(m, X, y, cv=5, scoring="neg_mean_absolute_error").mean()) < 0.01 for k, m in e.items())
+        aide: "Vérifie les trois clés, le signe moins, `cv=5`, les 50 arbres et `random_state=0`."
+
+resume:
+  - "Une forêt fait voter des arbres différents : elle réduit la variance sans ajouter de biais."
+  - "`feature_importances_` classe les colonnes, mais ne dit pas dans quel sens elles agissent."
+  - "Une forêt ne prévoit jamais au-delà des valeurs déjà vues."
+
+revision:
+  - notion: forets
+    question: "Pourquoi chaque arbre d'une forêt reçoit-il des lignes tirées au hasard ?"
+    choix: ["Pour que les arbres soient différents et ne fassent pas tous les mêmes erreurs", "Pour que chaque arbre soit plus précis qu'un arbre seul", "Pour éviter de découper en entraînement et test"]
+    bonne: 0
+    explication: "Cent arbres identiques voteraient toujours pareil. C'est leur différence qui permet au vote d'effacer les erreurs."
+  - notion: forets
+    question: "Les durées de l'historique vont de 13 à 82 minutes. Quelle réponse une forêt ne peut-elle **pas** donner ?"
+    choix: ["45 minutes", "110 minutes", "80 minutes"]
+    bonne: 1
+    explication: "Chaque arbre répond la moyenne de lignes déjà vues, et la forêt fait la moyenne des arbres. Rien ne peut dépasser 82."
+  - notion: forets
+    question: "Une forêt donne une importance de 0,8 à la colonne `lignes`. Que peux-tu en conclure ?"
+    choix: ["Une ligne de plus ajoute 0,8 minute", "Cette colonne pèse le plus dans les décisions des arbres", "Le modèle a 80 % de bonnes réponses"]
+    bonne: 1
+    explication: "L'importance dit combien la colonne sert à séparer les cas. Elle ne donne ni le sens, ni la taille de l'effet, contrairement à un coefficient."

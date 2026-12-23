@@ -8,6 +8,7 @@ import { pluriel, quand } from './mots.ts';
 const DOMAINES = [
   { id: 'python', nom: 'Python' },
   { id: 'maths', nom: 'Mathématiques' },
+  { id: 'ia', nom: 'Machine learning et IA' },
 ] as const;
 
 export function EcranProgres() {
@@ -66,7 +67,7 @@ export function EcranProgres() {
 
       <section aria-labelledby="titre-positionnement">
         <h2 id="titre-positionnement">Tu connais déjà une partie ?</h2>
-        <p>Un test en Python, un autre en maths. Ils valident les étapes que tu maîtrises, pour commencer au bon endroit.</p>
+        <p>Un test en Python, un en maths, un en machine learning. Ils valident les étapes que tu maîtrises, pour commencer au bon endroit.</p>
         <a className="bouton secondaire" href="#/positionnement">
           Voir les tests
         </a>

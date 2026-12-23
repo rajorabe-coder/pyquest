@@ -1,0 +1,452 @@
+id: 4-10
+prerequis: [t4-8, 4-07]
+duree_min: 10
+bibliotheques: [pandas, scikit-learn]
+
+fichiers:
+  vehicules.csv: |
+    poids,longueur,etroit,vehicule
+    120,1.2,0,camionnette
+    700,2.5,1,camionnette
+    570,3.0,0,camionnette
+    9640,1.2,0,semi
+    80,8.0,1,porteur
+    1500,2.5,0,porteur
+    520,1.2,0,camionnette
+    1880,1.2,0,porteur
+    5120,4.0,0,porteur
+    3580,6.0,1,porteur
+    880,1.2,0,camionnette
+    320,3.0,0,camionnette
+    200,4.0,0,porteur
+    220,6.0,1,porteur
+    1670,8.0,0,porteur
+    120,1.2,1,camionnette
+    350,2.5,0,camionnette
+    230,3.0,0,camionnette
+    510,3.0,0,camionnette
+    1290,1.2,0,porteur
+    1170,4.0,0,porteur
+    220,4.0,0,porteur
+    570,2.5,1,camionnette
+    1240,8.0,0,semi
+    5440,4.0,0,porteur
+    900,2.5,1,camionnette
+    1780,3.0,1,porteur
+    2760,1.2,1,porteur
+    2240,2.5,1,porteur
+    170,1.2,1,camionnette
+    8750,1.2,0,semi
+    11990,1.2,0,porteur
+    1520,1.2,0,porteur
+    80,1.2,0,camionnette
+    2290,2.5,1,porteur
+    520,4.0,0,porteur
+    180,2.5,0,camionnette
+    80,2.5,0,camionnette
+    2230,6.0,0,porteur
+    2260,2.5,0,porteur
+    890,1.2,0,porteur
+    2010,2.5,0,camionnette
+    6460,8.0,1,porteur
+    600,1.2,0,camionnette
+    920,4.0,0,porteur
+    700,2.5,0,camionnette
+    230,3.0,1,camionnette
+    6660,1.2,0,semi
+    640,4.0,0,porteur
+    2280,2.5,0,porteur
+    1040,2.5,0,porteur
+    170,1.2,0,camionnette
+    300,1.2,0,camionnette
+    230,6.0,0,porteur
+    7670,2.5,0,semi
+    990,8.0,0,semi
+    410,1.2,1,camionnette
+    1080,2.5,0,porteur
+    110,1.2,0,camionnette
+    3940,3.0,0,porteur
+    200,8.0,1,porteur
+    260,1.2,0,camionnette
+    680,8.0,1,semi
+    8810,2.5,0,semi
+    2390,3.0,0,porteur
+    1730,1.2,0,porteur
+    240,4.0,1,porteur
+    290,4.0,0,porteur
+    350,2.5,1,camionnette
+    3120,1.2,1,porteur
+    120,1.2,0,camionnette
+    1910,4.0,1,porteur
+    650,2.5,1,camionnette
+    1170,6.0,0,porteur
+    6690,1.2,1,porteur
+    150,1.2,0,semi
+    4030,2.5,1,porteur
+    2280,3.0,0,porteur
+    120,1.2,0,camionnette
+    3310,1.2,0,porteur
+    300,6.0,1,porteur
+    590,2.5,0,camionnette
+    170,2.5,0,camionnette
+    2390,6.0,1,semi
+    110,1.2,1,camionnette
+    950,2.5,1,camionnette
+    5900,2.5,0,porteur
+    2700,2.5,0,porteur
+    1570,3.0,0,semi
+    100,2.5,0,camionnette
+    120,6.0,0,porteur
+    100,1.2,0,camionnette
+    990,4.0,0,porteur
+    2750,2.5,1,porteur
+    8480,1.2,0,semi
+    330,3.0,1,camionnette
+    6440,6.0,0,semi
+    10850,2.5,0,semi
+    2950,1.2,0,porteur
+    3490,8.0,0,semi
+    2750,4.0,1,porteur
+    260,4.0,0,semi
+    6330,3.0,1,porteur
+    170,3.0,1,camionnette
+    280,6.0,0,porteur
+    300,1.2,0,camionnette
+    890,1.2,0,porteur
+    10120,3.0,0,semi
+    90,3.0,1,camionnette
+    370,4.0,0,porteur
+    10470,2.5,0,semi
+    1010,2.5,0,porteur
+    2050,2.5,1,porteur
+    6440,6.0,0,camionnette
+    860,4.0,1,porteur
+    2820,3.0,0,porteur
+    120,1.2,1,camionnette
+    110,1.2,1,camionnette
+    680,1.2,1,camionnette
+    5020,2.5,0,porteur
+    420,2.5,1,semi
+    840,1.2,0,semi
+    680,3.0,1,camionnette
+    120,2.5,0,camionnette
+    4160,1.2,1,porteur
+    920,3.0,1,camionnette
+    3360,4.0,1,porteur
+    90,2.5,0,camionnette
+    160,3.0,1,camionnette
+    130,1.2,0,camionnette
+    11890,6.0,1,porteur
+    710,1.2,1,camionnette
+    100,8.0,0,semi
+    9130,1.2,1,porteur
+    420,2.5,1,camionnette
+    6160,2.5,0,porteur
+    140,6.0,0,porteur
+    880,3.0,1,porteur
+    130,1.2,1,camionnette
+    1150,6.0,0,porteur
+    1010,1.2,1,porteur
+    640,3.0,0,camionnette
+    160,4.0,0,porteur
+    170,3.0,1,camionnette
+    2020,3.0,0,porteur
+    1490,1.2,1,porteur
+    2160,1.2,0,porteur
+    110,2.5,0,camionnette
+    430,1.2,1,camionnette
+    380,4.0,0,porteur
+    180,8.0,1,porteur
+    6330,1.2,0,semi
+    2820,1.2,0,porteur
+    4300,1.2,0,porteur
+    790,1.2,0,camionnette
+    3630,8.0,0,semi
+    2090,8.0,0,semi
+    3030,3.0,1,porteur
+    960,2.5,1,camionnette
+    440,6.0,1,porteur
+    1340,4.0,0,porteur
+    2060,3.0,0,porteur
+    670,2.5,0,camionnette
+    100,2.5,0,camionnette
+    1650,1.2,1,porteur
+    5030,3.0,0,porteur
+    80,1.2,1,semi
+    170,2.5,0,camionnette
+    350,2.5,1,camionnette
+    120,6.0,0,porteur
+    7600,2.5,0,semi
+    2560,2.5,0,porteur
+    2320,8.0,1,porteur
+    240,8.0,0,semi
+    750,4.0,0,porteur
+    630,1.2,1,camionnette
+    90,8.0,1,porteur
+    800,2.5,0,camionnette
+    570,8.0,1,porteur
+    180,4.0,0,porteur
+
+situation: |
+  Chaque matin, une personne choisit le véhicule de chaque livraison : camionnette, porteur ou semi. Elle regarde le poids, la longueur des palettes, et si la rue est étroite. Peut-on retrouver ses règles dans l'historique ?
+
+  C'est le travail idéal pour un **arbre de décision**. Il pose des questions en cascade, comme « le poids dépasse-t-il 980 kg ? », et choisit à chaque fois la question qui a le meilleur gain.
+
+  - `DecisionTreeClassifier(max_depth=2)` crée un arbre d'au plus 2 questions d'affilée ;
+  - `export_text(modele, feature_names=...)` **écrit l'arbre** en texte, avec les noms des colonnes.
+
+  Deux avantages : on peut lire ses décisions, et aucune mise à l'échelle n'est nécessaire, car chaque question ne regarde qu'une colonne.
+
+  Pour prévoir un nombre au lieu d'une classe, `DecisionTreeRegressor` s'utilise de la même façon : il répond la moyenne du tas.
+
+  Un grand défaut : sans limite, il pose des questions jusqu'à isoler chaque ligne. Il apprend tout par cœur. `max_depth` est son frein.
+
+exemple:
+  intro: |
+    `random_state=0` départage les questions qui ont exactement le même gain. On obtient ainsi toujours le même arbre.
+  code: |
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
+    from sklearn.tree import (
+        DecisionTreeClassifier, export_text,
+    )
+
+    df = pd.read_csv("vehicules.csv")
+    colonnes = ["poids", "longueur", "etroit"]
+    X = df[colonnes]
+    y = df["vehicule"]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=0
+    )
+
+    modele = DecisionTreeClassifier(
+        max_depth=2, random_state=0
+    )
+    modele.fit(X_train, y_train)
+    print(export_text(modele, feature_names=colonnes))
+
+    justes = (modele.predict(X_test) == y_test).mean()
+    print(f"Bonnes réponses : {100 * justes:.0f} %")
+  a_essayer: |
+    Mets `max_depth=3`. Une nouvelle question apparaît pour les gros chargements : la rue est-elle étroite ? Dans l'arbre, `etroit <= 0.50` veut dire « non ».
+
+prediction:
+  question: |
+    L'arbre n'a vu que quatre poids, entre 10 et 40. On l'interroge sur 24, puis sur 500. Que va afficher ce code ?
+  code: |
+    from sklearn.tree import DecisionTreeClassifier
+
+    X = [[10], [20], [30], [40]]
+    y = ["léger", "léger", "lourd", "lourd"]
+
+    modele = DecisionTreeClassifier()
+    modele.fit(X, y)
+    print(modele.predict([[24], [500]]))
+  choix: ["['léger' 'lourd']", "['lourd' 'lourd']", "une erreur"]
+  bonne: 0
+  explication: |
+    L'arbre place son seuil au milieu du vide entre 20 et 30, donc à 25. 24 tombe du côté léger. Et 500 ? Il est du côté « plus de 25 », donc lourd. Un arbre répond toujours, même très loin de ce qu'il a vu, et sans prévenir.
+
+exercices:
+  - id: arbre-de-profondeur-3
+    type: completer
+    titre: Un arbre à trois étages
+    consigne: |
+      Entraîne un arbre de profondeur **3**, puis demande-lui le véhicule de deux livraisons : 7 000 kg dans une rue large, et 7 000 kg dans une rue étroite.
+    depart: |
+      import pandas as pd
+      from sklearn.tree import DecisionTreeClassifier
+
+      df = pd.read_csv("vehicules.csv")
+      X = df[["poids", "longueur", "etroit"]]
+      y = df["vehicule"]
+
+      modele = ___(
+          max_depth=___, random_state=0
+      )
+      modele.fit(X, y)
+
+      demain = pd.DataFrame({
+          "poids": [7000, 7000],
+          "longueur": [4, 4],
+          "etroit": [0, 1],
+      })
+      choix = modele.___(demain)
+      print(choix)
+    solution: |
+      import pandas as pd
+      from sklearn.tree import DecisionTreeClassifier
+
+      df = pd.read_csv("vehicules.csv")
+      X = df[["poids", "longueur", "etroit"]]
+      y = df["vehicule"]
+
+      modele = DecisionTreeClassifier(
+          max_depth=3, random_state=0
+      )
+      modele.fit(X, y)
+
+      demain = pd.DataFrame({
+          "poids": [7000, 7000],
+          "longueur": [4, 4],
+          "etroit": [0, 1],
+      })
+      choix = modele.predict(demain)
+      print(choix)
+    explication: |
+      Le même chargement part en semi dans une rue large, et en porteur dans une rue étroite. L'arbre a retrouvé cette règle tout seul. Tu remarques aussi que les réponses sont du texte : un arbre accepte plus de deux classes, et leurs noms tels quels.
+    indices:
+      - "Quel est le nom du modèle, déjà importé ?"
+      - "La profondeur se règle avec `max_depth`. Pour obtenir des réponses, la méthode est la même que pour tous les modèles."
+      - "`DecisionTreeClassifier`, `3`, puis `predict`."
+    tests:
+      - verifie: "L'arbre a une profondeur de 3"
+        code: |
+          assert type(modele).__name__ == "DecisionTreeClassifier" and modele.max_depth == 3
+        aide: "Écris `max_depth=3`."
+      - verifie: "Les deux réponses sont calculées par l'arbre"
+        code: |
+          assert list(choix) == ["semi", "porteur"] and list(modele.predict(demain)) == list(choix)
+        aide: "Appelle `predict` avec le tableau `demain`."
+
+  - id: arbre-trop-sur
+    type: bug
+    titre: 99 %, vraiment ?
+    consigne: |
+      Ce programme annonce 99 % de bonnes réponses. Deux défauts se cachent : l'arbre n'a pas de frein, et il est noté sur les lignes qu'il a apprises. Corrige les deux, avec une profondeur maximale de 3.
+    depart: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+      from sklearn.tree import DecisionTreeClassifier
+
+      df = pd.read_csv("vehicules.csv")
+      X = df[["poids", "longueur", "etroit"]]
+      y = df["vehicule"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+
+      modele = DecisionTreeClassifier(
+          random_state=0
+      )
+      modele.fit(X_train, y_train)
+      r = modele.predict(X_train)
+      justes = (r == y_train).mean()
+      print(f"Bonnes réponses : {100 * justes:.0f} %")
+    solution: |
+      import pandas as pd
+      from sklearn.model_selection import train_test_split
+      from sklearn.tree import DecisionTreeClassifier
+
+      df = pd.read_csv("vehicules.csv")
+      X = df[["poids", "longueur", "etroit"]]
+      y = df["vehicule"]
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0
+      )
+
+      modele = DecisionTreeClassifier(
+          max_depth=3, random_state=0
+      )
+      modele.fit(X_train, y_train)
+      r = modele.predict(X_test)
+      justes = (r == y_test).mean()
+      print(f"Bonnes réponses : {100 * justes:.0f} %")
+    explication: |
+      La vraie note est 87 %. Et l'arbre sans frein ? Sur le test, il tombe à 80 % : il avait appris par cœur les quelques choix bizarres de l'historique. Avec 3 étages, il ne garde que les règles générales.
+    indices:
+      - "Sur quelles lignes un modèle doit-il être noté ?"
+      - "Remplace les deux tableaux de la note par ceux du test, puis ajoute le frein."
+      - "`X_test` et `y_test` pour la note, `max_depth=3` pour l'arbre."
+    tests:
+      - verifie: "L'arbre a un frein"
+        code: |
+          assert modele.max_depth == 3 and len(X_train) == 135 and modele.tree_.n_node_samples[0] == 135
+        aide: "Ajoute `max_depth=3`, et entraîne toujours sur `X_train`."
+      - verifie: "La note vient du test"
+        code: |
+          assert abs(justes - (modele.predict(X_test) == y_test).mean()) < 1e-9
+        aide: "Compare `modele.predict(X_test)` avec `y_test`."
+
+  - id: recopier-l-arbre
+    type: libre
+    titre: De l'arbre au code
+    consigne: |
+      Lance le programme pour lire l'arbre. Puis écris la fonction `choisir(poids, longueur)` qui suit exactement les mêmes questions avec des `if`, et rend `"camionnette"`, `"porteur"` ou `"semi"`.
+    depart: |
+      import pandas as pd
+      from sklearn.tree import (
+          DecisionTreeClassifier, export_text,
+      )
+
+      df = pd.read_csv("vehicules.csv")
+      colonnes = ["poids", "longueur"]
+      modele = DecisionTreeClassifier(
+          max_depth=2, random_state=0
+      )
+      modele.fit(df[colonnes], df["vehicule"])
+      print(export_text(modele, feature_names=colonnes))
+      # Écris la suite ici
+    solution: |
+      import pandas as pd
+      from sklearn.tree import (
+          DecisionTreeClassifier, export_text,
+      )
+
+      df = pd.read_csv("vehicules.csv")
+      colonnes = ["poids", "longueur"]
+      modele = DecisionTreeClassifier(
+          max_depth=2, random_state=0
+      )
+      modele.fit(df[colonnes], df["vehicule"])
+      print(export_text(modele, feature_names=colonnes))
+
+      def choisir(poids, longueur):
+          if poids <= 975:
+              if longueur <= 3.5:
+                  return "camionnette"
+              else:
+                  return "porteur"
+          else:
+              if poids <= 6245:
+                  return "porteur"
+              else:
+                  return "semi"
+
+      print(choisir(500, 2.5))
+      print(choisir(500, 6))
+      print(choisir(8000, 4))
+    explication: |
+      Ton modèle tient maintenant en quelques `if`, sans scikit-learn : n'importe quel outil peut l'appliquer. En le lisant, tu vois aussi ce qui lui manque : il ne regarde pas si la rue est étroite, et enverrait un semi dans une ruelle. Lire un modèle, c'est aussi trouver ses oublis.
+    indices:
+      - "Quelle est la première question de l'arbre ? Elle devient ton premier `if`."
+      - "Chaque étage de l'arbre est un `if` décalé dans le précédent."
+      - "`if poids <= ...:` puis, décalé, `if longueur <= ...:` et son `return`."
+    tests:
+      - verifie: "Ta fonction donne les mêmes réponses que l'arbre"
+        code: |
+          r = modele.predict(df[["poids", "longueur"]])
+          assert [choisir(p, l) for p, l in zip(df["poids"], df["longueur"])] == list(r)
+        aide: "Relis les seuils affichés, et vérifie quelle réponse correspond à chaque branche."
+
+resume:
+  - "Un arbre pose des questions en cascade et choisit à chaque étage la plus utile."
+  - "On peut le lire avec `export_text`, et il n'a pas besoin de mise à l'échelle."
+  - "Sans `max_depth`, il apprend par cœur : on choisit la profondeur sur des lignes jamais vues."
+
+revision:
+  - notion: arbres
+    question: "Que fait `max_depth=4` ?"
+    choix: ["L'arbre pose au plus 4 questions d'affilée", "L'arbre utilise au plus 4 colonnes", "L'arbre contient au plus 4 lignes par tas"]
+    bonne: 0
+    explication: "C'est le nombre d'étages. Avec 4 étages, l'arbre peut finir sur 16 réponses au maximum, et reposer plusieurs fois une question sur la même colonne."
+  - notion: arbres
+    question: "Un arbre a 100 % de bonnes réponses sur l'entraînement et 71 % sur le test. Que faire en premier ?"
+    choix: ["Le garder, 100 % est parfait", "Réduire `max_depth`", "Mettre les colonnes à l'échelle"]
+    bonne: 1
+    explication: "L'écart de 29 points montre un surapprentissage. On freine l'arbre. La mise à l'échelle ne changerait rien, car chaque question ne regarde qu'une colonne."
+  - notion: arbres
+    question: "Pourquoi un arbre est-il facile à expliquer au chef de dépôt ?"
+    choix: ["Parce qu'il ne se trompe jamais", "Parce que chaque réponse suit une suite de questions que l'on peut lire", "Parce qu'il n'utilise aucun calcul"]
+    bonne: 1
+    explication: "On suit les questions une par une, avec leurs seuils. On peut même les recopier en `if` dans un programme."

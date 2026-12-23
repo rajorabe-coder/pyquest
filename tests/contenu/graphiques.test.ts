@@ -2,6 +2,8 @@
 import katex from 'katex';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GRAPHIQUES, type NomGraphique } from '../../src/graphiques/index.ts';
+import { CLIENTS, DEPARTS, PALETTES } from '../../src/graphiques/groupes.ts';
+import { ABSCISSES, ECHANTILLONS, LIVRAISONS, RETARDS, RISQUES, TOURNEES } from '../../src/graphiques/modeles.ts';
 import type { Graphique, Reglages } from '../../src/graphiques/types.ts';
 import { etapes, fiches, rang, symboles } from './lire.ts';
 import { demarrer } from './python.ts';
@@ -65,6 +67,56 @@ const PYTHON: Record<NomGraphique, string> = {
     grille = [q / 1000 for q in range(1, 1000)]
     s = max(grille, key=L)
     return dict(vraisemblance=L(p), log=k * math.log(p) + (10 - k) * math.log(1 - p), sommet=0 if k == 0 else 1 if k == 10 else s)`,
+  'moindres-carres': `
+    x, y = np.array(${JSON.stringify(TOURNEES)}, dtype=float).T
+    A = np.column_stack([x, np.ones(5)])
+    meilleur = np.linalg.lstsq(A, y, rcond=None)[0]
+    return dict(cout=((y - w * x - b) ** 2).mean(), minimum=((y - A @ meilleur) ** 2).mean())`,
+  metriques: `
+    e = np.array([petite] * 4 + [grosse])
+    return dict(mae=np.abs(e).mean(), rmse=np.linalg.norm(e) / math.sqrt(5))`,
+  descente: `
+    x, y, w = np.array([1, 2]), np.array([2, 4]), 0.0
+    for _ in range(int(pas)): w = w - eta * 2 * ((w * x - y) * x).mean()
+    return dict(w=w, cout=((w * x - y) ** 2).mean())`,
+  sigmoide: `
+    x, y = np.array(${JSON.stringify(LIVRAISONS)}, dtype=float).T
+    p = 1 / (1 + np.exp(-(w * x + b)))
+    return dict(perte=-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean(), bascule=-b / w)`,
+  seuil: `
+    r = np.array(${JSON.stringify([...RISQUES.retard, ...RISQUES.heure])}) / 100
+    y = np.arange(len(r)) < ${RISQUES.retard.length}
+    a = r >= round(s, 2)
+    return dict(precision=y[a].mean(), rappel=a[y].mean(), fausses=a[~y].mean())`,
+  surapprentissage: `
+    x, y = np.array(${JSON.stringify(ABSCISSES)}), np.array(${JSON.stringify(ECHANTILLONS)})[int(echantillon) - 1]
+    f, g = np.polynomial.Polynomial.fit(x, y, int(degre)), np.linspace(-1, 1, 101)
+    return dict(points=math.sqrt(((f(x) - y) ** 2).mean()), verite=math.sqrt(((f(g) - g ** 2) ** 2).mean()), reponse=f(0.9))`,
+  regularisation: `
+    x, y = np.array([1.0, 2.0]), lien / 5 * np.array([1.0, 2.0])
+    ridge = np.linalg.lstsq(np.append(x, math.sqrt(alpha)).reshape(3, 1), np.append(y, 0), rcond=None)[0][0]
+    pente = lambda w: -(x * (y - w * x)).mean() + alpha
+    bas, haut = 0.0, 5.0
+    for _ in range(60):
+        milieu = (bas + haut) / 2
+        bas, haut = (milieu, haut) if pente(milieu) < 0 else (bas, milieu)
+    return dict(ridge=ridge, lasso=bas)`,
+  coupure: `
+    x, y = np.array(${JSON.stringify(RETARDS)}, dtype=float).T
+    g = lambda t: 2 * t.mean() * (1 - t.mean())
+    a, b = y[x <= seuil], y[x > seuil]
+    return dict(gauche=g(a), droite=g(b), gain=g(y) - (len(a) * g(a) + len(b) * g(b)) / 10)`,
+  'k-means': `
+    P = np.array(${JSON.stringify(CLIENTS)}, dtype=float); c = np.array(${JSON.stringify(DEPARTS)}, dtype=float)[int(depart)]; g = None
+    for e in range(1, int(etape) + 1):
+        if e % 2: g = np.argmin(np.linalg.norm(P[:, None] - c[None], axis=2), axis=1)
+        else: c = np.array([P[g == k].mean(axis=0) for k in range(2)])
+    r = dict(x1=c[0, 0], y1=c[0, 1], x2=c[1, 0], y2=c[1, 1])
+    if g is not None: r["inertie"] = (np.linalg.norm(P - c[g], axis=1) ** 2).sum()
+    return r`,
+  acp: `
+    P = np.array(${JSON.stringify(PALETTES)}, dtype=float); t = math.radians(angle); v = np.array([math.cos(t), math.sin(t)])
+    return dict(variance=(P @ v).var(), part=v @ np.cov(P.T, bias=True) @ v / np.linalg.eigvalsh(np.cov(P.T, bias=True)).sum())`,
 };
 
 /** Toutes les positions des curseurs, ou un échantillon régulier s'il y en a trop. */

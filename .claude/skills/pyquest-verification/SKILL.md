@@ -10,6 +10,7 @@ description: Vérifier PyQuest avant de dire qu'un travail est fini, avant de pu
 1. `npm test` : solutions qui passent, codes de départ qui échouent, calculs et sorties justes, notions et symboles déjà enseignés. Aussi les règles de progression : XP, révisions, badges, export et import.
 2. `npm run build` : contenu valide et types corrects.
 3. `npm run test:navigateur` : leçon, fiche et boss complets, révision, positionnement, export et import, boucle infinie, hors-ligne, clavier, contrastes, diagnostic. Formats Mac et iPhone.
+4. `python3 tests/notebooks/lancer.py`, si un notebook a changé : il faut PyTorch, numpy, matplotlib, scikit-learn et pyyaml. GitHub le lance aussi, et ne publie rien s'il échoue.
 
 En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà installé. WebKit, le moteur de Safari, tourne dans GitHub Actions, dans l'image officielle de Playwright : l'installation classique s'y bloquait par moments. Après un échec, relancer seulement le test concerné : `npx playwright test fiche --project=iphone-chromium`.
 

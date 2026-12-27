@@ -15,7 +15,7 @@ const NOMS_ETAT: Record<Etat, string> = {
   'a-venir': 'à venir',
 };
 /** Au premier pas dans un monde qui a son propre test de positionnement, l'app le propose. */
-const DEJA: Record<number, string> = { 3: 'une partie de ces maths', 4: 'une partie du machine learning' };
+const DEJA: Record<number, string> = { 3: 'une partie de ces maths', 4: 'une partie du machine learning', 5: 'une partie du deep learning' };
 const NOMS_TYPE = { lecon: 'Leçon', fiche: 'Maths', notebook: 'Notebook', boss: 'Projet boss' };
 
 const iphoneDansSafari =

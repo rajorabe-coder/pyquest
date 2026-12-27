@@ -17,6 +17,8 @@ Les tests au format iPhone avec WebKit ne tournent que sur GitHub : un raccourci
 
 Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
 
+La police est celle de l'appareil : sa largeur change entre GitHub, ce conteneur et un iPhone. Un test ne suppose jamais qu'un texte déborde ou tient à sa taille normale : il agrandit les lettres avant de mesurer.
+
 Un test qui échoue se comprend avant de se corriger. Sur le prototype, plusieurs échecs qui ressemblaient à des tests fragiles étaient de vrais défauts de l'app.
 
 ### Ne jamais perdre une progression

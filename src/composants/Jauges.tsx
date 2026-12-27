@@ -39,13 +39,13 @@ export function Semaine({ jours }: { jours: boolean[] }) {
 const ETATS: Record<EtatBadge, string> = { 'a-gagner': 'À gagner', obtenu: 'Obtenu', confirme: 'Confirmé' };
 export function Plaque({ nom, competence, etat, faites, total }: { nom: string; competence: string; etat: EtatBadge; faites: number; total: number }) {
   return (
-    <li className={`plaque ${etat}`}>
+    <li className={`rangee plaque ${etat}`}>
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <path className="fond" d="M24 3 42 13v22L24 45 6 35V13z" />
         {etat === 'a-gagner' ? <path className="signe" d="M16 24h16" /> : <path className="signe" d="M15 25l6 6 12-14" />}
         {etat === 'confirme' && <path className="double" d="M24 8 37.5 15.5v17L24 40 10.5 32.5v-17z" />}
       </svg>
-      <div>
+      <div className="nom">
         <strong>{nom}</strong>
         <span className="etat">
           {ETATS[etat]}

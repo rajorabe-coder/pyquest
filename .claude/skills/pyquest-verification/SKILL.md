@@ -16,7 +16,9 @@ En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà inst
 
 Les tests au format iPhone avec WebKit ne tournent que sur GitHub : un raccourci clavier y vaut Cmd, pas Ctrl. Passer par `ecrire` dans `tests/navigateur/outils.ts`, qui choisit la bonne touche.
 
-Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
+Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Avant de toucher un bouton, attendre le titre de la nouvelle page (`ouvrirLecon` dans `outils.ts`) : l'écran d'avant reste visible un instant, et son bouton aussi. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
+
+La police est celle de l'appareil : sa largeur change entre GitHub, ce conteneur et un iPhone. Un test ne suppose jamais qu'un texte déborde ou tient à sa taille normale : il agrandit les lettres avant de mesurer.
 
 Un test qui échoue se comprend avant de se corriger. Sur le prototype, plusieurs échecs qui ressemblaient à des tests fragiles étaient de vrais défauts de l'app.
 
@@ -34,6 +36,13 @@ L'app est utilisée pour de vrai. Tout changement dans `src/progression/` garde 
 ## 2. Regarder
 
 Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en sombre, avec un résultat, une erreur et un exercice réussi. Faire défiler les longs programmes jusqu'en bas à 402 px : c'est là qu'un code coupé se voit. Regarder chaque graphique produit par une solution. Les tests ne voient pas une formule trop petite ni un résultat hors de l'écran, ni un style qui déteint sur un autre : donner à chaque classe CSS un nom unique dans `styles.css`.
+
+Pour l'interface, réutiliser ce qui existe avant d'écrire un nouveau style :
+
+- Une ligne qui ouvre un écran : `.liste` > `.rangee`, avec `Pastille` et `Chevron` (`Icone.tsx`). Un bloc isolé : `.carte`. Un choix entre 2 à 4 vues : `.segments`. Une explication sous un groupe : `.note`.
+- Une couleur s'écrit avec une variable de `:root`, qui porte déjà le clair et le sombre. Le bleu vif d'Apple (`#007aff`) ne passe pas le test de contraste en texte : prendre `--action` pour un texte, `--action-plein` pour un fond.
+- Un écran qui n'est pas un onglet a un bouton Retour. Son écran d'origine se déclare dans `parent` (`src/navigation.ts`).
+- La barre d'onglets est en verre : ce qui passe dessous change son contraste. La vérifier au-dessus d'un bouton bleu, en sombre.
 
 ## 3. Relire comme un débutant
 

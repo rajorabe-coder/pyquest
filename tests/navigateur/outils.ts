@@ -1,12 +1,19 @@
 import { expect, type Page } from '@playwright/test';
 import { etapeVide, type ProgressionEtape, type Reponse } from '../../src/progression/regles.ts';
-import { fiches, lecons } from '../contenu/lire.ts';
+import { typographie } from '../../src/composants/typographie.ts';
+import { etapes, fiches, lecons } from '../contenu/lire.ts';
 
 export const trouverLecon = (id: string) => lecons.find((l) => l.lecon.id === id)!.lecon;
 export const lecon = trouverLecon('1-01');
 export const fiche = fiches.find((f) => f.fiche.id === 'm1')!.fiche;
 
 export const estMobile = (page: Page) => page.viewportSize()!.width < 500;
+
+/** Ouvre une leçon et attend son titre : sinon le test peut toucher un bouton de l'écran d'avant, encore visible. */
+export async function ouvrirLecon(page: Page, id: string) {
+  await page.goto(`#/lecon/${id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(typographie(etapes.find((e) => e.id === id)!.titre));
+}
 
 /** L'éditeur modifiable de la page (les blocs « à lire » ne sont pas modifiables). */
 export const editeur = (page: Page) => page.locator('.atelier .cm-content');

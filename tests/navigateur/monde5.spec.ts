@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { lecons, lesBoss, notebooks, parcours } from '../contenu/lire.ts';
-import { allerA, ecrire, executer, lireAppareil, sansDebordement, semer, sortie, terminee } from './outils.ts';
+import { allerA, ecrire, executer, lireAppareil, ouvrirLecon, sansDebordement, semer, sortie, terminee } from './outils.ts';
 
 test('une couche se calcule, et des tailles qui ne vont pas ensemble sont expliquées', async ({ page }) => {
   test.setTimeout(120_000);
@@ -20,7 +20,7 @@ test('une couche se calcule, et des tailles qui ne vont pas ensemble sont expliq
 test('chaque exemple du Monde 5 s’exécute dans l’app, sans dépasser de l’écran', async ({ page }) => {
   test.setTimeout(240_000);
   for (const { lecon } of lecons.filter((l) => l.monde === 5)) {
-    await page.goto(`#/lecon/${lecon.id}`);
+    await ouvrirLecon(page, lecon.id);
     await expect(page.locator('.atelier .cm-content')).toBeVisible();
     await executer(page);
     await expect(page.locator('.resultat .sortie, .resultat img, .erreur').first(), lecon.id).toBeVisible({ timeout: 60_000 });
@@ -37,6 +37,7 @@ test('un notebook se télécharge, se lit et se termine dans l’app', async ({ 
   const { notebook } = notebooks.find((n) => n.notebook.id === 'n1')!;
   await page.goto('#/notebook/n1');
   await sansDebordement(page);
+  await expect(page.getByRole('link', { name: 'Retour', exact: true })).toHaveAttribute('href', '#/monde/5');
   const attente = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Télécharger le notebook' }).click();
   const telechargement = await attente;
@@ -54,11 +55,13 @@ test('un notebook se télécharge, se lit et se termine dans l’app', async ({ 
   }
   for (const [i, exercice] of notebook.exercices.entries()) {
     await allerA(page, `Question ${i + 1} sur ${notebook.exercices.length}`);
+    // Attendre la bonne page : sinon le test peut toucher une réponse de la question d'avant.
+    await expect(page.getByRole('heading', { name: exercice.titre })).toBeVisible();
     if (exercice.type === 'numerique') {
       await page.getByRole('textbox').fill(String(exercice.reponse).replace('.', ','));
       await page.getByRole('button', { name: 'Vérifier' }).click();
     } else {
-      await page.locator('.option').nth(await page.locator('.option').allInnerTexts().then((t) => t.findIndex((x) => x.trim() === exercice.choix[exercice.bonne]!.replaceAll('`', '')))).click();
+      await page.locator('.option').filter({ hasText: exercice.choix[exercice.bonne]!.replaceAll('`', '') }).click();
     }
     await expect(page.getByText(/^(Juste|Réussi)/).first(), exercice.id).toBeVisible();
   }

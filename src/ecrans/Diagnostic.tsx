@@ -165,7 +165,7 @@ export function Diagnostic() {
         {enCours ? 'Test en cours…' : fini ? 'Relancer le test' : 'Lancer le test'}
       </button>
       {lignes.length > 0 && (
-        <ul className="essais" aria-live="polite">
+        <ul className="carte essais" aria-live="polite">
           {lignes.map((l) => (
             <li key={l.nom} className={l.etat}>
               <span className="marque" aria-hidden="true" />

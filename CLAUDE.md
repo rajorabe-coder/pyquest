@@ -20,7 +20,8 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 - `src/schemas/contenu.ts` : règles de validation du contenu
 - `src/graphiques/` : calculs des graphiques à curseurs, sans interface, comparés à Python par les tests
 - `src/python/` : atelier Python (Web Worker), harnais d'exécution, traduction des erreurs
-- `src/ecrans/`, `src/composants/`, `src/styles.css` : interface
+- `src/ecrans/`, `src/composants/`, `src/styles.css` : interface, dans le style d'une app iPhone
+- `src/navigation.ts` : onglets, bouton Retour, position de lecture
 - `src/contenu/notebook.ts` : fabrique le fichier `.ipynb` d'un notebook au moment du téléchargement
 - `src/horsligne/` : cache de Python
 - `src/progression/` : règles du jeu et des révisions (`regles.ts`, sans interface), sauvegarde sur l'appareil, export et import, positionnement
@@ -45,7 +46,7 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 - Ne jamais perdre une progression enregistrée : voir `pyquest-verification` avant de toucher à `src/progression/` ou à un identifiant publié.
 - Dépôt public : aucune donnée réelle, aucun nom d'entreprise ou de personne, aucune clé, aucun traqueur, aucun compte.
 - Données fictives, sur le thème de la logistique et des matériaux.
-- Identité propre au projet : ne pas appliquer de charte graphique d'entreprise.
+- Identité propre au projet, dans le style iOS : police de l'appareil, cartes blanches sur fond gris, une seule couleur d'action (`--action`), couleurs vives dans les pastilles d'icônes seulement. Ne pas appliquer de charte graphique d'entreprise.
 - Ne pas installer de skill externe sans l'avoir lu en entier et sans accord. Préférer le code du projet à une nouvelle dépendance.
 - Avancer étape par étape. À la fin de chacune : tester, montrer comment vérifier, mettre à jour les skills, puis attendre l'accord.
 - Dire clairement ce qui n'a pas été testé, surtout sur un vrai iPhone.

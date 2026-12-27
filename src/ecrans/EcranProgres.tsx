@@ -1,5 +1,7 @@
 // Tableau de bord : niveau, semaine, deux jauges, badges, compétences acquises et à revoir.
+import { Chevron, Pastille } from '../composants/Icone.tsx';
 import { BarreNiveau, Plaque, Semaine } from '../composants/Jauges.tsx';
+import { typographie } from '../composants/typographie.ts';
 import { badges, etapeDe, etapes, lienVers, notions } from '../contenu/index.ts';
 import { useProgression } from '../progression/magasin.ts';
 import { etatBadge, JOURS_PAR_SEMAINE, pointsTotal, semaines, suivreNotions, type EtatNotion, type SuiviNotion } from '../progression/regles.ts';
@@ -21,27 +23,31 @@ export function EcranProgres() {
   return (
     <div className="lecture seule progres">
       <h1>Tes progrès</h1>
-      <BarreNiveau points={pointsTotal(p)} />
+      <div className="carte">
+        <BarreNiveau points={pointsTotal(p)} />
+      </div>
 
       <section aria-labelledby="titre-semaine">
         <h2 id="titre-semaine">Cette semaine</h2>
-        <Semaine jours={semaine.jours} />
-        <p>
-          {semaine.faits >= JOURS_PAR_SEMAINE
-            ? `Semaine validée, avec ${semaine.faits} jours actifs.`
-            : `${pluriel(semaine.faits, 'jour actif', 'jours actifs')} sur les ${JOURS_PAR_SEMAINE} qui valident une semaine.`}{' '}
-          {semaine.serie > 0 && `Série : ${pluriel(semaine.serie, 'semaine')} de suite.`}
-        </p>
+        <div className="carte">
+          <Semaine jours={semaine.jours} />
+          <p>
+            {semaine.faits >= JOURS_PAR_SEMAINE
+              ? `Semaine validée, avec ${semaine.faits} jours actifs.`
+              : `${pluriel(semaine.faits, 'jour actif', 'jours actifs')} sur les ${JOURS_PAR_SEMAINE} qui valident une semaine.`}{' '}
+            {semaine.serie > 0 && typographie(`Série : ${pluriel(semaine.serie, 'semaine')} de suite.`)}
+          </p>
+        </div>
       </section>
 
       <section aria-labelledby="titre-jauges">
         <h2 id="titre-jauges">Compétences</h2>
-        <div className="jauges">
+        <div className="carte jauges">
           {DOMAINES.map((d) => (
             <JaugeDomaine key={d.id} nom={d.nom} suivis={suivis.filter((s) => notions[s.notion]!.domaine === d.id)} />
           ))}
         </div>
-        <p className="discret">Une notion est « apprise » à la fin de sa leçon. Elle devient « acquise » quand tu réponds juste à sa révision, quelques jours plus tard.</p>
+        <p className="note">Une notion est « apprise » à la fin de sa leçon. Elle devient « acquise » quand tu réponds juste à sa révision, quelques jours plus tard.</p>
       </section>
 
       <ListeNotions titre="À revoir" suivis={dans('a-revoir')} vide="Rien à revoir pour l’instant." maintenant={maintenant} />
@@ -55,22 +61,26 @@ export function EcranProgres() {
 
       <section aria-labelledby="titre-badges">
         <h2 id="titre-badges">Badges</h2>
-        <ul className="plaques">
+        <ul className="liste">
           {badges.map((b) => (
             <Plaque key={b.id} nom={b.nom} competence={b.competence} {...etatBadge(b, suivis, p)} />
           ))}
         </ul>
-        <p className="discret">
+        <p className="note">
           Un badge s’obtient en réussissant les exercices sans afficher la solution. Il est confirmé par les révisions.
         </p>
       </section>
 
       <section aria-labelledby="titre-positionnement">
         <h2 id="titre-positionnement">Tu connais déjà une partie ?</h2>
-        <p>Un test en Python, un en maths, un en machine learning. Ils valident les étapes que tu maîtrises, pour commencer au bon endroit.</p>
-        <a className="bouton secondaire" href="#/positionnement">
-          Voir les tests
-        </a>
+        <div className="liste">
+          <a className="rangee" href="#/positionnement">
+            <Pastille nom="boussole" couleur="#30b0c7" />
+            <span className="nom">Voir les tests</span>
+            <Chevron />
+          </a>
+        </div>
+        <p className="note">Un test en Python, un en maths, un en machine learning. Ils valident les étapes que tu maîtrises, pour commencer au bon endroit.</p>
       </section>
     </div>
   );
@@ -98,13 +108,18 @@ function ListeNotions({ titre, suivis, vide, maintenant }: { titre: string; suiv
     <section>
       <h2>{titre}</h2>
       {suivis.length === 0 ? (
-        <p className="discret">{vide}</p>
+        <p className="carte discret">{vide}</p>
       ) : (
-        <ul className="liste-notions">
+        <ul className="liste">
           {suivis.map((s) => (
             <li key={s.notion}>
-              <a href={lienVers(etapeDe.get(s.notion)!)}>{notions[s.notion]!.nom}</a>
-              <span className="discret">{s.echeance ? `révision ${quand(s.echeance, maintenant)}` : 'acquise pour de bon'}</span>
+              <a className="rangee" href={lienVers(etapeDe.get(s.notion)!)}>
+                <span className="nom">
+                  {notions[s.notion]!.nom}
+                  <small>{s.echeance ? `révision ${quand(s.echeance, maintenant)}` : 'acquise pour de bon'}</small>
+                </span>
+                <Chevron />
+              </a>
             </li>
           ))}
         </ul>

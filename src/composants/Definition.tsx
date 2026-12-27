@@ -2,6 +2,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { symboles, trouverEtape } from '../contenu/index.ts';
 import { Formule } from './Formule.tsx';
+import { Icone } from './Icone.tsx';
 import { typographie } from './typographie.ts';
 
 let ouvert: string | null = null;
@@ -44,8 +45,8 @@ export function Definition() {
           {typographie(`Se lit « ${s.lecture} ». Vu dans la fiche « ${trouverEtape(s.fiche)?.titre} ».`)}
         </p>
       </div>
-      <button ref={bouton} type="button" className="bouton secondaire" onClick={fermerSymbole}>
-        Fermer
+      <button ref={bouton} type="button" className="bouton-rond" aria-label="Fermer" onClick={fermerSymbole}>
+        <Icone nom="fermer" />
       </button>
     </aside>
   );

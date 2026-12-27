@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Chevron, Pastille } from '../composants/Icone.tsx';
 import { demanderStockageDurable, estDisponible, poids, telecharger, type Groupe } from '../horsligne/cache.ts';
 import { effacer } from '../progression/magasin.ts';
 import { appliquerTheme, THEMES, useTheme } from '../theme.ts';
@@ -17,7 +18,7 @@ export function Reglages() {
   return (
     <div className="lecture seule">
       <h1>Réglages</h1>
-      <h2>Apparence</h2>
+      <h2 className="titre-groupe">Apparence</h2>
       <div className="segments" role="group" aria-label="Apparence">
         {THEMES.map((t) => (
           <button key={t.id} type="button" aria-pressed={theme === t.id} onClick={() => appliquerTheme(t.id)}>
@@ -26,32 +27,52 @@ export function Reglages() {
         ))}
       </div>
       <Transfert />
-      <h2>Travailler sans réseau</h2>
-      <p>Les leçons et les formules sont déjà sur l’appareil. Python et ses bibliothèques se gardent ici.</p>
-      <ul className="groupes">
+      <h2 className="titre-groupe">Travailler sans réseau</h2>
+      <ul className="liste">
         {GROUPES.map((g) => (
           <LigneGroupe key={g.groupe} {...g} />
         ))}
       </ul>
-      <h2>Installer l’app</h2>
-      <p>
-        <strong>iPhone :</strong> dans Safari, touche les trois points à côté de l’adresse, puis Partager, puis « Sur
-        l’écran d’accueil ». Fais-le avant de commencer : l’app installée et Safari ne partagent pas la progression. Si tu
-        as commencé dans Safari, exporte ta progression, puis importe-la dans l’app.
-      </p>
-      <p>
-        <strong>Mac :</strong> dans Safari, menu Fichier, puis « Ajouter au Dock ». Dans Chrome, utilise l’icône
-        d’installation à droite de l’adresse.
-      </p>
-      <h2>Tes données</h2>
-      <p>Ta progression reste sur cet appareil, même après une mise à jour. Rien n’est envoyé ailleurs.</p>
+      <p className="note">Les leçons et les formules sont déjà sur l’appareil. Python et ses bibliothèques se gardent ici.</p>
+      <h2 className="titre-groupe">Installer l’app</h2>
+      <div className="liste">
+        <details>
+          <summary className="rangee">
+            <Pastille nom="telephone" couleur="#34c759" />
+            <span className="nom">Sur iPhone</span>
+            <Chevron />
+          </summary>
+          <p>
+            Dans Safari, touche les trois points à côté de l’adresse, puis Partager, puis « Sur l’écran d’accueil ». Fais-le
+            avant de commencer : l’app installée et Safari ne partagent pas la progression. Si tu as commencé dans Safari,
+            exporte ta progression, puis importe-la dans l’app.
+          </p>
+        </details>
+        <details>
+          <summary className="rangee">
+            <Pastille nom="ordinateur" couleur="#8e8e93" />
+            <span className="nom">Sur Mac</span>
+            <Chevron />
+          </summary>
+          <p>
+            Dans Safari, menu Fichier, puis « Ajouter au Dock ». Dans Chrome, utilise l’icône d’installation à droite de
+            l’adresse.
+          </p>
+        </details>
+      </div>
+      <h2 className="titre-groupe">Un problème avec Python ?</h2>
+      <div className="liste">
+        <a className="rangee" href="#/diagnostic">
+          <Pastille nom="diagnostic" couleur="#ff9500" />
+          <span className="nom">Ouvrir le diagnostic</span>
+          <Chevron />
+        </a>
+      </div>
+      <p className="note">Le diagnostic teste Python et ses bibliothèques sur cet appareil, puis te donne un rapport à copier.</p>
+      <h2 className="titre-groupe">Tes données</h2>
       <Effacer />
-      <h2>Un problème avec Python ?</h2>
-      <p>Le diagnostic teste Python et ses bibliothèques sur cet appareil, puis te donne un rapport à copier.</p>
-      <a className="bouton secondaire" href="#/diagnostic">
-        Ouvrir le diagnostic
-      </a>
-      <p className="discret">
+      <p className="note">Ta progression reste sur cet appareil, même après une mise à jour. Rien n’est envoyé ailleurs.</p>
+      <p className="note version">
         PyQuest {__VERSION_APP__}, Pyodide {__VERSION_PYODIDE__}
       </p>
     </div>
@@ -77,13 +98,13 @@ function LigneGroupe({ groupe, nom, usage }: { groupe: Groupe; nom: string; usag
   };
   const taille = octets === null ? '' : `${(octets / 1e6).toFixed(1).replace('.', ',')} Mo, `;
   return (
-    <li>
-      <span>
-        <strong>{nom}</strong>
-        <span className="discret">
+    <li className="rangee">
+      <span className="nom">
+        {nom}
+        <small>
           {taille}
           {usage}
-        </span>
+        </small>
       </span>
       {etat === 'present' ? (
         <span className="garde">Gardé</span>
@@ -100,23 +121,27 @@ function LigneGroupe({ groupe, nom, usage }: { groupe: Groupe; nom: string; usag
 
 function Effacer() {
   const [etape, setEtape] = useState<'repos' | 'confirmer' | 'fait'>('repos');
-  if (etape === 'fait') return <p role="status">Progression effacée.</p>;
+  if (etape === 'fait') return <p className="carte" role="status">Progression effacée.</p>;
   if (etape === 'repos') {
     return (
-      <button type="button" className="bouton secondaire" onClick={() => setEtape('confirmer')}>
-        Effacer ma progression
-      </button>
+      <div className="liste">
+        <button type="button" className="rangee danger" onClick={() => setEtape('confirmer')}>
+          <span className="nom">Effacer ma progression</span>
+        </button>
+      </div>
     );
   }
   return (
-    <div className="commandes" role="alert">
-      <span>Tout effacer sur cet appareil ? C’est définitif.</span>
-      <button type="button" className="bouton arreter" onClick={() => void effacer().then(() => setEtape('fait'))}>
-        Oui, effacer
-      </button>
-      <button type="button" className="bouton secondaire" onClick={() => setEtape('repos')}>
-        Non, garder
-      </button>
+    <div className="carte" role="alert">
+      <p>Tout effacer sur cet appareil ? C’est définitif.</p>
+      <div className="commandes">
+        <button type="button" className="bouton secondaire" onClick={() => setEtape('repos')}>
+          Non, garder
+        </button>
+        <button type="button" className="bouton arreter" onClick={() => void effacer().then(() => setEtape('fait'))}>
+          Oui, effacer
+        </button>
+      </div>
     </div>
   );
 }

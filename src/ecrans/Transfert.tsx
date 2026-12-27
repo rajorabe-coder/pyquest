@@ -1,6 +1,7 @@
 // Exporter et importer la progression, pour passer du Mac à l'iPhone.
 import { useEffect, useRef, useState } from 'react';
 import { donnerFichier } from '../composants/fichier.ts';
+import { Chevron } from '../composants/Icone.tsx';
 import { typographie } from '../composants/typographie.ts';
 import { ecrireReglage, lireReglage } from '../progression/base.ts';
 import { remplacer, useProgression } from '../progression/magasin.ts';
@@ -47,28 +48,36 @@ export function Transfert() {
   const fusion = recu && fusionner(p, recu.progression);
   return (
     <>
-      <h2>Passer d’un appareil à l’autre</h2>
-      <p>
-        <strong>Chaque appareil garde sa propre progression.</strong> PyQuest n’a ni compte ni serveur : rien ne se copie tout
-        seul du Mac à l’iPhone, et c’est toi qui transportes le fichier.
-      </p>
-      <ol>
-        <li>Sur l’appareil le plus avancé, exporte ta progression.</li>
-        <li>Envoie le fichier à l’autre appareil, avec AirDrop ou iCloud Drive.</li>
-        <li>Sur l’autre appareil, ouvre ces réglages et importe le fichier.</li>
-      </ol>
-      <p>Les deux progressions sont réunies : rien n’est perdu, ni d’un côté, ni de l’autre. Refais-le quand tu changes d’appareil.</p>
-      <div className="commandes">
-        <button type="button" className="bouton secondaire" onClick={() => void envoyer()}>
-          Exporter ma progression
+      <h2 className="titre-groupe">Passer d’un appareil à l’autre</h2>
+      <div className="liste">
+        <button type="button" className="rangee action" onClick={() => void envoyer()}>
+          <span className="nom">Exporter ma progression</span>
         </button>
-        <button type="button" className="bouton secondaire" onClick={() => champ.current?.click()}>
-          Importer un fichier
+        <button type="button" className="rangee action" onClick={() => champ.current?.click()}>
+          <span className="nom">Importer un fichier</span>
         </button>
-        <input ref={champ} type="file" accept=".json,application/json" hidden aria-label="Fichier de progression" onChange={(e) => void recevoir(e.target.files?.[0])} />
+        <details>
+          <summary className="rangee">
+            <span className="nom">Comment faire ?</span>
+            <Chevron />
+          </summary>
+          <ol>
+            <li>Sur l’appareil le plus avancé, exporte ta progression.</li>
+            <li>Envoie le fichier à l’autre appareil, avec AirDrop ou iCloud Drive.</li>
+            <li>Sur l’autre appareil, ouvre ces réglages et importe le fichier.</li>
+          </ol>
+          <p>Les deux progressions sont réunies : rien n’est perdu, ni d’un côté, ni de l’autre. Refais-le quand tu changes d’appareil.</p>
+        </details>
       </div>
-      <p className="discret">{dernier ? `Dernier export : ${enDate(dernier)}.` : 'Tu n’as encore rien exporté.'}</p>
-      <p role="status">{message}</p>
+      <input ref={champ} type="file" accept=".json,application/json" hidden aria-label="Fichier de progression" onChange={(e) => void recevoir(e.target.files?.[0])} />
+      <p className="note">
+        <strong>Chaque appareil garde sa propre progression.</strong> PyQuest n’a ni compte ni serveur : rien ne se copie tout
+        seul du Mac à l’iPhone, et c’est toi qui transportes le fichier.{' '}
+        <span>{dernier ? `Dernier export : ${enDate(dernier)}.` : 'Tu n’as encore rien exporté.'}</span>
+      </p>
+      <p role="status" className="message">
+        {message}
+      </p>
       {recu && fusion && (
         <div className="carte" role="group" aria-label="Import à confirmer">
           <h3>Importer ce fichier ?</h3>

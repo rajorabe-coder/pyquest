@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Editeur } from '../composants/Editeur.tsx';
 import { PageExerciceChoix, PageExerciceNumerique } from '../composants/Exercices.tsx';
 import { donnerFichier } from '../composants/fichier.ts';
+import { Chevron } from '../composants/Icone.tsx';
 import { EnLigne, Texte } from '../composants/Texte.tsx';
 import { typographie } from '../composants/typographie.ts';
 import { enIpynb, nomNotebook } from '../contenu/notebook.ts';
@@ -89,7 +90,10 @@ function But({ notebook: n, titre }: { notebook: Notebook; titre: string }) {
       </div>
       <p role="status">{message}</p>
       <details className="approfondir">
-        <summary>Sur ton Mac, avec VS Code</summary>
+        <summary>
+Sur ton Mac, avec VS Code
+<Chevron />
+</summary>
         <ol>
           <li>Une seule fois : installe les extensions Python et Jupyter dans VS Code.</li>
           <li>
@@ -100,7 +104,10 @@ function But({ notebook: n, titre }: { notebook: Notebook; titre: string }) {
         </ol>
       </details>
       <details className="approfondir">
-        <summary>Dans Microsoft Fabric</summary>
+        <summary>
+Dans Microsoft Fabric
+<Chevron />
+</summary>
         <ol>
           <li>Ouvre ton espace de travail, puis choisis Importer, Notebook, À partir de cet ordinateur.</li>
           <li>Choisis le fichier {nom}, puis ouvre le notebook importé.</li>
@@ -128,14 +135,20 @@ function VueCellule({ cellule: c }: { cellule: Cellule }) {
       <Editeur code={c.depart.trimEnd()} etiquette={`À compléter : ${c.titre}`} lectureSeule />
       {c.indices.map((t, i) => (
         <details key={t} className="approfondir">
-          <summary>Indice {i + 1}</summary>
+          <summary>
+Indice {i + 1}
+<Chevron />
+</summary>
           <p>
             <EnLigne>{t}</EnLigne>
           </p>
         </details>
       ))}
       <details className="approfondir">
-        <summary>La solution expliquée</summary>
+        <summary>
+La solution expliquée
+<Chevron />
+</summary>
         <Editeur code={c.solution.trimEnd()} etiquette={`Solution : ${c.titre}`} lectureSeule />
         <Texte>{c.explication}</Texte>
       </details>

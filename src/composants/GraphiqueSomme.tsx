@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import type { GraphiqueSomme as Donnees } from '../schemas/contenu.ts';
 import { Formule } from './Formule.tsx';
+import { Glissiere } from './Glissiere.tsx';
 import { Texte } from './Texte.tsx';
 
 export function GraphiqueSomme({ graphique: g }: { graphique: Donnees }) {
@@ -39,14 +40,12 @@ export function GraphiqueSomme({ graphique: g }: { graphique: Donnees }) {
         <label htmlFor={`${id}-debut`}>
           Premier : <strong>{debut}</strong>
         </label>
-        <input
+        <Glissiere
           id={`${id}-debut`}
-          type="range"
           min={1}
           max={dernierRang}
-          value={debut}
-          onChange={(e) => {
-            const v = Number(e.target.value);
+          valeur={debut}
+          surChangement={(v) => {
             setDebut(v);
             if (v > fin) setFin(v);
           }}
@@ -54,14 +53,12 @@ export function GraphiqueSomme({ graphique: g }: { graphique: Donnees }) {
         <label htmlFor={`${id}-fin`}>
           Dernier : <strong>{fin}</strong>
         </label>
-        <input
+        <Glissiere
           id={`${id}-fin`}
-          type="range"
           min={1}
           max={dernierRang}
-          value={fin}
-          onChange={(e) => {
-            const v = Number(e.target.value);
+          valeur={fin}
+          surChangement={(v) => {
             setFin(v);
             if (v < debut) setDebut(v);
           }}

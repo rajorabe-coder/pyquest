@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { allerA, executer, semer, sortie, terminee } from './outils.ts';
+import { allerA, executer, ouvrirFiche, ouvrirLecon, semer, sortie, terminee } from './outils.ts';
 
 for (const theme of ['light', 'dark'] as const) {
   test(`contrastes et structure, thème ${theme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
@@ -27,7 +27,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: /^Commencer/ }).click();
     await page.locator('.option').first().click();
     await verifier('question de révision');
-    await page.goto('#/lecon/1-03');
+    await ouvrirLecon(page, '1-03');
     await allerA(page, 'Exercice 2 sur 3');
     await page.locator('.reserve button').first().click();
     await page.locator('.reserve button').nth(1).click();
@@ -37,7 +37,7 @@ for (const theme of ['light', 'dark'] as const) {
     await verifier('boss');
     await page.goto('#/positionnement');
     await verifier('positionnement');
-    await page.goto('#/lecon/1-01');
+    await ouvrirLecon(page, '1-01');
     await executer(page);
     await expect(sortie(page)).toContainText('360.0');
     await verifier('leçon');
@@ -45,20 +45,20 @@ for (const theme of ['light', 'dark'] as const) {
     await executer(page);
     await expect(page.getByRole('heading', { name: 'Pas encore' })).toBeVisible();
     await verifier('exercice');
-    await page.goto('#/lecon/2-05');
+    await ouvrirLecon(page, '2-05');
     await executer(page);
     await expect(sortie(page)).toContainText('float64');
     await verifier('tableau pandas');
-    await page.goto('#/lecon/2-11');
+    await ouvrirLecon(page, '2-11');
     await executer(page);
     await expect(page.locator('.resultat img')).toHaveCount(2);
     await verifier('graphiques');
-    await page.goto('#/fiche/m1');
+    await ouvrirFiche(page, 'm1');
     await allerA(page, 'La formule');
     await page.getByRole('button', { name: /nombre/i }).first().click();
     await verifier('fiche');
     for (const id of ['m4', 'm6', 'm9', 'm14', 'm16']) {
-      await page.goto(`#/fiche/${id}`);
+      await ouvrirFiche(page, id);
       await allerA(page, 'Manipuler');
       await expect(page.locator('.planche')).toBeVisible();
       await verifier(`graphique à curseurs de ${id}`);

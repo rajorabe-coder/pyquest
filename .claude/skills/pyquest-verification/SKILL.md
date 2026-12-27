@@ -19,6 +19,8 @@ Dans un test, une réponse au choix se clique par son texte, jamais par sa place
 
 La police est celle de l'appareil : sa largeur change entre GitHub, ce conteneur et un iPhone. Un test ne suppose jamais qu'un texte déborde ou tient à sa taille normale : il agrandit les lettres avant de mesurer.
 
+Un test qui ouvre plusieurs étapes à la suite passe par `ouvrirLecon` ou `ouvrirFiche` (`outils.ts`), qui attendent le titre. Sinon il touche l'écran d'avant, encore visible : il échoue de temps en temps, ou réussit en regardant la mauvaise leçon.
+
 Un test qui échoue se comprend avant de se corriger. Sur le prototype, plusieurs échecs qui ressemblaient à des tests fragiles étaient de vrais défauts de l'app.
 
 ### Ne jamais perdre une progression

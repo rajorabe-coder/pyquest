@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { choisirQuestions } from '../../src/progression/positionnement.ts';
 import { fiches, lecons, lesBoss, parcours } from '../contenu/lire.ts';
-import { allerA, ecrire, executer, lireAppareil, sansDebordement, semer, sortie, terminee, trouverLecon } from './outils.ts';
+import { allerA, ecrire, executer, lireAppareil, ouvrirLecon, sansDebordement, semer, sortie, terminee, trouverLecon } from './outils.ts';
 
 test('un modèle apprend, prévoit, et une erreur de scikit-learn est expliquée', async ({ page }) => {
   test.setTimeout(120_000);
@@ -27,7 +27,7 @@ test('un modèle apprend, prévoit, et une erreur de scikit-learn est expliquée
 test('chaque exemple du Monde 4 s’exécute dans l’app, sans dépasser de l’écran', async ({ page }) => {
   test.setTimeout(240_000);
   for (const { lecon } of lecons.filter((l) => l.monde === 4)) {
-    await page.goto(`#/lecon/${lecon.id}`);
+    await ouvrirLecon(page, lecon.id);
     await expect(page.locator('.atelier .cm-content')).toBeVisible();
     await executer(page);
     await expect(page.locator('.resultat .sortie, .resultat img, .erreur').first(), lecon.id).toBeVisible({ timeout: 60_000 });

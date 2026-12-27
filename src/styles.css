@@ -168,7 +168,7 @@ main.pousse { padding-top: calc(4rem + env(safe-area-inset-top)); padding-bottom
 .lecture :where(ul, ol):where(:not(.liste, .carte)) > li + li { margin-top: 0.35rem; }
 .lecture li::marker { color: var(--encre-douce); }
 .lecture header .discret { margin-top: 0.3rem; font-size: 1rem; }
-.lecture .genre + :is(h1, h2) { margin-top: -0.65rem; }
+.lecture > .genre + :is(h1, h2) { margin-top: -0.65rem; }
 .carte h2 { margin: 0 !important; }
 .lecture > .bouton { justify-self: start; }
 

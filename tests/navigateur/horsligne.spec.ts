@@ -3,7 +3,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { ecrire, executer, sortie } from './outils.ts';
+import { ecrire, executer, ouvrirFiche, ouvrirLecon, sortie } from './outils.ts';
 
 const DIST = path.resolve(import.meta.dirname, '../../dist');
 const TYPES: Record<string, string> = {
@@ -26,13 +26,13 @@ async function demarrer(): Promise<{ adresse: string; serveur: Server }> {
 
 test('sans réseau, la leçon, Python et les formules marchent encore', async ({ page, context }) => {
   const { adresse, serveur } = await demarrer();
-  await page.goto(`${adresse}#/lecon/1-01`);
+  await ouvrirLecon(page, '1-01', adresse);
   await executer(page);
   await expect(sortie(page)).toContainText('360.0');
-  await page.goto(`${adresse}#/lecon/2-04`);
+  await ouvrirLecon(page, '2-04', adresse);
   await executer(page);
   await expect(sortie(page)).toContainText('Taille : (2, 4)');
-  await page.goto(`${adresse}#/lecon/4-02`);
+  await ouvrirLecon(page, '4-02', adresse);
   await executer(page);
   await expect(sortie(page)).toContainText('MAE sur le test', { timeout: 60_000 });
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
@@ -42,24 +42,24 @@ test('sans réseau, la leçon, Python et les formules marchent encore', async ({
   await new Promise((ok) => serveur.close(ok));
 
   const coupee = await context.newPage();
-  await coupee.goto(`${adresse}#/lecon/1-01`);
+  await ouvrirLecon(coupee, '1-01', adresse);
   await ecrire(coupee, 'print(2 ** 10)');
   await executer(coupee);
   await expect(sortie(coupee)).toHaveText('1024\n');
 
   // pandas et scikit-learn ont servi une fois : ils sont gardés. matplotlib n'a jamais été téléchargé : l'app le dit et explique quoi faire.
-  await coupee.goto(`${adresse}#/lecon/2-04`);
+  await ouvrirLecon(coupee, '2-04', adresse);
   await executer(coupee);
   await expect(sortie(coupee)).toContainText('Taille : (2, 4)');
-  await coupee.goto(`${adresse}#/lecon/4-02`);
+  await ouvrirLecon(coupee, '4-02', adresse);
   await executer(coupee);
   await expect(sortie(coupee)).toContainText('MAE sur le test', { timeout: 60_000 });
-  await coupee.goto(`${adresse}#/lecon/2-11`);
+  await ouvrirLecon(coupee, '2-11', adresse);
   await executer(coupee);
   await expect(coupee.getByText('matplotlib n’est pas encore sur cet appareil')).toBeVisible();
 
   // La fiche n'a jamais été ouverte : elle et ses polices viennent de l'appareil.
-  await coupee.goto(`${adresse}#/fiche/m1`);
+  await ouvrirFiche(coupee, 'm1', adresse);
   await coupee.getByRole('button', { name: 'La formule' }).click();
   await expect(coupee.locator('.carte-formule .katex').first()).toBeVisible();
   const police = await coupee.evaluate(async () => (await document.fonts.load('16px KaTeX_Main')).length);

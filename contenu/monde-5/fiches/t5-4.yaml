@@ -64,13 +64,13 @@ calculs:
   - intro: |
       **Un pas de descente,** avec $\sym{taux-apprentissage}{\eta} = 0{,}01$. Les quatre réglages bougent en même temps.
     etapes:
-      - latex: 'w_1 \leftarrow 0{,}25 - 0{,}01 \times 12 = 0{,}13 \qquad b_1 \leftarrow 1 - 0{,}01 \times 3 = 0{,}97'
+      - latex: '\begin{aligned} & w_1 \leftarrow 0{,}25 - 0{,}01 \times 12 = 0{,}13 \\ & b_1 \leftarrow 1 - 0{,}01 \times 3 = 0{,}97 \end{aligned}'
         note: "La pente la plus forte donne le plus grand pas."
         verification: 'proche(0.25 - 0.01 * 12, 0.13) and proche(1 - 0.01 * 3, 0.97)'
-      - latex: 'w_2 \leftarrow 1{,}5 - 0{,}01 \times 4 = 1{,}46 \qquad b_2 \leftarrow -1 - 0{,}01 \times 2 = -1{,}02'
+      - latex: '\begin{aligned} & w_2 \leftarrow 1{,}5 - 0{,}01 \times 4 = 1{,}46 \\ & b_2 \leftarrow -1 - 0{,}01 \times 2 = -1{,}02 \end{aligned}'
         note: "Même geste pour la seconde couche."
         verification: 'proche(1.5 - 0.01 * 4, 1.46) and proche(-1 - 0.01 * 2, -1.02)'
-      - latex: 'z_1 = 0{,}13 \times 4 + 0{,}97 = 1{,}49 \qquad z_2 = 1{,}46 \times 1{,}49 - 1{,}02 \approx 1{,}16'
+      - latex: '\begin{aligned} & z_1 = 0{,}13 \times 4 + 0{,}97 = 1{,}49 \\ & z_2 = 1{,}46 \times 1{,}49 - 1{,}02 \approx 1{,}16 \end{aligned}'
         note: "Nouvel aller. La prévision était de 2, elle se rapproche de 1."
         verification: 'proche(0.13 * 4 + 0.97, 1.49) and round(1.46 * 1.49 - 1.02, 2) == 1.16'
       - latex: 'J \approx (1{,}16 - 1)^2 \approx 0{,}03'

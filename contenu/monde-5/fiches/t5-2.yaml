@@ -244,7 +244,7 @@ approfondir:
       - latex: "\\tanh'(z) = 2 \\times \\sigma'(2z) \\times 2"
         note: "Règle de la chaîne : la pente de la sigmoïde, fois la pente de 2z. Le -1 disparaît."
         verification: 'derivee_juste(math.tanh, lambda z: 4 * (1 / (1 + math.exp(-2 * z))) * (1 - 1 / (1 + math.exp(-2 * z))))'
-      - latex: "4 \\times \\sigma(2z) \\times (1 - \\sigma(2z)) = (1 + \\tanh(z)) \\times (1 - \\tanh(z))"
+      - latex: "\\begin{aligned} & 4 \\times \\sigma(2z) \\times (1 - \\sigma(2z)) \\\\ & = (1 + \\tanh(z)) \\times (1 - \\tanh(z)) \\end{aligned}"
         note: "D'après la troisième ligne, 2 σ(2z) = 1 + tanh(z), et 2 (1 - σ(2z)) = 1 - tanh(z)."
         verification: 'all(proche(4 * (1 / (1 + math.exp(-2 * z))) * (1 - 1 / (1 + math.exp(-2 * z))), (1 + math.tanh(z)) * (1 - math.tanh(z))) for z in [-1.5, 0, 0.7, 2])'
       - latex: "\\tanh'(z) = 1 - \\tanh(z)^2"

@@ -1,0 +1,763 @@
+id: 5-05
+prerequis: [t5-5, 5-04, 4-05]
+duree_min: 10
+bibliotheques: [numpy, pandas]
+
+fichiers:
+  departs.csv: |
+    heure,charge,retard
+    10.7,15,0
+    7.4,22,0
+    5.4,16,0
+    5.1,15,0
+    12.3,13,0
+    13.2,2,0
+    10.5,4,0
+    11.6,18,0
+    9.9,16,1
+    13.4,15,0
+    12.3,4,0
+    5.0,20,0
+    12.7,20,0
+    5.3,14,0
+    11.6,7,0
+    6.6,20,0
+    12.8,13,0
+    9.9,24,1
+    7.7,8,0
+    8.8,10,1
+    5.3,20,0
+    6.1,5,0
+    11.0,9,0
+    10.8,11,1
+    10.5,18,1
+    8.5,19,1
+    14.0,20,0
+    13.8,12,0
+    11.2,16,0
+    10.9,15,1
+    11.2,19,0
+    8.5,4,0
+    6.2,9,0
+    11.5,18,0
+    9.7,6,1
+    7.8,8,0
+    9.4,24,1
+    13.0,6,0
+    13.4,24,0
+    8.2,21,1
+    10.1,5,1
+    7.9,14,0
+    10.3,9,1
+    8.0,13,0
+    8.5,16,1
+    13.0,22,0
+    7.0,23,0
+    10.6,3,0
+    5.8,6,0
+    12.5,18,0
+    12.1,6,0
+    7.2,9,0
+    12.9,15,0
+    5.5,6,0
+    8.0,24,1
+    6.4,17,0
+    9.1,7,1
+    12.2,10,0
+    7.1,16,0
+    5.5,9,0
+    8.6,16,1
+    6.8,23,0
+    5.8,10,0
+    10.2,6,0
+    7.7,8,0
+    11.0,13,0
+    6.8,14,0
+    13.5,2,0
+    8.3,16,1
+    5.9,5,0
+    10.7,16,1
+    13.3,22,0
+    9.0,6,1
+    13.6,20,1
+    9.5,2,1
+    8.8,14,1
+    10.6,17,1
+    14.0,7,0
+    13.5,19,0
+    9.1,14,1
+    11.8,11,0
+    9.5,2,1
+    9.8,5,1
+    12.1,18,0
+    8.7,11,1
+    11.6,18,0
+    11.4,24,0
+    13.4,16,0
+    6.0,19,0
+    11.6,16,0
+    13.3,8,0
+    13.7,3,0
+    5.1,16,0
+    12.8,7,0
+    13.8,4,0
+    13.6,15,0
+    6.3,16,0
+    13.8,11,0
+    13.0,16,0
+    12.4,24,0
+    9.3,19,1
+    7.1,23,0
+    12.2,3,0
+    13.3,5,0
+    7.4,10,0
+    9.9,15,1
+    9.0,17,1
+    13.4,18,0
+    5.4,22,0
+    11.6,5,0
+    10.5,5,0
+    5.3,9,0
+    11.5,5,0
+    5.1,18,0
+    11.8,11,0
+    9.6,22,1
+    13.4,8,0
+    5.6,9,0
+    12.6,8,0
+    5.6,7,0
+    8.1,21,1
+    8.9,20,1
+    13.7,8,0
+    10.1,15,1
+    7.3,22,0
+    7.2,12,0
+    13.0,22,0
+    7.0,7,0
+    6.1,7,0
+    7.6,3,0
+    10.3,16,1
+    10.0,2,0
+    12.3,6,0
+    10.0,15,1
+    7.6,12,0
+    8.7,6,0
+    12.4,13,0
+    10.6,24,1
+    13.6,24,1
+    8.3,4,0
+    10.0,19,1
+    10.3,12,1
+    12.6,12,0
+    6.3,11,0
+    8.7,21,1
+    13.2,7,0
+    5.4,15,0
+    12.4,19,0
+    8.7,11,0
+    12.5,16,0
+    5.1,4,0
+    8.3,18,1
+    5.7,8,0
+    10.9,3,0
+    7.5,8,0
+    11.3,10,0
+    13.5,16,0
+    6.1,13,0
+    12.8,21,1
+    5.5,11,0
+    8.4,22,1
+    8.9,2,1
+    9.4,9,1
+    13.8,6,0
+    12.0,10,0
+    7.8,23,1
+    7.4,5,0
+    12.8,5,0
+    12.9,11,0
+    9.6,21,1
+    8.1,2,0
+    14.0,20,0
+    7.8,19,1
+    6.6,10,0
+    12.9,2,0
+    12.3,12,0
+    11.0,18,0
+    13.6,20,0
+    13.3,5,0
+    11.7,17,0
+    12.7,14,0
+    7.2,21,0
+    6.3,18,0
+    11.0,19,1
+    11.4,21,0
+    6.5,17,0
+    8.6,11,1
+    13.2,22,0
+    10.1,14,1
+    10.2,20,1
+    6.7,4,0
+    9.7,6,1
+    9.7,14,1
+    5.8,19,0
+    13.8,23,0
+    10.1,3,0
+    5.1,21,0
+    12.0,11,0
+    13.8,23,0
+    10.3,11,1
+    7.9,23,1
+    6.7,6,0
+    11.1,9,0
+    6.8,23,0
+    10.2,24,1
+    10.4,4,0
+    13.7,5,0
+    5.7,2,0
+    9.5,23,1
+    11.7,9,0
+    6.6,14,0
+    8.5,24,1
+    5.6,21,0
+    11.5,8,0
+    5.8,10,0
+    8.6,21,1
+    12.9,13,0
+    9.3,5,1
+    13.2,23,0
+    11.9,15,0
+    13.2,19,0
+    6.1,24,0
+    5.7,16,0
+    5.6,18,0
+    12.8,21,0
+    10.7,24,1
+    9.5,14,1
+    6.5,15,0
+    11.1,17,0
+    7.9,24,0
+    11.4,12,0
+    9.1,21,1
+    9.6,8,1
+    12.1,19,0
+    5.8,4,0
+    10.2,22,1
+    6.8,9,0
+    12.3,16,0
+    9.4,5,0
+    13.9,10,0
+    6.6,4,0
+    13.7,14,0
+    12.2,24,0
+    9.3,7,1
+    12.3,8,0
+    10.4,19,1
+    10.9,6,0
+    13.2,5,0
+    5.6,6,0
+    12.5,15,0
+    8.4,13,0
+    7.9,14,1
+    13.9,2,0
+    12.0,17,0
+    9.4,9,1
+    8.8,19,1
+    12.9,21,0
+    5.8,4,0
+    11.4,8,0
+    12.1,16,0
+    12.2,6,0
+    7.9,11,0
+    12.2,10,0
+    7.0,16,0
+    8.3,19,0
+    8.8,17,1
+    9.9,9,1
+    6.0,15,0
+    8.7,20,1
+    5.0,18,0
+    11.7,20,0
+    12.7,13,0
+    6.3,15,0
+    11.3,12,0
+    12.4,16,0
+    13.8,8,0
+    12.6,12,0
+    8.8,7,1
+    13.8,13,0
+    13.8,17,0
+    9.5,20,1
+    11.8,18,0
+    13.2,6,0
+    9.3,6,1
+    12.8,10,0
+    11.3,24,1
+    7.6,2,0
+    11.9,17,0
+    10.1,8,1
+    5.8,14,0
+    8.5,3,0
+    5.7,21,0
+    9.3,22,1
+    8.9,13,1
+    8.8,19,1
+    10.3,12,0
+    6.1,18,0
+    13.4,7,0
+    11.2,9,0
+    12.4,5,0
+
+situation: |
+  Un entrepôt a noté 300 départs de camions : l'heure (9.5 veut dire 9 h 30), la charge en tonnes, et 1 si la livraison est arrivée en retard. Les camions qui partent vers 9 h 30 tombent dans les bouchons. Ceux qui partent bien avant, ou bien après, passent sans problème.
+
+  Une régression logistique échoue ici : pour elle, partir plus tard est toujours mieux, ou toujours pire. Le risque, lui, monte puis redescend. Un réseau sait plier sa réponse.
+
+  Tu as déjà toutes les pièces. Les voici dans une seule **boucle d'entraînement** : l'aller, le retour, la correction, et on recommence. Les poids de départ suivent la règle de He, et les biais partent de zéro.
+
+  On apprend sur 200 départs. Les 100 autres servent à **valider** : le réseau ne les voit jamais pendant la boucle.
+
+exemple:
+  intro: |
+    C'est ton premier réseau complet, sans aucune bibliothèque de deep learning. Le programme est long, mais tu connais chaque ligne. Lis d'abord les commentaires.
+  code: |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.read_csv("departs.csv")
+    X = np.array(df[["heure", "charge"]])
+    y = np.array(df["retard"])
+    centre = X[:200].mean(axis=0)
+    ecart = X[:200].std(axis=0)
+    X = (X - centre) / ecart
+    X_train, y_train = X[:200], y[:200]
+    X_val, y_val = X[200:], y[200:]
+
+    def softmax(Z):
+        E = np.exp(Z - Z.max(axis=1, keepdims=True))
+        return E / E.sum(axis=1, keepdims=True)
+
+    m = 8
+    eta = 0.5
+    rng = np.random.default_rng(0)
+    W1 = rng.normal(0, 1, (2, m))
+    b1 = np.zeros(m)
+    W2 = rng.normal(0, (2 / m) ** 0.5, (m, 2))
+    b2 = np.zeros(2)
+    n = len(y_train)
+
+    for tour in range(301):
+        # Aller
+        Z1 = X_train @ W1 + b1
+        A1 = np.maximum(0, Z1)
+        P = softmax(A1 @ W2 + b2)
+        if tour % 50 == 0:
+            bonnes = P[range(n), y_train]
+            cout = -np.log(bonnes).mean()
+            print(tour, round(cout, 3))
+        # Retour
+        D2 = P.copy()
+        D2[range(n), y_train] -= 1
+        D2 = D2 / n
+        D1 = D2 @ W2.T * (Z1 > 0)
+        # Correction
+        W2 = W2 - eta * A1.T @ D2
+        b2 = b2 - eta * D2.sum(axis=0)
+        W1 = W1 - eta * X_train.T @ D1
+        b1 = b1 - eta * D1.sum(axis=0)
+
+    A1 = np.maximum(0, X_val @ W1 + b1)
+    reponses = (A1 @ W2 + b2).argmax(axis=1)
+    score = (reponses == y_val).mean()
+    reference = (y_val == 0).mean()
+    print(f"Réseau : {100 * score:.0f} %")
+    print(f"Jamais en retard : {100 * reference:.0f} %")
+  a_essayer: |
+    Remplace `m = 8` par `m = 1`. Le coût reste bloqué, et le réseau ne fait pas mieux que « jamais en retard » : un seul neurone caché ne plie qu'une fois, il ne peut pas monter puis redescendre.
+
+prediction:
+  question: |
+    Deux neurones cachés partent avec les **mêmes** poids. On calcule les pentes de ces poids pour un exemple. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    x = np.array([[2, 1]])
+    W1 = np.array([[1, 1], [3, 3]])
+    W2 = np.array([[0.5], [0.5]])
+
+    Z1 = x @ W1
+    D2 = np.array([[4]])
+    D1 = D2 @ W2.T * (Z1 > 0)
+    print(x.T @ D1)
+  choix: ["[[4. 4.]\n [2. 2.]]", "[[4. 2.]\n [4. 2.]]", "[[4. 0.]\n [2. 0.]]"]
+  bonne: 0
+  explication: |
+    Le signal vaut 4 × 0,5 = 2 pour les deux neurones, donc les deux **colonnes** de pentes sont identiques. Après la correction, les deux neurones seront encore égaux, et ainsi de suite. Voilà pourquoi on tire les poids au hasard.
+
+exercices:
+  - id: ligne-de-correction
+    type: completer
+    titre: Corriger la dernière couche
+    consigne: |
+      Il manque les pentes de deux réglages : les poids `W2` et le biais `b1`. Complète la correction. À la fin, le coût doit passer sous 0,22.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      m = 8
+      eta = 0.5
+      rng = np.random.default_rng(0)
+      W1 = rng.normal(0, 1, (2, m))
+      b1 = np.zeros(m)
+      W2 = rng.normal(0, (2 / m) ** 0.5, (m, 2))
+      b2 = np.zeros(2)
+      n = len(y_train)
+
+      for tour in range(301):
+          # Aller
+          Z1 = X_train @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          if tour % 50 == 0:
+              bonnes = P[range(n), y_train]
+              cout = -np.log(bonnes).mean()
+              print(tour, round(cout, 3))
+          # Retour
+          D2 = P.copy()
+          D2[range(n), y_train] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          # Correction
+          W2 = W2 - eta * ___
+          b2 = b2 - eta * D2.sum(axis=0)
+          W1 = W1 - eta * X_train.T @ D1
+          b1 = b1 - eta * ___
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      m = 8
+      eta = 0.5
+      rng = np.random.default_rng(0)
+      W1 = rng.normal(0, 1, (2, m))
+      b1 = np.zeros(m)
+      W2 = rng.normal(0, (2 / m) ** 0.5, (m, 2))
+      b2 = np.zeros(2)
+      n = len(y_train)
+
+      for tour in range(301):
+          # Aller
+          Z1 = X_train @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          if tour % 50 == 0:
+              bonnes = P[range(n), y_train]
+              cout = -np.log(bonnes).mean()
+              print(tour, round(cout, 3))
+          # Retour
+          D2 = P.copy()
+          D2[range(n), y_train] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          # Correction
+          W2 = W2 - eta * A1.T @ D2
+          b2 = b2 - eta * D2.sum(axis=0)
+          W1 = W1 - eta * X_train.T @ D1
+          b1 = b1 - eta * D1.sum(axis=0)
+    explication: |
+      Le coût passe de 1,03 à 0,20 en 300 tours. Une pente de poids est toujours « ce qui est entré, transposé, fois le signal ». Un biais n'a pas d'entrée : on additionne simplement le signal de tous les exemples.
+    indices:
+      - "Regarde les deux corrections déjà écrites : celle de `W1` et celle de `b2`."
+      - "Pour `W1`, l'entrée est `X_train` et le signal `D1`. Qu'est-ce qui entre dans la seconde couche, et quel est son signal ?"
+      - "Pour `W2` : la transposée de `A1`, fois `D2`. Pour `b1` : la somme de `D1` par colonne."
+    tests:
+      - verifie: "Le réseau apprend"
+        code: |
+          assert cout < 0.22
+        aide: "Si le coût monte ou reste haut, une pente est fausse."
+      - verifie: "Les deux corrections sont exactes"
+        code: |
+          assert abs(cout - 0.2050) < 0.001 and abs(b1).max() > 0.01
+        aide: "Pour `W2`, utilise `A1.T @ D2`. Pour `b1`, la somme de `D1` avec `axis=0`."
+
+  - id: poids-tous-a-zero
+    type: bug
+    titre: Un réseau qui dort
+    consigne: |
+      Le coût descend un peu, puis reste bloqué à 0,59. Le retour et la correction sont justes. Cherche plus haut, et fais passer le coût sous 0,25.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      m = 8
+      eta = 0.5
+      rng = np.random.default_rng(0)
+      W1 = np.zeros((2, m))
+      b1 = np.zeros(m)
+      W2 = np.zeros((m, 2))
+      b2 = np.zeros(2)
+      n = len(y_train)
+
+      for tour in range(301):
+          # Aller
+          Z1 = X_train @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          if tour % 50 == 0:
+              bonnes = P[range(n), y_train]
+              cout = -np.log(bonnes).mean()
+              print(tour, round(cout, 3))
+          # Retour
+          D2 = P.copy()
+          D2[range(n), y_train] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          # Correction
+          W2 = W2 - eta * A1.T @ D2
+          b2 = b2 - eta * D2.sum(axis=0)
+          W1 = W1 - eta * X_train.T @ D1
+          b1 = b1 - eta * D1.sum(axis=0)
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      m = 8
+      eta = 0.5
+      rng = np.random.default_rng(0)
+      W1 = rng.normal(0, 1, (2, m))
+      b1 = np.zeros(m)
+      W2 = rng.normal(0, (2 / m) ** 0.5, (m, 2))
+      b2 = np.zeros(2)
+      n = len(y_train)
+
+      for tour in range(301):
+          # Aller
+          Z1 = X_train @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          if tour % 50 == 0:
+              bonnes = P[range(n), y_train]
+              cout = -np.log(bonnes).mean()
+              print(tour, round(cout, 3))
+          # Retour
+          D2 = P.copy()
+          D2[range(n), y_train] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          # Correction
+          W2 = W2 - eta * A1.T @ D2
+          b2 = b2 - eta * D2.sum(axis=0)
+          W1 = W1 - eta * X_train.T @ D1
+          b1 = b1 - eta * D1.sum(axis=0)
+    explication: |
+      Avec des poids à zéro, tous les scores cachés valent 0, donc `Z1 > 0` est faux partout : aucun signal ne remonte. Seul le biais de sortie apprend, et il ne sait dire qu'une chose : la part moyenne de retards. Les **biais** peuvent partir de zéro, pas les **poids**.
+    indices:
+      - "Affiche `D1` au premier tour. Que contient-il ?"
+      - "Le signal est multiplié par `W2`, puis par `Z1 > 0`. Combien valent-ils au départ ?"
+      - "Tire les poids avec `rng.normal`, comme dans l'exemple : un écart-type de 1 pour `W1`, de `(2 / m) ** 0.5` pour `W2`."
+    tests:
+      - verifie: "Le réseau apprend de nouveau"
+        code: |
+          assert cout < 0.25
+        aide: "Les deux tableaux de poids doivent partir de valeurs tirées au hasard."
+      - verifie: "Les neurones cachés sont différents"
+        code: |
+          assert W1.shape == (2, 8) and W2.shape == (8, 2) and abs(W1[:, 0] - W1[:, 1]).max() > 0.01
+        aide: "`W1` a la taille (2, m) et `W2` la taille (m, 2)."
+
+  - id: choisir-la-taille
+    type: libre
+    titre: Combien de neurones ?
+    consigne: |
+      La fonction `entrainer` rend un réseau, et `cout` mesure ce réseau sur des données. Essaie 1, 2, 4 et 8 neurones, avec `eta = 0.5` et 300 tours.
+
+      Range dans `couts` un dictionnaire : pour chaque taille, le coût sur la **validation**. Puis mets la meilleure taille dans `meilleur`.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def entrainer(X, y, m, eta, tours):
+          n = len(y)
+          rng = np.random.default_rng(0)
+          W1 = rng.normal(0, 1, (2, m))
+          b1 = np.zeros(m)
+          W2 = rng.normal(0, (2 / m) ** 0.5, (m, 2))
+          b2 = np.zeros(2)
+          for tour in range(tours):
+              Z1 = X @ W1 + b1
+              A1 = np.maximum(0, Z1)
+              D2 = softmax(A1 @ W2 + b2)
+              D2[range(n), y] -= 1
+              D2 = D2 / n
+              D1 = D2 @ W2.T * (Z1 > 0)
+              W2 = W2 - eta * A1.T @ D2
+              b2 = b2 - eta * D2.sum(axis=0)
+              W1 = W1 - eta * X.T @ D1
+              b1 = b1 - eta * D1.sum(axis=0)
+          return W1, b1, W2, b2
+
+      def cout(reseau, X, y):
+          W1, b1, W2, b2 = reseau
+          A1 = np.maximum(0, X @ W1 + b1)
+          P = softmax(A1 @ W2 + b2)
+          return -np.log(P[range(len(y)), y]).mean()
+
+      couts = {}
+      # Écris la suite ici
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def entrainer(X, y, m, eta, tours):
+          n = len(y)
+          rng = np.random.default_rng(0)
+          W1 = rng.normal(0, 1, (2, m))
+          b1 = np.zeros(m)
+          W2 = rng.normal(0, (2 / m) ** 0.5, (m, 2))
+          b2 = np.zeros(2)
+          for tour in range(tours):
+              Z1 = X @ W1 + b1
+              A1 = np.maximum(0, Z1)
+              D2 = softmax(A1 @ W2 + b2)
+              D2[range(n), y] -= 1
+              D2 = D2 / n
+              D1 = D2 @ W2.T * (Z1 > 0)
+              W2 = W2 - eta * A1.T @ D2
+              b2 = b2 - eta * D2.sum(axis=0)
+              W1 = W1 - eta * X.T @ D1
+              b1 = b1 - eta * D1.sum(axis=0)
+          return W1, b1, W2, b2
+
+      def cout(reseau, X, y):
+          W1, b1, W2, b2 = reseau
+          A1 = np.maximum(0, X @ W1 + b1)
+          P = softmax(A1 @ W2 + b2)
+          return -np.log(P[range(len(y)), y]).mean()
+
+      couts = {}
+      for m in [1, 2, 4, 8]:
+          reseau = entrainer(X_train, y_train, m, 0.5, 300)
+          couts[m] = cout(reseau, X_val, y_val)
+          print(m, round(couts[m], 3))
+
+      meilleur = 1
+      for m in couts:
+          if couts[m] < couts[meilleur]:
+              meilleur = m
+      print("Meilleure taille :", meilleur)
+    explication: |
+      Un seul neurone reste à 0,44 : il ne peut pas monter puis redescendre. Dès deux neurones, le coût tombe à 0,17. Ensuite, les écarts sont minuscules : 0,19 pour 4 neurones, 0,17 pour 8. Le plus petit coût est celui de 8 neurones, mais de très peu. À résultat presque égal, garder 2 neurones serait aussi un bon choix : 12 réglages au lieu de 42.
+    indices:
+      - "Sur quelles données apprend-on, et sur lesquelles compare-t-on ?"
+      - "Une boucle sur `[1, 2, 4, 8]` : entraîner sur `X_train`, puis mesurer sur `X_val`."
+      - "Pour la meilleure taille, pars de `meilleur = 1`, puis parcours `couts` et change d'avis quand une taille a un coût plus petit."
+    tests:
+      - verifie: "Les quatre coûts sont mesurés sur la validation"
+        code: |
+          assert sorted(couts) == [1, 2, 4, 8]
+          for t in couts:
+              assert abs(couts[t] - cout(entrainer(X_train, y_train, t, 0.5, 300), X_val, y_val)) < 1e-6
+        aide: "Entraîne sur `X_train` et `y_train`, puis mesure sur `X_val` et `y_val`."
+      - verifie: "La meilleure taille est choisie"
+        code: |
+          assert couts[meilleur] == min(couts.values())
+        aide: "Le meilleur réseau a le coût le plus **petit**."
+
+resume:
+  - "Une boucle d'entraînement : aller, retour, correction, et on recommence."
+  - "Les biais partent de zéro. Les poids partent du hasard, sinon les neurones n'apprennent pas."
+  - "On apprend sur l'entraînement, on choisit sur la validation, et on compare toujours à une référence simple."
+
+revision:
+  - notion: entrainement-reseau
+    question: "Dans la boucle d'entraînement, que fait-on juste après l'aller ?"
+    choix: ["Le retour, pour trouver les pentes", "La correction des poids", "Un nouveau tirage des poids"]
+    bonne: 0
+    explication: "Le retour utilise les valeurs calculées à l'aller. La correction a besoin des pentes, elle vient donc en dernier."
+  - notion: entrainement-reseau
+    question: "Un réseau a le même coût après 1 000 tours : celui d'un modèle qui répond toujours la moyenne. Quelle piste vérifies-tu d'abord ?"
+    choix: ["Les poids de départ sont peut-être tous à zéro", "Il y a trop de données", "Le réseau est déjà parfait"]
+    bonne: 0
+    explication: "Avec des poids nuls, aucun signal ne remonte, et seul le biais de sortie apprend. Un taux beaucoup trop petit serait une autre piste."
+  - notion: entrainement-reseau
+    question: "Sur quelles données choisis-tu le nombre de neurones ?"
+    choix: ["La validation", "L'entraînement", "Le test"]
+    bonne: 0
+    explication: "Sur l'entraînement, le plus gros réseau gagne presque toujours. Et le test ne sert qu'une fois, à la fin."

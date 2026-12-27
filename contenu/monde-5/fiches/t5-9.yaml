@@ -1,0 +1,188 @@
+id: t5-9
+prerequis: [m6, m10, t5-2, t5-4, t5-5]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Trois équipes se relaient dans l'entrepôt. À chaque relève, l'équipe qui part laisse un **mot de passation**. La suivante lit ce mot, regarde ce qui arrive sur le quai, et écrit un nouveau mot. Personne ne relit tout le journal depuis le début de l'année : le mot suffit.
+
+  Un **réseau récurrent** lit une suite de la même façon : des ventes jour après jour, ou des mots l'un après l'autre. Il garde un **état**, qui résume le passé. À chaque pas, il mélange l'ancien état et la nouvelle entrée. Les poids sont **les mêmes** à chaque pas : ils ne dépendent pas de la longueur de la suite.
+
+  Son défaut : le mot est réécrit à chaque relève. Après vingt équipes, l'information du début a disparu. On ajoute donc une **porte**, un nombre entre 0 et 1 qui décide quelle part du mot recopier telle quelle. C'est l'idée des réseaux **GRU** et **LSTM**.
+
+formules:
+  - nom: Un pas de récurrence
+    latex: '\sym{etat}{h_t} = \sym{tanh}{\tanh}(\sym{poids-entree}{w_x} \, \sym{entree-t}{x_t} + \sym{poids-etat}{w_h} \, \sym{etat-avant}{h_{t-1}} + \sym{ordonnee}{b})'
+    lecture: "h t égale tangente hyperbolique de w x fois l'entrée du jour, plus w h fois l'état de la veille, plus b."
+    symboles: [etat, tanh, poids-entree, entree-t, poids-etat, etat-avant, ordonnee]
+  - nom: Le signal qui remonte d'un pas
+    latex: "\\frac{ \\sym{derivee-partielle}{\\partial} \\sym{etat}{h_t} }{ \\sym{derivee-partielle}{\\partial} \\sym{etat-avant}{h_{t-1}} } = \\sym{poids-etat}{w_h} \\times \\sym{pente-tanh}{\\tanh'}(\\sym{score}{z})"
+    lecture: "La pente de h t par rapport à l'état de la veille égale w h, fois la pente de tanh au score du jour."
+    symboles: [derivee-partielle, etat, etat-avant, poids-etat, pente-tanh, score]
+  - nom: Un état protégé par une porte
+    latex: '\sym{etat}{h_t} = \sym{porte}{\text{porte}} \times \sym{etat-avant}{h_{t-1}} + (1 - \sym{porte}{\text{porte}}) \times \sym{etat-propose}{\tilde{h}_t}'
+    lecture: "h t égale la porte fois l'ancien état, plus 1 moins la porte fois l'état proposé."
+    symboles: [etat, porte, etat-avant, etat-propose]
+
+calculs:
+  - intro: |
+      **Une suite de trois jours.** Une grosse vente le premier jour, puis rien : les entrées sont 1, 0 et 0. On prend $\sym{poids-entree}{w_x} = 1$, $\sym{poids-etat}{w_h} = 0{,}5$ et $\sym{ordonnee}{b} = 0$. L'état de départ vaut 0.
+    etapes:
+      - latex: 'h_1 = \tanh(1 \times 1 + 0{,}5 \times 0) = \tanh(1) \approx 0{,}76'
+        note: "Premier jour : la vente entre dans l'état."
+        verification: 'round(math.tanh(1), 2) == 0.76'
+      - latex: 'h_2 = \tanh(1 \times 0 + 0{,}5 \times 0{,}76) = \tanh(0{,}38) \approx 0{,}36'
+        note: "Deuxième jour : rien n'arrive, mais l'état se souvient à moitié."
+        verification: 'round(math.tanh(0.5 * 0.76), 2) == 0.36'
+      - latex: 'h_3 = \tanh(0{,}5 \times 0{,}36) = \tanh(0{,}18) \approx 0{,}18'
+        note: "Troisième jour : le souvenir s'efface déjà."
+        verification: 'round(math.tanh(0.5 * 0.36), 2) == 0.18'
+  - intro: |
+      **Le même souvenir, avec une porte.** La porte vaut 0,9, et l'état proposé vaut 0 puisqu'il n'arrive rien.
+    etapes:
+      - latex: 'h_2 = 0{,}9 \times 0{,}76 + 0{,}1 \times 0 \approx 0{,}68'
+        note: "On recopie 90 % de l'ancien état, sans le passer dans une activation."
+        verification: 'round(0.9 * 0.76, 2) == 0.68'
+      - latex: 'h_3 = 0{,}9 \times 0{,}68 \approx 0{,}61'
+        note: "Le souvenir tient bien mieux : 0,61 au lieu de 0,18."
+        verification: 'round(0.9 * 0.68, 2) == 0.61'
+  - intro: |
+      **Le retour dans le temps.** Pour apprendre, le signal d'erreur remonte les jours un par un. Il est multiplié à chaque fois par le même facteur, comme entre les couches d'un réseau profond.
+    etapes:
+      - latex: '0{,}5 \times 1 = 0{,}5'
+        note: "Au mieux, la pente de tanh vaut 1. Le facteur d'un pas ne dépasse donc pas w indice h."
+        verification: '0.5 * (1 - math.tanh(0) ** 2) == 0.5'
+      - latex: '0{,}5^{20} \approx 0{,}000\,001'
+        note: "Sur 20 jours, il ne reste rien : le réseau ne peut pas apprendre ce lien."
+        verification: 'round(0.5 ** 20, 6) == 0.000001'
+      - latex: '0{,}9^{20} \approx 0{,}12'
+        note: "Avec une porte à 0,9, il reste 12 % du signal."
+        verification: 'round(0.9 ** 20, 2) == 0.12'
+
+python:
+  intro: |
+    La même suite, sur six jours. Une seule paire de poids sert à tous les pas.
+  code: |
+    import numpy as np
+
+    entrees = [1, 0, 0, 0, 0, 0]
+    wx, wh = 1, 0.5
+    porte = 0.9
+
+    h = 0
+    g = np.tanh(1)
+    for x in entrees:
+        h = np.tanh(wx * x + wh * h)
+        print(round(h, 2), round(g, 2))
+        g = porte * g
+  sortie: |
+    0.76 0.76
+    0.36 0.69
+    0.18 0.62
+    0.09 0.56
+    0.04 0.5
+    0.02 0.45
+  remarque: |
+    À gauche, la récurrence simple. À droite, le même souvenir gardé par une porte à 0,9. On trouve 0,69 et non 0,68 au deuxième jour, car l'ordinateur n'arrondit pas en route. Dans un vrai GRU, la porte n'est pas fixée à la main : le réseau la calcule à chaque pas, avec une sigmoïde et ses propres poids.
+
+graphique:
+  type: recurrence
+  consigne: |
+    Un signal arrive au jour 1, puis plus rien. Combien de temps chaque mémoire le garde-t-elle ? Essaie aussi un poids $w_h$ plus grand que 1.
+
+utilite:
+  - vers: n3
+    pourquoi: "Tu entraîneras un GRU sur des ventes par jour, et tu le compareras à des modèles bien plus simples."
+  - vers: t6-2
+    pourquoi: "L'attention supprime le relais : chaque mot regarde directement tous les autres."
+
+hypotheses:
+  - "Ici, l'état est un seul nombre. Dans un vrai réseau, c'est un vecteur de 32 ou 64 nombres, et les poids deviennent des matrices."
+  - "Une suite se lit dans l'ordre : on ne mélange jamais les jours. Et on ne vérifie que sur des jours **plus récents**, comme pour les séries temporelles du Monde 4."
+  - "Certains livres écrivent la porte dans l'autre sens : elle dit alors quelle part **remplacer**. PyTorch utilise la convention de cette fiche."
+
+exercices:
+  - id: garder-ou-remplacer
+    type: numerique
+    titre: Une porte presque fermée
+    consigne: |
+      L'ancien état vaut $\sym{etat-avant}{h_{t-1}} = 0{,}8$, l'état proposé $\sym{etat-propose}{\tilde{h}_t} = 0{,}3$, et la porte vaut 0,2. Combien vaut le nouvel état ?
+    reponse: 0.4
+    tolerance: 0.001
+    verification: 'proche(0.2 * 0.8 + 0.8 * 0.3, 0.4)'
+    indices:
+      - "Quelle part de l'ancien état garde-t-on ?"
+      - "20 % de 0,8, plus 80 % de 0,3."
+      - "0,16 + 0,24."
+    explication: |
+      $0{,}2 \times 0{,}8 + 0{,}8 \times 0{,}3 = 0{,}4$. Avec une porte à 0,2, l'ancien est presque remplacé. Avec une porte à 1, l'état ne changerait pas du tout.
+
+  - id: compter-les-reglages
+    type: dimensions
+    titre: Combien de réglages ?
+    question: |
+      Chaque jour apporte 3 nombres : ventes, promotion, jour férié. L'état est un vecteur de 8 nombres. Combien de réglages a la récurrence simple, pour une suite de 30 jours ?
+    choix: ["96", "2 880", "24", "240"]
+    bonne: 0
+    verification: '3 * 8 + 8 * 8 + 8 == 96'
+    indices:
+      - "Les poids changent-ils d'un jour à l'autre ?"
+      - "Il y a trois blocs : de l'entrée vers l'état, de l'ancien état vers le nouveau, et un biais par case de l'état."
+      - "3 × 8, plus 8 × 8, plus 8."
+    explication: |
+      $24 + 64 + 8 = 96$. Les 30 jours ne comptent pas : les mêmes poids servent à chaque pas. Le même réseau pourrait lire 300 jours.
+
+  - id: lien-trop-lointain
+    type: lecture
+    titre: Un lien oublié
+    question: |
+      Les ventes de ciment dépendent d'une promotion annoncée 40 jours plus tôt. Une récurrence simple n'apprend jamais ce lien. Pourquoi ?
+    choix: ["Le signal d'erreur s'éteint avant de remonter 40 pas", "Elle a trop de poids", "Elle ne lit que le dernier jour"]
+    bonne: 0
+    verification: '0.8 ** 40 < 0.001'
+    indices:
+      - "Que doit faire le signal d'erreur pour atteindre le jour de la promotion ?"
+      - "Il est multiplié 40 fois par un facteur plus petit que 1."
+      - "0,8 multiplié par lui-même 40 fois donne moins d'un millième."
+    explication: |
+      C'est le gradient qui disparaît, cette fois à travers le temps. Remèdes : une porte, ou une colonne « promotion il y a 40 jours » préparée à la main, comme au Monde 4. La seconde idée est souvent la plus simple.
+
+resume:
+  - "Un réseau récurrent lit une suite pas à pas et garde un état, qui résume le passé."
+  - "Les mêmes poids servent à chaque pas. Le signal d'erreur s'éteint donc vite quand le lien est lointain."
+  - "Une porte recopie une part de l'ancien état : la mémoire dure plus longtemps. C'est l'idée des GRU et des LSTM."
+
+revision:
+  - notion: recurrence
+    question: "Dans un réseau récurrent, que contient l'état ?"
+    choix: ["Un résumé des pas déjà lus", "Toutes les entrées, sans perte", "Les poids du réseau"]
+    bonne: 0
+    explication: "L'état a une taille fixe : il résume, donc il oublie une partie. Les poids, eux, sont ailleurs, et ne changent pas pendant la lecture."
+  - notion: recurrence
+    question: "La porte d'un GRU vaut 1. Que devient l'état ?"
+    choix: ["Il ne change pas", "Il devient l'état proposé", "Il devient 0"]
+    bonne: 0
+    verification: '1 * 0.7 + (1 - 1) * 0.2 == 0.7'
+    explication: "1 fois l'ancien état, plus 0 fois l'état proposé : tout est recopié."
+  - notion: recurrence
+    question: "Une récurrence lit des suites de 10 jours, puis de 100 jours. Comment change son nombre de poids ?"
+    choix: ["Il ne change pas", "Il est multiplié par 10", "Il est divisé par 10"]
+    bonne: 0
+    explication: "Les mêmes poids servent à chaque pas : une suite plus longue demande plus de calculs, mais pas plus de poids."
+
+approfondir:
+  - titre: La rétropropagation à travers le temps
+    intro: |
+      Deux jours, sans activation pour alléger : $h_1 = w_h h_0 + x_1$, puis $h_2 = w_h h_1 + x_2$. Le même poids $w_h$ sert deux fois. Quelle est sa pente sur $h_2$ ? On prend $h_0 = 1$, $x_1 = 2$ et $w_h = 3$, donc $h_1 = 5$.
+    etapes:
+      - latex: 'h_1 = 5'
+        note: "Chemin direct : au jour 2, w indice h multiplie h₁."
+        verification: '3 * 1 + 2 == 5'
+      - latex: 'w_h \times h_0 = 3 \times 1 = 3'
+        note: "Chemin par la veille : w indice h a aussi changé h₁, qui est ensuite multiplié par w indice h."
+        verification: '3 * 1 == 3'
+      - latex: '\frac{\partial h_2}{\partial w_h} = 5 + 3 = 8'
+        note: "Plusieurs chemins : on additionne. Le contrôle mesure la pente directement."
+        verification: 'proche(pente(lambda w: w * (w * 1 + 2) + 4, 3), 8, 1e-6)'
+    conclusion: |
+      Sur 100 jours, il y a 100 chemins à additionner. Les plus longs sont multipliés de nombreuses fois par $w_h$ : ils disparaissent, ou ils explosent. Contre l'explosion, on **coupe** le gradient : s'il dépasse une limite, on le raccourcit en gardant sa direction.

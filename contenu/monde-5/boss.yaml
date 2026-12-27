@@ -1,0 +1,1987 @@
+id: boss-5
+prerequis: [t4-5, 4-06, 5-05, 5-07]
+duree_min: 75
+bibliotheques: [numpy, pandas, scikit-learn]
+
+fichiers:
+  hiver.csv: |
+    heure,distance,charge,retard
+    8.9,14,18,0
+    16.8,53,13,0
+    8.8,97,10,1
+    14.5,21,20,0
+    15.4,82,4,0
+    9.7,34,17,1
+    10.3,17,7,0
+    9.5,23,19,0
+    6.3,62,9,0
+    10.7,29,3,0
+    7.9,29,13,0
+    8.1,22,4,0
+    7.2,28,19,0
+    7.3,30,23,0
+    14.8,17,14,0
+    10.1,36,20,1
+    8.1,108,13,1
+    12.1,22,22,0
+    12.3,27,6,1
+    12.8,123,5,0
+    15.9,96,2,0
+    6.8,52,8,0
+    9.5,39,12,0
+    8.4,79,10,0
+    5.2,71,3,0
+    7.2,139,13,0
+    9.7,47,2,1
+    9.7,77,11,1
+    12.4,50,20,0
+    10.4,54,14,1
+    12.3,16,15,0
+    7.7,133,12,1
+    6.6,71,12,1
+    9.0,61,3,1
+    6.2,94,2,0
+    9.4,43,10,1
+    10.5,46,21,0
+    13.6,22,14,0
+    15.4,52,16,0
+    5.6,75,22,1
+    16.5,57,22,0
+    13.6,100,19,0
+    16.9,150,13,0
+    6.4,29,2,0
+    9.5,150,10,0
+    11.0,48,9,0
+    14.0,145,14,0
+    8.7,47,19,1
+    10.4,20,22,0
+    8.3,22,20,0
+    10.4,73,16,1
+    11.1,42,15,0
+    11.8,43,12,0
+    13.5,76,1,0
+    7.9,59,9,1
+    12.6,63,12,0
+    6.1,64,10,0
+    12.3,44,24,0
+    10.5,84,17,1
+    6.6,7,22,0
+    8.1,124,18,1
+    5.8,94,13,0
+    9.5,52,15,1
+    9.8,34,14,1
+    10.9,27,11,0
+    5.8,48,5,0
+    13.6,112,2,0
+    8.8,75,5,1
+    8.4,92,7,0
+    15.7,43,24,0
+    12.2,118,10,0
+    12.9,64,9,0
+    11.4,20,6,0
+    7.6,50,20,0
+    6.8,37,13,0
+    7.2,73,9,0
+    9.1,37,14,1
+    7.0,100,8,0
+    10.7,33,14,0
+    16.6,51,22,0
+    13.9,39,7,0
+    8.7,62,22,1
+    8.7,150,12,1
+    14.4,50,3,0
+    16.7,67,1,0
+    12.4,66,6,0
+    8.1,50,10,1
+    10.4,121,21,1
+    6.9,64,10,0
+    10.2,40,18,1
+    15.7,96,12,0
+    7.4,80,13,1
+    10.3,65,1,0
+    12.6,100,14,1
+    16.4,84,19,1
+    12.6,39,18,0
+    10.3,92,18,1
+    12.8,110,17,1
+    8.5,72,3,0
+    6.2,105,13,0
+    15.0,75,12,0
+    10.6,35,14,0
+    16.1,16,5,0
+    7.3,126,10,0
+    5.2,90,15,0
+    11.2,18,13,0
+    13.6,93,10,1
+    16.9,48,8,0
+    12.7,35,3,0
+    6.1,69,3,0
+    11.7,95,23,1
+    9.6,49,16,1
+    7.2,48,4,0
+    14.8,88,21,1
+    13.6,77,21,1
+    14.7,28,18,0
+    12.3,65,12,0
+    13.4,54,24,0
+    13.2,61,3,0
+    8.0,114,16,1
+    11.7,83,16,0
+    15.5,73,4,0
+    9.4,43,7,1
+    7.0,93,5,1
+    5.3,68,11,0
+    5.9,140,17,1
+    10.2,65,2,1
+    5.2,85,5,0
+    13.1,84,17,0
+    13.7,29,22,0
+    16.2,47,18,0
+    13.9,72,13,0
+    10.1,20,20,1
+    14.3,41,10,0
+    14.1,72,21,1
+    5.8,48,13,0
+    5.3,39,21,1
+    7.3,51,21,0
+    16.4,77,7,0
+    9.6,17,1,1
+    14.8,61,15,0
+    9.4,41,17,1
+    12.8,33,18,0
+    9.5,39,8,1
+    14.9,122,2,0
+    11.2,53,16,1
+    16.3,50,18,0
+    14.7,59,2,0
+    16.8,15,6,0
+    9.0,43,9,1
+    8.3,48,4,1
+    12.8,23,16,0
+    13.5,51,22,0
+    10.1,22,23,0
+    6.8,45,21,1
+    8.0,85,14,1
+    17.0,103,10,0
+    8.7,41,19,1
+    9.0,108,9,1
+    11.2,150,10,1
+    6.4,59,11,0
+    6.8,52,12,1
+    14.5,145,23,1
+    10.9,83,13,1
+    7.6,21,12,0
+    15.9,84,8,0
+    8.2,18,13,1
+    13.2,74,15,0
+    13.3,98,14,0
+    6.1,28,17,0
+    5.9,58,13,0
+    14.3,40,8,0
+    6.6,87,17,1
+    7.3,84,13,1
+    15.5,134,19,1
+    11.6,40,8,0
+    15.7,140,8,0
+    15.6,102,13,1
+    13.8,24,14,0
+    6.0,70,12,1
+    11.2,47,14,0
+    8.1,28,9,1
+    7.0,99,2,0
+    10.2,72,2,0
+    14.6,52,7,0
+    16.3,21,2,0
+    11.1,93,6,0
+    11.1,49,8,0
+    15.5,57,16,0
+    12.0,65,25,0
+    15.0,39,18,0
+    11.0,76,10,1
+    16.6,7,20,0
+    13.5,69,8,0
+    10.5,150,21,1
+    6.9,22,12,0
+    16.0,53,10,0
+    5.7,104,1,0
+    5.7,78,6,0
+    5.2,15,16,0
+    15.1,14,24,0
+    13.6,31,15,0
+    5.7,79,18,0
+    5.7,20,12,0
+    7.0,33,14,0
+    13.3,39,20,0
+    9.2,37,2,1
+    14.7,28,10,0
+    16.5,150,16,1
+    12.8,36,10,0
+    10.7,23,11,1
+    15.5,90,2,0
+    8.3,32,12,1
+    13.6,68,7,0
+    5.5,31,6,0
+    8.2,88,24,1
+    12.7,13,2,0
+    14.0,60,9,0
+    10.2,40,13,1
+    10.6,21,3,0
+    14.0,17,11,0
+    13.8,59,19,0
+    13.8,35,7,0
+    15.8,25,10,0
+    6.0,44,18,0
+    8.5,84,16,1
+    13.9,39,4,0
+    15.7,82,9,0
+    15.2,73,16,0
+    10.4,42,20,1
+    14.6,94,5,0
+    12.1,60,10,0
+    6.3,59,18,0
+    15.1,29,3,0
+    9.9,139,6,0
+    5.2,64,2,0
+    7.5,39,23,1
+    7.7,60,6,0
+    5.7,65,15,0
+    16.5,53,5,0
+    10.1,15,10,0
+    11.7,11,21,0
+    12.1,93,9,0
+    16.3,26,21,0
+    11.5,5,12,0
+    9.1,61,25,1
+    10.2,42,5,1
+    8.7,65,20,1
+    14.1,59,14,0
+    15.4,47,6,0
+    7.1,4,13,0
+    5.4,89,16,0
+    15.4,66,15,0
+    12.8,52,11,0
+    16.2,52,12,0
+    9.0,72,2,1
+    7.4,72,14,0
+    15.8,42,19,0
+    5.7,103,9,0
+    14.4,28,3,0
+    14.5,42,12,0
+    15.1,71,20,0
+    10.5,58,20,0
+    7.7,34,5,0
+    5.4,4,9,0
+    10.6,60,11,1
+    17.0,47,6,0
+    9.1,61,7,1
+    11.4,88,19,1
+    6.7,62,13,0
+    13.2,73,5,0
+    15.0,119,4,0
+    8.7,27,16,1
+    11.4,128,22,0
+    8.3,56,19,1
+    8.5,150,4,1
+    5.6,100,24,1
+    9.9,44,14,1
+    15.1,56,6,0
+    14.1,47,12,0
+    13.4,60,11,0
+    9.7,34,25,1
+    11.2,54,24,0
+    12.3,69,20,1
+    6.3,65,23,1
+    14.8,17,19,0
+    8.3,34,20,1
+    9.3,88,10,1
+    5.8,27,14,0
+    10.5,48,13,0
+    14.0,24,7,0
+    9.9,41,2,1
+    11.4,58,17,1
+    12.4,38,20,0
+    16.1,26,24,0
+    15.2,33,8,0
+    10.8,33,9,0
+    9.0,91,11,1
+    14.9,61,14,0
+    11.4,42,23,0
+  printemps.csv: |
+    heure,distance,charge,retard
+    9.5,41,12,0
+    7.2,46,22,0
+    6.7,25,21,0
+    16.8,37,12,0
+    10.7,32,23,0
+    5.6,39,13,0
+    10.4,43,5,0
+    10.0,31,22,1
+    12.5,67,14,0
+    15.8,30,18,0
+    7.9,91,17,1
+    8.1,44,17,1
+    9.4,31,18,1
+    5.3,75,6,0
+    10.4,51,13,0
+    6.4,29,10,0
+    11.0,48,20,0
+    5.7,33,9,0
+    6.9,92,19,1
+    8.9,17,7,1
+    12.4,44,2,0
+    15.0,32,20,0
+    10.3,92,4,0
+    11.9,55,10,0
+    12.6,46,6,0
+    9.8,38,14,0
+    10.8,18,18,0
+    13.9,49,6,0
+    9.2,68,14,1
+    6.3,43,8,0
+    7.5,49,11,0
+    13.3,37,12,0
+    14.1,91,9,0
+    14.4,29,7,0
+    12.4,91,6,0
+    14.4,50,21,0
+    12.6,39,4,0
+    10.7,54,18,0
+    15.8,29,16,0
+    16.0,81,6,0
+    6.5,87,18,0
+    8.7,46,23,1
+    16.7,54,14,0
+    14.4,71,9,0
+    14.9,76,8,0
+    15.5,17,23,0
+    14.9,43,3,0
+    12.3,58,24,0
+    7.3,83,12,0
+    13.9,21,12,0
+    12.1,109,19,1
+    7.2,86,6,1
+    11.5,34,21,0
+    9.8,79,17,1
+    13.6,45,19,0
+    12.1,126,16,0
+    10.8,47,7,0
+    10.2,14,20,0
+    16.6,27,21,0
+    16.7,100,17,0
+    9.2,27,7,1
+    16.3,51,9,0
+    14.0,44,9,0
+    7.6,94,10,1
+    16.1,41,9,0
+    14.4,68,18,0
+    16.9,93,18,0
+    8.4,38,16,1
+    8.5,34,19,1
+    13.8,9,22,0
+    9.3,30,2,1
+    12.1,68,19,0
+    14.3,17,15,0
+    7.8,23,11,0
+    9.9,55,22,0
+    6.7,89,7,0
+    10.5,68,23,1
+    11.1,37,12,0
+    9.5,10,3,1
+    7.7,80,23,1
+    16.7,74,12,0
+    10.4,39,9,0
+    10.2,103,20,1
+    7.3,33,8,0
+    12.0,92,3,0
+    12.7,150,23,1
+    16.1,54,3,0
+    8.4,44,14,1
+    6.1,96,24,0
+    10.3,110,17,1
+    7.6,139,2,0
+    16.2,85,9,0
+    8.6,60,14,1
+    13.4,47,18,0
+    9.4,15,13,1
+    7.7,113,21,1
+    11.6,9,23,0
+    8.9,54,3,1
+    11.2,40,3,0
+    7.0,90,15,0
+    8.4,68,8,0
+    14.4,45,19,0
+    14.6,24,17,0
+    8.8,9,18,1
+    10.8,20,21,0
+    8.9,58,14,1
+    11.5,45,9,0
+    6.8,150,14,1
+    10.4,24,23,0
+    12.1,150,17,0
+    5.3,40,5,0
+    14.7,89,8,0
+    7.9,45,8,1
+    11.4,71,3,0
+    11.8,110,23,1
+    6.1,71,18,0
+    6.5,37,9,0
+    13.0,59,7,0
+    8.8,64,5,0
+    10.1,60,14,1
+    9.4,101,24,1
+    15.4,19,20,0
+    11.7,76,25,1
+    12.3,50,10,0
+    6.8,88,7,0
+    14.6,58,11,0
+    7.5,134,24,1
+    10.8,49,9,0
+    10.6,51,3,0
+    17.0,41,19,0
+    16.9,20,22,0
+    10.2,35,17,1
+    11.9,106,13,0
+    6.8,41,12,0
+    8.8,80,2,1
+    10.5,90,6,0
+    11.0,75,13,0
+    8.4,31,10,1
+    11.5,110,13,1
+    15.7,39,22,0
+    8.8,67,8,1
+    9.1,29,9,1
+    13.2,57,12,0
+    11.0,105,16,1
+    7.0,126,19,1
+    6.2,41,13,0
+    12.8,74,18,0
+    14.9,26,5,0
+    6.1,98,13,0
+    14.6,143,14,0
+    5.9,58,9,0
+    9.6,60,10,1
+    13.5,42,8,0
+    9.7,92,7,1
+    14.6,51,2,0
+    15.5,12,12,0
+    14.1,36,13,0
+    8.2,21,10,1
+    14.7,47,18,1
+    15.0,150,11,0
+    13.3,40,17,0
+    8.7,53,10,1
+    12.7,60,7,0
+    8.8,150,11,1
+    5.5,15,7,0
+    5.3,44,23,0
+    15.1,132,13,1
+    8.6,36,14,0
+    15.3,44,21,0
+    5.8,65,17,0
+    13.7,115,10,0
+    13.4,18,7,0
+    13.0,27,22,0
+    9.9,23,4,0
+    15.9,86,3,0
+    10.1,48,2,1
+    6.6,4,15,0
+    13.6,36,23,0
+    14.1,49,1,0
+    11.9,72,1,0
+    15.4,76,18,0
+    16.6,22,9,0
+    11.3,59,18,1
+    13.3,32,15,0
+    14.3,28,4,0
+    9.9,67,12,1
+    15.7,40,16,0
+    7.5,81,20,1
+    8.6,150,7,1
+    10.9,74,18,0
+    5.9,33,3,0
+    11.1,17,2,0
+    10.9,7,18,0
+    15.7,90,8,0
+    7.3,27,21,0
+    16.1,38,7,0
+    5.8,45,5,0
+    14.7,65,19,1
+    8.8,47,2,1
+    6.5,70,6,0
+    14.5,85,18,0
+    14.7,12,6,0
+    16.9,55,15,0
+    12.3,72,21,1
+    13.9,36,7,0
+    10.8,141,24,1
+    8.7,21,3,1
+    11.6,14,3,0
+    13.0,90,5,0
+    8.1,34,1,1
+    13.5,22,17,0
+    12.9,41,16,0
+    13.0,31,25,0
+    9.8,81,25,1
+    15.9,69,2,0
+    13.1,43,6,0
+    15.0,43,9,0
+    15.2,81,21,0
+    15.2,80,18,1
+    9.5,87,24,1
+    10.0,130,13,1
+    11.4,46,19,0
+    12.2,28,23,0
+    16.9,39,20,0
+    12.6,59,23,0
+    14.7,124,4,1
+    11.7,58,13,0
+    14.2,86,13,1
+    14.0,64,4,0
+    13.7,81,22,1
+    6.7,54,25,0
+    13.2,68,14,1
+    11.5,66,25,0
+    15.9,89,20,0
+    11.1,73,22,1
+    10.4,90,7,0
+    5.5,32,19,0
+    7.1,26,8,0
+    13.5,35,12,0
+    12.1,48,7,0
+    8.7,37,9,1
+    14.9,51,18,0
+    5.8,94,18,1
+    11.0,150,13,1
+    7.2,29,10,0
+    11.4,22,23,0
+    14.8,13,13,0
+    14.4,69,8,1
+    15.4,27,24,0
+    6.2,30,9,0
+    10.6,43,23,1
+    7.8,42,16,0
+    12.9,64,9,0
+    6.3,77,3,0
+    10.5,86,18,1
+    14.0,71,19,0
+    15.6,77,22,1
+    10.3,53,8,0
+    11.7,25,21,0
+    12.9,44,10,0
+    11.4,72,10,0
+    8.6,38,8,1
+    15.2,79,11,0
+    12.6,84,10,0
+    11.9,28,8,0
+    9.0,25,3,0
+    15.6,41,9,0
+    7.2,75,17,0
+    10.9,7,18,0
+    6.3,56,5,0
+    16.5,70,22,1
+    12.0,114,9,0
+    9.1,56,15,1
+    15.5,107,5,0
+    16.4,27,12,0
+    5.6,43,17,0
+    12.0,34,2,0
+    11.8,27,17,0
+    16.4,44,17,1
+    10.5,37,9,0
+    9.3,35,21,1
+    9.4,39,24,1
+    12.2,48,22,0
+    14.1,85,14,1
+    13.8,89,19,1
+    14.7,40,4,0
+    15.9,64,4,0
+    6.7,34,13,0
+    10.9,95,9,0
+    12.1,16,11,0
+    7.2,57,5,1
+    15.8,57,20,0
+    12.7,73,19,0
+    8.1,18,16,1
+    11.9,9,7,1
+    12.1,22,24,0
+    6.5,62,23,0
+    12.7,95,8,0
+    16.8,53,4,0
+    8.5,45,5,1
+  ete.csv: |
+    heure,distance,charge,retard
+    14.3,18,19,0
+    12.5,90,4,0
+    15.1,75,19,1
+    15.5,48,24,1
+    10.6,91,13,0
+    15.1,41,5,0
+    8.2,20,1,0
+    9.6,55,8,1
+    8.9,116,9,1
+    5.2,73,25,0
+    14.3,143,15,1
+    16.5,38,16,0
+    15.0,76,9,0
+    15.8,58,6,0
+    11.8,38,11,0
+    16.1,109,12,0
+    8.2,62,14,1
+    6.1,51,11,0
+    11.9,33,21,0
+    7.2,99,11,1
+    7.7,95,19,1
+    8.3,88,24,1
+    7.5,20,9,0
+    6.0,23,8,0
+    11.1,120,18,0
+    6.8,41,12,0
+    9.3,81,15,1
+    11.6,73,19,1
+    10.6,68,5,0
+    8.8,119,17,1
+    13.8,62,2,0
+    14.4,21,1,0
+    12.2,35,10,0
+    8.8,79,16,1
+    8.9,56,9,1
+    9.8,43,21,1
+    7.7,73,12,1
+    15.5,14,5,0
+    9.7,20,3,1
+    7.3,78,15,1
+    7.8,129,22,0
+    10.6,39,16,0
+    16.9,77,7,0
+    16.1,104,3,0
+    16.7,78,17,1
+    16.4,35,23,0
+    15.3,56,15,0
+    10.8,114,23,1
+    15.0,47,16,0
+    7.9,98,23,1
+    11.2,68,18,1
+    15.8,94,20,0
+    10.1,31,11,1
+    12.7,55,18,0
+    8.8,47,20,1
+    11.6,50,20,0
+    8.0,66,2,1
+    7.4,105,8,0
+    5.4,55,5,0
+    11.4,48,24,0
+    10.2,81,17,1
+    15.6,46,8,0
+    9.9,43,7,1
+    15.4,88,4,0
+    7.2,56,19,0
+    11.4,93,9,0
+    9.2,39,20,1
+    13.4,17,15,0
+    10.7,53,24,1
+    5.6,61,2,0
+    11.2,24,20,0
+    15.4,70,7,0
+    15.7,8,25,0
+    11.7,45,20,0
+    9.4,25,11,1
+    9.1,62,21,1
+    15.3,87,9,0
+    9.0,49,9,1
+    14.4,51,16,0
+    5.3,30,13,0
+    12.5,26,12,0
+    12.9,77,8,0
+    9.5,66,13,1
+    15.3,50,4,0
+    15.0,57,1,0
+    13.3,148,21,0
+    10.7,57,13,0
+    14.9,60,5,0
+    10.2,38,6,1
+    10.0,89,3,1
+    8.1,105,4,0
+    9.5,75,11,0
+    11.5,66,20,1
+    5.8,57,21,0
+    10.1,30,19,0
+    10.2,98,15,1
+    12.7,30,16,0
+    14.6,17,1,0
+    8.6,60,18,1
+    11.0,54,12,0
+    14.5,20,24,0
+    8.6,117,25,1
+    16.4,19,19,0
+    15.8,62,12,0
+    8.4,55,18,1
+    14.3,16,8,0
+    16.6,38,13,0
+    14.6,52,21,0
+    6.5,53,12,1
+    16.7,51,22,0
+    11.2,104,17,0
+    6.5,25,5,0
+    15.0,111,18,1
+    15.2,45,15,0
+    5.8,135,13,0
+    13.6,46,9,0
+    14.3,48,16,0
+    15.6,34,4,0
+    13.8,26,9,0
+    6.1,20,16,0
+    16.2,114,21,1
+    11.1,149,19,1
+    14.0,83,24,1
+    5.2,57,12,0
+    6.0,15,20,0
+    7.7,33,22,1
+    14.4,76,6,0
+    16.5,53,7,0
+    11.6,88,19,1
+    10.8,59,23,1
+    12.2,80,20,0
+    16.4,15,18,0
+    16.3,39,3,0
+    16.4,128,16,1
+    12.6,53,9,0
+    15.4,65,9,0
+    14.8,110,2,0
+    10.8,64,19,1
+    9.9,148,18,1
+    10.1,62,3,0
+    16.3,42,18,0
+    15.3,58,16,1
+    16.0,68,22,1
+    10.5,53,16,0
+    14.9,99,6,0
+    16.6,67,24,1
+    16.5,100,11,1
+    11.0,111,23,1
+    15.3,32,3,0
+    10.1,19,16,1
+    16.7,35,25,0
+    10.8,38,17,0
+    8.6,40,5,1
+    11.2,42,2,0
+    6.7,18,12,0
+    8.4,25,3,1
+    14.2,42,13,0
+    15.5,21,8,0
+    12.4,44,18,0
+    8.7,67,24,1
+    14.9,80,25,1
+    11.3,52,11,0
+    13.4,34,20,0
+    15.9,150,23,1
+    7.6,131,12,1
+    5.5,17,1,0
+    6.5,67,2,0
+    7.6,24,5,0
+    10.5,59,8,0
+    7.4,136,21,1
+    14.6,89,16,0
+    5.5,51,4,0
+    12.5,150,12,0
+    15.5,78,16,0
+    7.6,35,12,0
+    15.0,121,18,0
+    16.2,55,2,0
+    14.7,45,5,0
+    13.9,46,19,0
+    14.2,58,12,0
+    13.7,113,22,1
+    16.0,62,13,0
+    8.1,55,7,1
+    11.2,39,12,0
+    12.6,23,8,0
+    6.0,66,3,0
+    10.4,109,14,1
+    14.3,86,7,0
+    13.5,150,3,0
+    16.2,59,19,0
+    16.9,21,6,0
+    14.4,30,12,0
+    5.3,44,20,0
+    16.9,58,19,0
+    5.4,30,8,0
+    12.6,66,21,0
+    12.0,48,18,0
+    10.5,65,17,0
+    9.2,73,9,1
+    5.1,38,24,0
+    13.9,55,24,0
+    11.2,13,6,0
+    12.9,75,8,0
+    8.7,60,11,1
+    7.5,12,20,0
+    5.2,45,2,0
+    10.0,68,22,1
+    9.2,88,22,1
+    15.2,46,3,0
+    10.1,150,5,1
+    12.4,22,13,0
+    9.9,35,24,1
+    14.4,54,9,0
+    10.9,82,21,1
+    12.0,47,9,0
+    14.6,133,16,1
+    11.0,90,17,1
+    11.4,93,11,0
+    6.9,68,20,1
+    6.0,29,23,0
+    12.7,55,13,0
+    13.8,76,1,1
+    7.8,78,5,1
+    14.9,15,25,0
+    8.0,45,6,1
+    14.4,43,20,0
+    13.2,38,7,0
+    5.5,84,17,1
+    14.7,79,25,0
+    14.3,66,18,0
+    9.3,26,20,1
+    15.5,39,16,0
+    11.2,16,21,0
+    15.3,47,16,0
+    14.5,14,11,0
+    13.8,94,18,1
+    11.2,23,18,0
+    10.6,4,19,0
+    6.2,112,16,1
+    12.5,58,15,0
+    13.6,103,17,1
+    12.6,33,3,0
+    11.9,52,14,0
+    5.9,22,3,0
+    10.0,75,10,1
+    16.6,30,21,0
+    5.8,17,9,0
+    14.0,150,7,0
+    16.1,26,4,0
+    10.1,52,12,1
+    10.9,41,18,0
+    9.5,55,5,1
+    6.7,58,3,0
+    8.4,6,15,1
+    11.5,34,2,0
+    5.4,74,9,0
+    11.5,79,20,0
+    8.4,41,19,1
+    10.1,58,2,0
+    8.5,45,7,0
+    10.1,63,17,1
+    5.6,8,15,0
+    5.7,96,11,0
+    9.9,36,15,0
+    15.7,95,22,0
+    14.4,113,21,0
+    11.1,21,18,0
+    10.3,57,12,0
+    5.4,28,24,0
+    8.2,46,22,1
+    7.2,144,11,1
+    15.8,124,5,1
+    5.5,54,1,0
+    16.0,52,12,0
+    15.4,88,13,1
+    8.7,131,22,1
+    9.4,55,25,1
+    6.6,64,24,1
+    13.5,10,17,0
+    10.9,35,11,0
+    11.1,29,25,0
+    14.2,93,6,0
+    16.8,82,14,1
+    7.8,20,8,1
+    14.7,18,12,0
+    5.4,35,4,0
+    8.3,63,15,1
+    7.5,55,11,0
+    11.6,88,25,0
+    16.4,33,10,0
+    15.0,88,23,0
+    10.8,35,10,0
+    12.9,98,20,1
+    10.6,58,15,1
+    9.6,126,23,1
+    14.8,63,12,0
+    6.8,21,7,0
+    7.1,31,11,0
+    5.0,30,19,0
+    5.1,75,8,0
+
+mission: |
+  Chaque matin, le chef d'agence te demande : « Quels clients faut-il prévenir d'un retard ? »
+
+  Prévenir un client coûte **10 euros** : un appel, et un nouveau rendez-vous. Mais un retard **non annoncé** coûte **50 euros** : une équipe attend sur le chantier.
+
+  Trois fichiers fictifs contiennent 300 livraisons chacun, avec l'heure de départ, la distance en kilomètres, la charge en tonnes, et la réponse : retard ou non. `hiver.csv` sert à apprendre. `printemps.csv` sert à choisir. `ete.csv` est l'examen : il reste **fermé** jusqu'à la dernière étape.
+
+  En 7 étapes, tu vas construire ton propre réseau de neurones en numpy, du fichier brut à la décision en euros.
+
+  Chaque étape repart d'une version juste de la précédente : tu peux t'arrêter et revenir quand tu veux.
+
+exercices:
+  - id: preparer-les-saisons
+    type: libre
+    titre: "Une seule règle graduée"
+    consigne: |
+      Un réseau apprend mal si une colonne va de 0 à 150 et une autre de 5 à 17. Il faut les centrer et les réduire.
+
+      1. Range dans `centre` et `ecart` la moyenne et l'écart-type de chaque colonne **de l'hiver**.
+      2. Complète `preparer(nom)` : elle lit un fichier et rend `X`, centré et réduit avec les nombres de l'hiver, et `y`, la colonne `retard`. Les deux sont des tableaux numpy.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      # Calcule centre et ecart ici
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          # Écris la suite ici
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      print(X_train.shape, X_val.shape)
+      print("Retards :", y_train.mean().round(2))
+      print("Moyennes d'hiver :", abs(X_train.mean(axis=0)).round(2))
+      print("Moyennes de printemps :", X_val.mean(axis=0).round(2))
+    explication: |
+      Les moyennes de l'hiver tombent à 0. Celles du printemps en sont proches, mais pas exactement : 0,11 pour l'heure, par exemple. C'est voulu. Le printemps joue le rôle de l'avenir : on le mesure avec la règle graduée de l'hiver, la seule connue au moment d'apprendre.
+    indices:
+      - "Une moyenne par colonne : sur quel axe faut-il calculer ?"
+      - "`hiver.mean(axis=0)` et `hiver.std(axis=0)`. Dans la fonction, pars de `np.array(df[cols])`."
+      - "`X = np.array(df[cols])`, `y = np.array(df[\"retard\"])`, puis `return (X - centre) / ecart, y`."
+    tests:
+      - verifie: "Les tableaux ont la bonne taille"
+        code: |
+          assert X_train.shape == (300, 3) and X_val.shape == (300, 3) and y_train.shape == (300,) and y_val.shape == (300,)
+        aide: "On attend 300 lignes et 3 colonnes pour `X`, et 300 réponses pour `y`."
+      - verifie: "L'hiver est centré et réduit"
+        code: |
+          assert abs(X_train.mean(axis=0)).max() < 1e-9 and abs(X_train.std(axis=0) - 1).max() < 1e-9
+        aide: "Retire `centre`, puis divise par `ecart`, colonne par colonne avec `axis=0`."
+      - verifie: "Le printemps utilise les nombres de l'hiver"
+        code: |
+          v = np.array(pd.read_csv("printemps.csv")[["heure", "distance", "charge"]])
+          h = np.array(pd.read_csv("hiver.csv")[["heure", "distance", "charge"]])
+          assert abs(X_val - (v - h.mean(axis=0)) / h.std(axis=0)).max() < 1e-9
+        aide: "Ne recalcule pas la moyenne dans `preparer` : utilise toujours `centre` et `ecart` de l'hiver."
+
+  - id: poser-la-barre
+    type: libre
+    titre: "La barre à franchir"
+    consigne: |
+      D'abord, une référence simple.
+
+      1. Range dans `jamais` la part de bonnes réponses, au printemps, si l'on répond toujours « à l'heure ».
+      2. Entraîne `modele`, une `LogisticRegression`, sur l'hiver. Range dans `p_ref` ses probabilités de retard pour le printemps.
+      3. Range dans `alertes` les livraisons dont la probabilité atteint 0,5.
+      4. Range dans `precision`, `rappel` et `f1` les trois mesures de ces alertes.
+    depart: |
+      import numpy as np
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import f1_score, precision_score, recall_score
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      # Écris la suite ici
+    solution: |
+      import numpy as np
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import f1_score, precision_score, recall_score
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+      p_ref = modele.predict_proba(X_val)[:, 1]
+      alertes = p_ref >= 0.5
+
+      jamais = 1 - y_val.mean()
+      precision = precision_score(y_val, alertes)
+      rappel = recall_score(y_val, alertes)
+      f1 = f1_score(y_val, alertes)
+
+      print(f"Jamais en retard : {100 * jamais:.0f} % justes")
+      justes = (alertes == y_val).mean()
+      print(f"Régression : {100 * justes:.0f} % justes")
+      print(f"Précision : {precision:.2f}")
+      print(f"Rappel : {rappel:.2f}")
+      print(f"F1 : {f1:.2f}")
+    explication: |
+      Répondre toujours « à l'heure » a raison 70 % du temps, sans rien annoncer. La régression monte à 73 %, mais regarde son rappel : elle ne trouve que 32 % des retards. Une régression ne sait tracer qu'une frontière droite. Or les retards se cachent au milieu de la matinée, ni tôt ni tard : une droite ne peut pas entourer cette zone.
+    indices:
+      - "Quelle part des livraisons du printemps est à l'heure ?"
+      - "`1 - y_val.mean()`. Les probabilités de retard sont la deuxième colonne de `predict_proba`."
+      - "`p_ref = modele.predict_proba(X_val)[:, 1]`, `alertes = p_ref >= 0.5`, puis `precision_score(y_val, alertes)`."
+    tests:
+      - verifie: "La réponse « jamais » est bien mesurée"
+        code: |
+          assert abs(jamais - (y_val == 0).mean()) < 1e-9
+        aide: "On attend 0,7 : la part des livraisons du printemps sans retard."
+      - verifie: "Les probabilités viennent de l'hiver"
+        code: |
+          from sklearn.linear_model import LogisticRegression as L
+          r = L().fit(X_train, y_train).predict_proba(X_val)[:, 1]
+          assert abs(p_ref - r).max() < 1e-6
+        aide: "Entraîne sur `X_train`, puis utilise `predict_proba(X_val)[:, 1]`."
+      - verifie: "Les trois mesures sont justes"
+        code: |
+          a = p_ref >= 0.5
+          v = (a & (y_val == 1)).sum()
+          pr, ra = v / a.sum(), v / (y_val == 1).sum()
+          assert abs(precision - pr) < 1e-9 and abs(rappel - ra) < 1e-9 and abs(f1 - 2 * pr * ra / (pr + ra)) < 1e-9
+        aide: "On attend environ 0,60, 0,32 et 0,42. La vraie réponse vient en premier : `precision_score(y_val, alertes)`."
+
+  - id: traverser-le-reseau
+    type: libre
+    titre: "Le chemin aller"
+    consigne: |
+      Ton réseau a une couche cachée avec ReLU, puis deux scores passés au softmax. `depart(m)` tire les réglages de `m` neurones, et `softmax` est prête.
+
+      1. Complète `avant(R, X)` : elle rend `Z1`, `A1` et les probabilités `P`.
+      2. Complète `cout(R, X, y)` : l'entropie croisée, donc la moyenne de $-\ln$ de la probabilité donnée à la bonne réponse.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          # Calcule Z1, A1 et P ici
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          # Écris la suite ici
+          return 0
+
+      R = depart(8)
+      Z1, A1, P = avant(R, X_train)
+      print("Tailles :", Z1.shape, A1.shape, P.shape)
+      print("Coût au départ :", round(cout(R, X_train, y_train), 3))
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      R = depart(8)
+      Z1, A1, P = avant(R, X_train)
+      print("Tailles :", Z1.shape, A1.shape, P.shape)
+      print("Coût au départ :", round(cout(R, X_train, y_train), 3))
+    explication: |
+      Les tailles racontent le trajet : 300 livraisons, 8 neurones, puis 2 probabilités. Le coût de départ est de 1,11. Répondre une chance sur deux partout donnerait $\ln(2)$, soit 0,69 : les réglages tirés au hasard font pire que ne rien savoir. C'est normal, rien n'a encore été appris.
+    indices:
+      - "Relis la leçon « Propagation avant et coût » : trois lignes suffisent pour l'aller."
+      - "`Z1 = X @ W1 + b1`, puis la ReLU avec `np.maximum(0, Z1)`, puis `softmax(A1 @ W2 + b2)`."
+      - "Pour le coût : `P = avant(R, X)[2]`, puis `-np.log(P[range(len(y)), y]).mean()`."
+    tests:
+      - verifie: "La couche cachée est juste"
+        code: |
+          r = [np.array([[1.0, -1], [0, 1], [0, 0]]), np.array([0.0, 1]), np.array([[1.0, 0], [0, 1]]), np.zeros(2)]
+          z, a, _ = avant(r, np.array([[1.0, 2, 3], [-1, 0, 0]]))
+          assert z.tolist() == [[1, 2], [-1, 2]] and a.tolist() == [[1, 2], [0, 2]]
+        aide: "`Z1 = X @ W1 + b1`, puis `A1` remplace les nombres négatifs par 0."
+      - verifie: "Les probabilités d'une ligne font 1"
+        code: |
+          p = avant(depart(8), X_train)[2]
+          assert p.shape == (300, 2) and abs(p.sum(axis=1) - 1).max() < 1e-9
+        aide: "Passe les scores `A1 @ W2 + b2` dans `softmax`."
+      - verifie: "Le coût est l'entropie croisée"
+        code: |
+          r = depart(8)
+          r[2] = r[2] * 0
+          assert abs(cout(r, X_train, y_train) - np.log(2)) < 1e-9
+          q = avant(depart(8), X_val)[2]
+          assert abs(cout(depart(8), X_val, y_val) + np.mean([np.log(q[i, y_val[i]]) for i in range(300)])) < 1e-9
+        aide: "Pour chaque ligne, prends la probabilité de la bonne réponse avec `P[range(len(y)), y]`."
+
+  - id: apprendre-de-ses-erreurs
+    type: libre
+    titre: "Le chemin retour"
+    consigne: |
+      1. Complète `pentes(R, X, y)`. Elle rend la liste des quatre pentes, dans l'ordre de `R` : `W1`, `b1`, `W2`, `b2`.
+      2. Entraîne `R` pendant 300 tours sur l'hiver, avec un pas de 0,5.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          # Calcule D2, puis D1, puis les quatre pentes
+
+      R = depart(8)
+      print("Avant :", round(cout(R, X_train, y_train), 3))
+      # Écris la boucle de 300 tours ici
+      print("Après :", round(cout(R, X_train, y_train), 3))
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      R = depart(8)
+      print("Avant :", round(cout(R, X_train, y_train), 3))
+      for tour in range(300):
+          G = pentes(R, X_train, y_train)
+          for k in range(4):
+              R[k] = R[k] - 0.5 * G[k]
+      print("Après :", round(cout(R, X_train, y_train), 3))
+    explication: |
+      Le coût de l'hiver descend de 1,11 à 0,40. Le test compare tes pentes à une mesure directe : on bouge un réglage d'un cheveu et on regarde le coût. C'est le meilleur contrôle d'une rétropropagation. Une erreur y reste souvent invisible, car le réseau apprend quand même un peu.
+    indices:
+      - "Pars de la sortie. L'erreur de la dernière couche, c'est la probabilité moins la bonne réponse."
+      - "`D2 = P.copy()`, puis `D2[range(n), y] -= 1` et `D2 = D2 / n`. Ensuite, `D1 = D2 @ W2.T * (Z1 > 0)`."
+      - "Rends `[X.T @ D1, D1.sum(axis=0), A1.T @ D2, D2.sum(axis=0)]`. Dans la boucle : `R[k] = R[k] - 0.5 * G[k]`."
+    tests:
+      - verifie: "Les quatre pentes sont justes"
+        code: |
+          r = depart(4)
+          g = pentes(r, X_train, y_train)
+          for k in range(4):
+              for i in range(r[k].size):
+                  h = np.zeros(r[k].size)
+                  h[i] = 1e-6
+                  h = h.reshape(r[k].shape)
+                  plus = [r[j] + h if j == k else r[j] for j in range(4)]
+                  moins = [r[j] - h if j == k else r[j] for j in range(4)]
+                  mesure = (cout(plus, X_train, y_train) - cout(moins, X_train, y_train)) / 2e-6
+                  assert abs(g[k].reshape(-1)[i] - mesure) < 1e-4
+        aide: "Une pente ne correspond pas à la mesure directe. Vérifie la division par `n`, et le `(Z1 > 0)` de la ReLU."
+      - verifie: "Le réseau a appris"
+        code: |
+          assert abs(cout(R, X_train, y_train) - 0.400) < 0.002
+        aide: "On attend un coût d'environ 0,40 après 300 tours, avec un pas de 0,5."
+
+  - id: choisir-la-taille
+    type: libre
+    titre: "Ni trop petit, ni trop long"
+    consigne: |
+      Le printemps va décider de la taille du réseau et du moment de l'arrêt.
+
+      1. Complète `entrainer(m)` : à chaque tour, fais un pas sur l'**hiver**, puis mesure le coût du **printemps**. S'il bat le record, garde le record, le tour et une copie des réglages.
+      2. Entraîne les tailles 2, 8 et 32. Range les réseaux dans `reseaux` et leurs coûts dans `couts`, avec la taille pour clé.
+      3. Range dans `taille` celle qui a le plus petit coût.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def entrainer(m):
+          R = depart(m)
+          tour, meilleur_tour = 0, 0
+          meilleur_cout = cout(R, X_val, y_val)
+          meilleur = [r.copy() for r in R]
+          while tour - meilleur_tour < 200:
+              tour += 1
+              # Écris la suite ici
+          return meilleur, meilleur_cout
+
+      reseaux = {}
+      couts = {}
+      # Entraîne les trois tailles, puis choisis taille
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def entrainer(m):
+          R = depart(m)
+          tour, meilleur_tour = 0, 0
+          meilleur_cout = cout(R, X_val, y_val)
+          meilleur = [r.copy() for r in R]
+          while tour - meilleur_tour < 200:
+              tour += 1
+              G = pentes(R, X_train, y_train)
+              for k in range(4):
+                  R[k] = R[k] - 0.5 * G[k]
+              c = cout(R, X_val, y_val)
+              if c < meilleur_cout:
+                  meilleur_cout, meilleur_tour = c, tour
+                  meilleur = [r.copy() for r in R]
+          return meilleur, meilleur_cout
+
+      reseaux = {}
+      couts = {}
+      for m in [2, 8, 32]:
+          reseaux[m], couts[m] = entrainer(m)
+          print(m, "neurones :", round(couts[m], 3))
+
+      taille = 2
+      for m in couts:
+          if couts[m] < couts[taille]:
+              taille = m
+      print("Taille choisie :", taille)
+    explication: |
+      2 neurones ne suffisent pas : 0,515. Avec 8, on descend à 0,476, et avec 32 à 0,456. Les deux derniers sont proches : avec un autre tirage de départ, l'ordre pourrait changer. Retiens surtout que 2 est trop petit, et que l'arrêt anticipé protège les grands réseaux.
+    indices:
+      - "Un pas de descente, une mesure, une comparaison : c'est la boucle de la leçon « Stabiliser l'apprentissage »."
+      - "Le pas utilise `X_train`, et la mesure `c = cout(R, X_val, y_val)`."
+      - "Si `c < meilleur_cout` : `meilleur_cout, meilleur_tour = c, tour`, puis `meilleur = [r.copy() for r in R]`."
+    tests:
+      - verifie: "Les trois tailles sont entraînées"
+        code: |
+          assert sorted(reseaux) == [2, 8, 32] and sorted(couts) == [2, 8, 32]
+          assert all(reseaux[m][0].shape == (3, m) for m in reseaux)
+        aide: "Fais une boucle sur `[2, 8, 32]`, avec `reseaux[m], couts[m] = entrainer(m)`."
+      - verifie: "Chaque réseau gardé est le meilleur, pas le dernier"
+        code: |
+          assert all(abs(cout(reseaux[m], X_val, y_val) - couts[m]) < 1e-9 for m in couts)
+          assert abs(couts[2] - 0.515) < 0.002 and abs(couts[8] - 0.476) < 0.002 and abs(couts[32] - 0.456) < 0.002
+        aide: "On attend environ 0,515, 0,476 et 0,456. Garde une copie avec `r.copy()`, et mesure le record sur le printemps."
+      - verifie: "La bonne taille est choisie"
+        code: |
+          assert taille == 32
+        aide: "Cherche la clé du plus petit coût dans `couts`."
+
+  - id: choisir-le-seuil
+    type: libre
+    titre: "Un seuil en euros"
+    consigne: |
+      À partir de quel risque faut-il prévenir le client ? Laisse les euros décider.
+
+      1. Complète `facture(p, y, seuil)` : 50 euros par retard **non annoncé**, plus 10 euros par client **prévenu**.
+      2. Complète `choisir_seuil(p, y)` : elle essaie 0,05, puis 0,10, et ainsi de suite jusqu'à 0,95. Elle rend le seuil de la plus petite facture.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def entrainer(m):
+          R = depart(m)
+          tour, meilleur_tour = 0, 0
+          meilleur_cout = cout(R, X_val, y_val)
+          meilleur = [r.copy() for r in R]
+          while tour - meilleur_tour < 200:
+              tour += 1
+              G = pentes(R, X_train, y_train)
+              for k in range(4):
+                  R[k] = R[k] - 0.5 * G[k]
+              c = cout(R, X_val, y_val)
+              if c < meilleur_cout:
+                  meilleur_cout, meilleur_tour = c, tour
+                  meilleur = [r.copy() for r in R]
+          return meilleur, meilleur_cout
+
+      def facture(p, y, seuil):
+          alertes = p >= seuil
+          # Écris la suite ici
+          return 0
+
+      def choisir_seuil(p, y):
+          meilleur = 0.5
+          for i in range(1, 20):
+              seuil = i / 20
+              # Écris la suite ici
+          return meilleur
+
+      reseau = entrainer(32)[0]
+      p_val = avant(reseau, X_val)[2][:, 1]
+      seuil = choisir_seuil(p_val, y_val)
+      print("Seuil 0.5 :", facture(p_val, y_val, 0.5), "euros")
+      print("Seuil", seuil, ":", facture(p_val, y_val, seuil), "euros")
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def entrainer(m):
+          R = depart(m)
+          tour, meilleur_tour = 0, 0
+          meilleur_cout = cout(R, X_val, y_val)
+          meilleur = [r.copy() for r in R]
+          while tour - meilleur_tour < 200:
+              tour += 1
+              G = pentes(R, X_train, y_train)
+              for k in range(4):
+                  R[k] = R[k] - 0.5 * G[k]
+              c = cout(R, X_val, y_val)
+              if c < meilleur_cout:
+                  meilleur_cout, meilleur_tour = c, tour
+                  meilleur = [r.copy() for r in R]
+          return meilleur, meilleur_cout
+
+      def facture(p, y, seuil):
+          alertes = p >= seuil
+          rates = ((y == 1) & (alertes == 0)).sum()
+          return 50 * rates + 10 * alertes.sum()
+
+      def choisir_seuil(p, y):
+          meilleur = 0.5
+          for i in range(1, 20):
+              seuil = i / 20
+              if facture(p, y, seuil) < facture(p, y, meilleur):
+                  meilleur = seuil
+          return meilleur
+
+      reseau = entrainer(32)[0]
+      p_val = avant(reseau, X_val)[2][:, 1]
+      seuil = choisir_seuil(p_val, y_val)
+      print("Seuil 0.5 :", facture(p_val, y_val, 0.5), "euros")
+      print("Seuil", seuil, ":", facture(p_val, y_val, seuil), "euros")
+    explication: |
+      Avec un seuil de 0,5, la facture du printemps est de 2 550 euros. Avec 0,15, elle tombe à 2 100 euros. Un calcul rapide l'annonçait : prévenir vaut le coup si le risque multiplié par 50 dépasse 10, donc à partir de 0,2. Le meilleur seuil mesuré est tout près. On prévient donc des clients qui seront sans doute livrés à l'heure, et c'est le bon choix.
+    indices:
+      - "Un retard non annoncé, c'est une ligne où `y` vaut 1 et où l'alerte est fausse."
+      - "`rates = ((y == 1) & (alertes == 0)).sum()`. Les clients prévenus sont `alertes.sum()`."
+      - "Dans la boucle : si `facture(p, y, seuil) < facture(p, y, meilleur)`, alors `meilleur = seuil`."
+    tests:
+      - verifie: "La facture compte juste"
+        code: |
+          a = np.array([0.9, 0.4, 0.1, 0.8])
+          b = np.array([1, 1, 0, 0])
+          assert facture(a, b, 0.5) == 70 and facture(a, b, 0.3) == 30 and facture(a, b, 0.95) == 100
+        aide: "50 euros par retard sans alerte, et 10 euros par alerte, que le retard arrive ou non."
+      - verifie: "Le meilleur seuil est trouvé"
+        code: |
+          f = [facture(p_val, y_val, i / 20) for i in range(1, 20)]
+          assert facture(p_val, y_val, seuil) == min(f) == 2100 and abs(seuil - 0.15) < 1e-9
+        aide: "On attend 0,15, pour une facture de 2 100 euros. Compare chaque seuil au meilleur trouvé jusque-là."
+
+  - id: passer-l-examen
+    type: libre
+    titre: "L'examen de l'été"
+    consigne: |
+      Tous les choix sont faits. Ouvre `ete.csv`, **une seule fois**.
+
+      1. Range les livraisons de l'été dans `X_test` et `y_test`.
+      2. Range dans le dictionnaire `factures` ce que coûterait chaque règle, avec ces clés : `"jamais"` (ne prévenir personne), `"toujours"` (prévenir tout le monde), `"régression"` (avec `seuil_ref`) et `"réseau"` (avec `seuil`).
+      3. Range dans `prevenir` les alertes du réseau, et dans `rappel` la part des retards qu'elles annoncent.
+    depart: |
+      import numpy as np
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import recall_score
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+      p_ref = modele.predict_proba(X_val)[:, 1]
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def entrainer(m):
+          R = depart(m)
+          tour, meilleur_tour = 0, 0
+          meilleur_cout = cout(R, X_val, y_val)
+          meilleur = [r.copy() for r in R]
+          while tour - meilleur_tour < 200:
+              tour += 1
+              G = pentes(R, X_train, y_train)
+              for k in range(4):
+                  R[k] = R[k] - 0.5 * G[k]
+              c = cout(R, X_val, y_val)
+              if c < meilleur_cout:
+                  meilleur_cout, meilleur_tour = c, tour
+                  meilleur = [r.copy() for r in R]
+          return meilleur, meilleur_cout
+
+      def facture(p, y, seuil):
+          alertes = p >= seuil
+          rates = ((y == 1) & (alertes == 0)).sum()
+          return 50 * rates + 10 * alertes.sum()
+
+      def choisir_seuil(p, y):
+          meilleur = 0.5
+          for i in range(1, 20):
+              seuil = i / 20
+              if facture(p, y, seuil) < facture(p, y, meilleur):
+                  meilleur = seuil
+          return meilleur
+
+      reseau = entrainer(32)[0]
+      p_val = avant(reseau, X_val)[2][:, 1]
+      seuil = choisir_seuil(p_val, y_val)
+      seuil_ref = choisir_seuil(p_ref, y_val)
+
+      # Écris la suite ici
+    solution: |
+      import numpy as np
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import recall_score
+
+      cols = ["heure", "distance", "charge"]
+      hiver = np.array(pd.read_csv("hiver.csv")[cols])
+      centre = hiver.mean(axis=0)
+      ecart = hiver.std(axis=0)
+
+      def preparer(nom):
+          df = pd.read_csv(nom)
+          X = np.array(df[cols])
+          y = np.array(df["retard"])
+          return (X - centre) / ecart, y
+
+      X_train, y_train = preparer("hiver.csv")
+      X_val, y_val = preparer("printemps.csv")
+
+      modele = LogisticRegression()
+      modele.fit(X_train, y_train)
+      p_ref = modele.predict_proba(X_val)[:, 1]
+
+      def depart(m):
+          rng = np.random.default_rng(0)
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (3, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(R, X):
+          W1, b1, W2, b2 = R
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          P = softmax(A1 @ W2 + b2)
+          return Z1, A1, P
+
+      def cout(R, X, y):
+          P = avant(R, X)[2]
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1, A1, P = avant(R, X)
+          D2 = P.copy()
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def entrainer(m):
+          R = depart(m)
+          tour, meilleur_tour = 0, 0
+          meilleur_cout = cout(R, X_val, y_val)
+          meilleur = [r.copy() for r in R]
+          while tour - meilleur_tour < 200:
+              tour += 1
+              G = pentes(R, X_train, y_train)
+              for k in range(4):
+                  R[k] = R[k] - 0.5 * G[k]
+              c = cout(R, X_val, y_val)
+              if c < meilleur_cout:
+                  meilleur_cout, meilleur_tour = c, tour
+                  meilleur = [r.copy() for r in R]
+          return meilleur, meilleur_cout
+
+      def facture(p, y, seuil):
+          alertes = p >= seuil
+          rates = ((y == 1) & (alertes == 0)).sum()
+          return 50 * rates + 10 * alertes.sum()
+
+      def choisir_seuil(p, y):
+          meilleur = 0.5
+          for i in range(1, 20):
+              seuil = i / 20
+              if facture(p, y, seuil) < facture(p, y, meilleur):
+                  meilleur = seuil
+          return meilleur
+
+      reseau = entrainer(32)[0]
+      p_val = avant(reseau, X_val)[2][:, 1]
+      seuil = choisir_seuil(p_val, y_val)
+      seuil_ref = choisir_seuil(p_ref, y_val)
+
+      X_test, y_test = preparer("ete.csv")
+      p_test = avant(reseau, X_test)[2][:, 1]
+      p_droite = modele.predict_proba(X_test)[:, 1]
+      factures = {
+          "jamais": 50 * y_test.sum(),
+          "toujours": 10 * len(y_test),
+          "régression": facture(p_droite, y_test, seuil_ref),
+          "réseau": facture(p_test, y_test, seuil),
+      }
+      for nom, euros in factures.items():
+          print(nom, ":", euros, "euros")
+
+      prevenir = p_test >= seuil
+      rappel = recall_score(y_test, prevenir)
+      print("Clients prévenus :", prevenir.sum())
+      print(f"Retards annoncés : {100 * rappel:.0f} %")
+    explication: |
+      Ne prévenir personne coûterait 5 200 euros. Prévenir tout le monde : 3 000. La régression descend à 2 460, et ton réseau à 2 110. Il fait appeler 146 clients, et annonce 88 % des retards. Au printemps, la facture était de 2 100 euros : l'examen confirme ce que la validation promettait. C'est le signe d'un travail honnête.
+    indices:
+      - "`preparer` sait déjà lire l'été. Ne prévenir personne, c'est payer chaque retard."
+      - "`\"jamais\"` : `50 * y_test.sum()`. `\"toujours\"` : `10 * len(y_test)`. Les deux autres utilisent `facture`."
+      - "`p_test = avant(reseau, X_test)[2][:, 1]`, puis `facture(p_test, y_test, seuil)`. Et `rappel = recall_score(y_test, prevenir)`."
+    tests:
+      - verifie: "L'été est préparé avec les nombres de l'hiver"
+        code: |
+          x, t = preparer("ete.csv")
+          assert abs(X_test - x).max() < 1e-9 and (y_test == t).all()
+        aide: "`X_test, y_test = preparer(\"ete.csv\")`."
+      - verifie: "Les deux règles sans modèle sont justes"
+        code: |
+          assert factures["jamais"] == 5200 and factures["toujours"] == 3000
+        aide: "Sans modèle : 50 euros par retard de l'été, ou 10 euros pour chacune des 300 livraisons."
+      - verifie: "Les deux modèles sont jugés avec leur propre seuil"
+        code: |
+          assert factures["régression"] == 2460 and factures["réseau"] == 2110
+        aide: "On attend 2 460 et 2 110 euros. Ne rechoisis pas de seuil sur l'été : garde ceux du printemps."
+      - verifie: "Les alertes et leur rappel sont justes"
+        code: |
+          assert prevenir.sum() == 146 and abs(rappel - (prevenir & (y_test == 1)).sum() / y_test.sum()) < 1e-9
+        aide: "On attend 146 clients prévenus, et environ 88 % des retards annoncés."
+
+bilan: |
+  Tu as écrit un réseau de neurones entier, sans bibliothèque de deep learning. Et tu l'as jugé en euros, pas seulement en pourcentage.
+
+  Ce que tu dirais au chef d'agence :
+
+  - « Sur 300 livraisons, prévenir selon le réseau coûte 2 110 euros, contre 3 000 si on appelle tout le monde » ;
+  - « Il annonce 88 % des retards. Il en reste donc quelques-uns sans appel » ;
+  - « Il ne connaît que l'heure, la distance et la charge. Un accident ou une neige soudaine lui échappent ».
+
+  Une question honnête : fallait-il un réseau ? Une forêt aléatoire du Monde 4, avec 200 arbres et les mêmes données, obtient 1 920 euros sur le printemps, contre 2 100 pour ton réseau. Sur un **petit tableau** de chiffres, une forêt fait souvent aussi bien ou mieux, avec bien moins de travail. Les réseaux prennent l'avantage avec des images, du texte, du son, ou de très grandes quantités de données.
+
+  Dans le Monde 6, tu verras ce que devient cette idée quand le réseau lit du texte.
+
+resume:
+  - "On apprend sur une période, on choisit sur la suivante, et on juge une seule fois sur la dernière."
+  - "Le seuil d'alerte se choisit avec les coûts réels, pas avec 0,5 par habitude."
+  - "Un réseau se compare toujours à des modèles simples : sur un petit tableau, ils gagnent souvent."

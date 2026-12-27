@@ -12,25 +12,27 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 | `npm run build` | valide le contenu, vérifie les types, construit `dist/` |
 | `npm run test:navigateur` | teste `dist/` dans un navigateur (faire `build` avant) |
 | `npm run verifier` | tout ce qui précède, dans l'ordre |
+| `python3 tests/notebooks/lancer.py` | lance les notebooks avec un vrai PyTorch (à installer à part) |
 
 ## Arborescence
 
-- `contenu/` : tout ce que l'apprenant lit. `parcours.yaml` (ordre et notions enseignées), `notions.yaml`, `symboles.yaml`, `badges.yaml`, puis `monde-X/lecons/`, `monde-X/fiches/` et `monde-X/boss.yaml`
+- `contenu/` : tout ce que l'apprenant lit. `parcours.yaml` (ordre et notions enseignées), `notions.yaml`, `symboles.yaml`, `badges.yaml`, puis `monde-X/lecons/`, `monde-X/fiches/`, `monde-X/notebooks/` et `monde-X/boss.yaml`
 - `src/schemas/contenu.ts` : règles de validation du contenu
 - `src/graphiques/` : calculs des graphiques à curseurs, sans interface, comparés à Python par les tests
 - `src/python/` : atelier Python (Web Worker), harnais d'exécution, traduction des erreurs
 - `src/ecrans/`, `src/composants/`, `src/styles.css` : interface, dans le style d'une app iPhone
 - `src/navigation.ts` : onglets, bouton Retour, position de lecture
+- `src/contenu/notebook.ts` : fabrique le fichier `.ipynb` d'un notebook au moment du téléchargement
 - `src/horsligne/` : cache de Python
 - `src/progression/` : règles du jeu et des révisions (`regles.ts`, sans interface), sauvegarde sur l'appareil, export et import, positionnement
-- `tests/contenu/` : solutions, formules, graphiques, prérequis. `tests/progression/` : règles. `tests/navigateur/` : parcours réels
+- `tests/contenu/` : solutions, formules, graphiques, prérequis. `tests/progression/` : règles. `tests/navigateur/` : parcours réels. `tests/notebooks/` : notebooks lancés avec PyTorch
 - `scripts/`, `outils/` : préparation de Pyodide, lecture du contenu à la construction
 
 ## Quel skill charger
 
 | Tâche | Skill |
 |---|---|
-| Écrire ou corriger une leçon de code, un projet boss, un badge | `pyquest-lecon` |
+| Écrire ou corriger une leçon de code, un notebook, un projet boss, un badge | `pyquest-lecon` |
 | Écrire ou corriger une fiche de théorie, un symbole, une formule | `pyquest-maths` |
 | Toucher à l'exécution Python, aux bibliothèques, au cache, au hors-ligne, à l'éditeur | `pyquest-pyodide` |
 | Finir une étape, publier, répondre « c'est prêt » | `pyquest-verification` |

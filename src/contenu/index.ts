@@ -4,7 +4,7 @@ import brutNotions from '../../contenu/notions.yaml';
 import brutParcours from '../../contenu/parcours.yaml';
 import brutSymboles from '../../contenu/symboles.yaml';
 import type { QuestionNotion } from '../progression/positionnement.ts';
-import type { Badges, Boss, Fiche, Lecon, Notions, Parcours, Symboles } from '../schemas/contenu.ts';
+import type { Badges, Boss, Fiche, Lecon, Notebook, Notions, Parcours, Symboles } from '../schemas/contenu.ts';
 
 export const badges = brutBadges as Badges;
 export const parcours = brutParcours as Parcours;
@@ -12,7 +12,7 @@ export const notions = brutNotions as Notions;
 export const symboles = brutSymboles as Symboles;
 
 const fichiers = import.meta.glob<{ default: unknown }>([
-  '../../contenu/monde-*/{lecons,fiches}/*.yaml',
+  '../../contenu/monde-*/{lecons,fiches,notebooks}/*.yaml',
   '../../contenu/monde-*/boss.yaml',
 ]);
 /** monde-1/lecons/1-02.yaml donne 1-02, monde-1/boss.yaml donne boss-1. */
@@ -36,9 +36,10 @@ export const chargerFiche = (id: string) => charger(id) as Promise<Fiche>;
 /** Toutes les fiches écrites, dans l'ordre du parcours. */
 export const chargerFiches = () => Promise.all(etapesEcrites.filter((e) => e.type === 'fiche').map((e) => chargerFiche(e.id)));
 export const chargerBoss = (id: string) => charger(id) as Promise<Boss>;
-/** Questions de révision d'une leçon ou d'une fiche. */
+export const chargerNotebook = (id: string) => charger(id) as Promise<Notebook>;
+/** Questions de révision d'une leçon, d'une fiche ou d'un notebook. */
 export async function chargerQuestions(id: string): Promise<QuestionNotion[]> {
-  const contenu = (await charger(id)) as Lecon | Fiche;
+  const contenu = (await charger(id)) as Lecon | Fiche | Notebook;
   const bibliotheques = 'bibliotheques' in contenu ? contenu.bibliotheques : [];
   return contenu.revision.map((q) => ({ ...q, bibliotheques }));
 }

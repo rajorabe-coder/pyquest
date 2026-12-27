@@ -1,0 +1,214 @@
+id: t5-3
+prerequis: [m2, m17, t4-4, t5-1]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Pour chaque commande, il faut choisir un véhicule : camionnette, porteur ou semi-remorque. Trois réponses possibles, alors qu'une sigmoïde n'en gère que deux.
+
+  On place donc **trois neurones** à la sortie, un par véhicule. Chacun donne un score, comme trois chefs de quai qui défendent leur camion : 2 pour la camionnette, 1 pour le porteur, 0 pour la semi.
+
+  Comment en faire des probabilités ? Il faut des nombres positifs, dont la somme fait 1. Le **softmax** le fait en deux gestes : l'exponentielle rend tout positif et creuse les écarts, puis on divise par le total.
+
+  Pour noter le modèle, on ne regarde qu'une chose : quelle probabilité a-t-il donnée au **bon** véhicule ? Proche de 1, presque rien à lui reprocher. Proche de 0, la punition est énorme. C'est l'**entropie croisée**. Tu la connais déjà : avec deux réponses, c'est la log-loss.
+
+formules:
+  - nom: Softmax, des scores aux probabilités
+    latex: '\sym{proba-classe}{\hat{p}_k} = \frac{\sym{exponentielle}{e}^{\sym{score-classe}{z_k}}}{\sym{somme}{\sum}_{\sym{indice-colonne}{j}=1}^{\sym{nombre-classes}{K}} \sym{exponentielle}{e}^{\sym{score-j}{z_j}}}'
+    lecture: "p chapeau k égale e puissance z k, divisé par la somme de tous les e puissance z j, pour j allant de 1 à grand K."
+    symboles: [proba-classe, exponentielle, score-classe, somme, indice-colonne, nombre-classes, score-j]
+  - nom: Entropie croisée d'un exemple
+    latex: '\sym{cout}{J} = - \sym{somme}{\sum}_{\sym{classe-k}{k}=1}^{\sym{nombre-classes}{K}} \sym{vraie-classe}{y_k} \sym{logarithme}{\ln} \sym{proba-classe}{\hat{p}_k}'
+    lecture: "J égale moins la somme, sur toutes les classes, de y k fois le logarithme de p chapeau k. Comme un seul y k vaut 1, il ne reste que la bonne classe."
+    symboles: [cout, somme, classe-k, nombre-classes, vraie-classe, logarithme, proba-classe]
+  - nom: Entropie croisée sur tous les exemples
+    latex: '\sym{cout}{J} = -\frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{classe-k}{k}=1}^{\sym{nombre-classes}{K}} \sym{vraie-case}{y_{ik}} \sym{logarithme}{\ln} \sym{proba-case}{\hat{p}_{ik}}'
+    lecture: "J égale la moyenne, sur les n lignes, de la punition de chaque ligne. i est le numéro de la ligne, k celui de la classe."
+    symboles: [cout, nombre, somme, indice, classe-k, nombre-classes, vraie-case, logarithme, proba-case]
+
+calculs:
+  - intro: |
+      **Le softmax.** Les scores de la camionnette, du porteur et de la semi sont 2, 1 et 0.
+    etapes:
+      - latex: 'e^2 \approx 7{,}39 \qquad e^1 \approx 2{,}72 \qquad e^0 = 1'
+        note: "L'exponentielle rend tout positif. Un point d'écart devient un facteur 2,72."
+        verification: 'round(math.exp(2), 2) == 7.39 and round(math.exp(1), 2) == 2.72 and math.exp(0) == 1'
+      - latex: '7{,}39 + 2{,}72 + 1 = 11{,}11'
+        note: "Le total, qui servira de diviseur."
+        verification: 'proche(7.39 + 2.72 + 1, 11.11)'
+      - latex: '\hat{p}_1 \approx \frac{7{,}39}{11{,}11} \approx 0{,}67'
+        note: "Camionnette : 67 %."
+        verification: 'round(7.39 / 11.11, 2) == 0.67'
+      - latex: '\hat{p}_2 \approx \frac{2{,}72}{11{,}11} \approx 0{,}24 \qquad \hat{p}_3 \approx \frac{1}{11{,}11} \approx 0{,}09'
+        note: "Porteur : 24 %. Semi : 9 %. Les trois font bien 100 %."
+        verification: 'round(2.72 / 11.11, 2) == 0.24 and round(1 / 11.11, 2) == 0.09 and proche(0.67 + 0.24 + 0.09, 1)'
+  - intro: |
+      **L'entropie croisée.** Le bon véhicule était le porteur : on l'écrit $y = (0\,;\,1\,;\,0)$, avec un seul 1, à la place de la bonne classe.
+    etapes:
+      - latex: 'J \approx -(0 \times \ln 0{,}67 + 1 \times \ln 0{,}24 + 0 \times \ln 0{,}09)'
+        note: "Trois termes, mais les deux zéros en effacent deux."
+        verification: 'proche(-(0 * math.log(0.67) + 1 * math.log(0.24) + 0 * math.log(0.09)), -math.log(0.24))'
+      - latex: 'J \approx -\ln 0{,}24 \approx 1{,}43'
+        note: "Moins le logarithme de la probabilité donnée à la bonne réponse."
+        verification: 'round(-math.log(0.24), 2) == 1.43'
+      - latex: '-\ln 0{,}67 \approx 0{,}40'
+        note: "Pour comparer : si la camionnette avait été le bon choix, la punition serait bien plus légère."
+        verification: 'round(-math.log(0.67), 2) == 0.40'
+      - latex: '-\ln \frac{1}{3} \approx 1{,}10'
+        note: "Un modèle qui ne sait rien donne 1/3 à chacun. Notre modèle a fait pire que lui : il s'est trompé avec assurance."
+        verification: 'round(-math.log(1 / 3), 2) == 1.10 and -math.log(0.24) > -math.log(1 / 3)'
+
+python:
+  intro: |
+    Le même calcul, sans arrondir en route.
+  code: |
+    import numpy as np
+
+    z = np.array([2, 1, 0])
+    e = np.exp(z)
+    p = e / e.sum()
+    print("Probabilités :", p.round(3))
+    print("Somme :", round(p.sum(), 3))
+
+    y = np.array([0, 1, 0])
+    J = -(y * np.log(p)).sum()
+    print("Entropie croisée :", round(J, 3))
+
+    hasard = -np.log(1 / 3)
+    print("Au hasard :", round(hasard, 3))
+  sortie: |
+    Probabilités : [0.665 0.245 0.09 ]
+    Somme : 1.0
+    Entropie croisée : 1.408
+    Au hasard : 1.099
+  remarque: |
+    On trouve 1,408 et non 1,43 : à la main, on avait arrondi 0,245 à 0,24. Retiens le nombre 1,099. Avec 3 classes, un réseau tout neuf doit donner un coût proche de $\ln 3$. S'il est très loin, quelque chose est mal réglé.
+
+graphique:
+  type: softmax
+  consigne: |
+    Le bon véhicule est le porteur. Change les trois scores et regarde les probabilités se partager 100 %. Ajoute ensuite 1 aux trois scores à la fois : que se passe-t-il ?
+
+utilite:
+  - vers: 5-03
+    pourquoi: "Tu calculeras le softmax et ce coût pour un tableau entier de commandes."
+  - vers: t5-4
+    pourquoi: "La pente de ce coût est très simple : la probabilité annoncée, moins la vraie réponse."
+  - vers: t6-2
+    pourquoi: "L'attention des modèles de langue utilise un softmax pour partager son regard entre les mots."
+  - vers: t6-4
+    pourquoi: "Un modèle de langue choisit le mot suivant avec un softmax sur tout son vocabulaire."
+
+hypotheses:
+  - "Une seule réponse est juste pour chaque exemple. Pour une commande qui peut avoir plusieurs étiquettes à la fois, on utilise une sigmoïde par étiquette."
+  - "La lettre $k$ est ici un numéro de classe, comme pour l'indice de Gini."
+  - "Une probabilité du softmax n'est pas une garantie. Un réseau peut annoncer 99 % et se tromper, surtout sur un cas qui ne ressemble à rien de connu."
+
+exercices:
+  - id: partager-le-total
+    type: numerique
+    titre: Du total à la probabilité
+    consigne: |
+      Pour trois véhicules, les exponentielles des scores valent 6, 3 et 1. Quelle probabilité le softmax donne-t-il au premier ?
+    reponse: 0.6
+    tolerance: 0.001
+    verification: '6 / (6 + 3 + 1) == 0.6'
+    indices:
+      - "Les exponentielles sont déjà calculées. Quel geste reste-t-il ?"
+      - "On divise par le total des trois."
+      - "6 divisé par 10."
+    explication: |
+      $\frac{6}{6 + 3 + 1} = 0{,}6$. Les deux autres reçoivent 0,3 et 0,1. Le total fait toujours 1.
+
+  - id: punition-du-modele
+    type: numerique
+    titre: La punition
+    consigne: |
+      Quatre véhicules sont possibles. Le modèle annonce $(0{,}1\,;\,0{,}2\,;\,0{,}5\,;\,0{,}2)$, et le bon était le troisième. Combien vaut l'entropie croisée ? On donne $\ln 0{,}5 \approx -0{,}69$, $\ln 0{,}2 \approx -1{,}61$ et $\ln 0{,}1 \approx -2{,}30$.
+    reponse: 0.69
+    tolerance: 0.01
+    verification: 'round(-math.log(0.5), 2) == 0.69 and round(-math.log(0.2), 2) == 1.61 and round(-math.log(0.1), 2) == 2.30'
+    indices:
+      - "Quelles probabilités comptent dans la punition ?"
+      - "Une seule : celle donnée au bon véhicule."
+      - "Le troisième avait reçu 0,5. N'oublie pas le signe moins."
+    explication: |
+      $-\ln 0{,}5 \approx 0{,}69$. Les trois autres probabilités n'entrent pas dans le calcul : leur $y_k$ vaut 0. Elles comptent quand même de façon indirecte, car tout ce qu'on leur donne est pris au bon véhicule.
+
+  - id: ajouter-la-meme-chose
+    type: lecture
+    titre: Dix points pour tout le monde
+    question: |
+      Les scores sont (2 ; 1 ; 0). On ajoute 10 à chacun : (12 ; 11 ; 10). Que deviennent les probabilités ?
+    choix: ["Elles ne changent pas", "Elles augmentent toutes", "La première se rapproche de 1"]
+    bonne: 0
+    verification: 'proche(np.exp([2, 1, 0]) / np.exp([2, 1, 0]).sum(), np.exp([12, 11, 10]) / np.exp([12, 11, 10]).sum())'
+    indices:
+      - "Les probabilités peuvent-elles augmenter toutes les trois, alors que leur total fait 1 ?"
+      - "Au Monde 3 : e puissance (z + 10) = e puissance z, fois e puissance 10."
+      - "Le même facteur apparaît en haut et en bas de la fraction."
+    explication: |
+      Chaque exponentielle est multipliée par $e^{10}$, le total aussi, et le facteur se simplifie. Seuls les **écarts** entre les scores comptent. En code, on s'en sert pour éviter des exponentielles géantes : on enlève d'abord le plus grand score.
+
+resume:
+  - "Le softmax transforme des scores en probabilités : exponentielle, puis division par le total."
+  - "L'entropie croisée est moins le logarithme de la probabilité donnée à la bonne classe."
+  - "Avec K classes, un modèle qui ne sait rien a un coût de ln K. Un modèle utile fait mieux."
+
+revision:
+  - notion: softmax
+    question: "Deux classes ont exactement le même score, et il n'y en a pas d'autre. Que donne le softmax ?"
+    choix: ["0,5 et 0,5", "1 et 1", "0 et 0"]
+    bonne: 0
+    verification: 'math.exp(3) / (math.exp(3) + math.exp(3)) == 0.5'
+    explication: "Les deux exponentielles sont égales, donc chacune fait la moitié du total. La valeur du score n'a pas d'importance."
+  - notion: softmax
+    question: "Le modèle A donne 0,7 à la bonne classe, le modèle B lui donne 0,3. Lequel a la plus petite entropie croisée sur cet exemple ?"
+    choix: ["Le modèle A", "Le modèle B", "On ne peut pas savoir sans les autres probabilités"]
+    bonne: 0
+    verification: '-math.log(0.7) < -math.log(0.3)'
+    explication: "Seule compte la probabilité donnée à la bonne classe. Moins le logarithme de 0,7 vaut 0,36, contre 1,20 pour 0,3."
+  - notion: softmax
+    question: "Un réseau à 10 classes vient d'être créé, sans aucun entraînement. Quel coût attends-tu à peu près ?"
+    choix: ["2,3", "0", "10"]
+    bonne: 0
+    verification: 'round(math.log(10), 1) == 2.3'
+    explication: "Il répond au hasard, environ 1/10 par classe : moins le logarithme de 0,1 vaut 2,3, soit ln 10. Un coût de 0 voudrait dire qu'il connaît déjà toutes les réponses."
+
+approfondir:
+  - titre: La pente du coût, étape par étape
+    intro: |
+      Pour corriger le réseau, il faut savoir comment le coût change avec chaque score. Prenons un exemple dont la bonne classe est la numéro 1. On note $T = e^{z_1} + e^{z_2} + e^{z_3}$ le total. Les contrôles se font avec les scores 2, 1 et 0.
+    etapes:
+      - latex: 'J = -\ln \frac{e^{z_1}}{T} = -z_1 + \ln T'
+        note: "Le logarithme d'une division est une soustraction, et ln et e s'annulent."
+        verification: 'proche(-math.log(math.exp(2) / (math.exp(2) + math.exp(1) + 1)), -2 + math.log(math.exp(2) + math.exp(1) + 1))'
+      - latex: '\frac{\partial \ln T}{\partial z_1} = \frac{1}{T} \times e^{z_1} = \hat{p}_1'
+        note: "Règle de la chaîne : dérivée du logarithme, puis dérivée de T, où seul e puissance z₁ bouge."
+        verification: 'proche(pente(lambda t: math.log(math.exp(t) + math.exp(1) + 1), 2), math.exp(2) / (math.exp(2) + math.exp(1) + 1), 1e-6)'
+      - latex: '\frac{\partial J}{\partial z_1} = -1 + \hat{p}_1 = \hat{p}_1 - 1'
+        note: "Pour la bonne classe : la probabilité annoncée, moins 1."
+        verification: 'proche(pente(lambda t: -t + math.log(math.exp(t) + math.exp(1) + 1), 2), math.exp(2) / (math.exp(2) + math.exp(1) + 1) - 1, 1e-6)'
+      - latex: '\frac{\partial J}{\partial z_2} = 0 + \hat{p}_2 = \hat{p}_2 - 0'
+        note: "Pour une autre classe, -z₁ ne bouge pas : il ne reste que la probabilité."
+        verification: 'proche(pente(lambda t: -2 + math.log(math.exp(2) + math.exp(t) + 1), 1), math.exp(1) / (math.exp(2) + math.exp(1) + 1), 1e-6)'
+      - latex: '\frac{\partial J}{\partial z_k} = \hat{p}_k - y_k'
+        note: "Une seule écriture pour toutes les classes, puisque y vaut 1 pour la bonne et 0 pour les autres."
+        verification: 'all(proche(pente(lambda t: -2 + (2 - t if k == 0 else 0) + math.log(sum(math.exp(t if j == k else s) for j, s in enumerate([2, 1, 0]))), [2, 1, 0][k]), math.exp([2, 1, 0][k]) / (math.exp(2) + math.exp(1) + 1) - [1, 0, 0][k], 1e-6) for k in range(3))'
+    conclusion: |
+      **Ce qui a été annoncé, moins ce qui était vrai.** C'est la même forme que pour la régression linéaire et la régression logistique. La rétropropagation partira de là.
+  - titre: Avec deux classes, on retrouve la sigmoïde
+    intro: |
+      Prenons deux classes, de scores $z_1$ et $z_2$. Que donne le softmax pour la première ?
+    etapes:
+      - latex: '\hat{p}_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}}'
+        note: "La formule, avec K = 2."
+        verification: 'proche(math.exp(1.5) / (math.exp(1.5) + math.exp(0.4)), (np.exp([1.5, 0.4]) / np.exp([1.5, 0.4]).sum())[0])'
+      - latex: '\hat{p}_1 = \frac{1}{1 + e^{z_2 - z_1}}'
+        note: "On divise le haut et le bas par e puissance z₁."
+        verification: 'proche(math.exp(1.5) / (math.exp(1.5) + math.exp(0.4)), 1 / (1 + math.exp(0.4 - 1.5)))'
+      - latex: '\hat{p}_1 = \sigma(z_1 - z_2)'
+        note: "C'est la sigmoïde de l'écart entre les deux scores."
+        verification: 'proche(1 / (1 + math.exp(0.4 - 1.5)), 1 / (1 + math.exp(-(1.5 - 0.4))))'
+    conclusion: |
+      Le softmax prolonge donc la sigmoïde à plus de deux réponses. Pour une question par oui ou non, les deux conviennent. Dans ce monde, on gardera toujours le softmax : le même code servira pour 2 classes ou pour 10.

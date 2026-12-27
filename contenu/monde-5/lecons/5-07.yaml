@@ -1,0 +1,708 @@
+id: 5-07
+prerequis: [t5-7, 5-06, 4-07]
+duree_min: 10
+bibliotheques: [numpy, pandas, matplotlib]
+
+fichiers:
+  departs.csv: |
+    heure,charge,retard
+    10.7,15,0
+    7.4,22,0
+    5.4,16,0
+    5.1,15,0
+    12.3,13,0
+    13.2,2,0
+    10.5,4,0
+    11.6,18,0
+    9.9,16,1
+    13.4,15,0
+    12.3,4,0
+    5.0,20,0
+    12.7,20,0
+    5.3,14,0
+    11.6,7,0
+    6.6,20,0
+    12.8,13,0
+    9.9,24,1
+    7.7,8,0
+    8.8,10,1
+    5.3,20,0
+    6.1,5,0
+    11.0,9,0
+    10.8,11,1
+    10.5,18,1
+    8.5,19,1
+    14.0,20,0
+    13.8,12,0
+    11.2,16,0
+    10.9,15,1
+    11.2,19,0
+    8.5,4,0
+    6.2,9,0
+    11.5,18,0
+    9.7,6,1
+    7.8,8,0
+    9.4,24,1
+    13.0,6,0
+    13.4,24,0
+    8.2,21,1
+    10.1,5,1
+    7.9,14,0
+    10.3,9,1
+    8.0,13,0
+    8.5,16,1
+    13.0,22,0
+    7.0,23,0
+    10.6,3,0
+    5.8,6,0
+    12.5,18,0
+    12.1,6,0
+    7.2,9,0
+    12.9,15,0
+    5.5,6,0
+    8.0,24,1
+    6.4,17,0
+    9.1,7,1
+    12.2,10,0
+    7.1,16,0
+    5.5,9,0
+    8.6,16,1
+    6.8,23,0
+    5.8,10,0
+    10.2,6,0
+    7.7,8,0
+    11.0,13,0
+    6.8,14,0
+    13.5,2,0
+    8.3,16,1
+    5.9,5,0
+    10.7,16,1
+    13.3,22,0
+    9.0,6,1
+    13.6,20,1
+    9.5,2,1
+    8.8,14,1
+    10.6,17,1
+    14.0,7,0
+    13.5,19,0
+    9.1,14,1
+    11.8,11,0
+    9.5,2,1
+    9.8,5,1
+    12.1,18,0
+    8.7,11,1
+    11.6,18,0
+    11.4,24,0
+    13.4,16,0
+    6.0,19,0
+    11.6,16,0
+    13.3,8,0
+    13.7,3,0
+    5.1,16,0
+    12.8,7,0
+    13.8,4,0
+    13.6,15,0
+    6.3,16,0
+    13.8,11,0
+    13.0,16,0
+    12.4,24,0
+    9.3,19,1
+    7.1,23,0
+    12.2,3,0
+    13.3,5,0
+    7.4,10,0
+    9.9,15,1
+    9.0,17,1
+    13.4,18,0
+    5.4,22,0
+    11.6,5,0
+    10.5,5,0
+    5.3,9,0
+    11.5,5,0
+    5.1,18,0
+    11.8,11,0
+    9.6,22,1
+    13.4,8,0
+    5.6,9,0
+    12.6,8,0
+    5.6,7,0
+    8.1,21,1
+    8.9,20,1
+    13.7,8,0
+    10.1,15,1
+    7.3,22,0
+    7.2,12,0
+    13.0,22,0
+    7.0,7,0
+    6.1,7,0
+    7.6,3,0
+    10.3,16,1
+    10.0,2,0
+    12.3,6,0
+    10.0,15,1
+    7.6,12,0
+    8.7,6,0
+    12.4,13,0
+    10.6,24,1
+    13.6,24,1
+    8.3,4,0
+    10.0,19,1
+    10.3,12,1
+    12.6,12,0
+    6.3,11,0
+    8.7,21,1
+    13.2,7,0
+    5.4,15,0
+    12.4,19,0
+    8.7,11,0
+    12.5,16,0
+    5.1,4,0
+    8.3,18,1
+    5.7,8,0
+    10.9,3,0
+    7.5,8,0
+    11.3,10,0
+    13.5,16,0
+    6.1,13,0
+    12.8,21,1
+    5.5,11,0
+    8.4,22,1
+    8.9,2,1
+    9.4,9,1
+    13.8,6,0
+    12.0,10,0
+    7.8,23,1
+    7.4,5,0
+    12.8,5,0
+    12.9,11,0
+    9.6,21,1
+    8.1,2,0
+    14.0,20,0
+    7.8,19,1
+    6.6,10,0
+    12.9,2,0
+    12.3,12,0
+    11.0,18,0
+    13.6,20,0
+    13.3,5,0
+    11.7,17,0
+    12.7,14,0
+    7.2,21,0
+    6.3,18,0
+    11.0,19,1
+    11.4,21,0
+    6.5,17,0
+    8.6,11,1
+    13.2,22,0
+    10.1,14,1
+    10.2,20,1
+    6.7,4,0
+    9.7,6,1
+    9.7,14,1
+    5.8,19,0
+    13.8,23,0
+    10.1,3,0
+    5.1,21,0
+    12.0,11,0
+    13.8,23,0
+    10.3,11,1
+    7.9,23,1
+    6.7,6,0
+    11.1,9,0
+    6.8,23,0
+    10.2,24,1
+    10.4,4,0
+    13.7,5,0
+    5.7,2,0
+    9.5,23,1
+    11.7,9,0
+    6.6,14,0
+    8.5,24,1
+    5.6,21,0
+    11.5,8,0
+    5.8,10,0
+    8.6,21,1
+    12.9,13,0
+    9.3,5,1
+    13.2,23,0
+    11.9,15,0
+    13.2,19,0
+    6.1,24,0
+    5.7,16,0
+    5.6,18,0
+    12.8,21,0
+    10.7,24,1
+    9.5,14,1
+    6.5,15,0
+    11.1,17,0
+    7.9,24,0
+    11.4,12,0
+    9.1,21,1
+    9.6,8,1
+    12.1,19,0
+    5.8,4,0
+    10.2,22,1
+    6.8,9,0
+    12.3,16,0
+    9.4,5,0
+    13.9,10,0
+    6.6,4,0
+    13.7,14,0
+    12.2,24,0
+    9.3,7,1
+    12.3,8,0
+    10.4,19,1
+    10.9,6,0
+    13.2,5,0
+    5.6,6,0
+    12.5,15,0
+    8.4,13,0
+    7.9,14,1
+    13.9,2,0
+    12.0,17,0
+    9.4,9,1
+    8.8,19,1
+    12.9,21,0
+    5.8,4,0
+    11.4,8,0
+    12.1,16,0
+    12.2,6,0
+    7.9,11,0
+    12.2,10,0
+    7.0,16,0
+    8.3,19,0
+    8.8,17,1
+    9.9,9,1
+    6.0,15,0
+    8.7,20,1
+    5.0,18,0
+    11.7,20,0
+    12.7,13,0
+    6.3,15,0
+    11.3,12,0
+    12.4,16,0
+    13.8,8,0
+    12.6,12,0
+    8.8,7,1
+    13.8,13,0
+    13.8,17,0
+    9.5,20,1
+    11.8,18,0
+    13.2,6,0
+    9.3,6,1
+    12.8,10,0
+    11.3,24,1
+    7.6,2,0
+    11.9,17,0
+    10.1,8,1
+    5.8,14,0
+    8.5,3,0
+    5.7,21,0
+    9.3,22,1
+    8.9,13,1
+    8.8,19,1
+    10.3,12,0
+    6.1,18,0
+    13.4,7,0
+    11.2,9,0
+    12.4,5,0
+
+situation: |
+  Le nouvel entrepôt n'a que **80 départs** pour apprendre, et on lui donne un gros réseau : 64 neurones cachés, soit 322 réglages. Il a largement de quoi apprendre les 80 réponses par cœur.
+
+  Comment le voir ? En suivant **deux** coûts pendant l'entraînement. Celui de l'entraînement descend toujours. Celui de la validation descend, puis **remonte** : à partir de là, le réseau n'apprend plus des règles, il apprend des cas.
+
+  Deux remèdes :
+
+  - l'**arrêt anticipé** : on garde une copie du meilleur réseau, et on s'arrête quand la validation ne s'améliore plus ;
+  - le **dropout** : on éteint des neurones au hasard pendant l'entraînement, et on les rallume tous pour prévoir.
+
+exemple:
+  intro: |
+    On entraîne le gros réseau pendant 1 000 tours, en notant les deux coûts à chaque tour.
+  code: |
+    import numpy as np
+    import pandas as pd
+    import matplotlib.pyplot as plt
+
+    df = pd.read_csv("departs.csv")
+    X = np.array(df[["heure", "charge"]])
+    y = np.array(df["retard"])
+    centre = X[:80].mean(axis=0)
+    ecart = X[:80].std(axis=0)
+    X = (X - centre) / ecart
+    X_train, y_train = X[:80], y[:80]
+    X_val, y_val = X[80:], y[80:]
+
+    def softmax(Z):
+        E = np.exp(Z - Z.max(axis=1, keepdims=True))
+        return E / E.sum(axis=1, keepdims=True)
+
+    def pentes(R, X, y):
+        W1, b1, W2, b2 = R
+        n = len(y)
+        Z1 = X @ W1 + b1
+        A1 = np.maximum(0, Z1)
+        D2 = softmax(A1 @ W2 + b2)
+        D2[range(n), y] -= 1
+        D2 = D2 / n
+        D1 = D2 @ W2.T * (Z1 > 0)
+        return [
+            X.T @ D1, D1.sum(axis=0),
+            A1.T @ D2, D2.sum(axis=0),
+        ]
+
+    def cout(R, X, y):
+        A1 = np.maximum(0, X @ R[0] + R[1])
+        P = softmax(A1 @ R[2] + R[3])
+        return -np.log(P[range(len(y)), y]).mean()
+
+    def depart(rng, m=64):
+        s = (2 / m) ** 0.5
+        return [
+            rng.normal(0, 1, (2, m)), np.zeros(m),
+            rng.normal(0, s, (m, 2)), np.zeros(2),
+        ]
+
+    def couts_par_tour(tours):
+        R = depart(np.random.default_rng(0))
+        appris, valides = [], []
+        for tour in range(tours):
+            appris.append(cout(R, X_train, y_train))
+            valides.append(cout(R, X_val, y_val))
+            G = pentes(R, X_train, y_train)
+            for k in range(4):
+                R[k] = R[k] - 0.5 * G[k]
+        return appris, valides
+
+    appris, valides = couts_par_tour(1000)
+    print("Au tour 1 000")
+    print(f"entraînement : {appris[999]:.3f}")
+    print(f"validation : {valides[999]:.3f}")
+    print(f"Au mieux : {min(valides):.3f}")
+
+    plt.plot(appris, label="entraînement")
+    plt.plot(valides, label="validation")
+    plt.title("Le réseau apprend par cœur")
+    plt.xlabel("tour")
+    plt.ylabel("coût")
+    plt.legend()
+    plt.show()
+  a_essayer: |
+    Remplace `m=64` par `m=2` dans `depart`. La validation remonte moins haut, à 0,21 au lieu de 0,24 : avec 12 réglages, le réseau a bien moins de place pour apprendre par cœur.
+
+prediction:
+  question: |
+    Trois neurones donnent 4, 2 et 6. Le dropout éteint celui du milieu. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    a = np.array([4, 2, 6])
+    masque = np.array([1, 0, 1])
+    p = 0.5
+    print(a * masque / (1 - p))
+  choix: ["[4. 0. 6.]", "[ 8.  0. 12.]", "[2. 0. 3.]"]
+  bonne: 1
+  explication: |
+    Diviser par 1 - 0,5, c'est multiplier par 2. Les neurones gardés parlent plus fort, pour compenser les absents. En moyenne, la couche suivante reçoit la même quantité.
+
+exercices:
+  - id: ecrire-le-dropout
+    type: completer
+    titre: Éteindre au hasard
+    consigne: |
+      Complète la fonction `dropout`. Chaque case de `A` est éteinte avec la probabilité `p`, et les autres sont agrandies pour compenser.
+    depart: |
+      import numpy as np
+
+      def dropout(A, p, rng):
+          tirage = rng.random(A.shape)
+          masque = tirage > ___
+          return A * masque / ___
+
+      rng = np.random.default_rng(0)
+      A = np.array([[2.0, 4.0]] * 5000)
+      B = dropout(A, 0.2, rng)
+      print(B[:4])
+      print("Éteints :", round((B == 0).mean(), 2))
+      print("Moyennes :", B.mean(axis=0).round(1))
+    solution: |
+      import numpy as np
+
+      def dropout(A, p, rng):
+          tirage = rng.random(A.shape)
+          masque = tirage > p
+          return A * masque / (1 - p)
+
+      rng = np.random.default_rng(0)
+      A = np.array([[2.0, 4.0]] * 5000)
+      B = dropout(A, 0.2, rng)
+      print(B[:4])
+      print("Éteints :", round((B == 0).mean(), 2))
+      print("Moyennes :", B.mean(axis=0).round(1))
+    explication: |
+      Un tirage entre 0 et 1 dépasse 0,2 huit fois sur dix : 20 % des cases sont éteintes. Les autres sont divisées par 0,8, donc 2 devient 2,5 et 4 devient 5. Les moyennes restent 2 et 4.
+    indices:
+      - "Un nombre tiré entre 0 et 1 dépasse 0,2 dans quelle proportion des cas ?"
+      - "Le masque compare le tirage à `p`. Pour compenser, on divise par la part de neurones gardés."
+      - "La part gardée est 1 moins `p`. N'oublie pas les parenthèses."
+    tests:
+      - verifie: "La bonne part de neurones est éteinte"
+        code: |
+          import numpy as np
+          U = np.array([[1.0] * 10] * 2000)
+          r = dropout(U, 0.3, np.random.default_rng(5))
+          assert abs((r == 0).mean() - 0.3) < 0.02
+        aide: "Une case est gardée quand le tirage dépasse `p`."
+      - verifie: "Les neurones gardés compensent les absents"
+        code: |
+          import numpy as np
+          U = np.array([[3.0] * 10] * 2000)
+          r = dropout(U, 0.25, np.random.default_rng(5))
+          assert abs(r.max() - 4) < 1e-9 and abs(r.mean() - 3) < 0.1
+        aide: "Divise par `(1 - p)`, avec les parenthèses."
+
+  - id: dropout-reste-allume
+    type: bug
+    titre: Trois réponses pour un même colis
+    consigne: |
+      Ce réseau repère les colis mal rangés : il devrait répondre 0, 1, 1, 0, à chaque essai. Il change d'avis à chaque fois. Ajoute **une ligne** à l'endroit prévu.
+    depart: |
+      import numpy as np
+
+      class Reseau:
+          def __init__(self, p):
+              self.p = p
+              self.entrainement = True
+              self.rng = np.random.default_rng(0)
+              self.W1 = np.array([[1, 1], [1, 1]])
+              self.b1 = np.array([0, -1])
+              self.W2 = np.array([1, -2])
+
+          def prevoir(self, X):
+              A = np.maximum(0, X @ self.W1 + self.b1)
+              if self.entrainement:
+                  tirage = self.rng.random(A.shape)
+                  A = A * (tirage > self.p) / (1 - self.p)
+              return A @ self.W2
+
+      # Colis : lourd, en bas
+      X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+      reseau = Reseau(p=0.5)
+      # Écris ta ligne ici
+      reponses = []
+      for essai in range(3):
+          reponses.append(reseau.prevoir(X).tolist())
+          print(reponses[essai])
+    solution: |
+      import numpy as np
+
+      class Reseau:
+          def __init__(self, p):
+              self.p = p
+              self.entrainement = True
+              self.rng = np.random.default_rng(0)
+              self.W1 = np.array([[1, 1], [1, 1]])
+              self.b1 = np.array([0, -1])
+              self.W2 = np.array([1, -2])
+
+          def prevoir(self, X):
+              A = np.maximum(0, X @ self.W1 + self.b1)
+              if self.entrainement:
+                  tirage = self.rng.random(A.shape)
+                  A = A * (tirage > self.p) / (1 - self.p)
+              return A @ self.W2
+
+      # Colis : lourd, en bas
+      X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+      reseau = Reseau(p=0.5)
+      reseau.entrainement = False
+      reponses = []
+      for essai in range(3):
+          reponses.append(reseau.prevoir(X).tolist())
+          print(reponses[essai])
+    explication: |
+      Le dropout tirait encore des neurones au hasard pendant la prévision. Une fois l'entraînement fini, on passe `entrainement` à `False` : le réseau répond avec tous ses neurones, et toujours la même chose. En PyTorch, cette ligne s'écrit `reseau.eval()`, et `reseau.train()` pour revenir en arrière.
+    indices:
+      - "Quelle partie de `prevoir` utilise le hasard ?"
+      - "Elle ne sert que si un attribut est vrai. Lequel ?"
+      - "Change cet attribut depuis l'extérieur : `reseau.` suivi de son nom, puis la valeur `False`."
+    tests:
+      - verifie: "Les réponses sont justes et ne changent plus"
+        code: |
+          assert reponses == [[0, 1, 1, 0]] * 3
+        aide: "Éteins le mode entraînement avant la boucle des essais."
+      - verifie: "Le dropout marche toujours pendant l'entraînement"
+        code: |
+          import numpy as np
+          r = Reseau(0.5)
+          assert r.entrainement and any(r.prevoir(np.array([[1, 1]])).tolist() != [0] for _ in range(20))
+        aide: "Ne change pas la classe : ajoute seulement une ligne après la création du réseau."
+
+  - id: s-arreter-a-temps
+    type: libre
+    titre: S'arrêter à temps
+    consigne: |
+      Ajoute l'arrêt anticipé :
+
+      1. après chaque correction, mesure le coût sur la **validation**. S'il bat `meilleur_cout`, note le coût, le tour, et une copie de chaque réglage dans `meilleur` ;
+      2. la boucle s'arrête quand **100 tours** ont passé depuis `meilleur_tour`.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:80].mean(axis=0)
+      ecart = X[:80].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:80], y[:80]
+      X_val, y_val = X[80:], y[80:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          D2 = softmax(A1 @ W2 + b2)
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def cout(R, X, y):
+          A1 = np.maximum(0, X @ R[0] + R[1])
+          P = softmax(A1 @ R[2] + R[3])
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def depart(rng, m=64):
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (2, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      R = depart(np.random.default_rng(0))
+      tour = 0
+      meilleur_tour = 0
+      meilleur_cout = cout(R, X_val, y_val)
+      meilleur = [r.copy() for r in R]
+
+      while tour < 1000:
+          tour += 1
+          G = pentes(R, X_train, y_train)
+          for k in range(4):
+              R[k] = R[k] - 0.5 * G[k]
+          # Écris la suite ici, puis change la condition du while
+
+      print("Arrêt au tour", tour)
+      print("Meilleur tour :", meilleur_tour)
+      print("Coût :", round(cout(meilleur, X_val, y_val), 3))
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:80].mean(axis=0)
+      ecart = X[:80].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:80], y[:80]
+      X_val, y_val = X[80:], y[80:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          D2 = softmax(A1 @ W2 + b2)
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def cout(R, X, y):
+          A1 = np.maximum(0, X @ R[0] + R[1])
+          P = softmax(A1 @ R[2] + R[3])
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def depart(rng, m=64):
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (2, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      R = depart(np.random.default_rng(0))
+      tour = 0
+      meilleur_tour = 0
+      meilleur_cout = cout(R, X_val, y_val)
+      meilleur = [r.copy() for r in R]
+
+      while tour - meilleur_tour < 100:
+          tour += 1
+          G = pentes(R, X_train, y_train)
+          for k in range(4):
+              R[k] = R[k] - 0.5 * G[k]
+          c = cout(R, X_val, y_val)
+          if c < meilleur_cout:
+              meilleur_cout = c
+              meilleur_tour = tour
+              meilleur = [r.copy() for r in R]
+
+      print("Arrêt au tour", tour)
+      print("Meilleur tour :", meilleur_tour)
+      print("Coût :", round(cout(meilleur, X_val, y_val), 3))
+    explication: |
+      Le meilleur réseau est celui du tour 138, avec un coût de 0,19 sur la validation. La boucle continue 100 tours pour s'en assurer, puis s'arrête. Sans arrêt, au tour 1 000, ce coût serait remonté à 0,24. Garde une chose en tête : la validation a servi à choisir, donc son coût est un peu flatteur. Il faudra un test pour l'annoncer.
+    indices:
+      - "Quand doit-on remplacer le meilleur réseau ? Écris d'abord cette condition."
+      - "Dans le `if` : trois mises à jour, dont `meilleur = [r.copy() for r in R]`, comme avant la boucle."
+      - "La condition du `while` compare `tour - meilleur_tour` à 100."
+    tests:
+      - verifie: "Le meilleur réseau est gardé"
+        code: |
+          assert abs(meilleur_cout - 0.1887) < 0.0005 and abs(cout(meilleur, X_val, y_val) - meilleur_cout) < 1e-9
+        aide: "Mesure sur la validation après chaque correction, et copie les quatre réglages quand le coût baisse."
+      - verifie: "La boucle s'arrête à temps"
+        code: |
+          assert meilleur_tour == 138 and tour - meilleur_tour in (100, 101)
+        aide: "La boucle continue tant que moins de 100 tours ont passé depuis `meilleur_tour`."
+
+resume:
+  - "Coût d'entraînement qui descend, coût de validation qui remonte : le réseau apprend par cœur."
+  - "L'arrêt anticipé garde une copie du meilleur réseau sur la validation."
+  - "Le dropout s'allume pour apprendre et s'éteint pour prévoir."
+
+revision:
+  - notion: arret-anticipe
+    question: "Coût de validation aux tours 1 à 5 : 0,60, 0,41, 0,35, 0,37, 0,44. Quel réseau garde l'arrêt anticipé ?"
+    choix: ["Celui du tour 3", "Celui du tour 5", "Celui du tour 1"]
+    bonne: 0
+    explication: "Le plus petit coût de validation est 0,35, au tour 3. Ensuite, le réseau se met à apprendre par cœur."
+  - notion: arret-anticipe
+    question: "Pourquoi faut-il **copier** les réglages du meilleur réseau ?"
+    choix: ["Parce que l'entraînement continue et les modifie", "Parce que numpy les efface à chaque tour", "Pour aller plus vite"]
+    bonne: 0
+    explication: "On ne sait qu'un tour est le meilleur qu'après en avoir fait d'autres. À ce moment-là, les réglages ont déjà changé."
+  - notion: arret-anticipe
+    question: "Le coût d'entraînement descend toujours, et celui de la validation remonte. Que se passe-t-il ?"
+    choix: ["Le réseau apprend par cœur", "Le taux est trop petit", "Le réseau n'apprend rien"]
+    bonne: 0
+    explication: "C'est le surapprentissage : le réseau s'améliore sur ce qu'il a vu, et devient moins bon sur le reste."

@@ -7,7 +7,7 @@ export const RACINES = ['#/', '#/revision', '#/formules', '#/progres', '#/reglag
 
 /** L'écran d'où l'on arrive normalement, quand l'app s'ouvre directement sur une adresse. */
 function parent(route: string): string {
-  const etape = trouverEtape(/^#\/(?:lecon|fiche|boss|bilan)\/(.+)$/.exec(route)?.[1] ?? '');
+  const etape = trouverEtape(/^#\/(?:lecon|fiche|notebook|boss|bilan)\/(.+)$/.exec(route)?.[1] ?? '');
   if (etape) return `#/monde/${etape.monde}`;
   return route === '#/diagnostic' ? '#/reglages' : '#/';
 }

@@ -92,26 +92,26 @@ mondes:
     titre: Deep learning
     promesse: Construire un réseau de neurones, calcul par calcul.
     etapes:
-      - { id: t5-1, type: fiche, titre: "Neurone, couche et dimensions" }
-      - { id: 5-01, type: lecon, titre: "Un neurone en numpy" }
-      - { id: t5-2, type: fiche, titre: "Activations et leurs dérivées" }
-      - { id: 5-02, type: lecon, titre: "Une couche et ses activations" }
-      - { id: t5-3, type: fiche, titre: "Softmax et entropie croisée" }
-      - { id: 5-03, type: lecon, titre: "Propagation avant et coût" }
-      - { id: t5-4, type: fiche, titre: "Rétropropagation à la main" }
-      - { id: 5-04, type: lecon, titre: "Rétropropagation" }
-      - { id: t5-5, type: fiche, titre: "Gradients instables et initialisation" }
-      - { id: 5-05, type: lecon, titre: "Entraîner un réseau complet" }
-      - { id: t5-6, type: fiche, titre: "SGD, momentum et Adam" }
-      - { id: 5-06, type: lecon, titre: "Comparer les optimiseurs" }
-      - { id: t5-7, type: fiche, titre: "Dropout et normalisation" }
-      - { id: 5-07, type: lecon, titre: "Stabiliser l'apprentissage" }
-      - { id: t5-8, type: fiche, titre: "Convolution" }
-      - { id: 5-08, type: lecon, titre: "Convolution à la main" }
-      - { id: n1, type: notebook, titre: "Premiers pas avec PyTorch" }
-      - { id: n2, type: notebook, titre: "Réseau à convolution" }
-      - { id: t5-9, type: fiche, titre: "Récurrence" }
-      - { id: n3, type: notebook, titre: "Séquences" }
+      - { id: t5-1, type: fiche, titre: "Neurone, couche et dimensions", enseigne: [neurone] }
+      - { id: 5-01, type: lecon, titre: "Un neurone en numpy", enseigne: [neurone-numpy] }
+      - { id: t5-2, type: fiche, titre: "Activations et leurs dérivées", enseigne: [activations] }
+      - { id: 5-02, type: lecon, titre: "Une couche et ses activations", enseigne: [couche] }
+      - { id: t5-3, type: fiche, titre: "Softmax et entropie croisée", enseigne: [softmax] }
+      - { id: 5-03, type: lecon, titre: "Propagation avant et coût", enseigne: [propagation-avant] }
+      - { id: t5-4, type: fiche, titre: "Rétropropagation à la main", enseigne: [retropropagation] }
+      - { id: 5-04, type: lecon, titre: "Rétropropagation", enseigne: [retropropagation-numpy] }
+      - { id: t5-5, type: fiche, titre: "Gradients instables et initialisation", enseigne: [initialisation] }
+      - { id: 5-05, type: lecon, titre: "Entraîner un réseau complet", enseigne: [entrainement-reseau] }
+      - { id: t5-6, type: fiche, titre: "SGD, momentum et Adam", enseigne: [optimiseurs] }
+      - { id: 5-06, type: lecon, titre: "Comparer les optimiseurs", enseigne: [mini-lots] }
+      - { id: t5-7, type: fiche, titre: "Dropout et normalisation", enseigne: [dropout-normalisation] }
+      - { id: 5-07, type: lecon, titre: "Stabiliser l'apprentissage", enseigne: [arret-anticipe] }
+      - { id: t5-8, type: fiche, titre: "Convolution", enseigne: [convolution] }
+      - { id: 5-08, type: lecon, titre: "Convolution à la main", enseigne: [filtres] }
+      - { id: n1, type: notebook, titre: "Premiers pas avec PyTorch", enseigne: [pytorch] }
+      - { id: n2, type: notebook, titre: "Réseau à convolution", enseigne: [reseau-convolution] }
+      - { id: t5-9, type: fiche, titre: "Récurrence", enseigne: [recurrence] }
+      - { id: n3, type: notebook, titre: "Séquences", enseigne: [sequences] }
       - { id: boss-5, type: boss, titre: "Prédire les retards de livraison" }
   - numero: 6
     titre: IA

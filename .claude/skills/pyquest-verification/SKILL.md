@@ -10,12 +10,13 @@ description: Vérifier PyQuest avant de dire qu'un travail est fini, avant de pu
 1. `npm test` : solutions qui passent, codes de départ qui échouent, calculs et sorties justes, notions et symboles déjà enseignés. Aussi les règles de progression : XP, révisions, badges, export et import.
 2. `npm run build` : contenu valide et types corrects.
 3. `npm run test:navigateur` : leçon, fiche et boss complets, révision, positionnement, export et import, boucle infinie, hors-ligne, clavier, contrastes, diagnostic. Formats Mac et iPhone.
+4. `python3 tests/notebooks/lancer.py`, si un notebook a changé : il faut PyTorch, numpy, matplotlib, scikit-learn et pyyaml. GitHub le lance aussi, et ne publie rien s'il échoue.
 
 En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà installé. WebKit, le moteur de Safari, tourne dans GitHub Actions, dans l'image officielle de Playwright : l'installation classique s'y bloquait par moments. Après un échec, relancer seulement le test concerné : `npx playwright test fiche --project=iphone-chromium`.
 
 Les tests au format iPhone avec WebKit ne tournent que sur GitHub : un raccourci clavier y vaut Cmd, pas Ctrl. Passer par `ecrire` dans `tests/navigateur/outils.ts`, qui choisit la bonne touche.
 
-Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
+Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Avant de toucher un bouton, attendre le titre de la nouvelle page (`ouvrirLecon` dans `outils.ts`) : l'écran d'avant reste visible un instant, et son bouton aussi. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
 
 La police est celle de l'appareil : sa largeur change entre GitHub, ce conteneur et un iPhone. Un test ne suppose jamais qu'un texte déborde ou tient à sa taille normale : il agrandit les lettres avant de mesurer.
 

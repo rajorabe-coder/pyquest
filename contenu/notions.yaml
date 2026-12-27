@@ -74,3 +74,23 @@ regroupement: { nom: "Regroupement", domaine: ia, python: ["Import:KMeans", "Met
 acp: { nom: "ACP", domaine: ia, python: ["Methode:cov"] }
 reduction-dimensions: { nom: "Réduction de dimensions", domaine: ia, python: ["Import:PCA", "Attribut:explained_variance_ratio_", "Attribut:components_"] }
 series-temporelles: { nom: "Séries temporelles", domaine: ia, python: ["Methode:shift", "Methode:rolling"] }
+neurone: { nom: "Neurone et couche", domaine: ia }
+neurone-numpy: { nom: "Neurone en numpy", domaine: ia }
+activations: { nom: "Activations", domaine: ia, python: ["Methode:maximum", "Methode:tanh"] }
+couche: { nom: "Couche cachée", domaine: ia }
+softmax: { nom: "Softmax et entropie croisée", domaine: ia }
+propagation-avant: { nom: "Propagation avant", domaine: ia }
+retropropagation: { nom: "Rétropropagation", domaine: ia }
+retropropagation-numpy: { nom: "Rétropropagation en numpy", domaine: ia, python: ["Methode:zeros", "Methode:copy"] }
+initialisation: { nom: "Initialisation des poids", domaine: ia }
+entrainement-reseau: { nom: "Entraînement d'un réseau", domaine: ia }
+optimiseurs: { nom: "Optimiseurs", domaine: ia }
+mini-lots: { nom: "Mini-lots", domaine: ia, python: ["Methode:permutation"] }
+dropout-normalisation: { nom: "Dropout et normalisation", domaine: ia, python: ["Methode:random"] }
+arret-anticipe: { nom: "Arrêt anticipé", domaine: ia }
+convolution: { nom: "Convolution", domaine: ia }
+filtres: { nom: "Filtres et max pooling", domaine: ia, python: ["Methode:imshow"] }
+recurrence: { nom: "Récurrence", domaine: ia }
+pytorch: { nom: "PyTorch", domaine: ia }
+reseau-convolution: { nom: "Réseau à convolution", domaine: ia }
+sequences: { nom: "Réseaux et séquences", domaine: ia }

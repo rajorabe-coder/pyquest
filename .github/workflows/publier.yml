@@ -73,8 +73,20 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+  # Les notebooks utilisent PyTorch, absent de l'app : ils sont lancés ici pour de vrai, du début à la fin.
+  notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m venv .venv
+      # La version sans carte graphique : dix fois plus légère, et les notebooks n'en demandent pas.
+      - run: .venv/bin/pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: .venv/bin/pip install numpy==2.5.5 matplotlib==3.11.2 scikit-learn==1.10.0 pyyaml==6.0.5
+      - run: .venv/bin/python tests/notebooks/lancer.py
+
   publier:
-    needs: navigateur
+    needs: [navigateur, notebooks]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

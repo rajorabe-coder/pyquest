@@ -1,0 +1,223 @@
+id: t5-5
+prerequis: [m7, m10, m12, t5-2, t5-4]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un message passe de bouche à oreille, du quai jusqu'au bureau. Si chaque personne n'en répète que le quart, il ne reste rien après dix personnes. Si chacune en rajoute la moitié, il devient une énorme rumeur.
+
+  Le signal d'erreur vit la même chose. À chaque couche remontée, il est **multiplié** par un facteur. Un peu plus petit que 1, et il s'éteint : les premières couches n'apprennent plus. C'est le **gradient qui disparaît**. Un peu plus grand que 1, et il explose : les poids partent à l'infini.
+
+  Le remède est de garder ce facteur proche de 1. On agit sur trois choses :
+
+  - l'activation : ReLU, dont la pente vaut 1, plutôt que la sigmoïde, dont la pente ne dépasse jamais 0,25 ;
+  - les **poids de départ** : tirés au hasard, ni trop grands ni trop petits ;
+  - la normalisation, que tu verras plus loin.
+
+  Pourquoi au hasard ? Si tous les neurones d'une couche partent avec les mêmes poids, ils reçoivent la même correction, et restent identiques pour toujours. Le hasard les rend différents.
+
+formules:
+  - nom: Le signal après toutes les couches
+    latex: '\sym{signal-1}{\delta_1} = \sym{signal-sortie}{\delta_L} \times \sym{facteur-couche}{q}^{\sym{nombre-couches}{L}}'
+    lecture: "Delta 1 égale delta L fois q puissance L. q est le facteur moyen d'une couche, L le nombre de couches traversées."
+    symboles: [signal-1, signal-sortie, facteur-couche, nombre-couches]
+  - nom: Dispersion d'un score
+    latex: '\sym{variance-de}{\operatorname{Var}}(\sym{score}{z}) = \sym{nombre-colonnes}{d} \times \sym{variance-de}{\operatorname{Var}}(\sym{coefficient}{w})'
+    lecture: "La variance du score égale d fois la variance des poids. Plus un neurone a d'entrées, plus son score s'étale."
+    symboles: [variance-de, score, nombre-colonnes, coefficient]
+  - nom: Poids de départ, pour ReLU
+    latex: '\sym{ecart-type-poids}{\sigma_w} = \sqrt{\frac{2}{\sym{nombre-colonnes}{d}}}'
+    lecture: "Sigma indice w égale racine de 2 sur d. On tire les poids autour de 0, avec cet écart-type. C'est l'initialisation de He."
+    symboles: [ecart-type-poids, nombre-colonnes]
+
+calculs:
+  - intro: |
+      **Le signal qui s'éteint.** Avec la sigmoïde, la pente vaut 0,25 au mieux. Supposons des poids égaux à 1 : chaque couche multiplie le signal par $\sym{facteur-couche}{q} = 0{,}25$.
+    etapes:
+      - latex: '0{,}25^2 = 0{,}0625'
+        note: "Après 2 couches, il reste 6 % du signal."
+        verification: '0.25 ** 2 == 0.0625'
+      - latex: '0{,}25^5 \approx 0{,}001'
+        note: "Après 5 couches : un millième."
+        verification: 'round(0.25 ** 5, 3) == 0.001'
+      - latex: '0{,}25^{10} \approx 0{,}000\,001'
+        note: "Après 10 couches : un millionième. Les premières couches ne bougent plus."
+        verification: 'round(0.25 ** 10, 6) == 0.000001'
+      - latex: '1{,}5^{10} \approx 58'
+        note: "À l'inverse, un facteur 1,5 multiplie le signal par 58. Avec 50 couches, on dépasse 600 millions."
+        verification: 'round(1.5 ** 10) == 58 and 1.5 ** 50 > 600e6'
+  - intro: |
+      **Bien choisir les poids de départ.** Un neurone reçoit $\sym{nombre-colonnes}{d} = 100$ entrées centrées et réduites. On tire ses poids avec un écart-type de 1.
+    etapes:
+      - latex: '\operatorname{Var}(z) = 100 \times 1 = 100'
+        note: "Cent petits hasards s'additionnent."
+        verification: '100 * 1 == 100'
+      - latex: '\sqrt{100} = 10'
+        note: "L'écart-type du score est de 10. Pour la sigmoïde et tanh, c'est la zone toute plate."
+        verification: 'math.sqrt(100) == 10 and 1 - math.tanh(10) ** 2 < 1e-6'
+      - latex: '\sigma_w = \sqrt{\frac{2}{100}} \approx 0{,}14'
+        note: "Avec la règle de He, on tire des poids sept fois plus petits."
+        verification: 'round(math.sqrt(2 / 100), 2) == 0.14 and round(1 / math.sqrt(2 / 100)) == 7'
+      - latex: '\operatorname{Var}(z) = 100 \times \frac{2}{100} = 2'
+        note: "Le score reste de taille raisonnable. ReLU en effacera la moitié : d'où le 2."
+        verification: 'proche(100 * 2 / 100, 2)'
+
+python:
+  intro: |
+    On envoie 200 exemples dans 20 couches de 100 neurones avec ReLU, sans rien apprendre. On regarde la taille du signal à la sortie, pour trois tirages des poids.
+  code: |
+    import numpy as np
+
+    d = 100
+    he = (2 / d) ** 0.5
+    for s in [0.05, he, 0.3]:
+        rng = np.random.default_rng(0)
+        A = rng.normal(0, 1, (200, d))
+        for couche in range(20):
+            W = rng.normal(0, s, (d, d))
+            A = np.maximum(0, A @ W)
+        print(f"{s:.2f} : {A.std():.1e}")
+  sortie: |
+    0.05 : 9.9e-10
+    0.14 : 1.1e+00
+    0.30 : 3.6e+06
+  remarque: |
+    `e-10` veut dire « divisé par 10, dix fois de suite », et `e+06` « multiplié par 10, six fois de suite ». Avec 0,05, il reste moins d'un milliardième du signal. Avec 0,3, il est multiplié par plus de trois millions. Avec la règle de He, il garde sa taille : 1,1.
+
+graphique:
+  type: gradient-couches
+  consigne: |
+    L'axe vertical compte en puissances de 10 : à -6, il reste un millionième du signal. Cherche le facteur qui garde le signal intact, quel que soit le nombre de couches.
+
+utilite:
+  - vers: 5-05
+    pourquoi: "Ton premier réseau complet partira avec ces poids. Tu verras aussi ce qui se passe s'ils sont tous à zéro."
+  - vers: t5-7
+    pourquoi: "La normalisation remet le signal à la bonne taille à chaque couche."
+  - vers: t5-9
+    pourquoi: "Un réseau qui lit une longue séquence multiplie par le même facteur à chaque pas de temps."
+
+hypotheses:
+  - "On suppose que toutes les couches ont le même facteur moyen $q$. Dans un vrai réseau, il varie d'une couche à l'autre, mais le phénomène est le même."
+  - "La lettre $L$ est ici un nombre de couches. Au Monde 3, c'était la vraisemblance."
+  - "Pour la dispersion du score, les entrées sont indépendantes, de moyenne 0 et de variance 1. C'est pour cela que l'on centre et réduit toujours les colonnes avant un réseau."
+
+exercices:
+  - id: ecart-type-de-he
+    type: numerique
+    titre: L'écart-type de départ
+    consigne: |
+      Une couche avec ReLU reçoit $\sym{nombre-colonnes}{d} = 50$ entrées. Avec quel écart-type tires-tu ses poids, selon la règle de He ?
+    reponse: 0.2
+    tolerance: 0.001
+    verification: 'proche(math.sqrt(2 / 50), 0.2)'
+    indices:
+      - "Quelle formule donne l'écart-type des poids ?"
+      - "2 divisé par 50, puis la racine carrée."
+      - "2 / 50 = 0,04. Quel nombre, multiplié par lui-même, donne 0,04 ?"
+    explication: |
+      $\sqrt{2 / 50} = \sqrt{0{,}04} = 0{,}2$. Plus il y a d'entrées, plus chaque poids part petit : c'est la somme qui doit garder une taille raisonnable.
+
+  - id: premieres-couches-figees
+    type: lecture
+    titre: Le diagnostic
+    question: |
+      Un réseau de 15 couches avec des sigmoïdes n'apprend presque rien. Tu mesures la pente moyenne : 0,01 dans la dernière couche, 0,000 000 000 1 dans la première. Que fais-tu d'abord ?
+    choix: ["Je remplace les sigmoïdes par ReLU, avec l'initialisation de He", "J'ajoute des couches", "Je mets tous les poids de départ à zéro"]
+    bonne: 0
+    verification: '0.25 ** 14 < 1e-8'
+    indices:
+      - "Que devient le signal en remontant vers la première couche ?"
+      - "Quel est le facteur maximal d'une sigmoïde ?"
+      - "Il faut un facteur proche de 1 : une activation dont la pente ne s'écrase pas."
+    explication: |
+      C'est un gradient qui disparaît. ReLU laisse passer le signal, et l'initialisation de He garde sa taille. Ajouter des couches aggraverait le problème. Des poids à zéro rendraient tous les neurones identiques.
+
+  - id: tirer-les-poids
+    type: completer
+    titre: Les poids de départ en code
+    consigne: |
+      Complète la fonction. Elle rend une matrice de poids pour une couche de `d` entrées et `m` neurones, tirée avec l'écart-type de He.
+    depart: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+
+      def poids_depart(d, m):
+          ecart = ___
+          return rng.normal(0, ecart, (___, m))
+
+      W = poids_depart(200, 30)
+      print(W.shape)
+      print(round(W.std(), 2))
+    solution: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+
+      def poids_depart(d, m):
+          ecart = (2 / d) ** 0.5
+          return rng.normal(0, ecart, (d, m))
+
+      W = poids_depart(200, 30)
+      print(W.shape)
+      print(round(W.std(), 2))
+    explication: |
+      Avec 200 entrées, l'écart-type vaut $\sqrt{2/200} = 0{,}1$, et on le retrouve bien dans les 6 000 poids tirés. La puissance 0.5 est une racine carrée. C'est le nombre d'**entrées** qui compte, pas le nombre de neurones.
+    indices:
+      - "Quelle formule donne l'écart-type des poids ?"
+      - "Une racine carrée s'écrit `** 0.5`. Et une matrice de poids a une ligne par entrée."
+      - "L'écart est la racine de 2 / d. La taille est (entrées, neurones)."
+    tests:
+      - verifie: "La matrice a une ligne par entrée et une colonne par neurone"
+        code: |
+          assert poids_depart(7, 3).shape == (7, 3)
+        aide: "On attend la taille (d, m)."
+      - verifie: "L'écart-type suit la règle de He"
+        code: |
+          assert abs(poids_depart(50, 4000).std() - 0.2) < 0.003 and abs(poids_depart(800, 500).std() - 0.05) < 0.001
+        aide: "Racine de 2 / d : pour 50 entrées, on attend environ 0,2."
+
+resume:
+  - "Le signal d'erreur est multiplié à chaque couche. Un facteur inférieur à 1 l'éteint, un facteur supérieur à 1 le fait exploser."
+  - "On tire les poids au hasard, sinon tous les neurones d'une couche resteraient identiques."
+  - "Avec ReLU, l'écart-type de départ est la racine de 2 / d. Le signal garde alors sa taille de couche en couche."
+
+revision:
+  - notion: initialisation
+    question: "Pourquoi ne met-on pas tous les poids de départ à zéro ?"
+    choix: ["Les neurones d'une couche resteraient tous identiques", "Python refuse de multiplier par zéro", "Le coût serait déjà parfait"]
+    bonne: 0
+    explication: "Mêmes poids, donc mêmes sorties, donc mêmes corrections : dix neurones feraient le travail d'un seul. Le tirage au hasard les différencie."
+  - notion: initialisation
+    question: "Chaque couche multiplie le signal d'erreur par 0,5. Que reste-t-il après 10 couches ?"
+    choix: ["Environ un millième", "La moitié", "Un dixième"]
+    bonne: 0
+    verification: 'round(0.5 ** 10, 3) == 0.001'
+    explication: "0,5 puissance 10 vaut environ 0,001. Les facteurs se multiplient, ils ne s'additionnent pas."
+  - notion: initialisation
+    question: "Une couche avec ReLU passe de 100 à 400 entrées. Comment change l'écart-type de ses poids de départ ?"
+    choix: ["Il est divisé par 2", "Il est multiplié par 4", "Il ne change pas"]
+    bonne: 0
+    verification: 'proche(math.sqrt(2 / 400), math.sqrt(2 / 100) / 2)'
+    explication: "Quatre fois plus d'entrées, et la racine de 4 vaut 2 : l'écart-type est divisé par 2, pour que le score garde la même dispersion."
+
+approfondir:
+  - titre: D'où vient le 2 de la règle de He ?
+    intro: |
+      Une couche reçoit $d$ entrées, de moyenne des carrés $M$. Ses poids ont une moyenne de 0 et une variance $V$. On cherche $V$ pour que la sortie, après ReLU, garde la même moyenne des carrés.
+    etapes:
+      - latex: '\operatorname{Var}(z) = d \times V \times M'
+        note: "Chaque terme w × x a une variance V × M, et les variances de termes indépendants s'additionnent. Contrôle par tirage, avec d = 4, V = 0,25 et M = 9."
+        verification: 'abs((np.random.default_rng(0).normal(0, 0.5, (200000, 4)) @ np.array([3, -3, 3, -3])).var() - 4 * 0.25 * 9) < 0.1'
+      - latex: '\mathbb{E}(\operatorname{ReLU}(z)^2) = \frac{1}{2} \times \operatorname{Var}(z)'
+        note: "z est positif une fois sur deux. ReLU efface l'autre moitié, donc la moitié des carrés. Contrôle avec les quantiles d'une loi normale."
+        verification: 'abs(np.mean([max(0, NormalDist().inv_cdf((i + 0.5) / 20000)) ** 2 for i in range(20000)]) - 0.5) < 0.001'
+      - latex: '\frac{1}{2} \times d \times V \times M = M'
+        note: "On veut retrouver M à la sortie."
+        verification: 'proche(0.5 * 100 * (2 / 100) * 7, 7)'
+      - latex: 'V = \frac{2}{d}'
+        note: "M se simplifie, puis on multiplie par 2 et on divise par d."
+        verification: 'all(proche(0.5 * d * (2 / d) * 3, 3) for d in [10, 100, 784])'
+    conclusion: |
+      Le 2 répare ce que ReLU efface. Pour tanh, presque droite autour de 0, il n'y a rien à réparer : on prend $\frac{1}{d}$, ou $\frac{2}{d + m}$ pour tenir compte aussi du retour. C'est l'initialisation de Glorot, appelée aussi Xavier.

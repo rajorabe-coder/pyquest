@@ -5,7 +5,7 @@ import { Charger } from './composants/Charger.tsx';
 import { Definition, fermerSymbole } from './composants/Definition.tsx';
 import { Icone, type NomIcone } from './composants/Icone.tsx';
 import { typographie } from './composants/typographie.ts';
-import { chargerBoss, chargerFiche, chargerLecon, parcours, trouverEtape } from './contenu/index.ts';
+import { chargerBoss, chargerFiche, chargerLecon, chargerNotebook, parcours, trouverEtape } from './contenu/index.ts';
 import { Accueil } from './ecrans/Accueil.tsx';
 import { Bilan } from './ecrans/Bilan.tsx';
 import { Diagnostic } from './ecrans/Diagnostic.tsx';
@@ -14,6 +14,7 @@ import { EcranFiche } from './ecrans/EcranFiche.tsx';
 import { EcranFormules } from './ecrans/EcranFormules.tsx';
 import { EcranLecon } from './ecrans/EcranLecon.tsx';
 import { EcranMonde } from './ecrans/EcranMonde.tsx';
+import { EcranNotebook } from './ecrans/EcranNotebook.tsx';
 import { EcranPositionnement } from './ecrans/EcranPositionnement.tsx';
 import { EcranProgres } from './ecrans/EcranProgres.tsx';
 import { EcranRevision, useNombreARevoir } from './ecrans/EcranRevision.tsx';
@@ -111,7 +112,7 @@ function Ecran({ route }: { route: string }) {
   if (Simple) return <Simple />;
   const ouvert = parcours.mondes.find((m) => route === `#/monde/${m.numero}`);
   if (ouvert) return <EcranMonde monde={ouvert} />;
-  const [, page, id] = /^#\/(lecon|fiche|boss|bilan)\/([a-z0-9-]+)$/.exec(route) ?? [];
+  const [, page, id] = /^#\/(lecon|fiche|notebook|boss|bilan)\/([a-z0-9-]+)$/.exec(route) ?? [];
   const etape = trouverEtape(id ?? '');
   if (!etape || (page !== 'bilan' && page !== etape.type)) return <Absent />;
   if (page === 'bilan') return <Bilan etape={etape} />;
@@ -119,6 +120,7 @@ function Ecran({ route }: { route: string }) {
   const monde = typographie(`Monde ${etape.monde} : ${parcours.mondes[etape.monde - 1]!.titre}`);
   const commun = { titre, monde };
   if (page === 'fiche') return <Charger echec={<Absent />} charger={() => chargerFiche(etape.id)}>{(f) => <EcranFiche fiche={f} {...commun} />}</Charger>;
+  if (page === 'notebook') return <Charger echec={<Absent />} charger={() => chargerNotebook(etape.id)}>{(n) => <EcranNotebook notebook={n} {...commun} />}</Charger>;
   if (page === 'boss') return <Charger echec={<Absent />} charger={() => chargerBoss(etape.id)}>{(b) => <EcranBoss boss={b} {...commun} />}</Charger>;
   return <Charger echec={<Absent />} charger={() => chargerLecon(etape.id)}>{(l) => <EcranLecon lecon={l} {...commun} />}</Charger>;
 }

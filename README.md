@@ -8,12 +8,13 @@ Pas de compte, pas de traqueur. La progression reste sur l'appareil. Toutes les 
 
 ## Où en est le projet
 
-Étape 5 sur 7. Quatre mondes sont complets, chacun avec son projet boss :
+Étape 6 sur 7. Cinq mondes sont complets, chacun avec son projet boss :
 
 - **Monde 1**, bases de Python : 14 leçons, « Tenir le stock d'un dépôt » ;
 - **Monde 2**, numpy, pandas et matplotlib : 12 leçons, « Tableau de bord des commandes » ;
 - **Monde 3**, socle mathématique : 17 fiches avec graphiques à curseurs, « Calculer un stock de sécurité » ;
-- **Monde 4**, machine learning avec scikit-learn : 14 leçons et 10 fiches de théorie, « Prévoir les ventes ».
+- **Monde 4**, machine learning avec scikit-learn : 14 leçons et 10 fiches de théorie, « Prévoir les ventes » ;
+- **Monde 5**, deep learning : 8 leçons en numpy, 9 fiches de théorie, 3 notebooks PyTorch, « Prédire les retards de livraison ».
 
 L'onglet **Formules** réunit toutes les formules et tous les symboles, avec une recherche qui marche sans réseau. S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, trois tests de positionnement (Python, maths, machine learning), et l'export de la progression. La carte montre déjà toute la suite, marquée « à venir ».
 
@@ -26,9 +27,15 @@ Installe-la **avant** de commencer : l'app installée et le navigateur ne partag
 1. Ouvre l'adresse ci-dessus.
 2. Touche les **trois points** à côté de l'adresse, puis **Partager**, puis **Sur l'écran d'accueil**.
 3. Laisse activée l'option qui ouvre le site comme une app, puis touche **Ajouter**.
-4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour les Mondes 2 et 3 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout). Pour le Monde 4, ajoute scikit-learn (19 Mo).
+4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour les Mondes 2 et 3 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout). Pour les Mondes 4 et 5, ajoute scikit-learn (19 Mo).
 
 **Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
+
+## Lancer un notebook PyTorch
+
+PyTorch est trop lourd pour l'app. Les notebooks du Monde 5 se lisent dans l'app, et se lancent ailleurs : sur le Mac avec VS Code, ou dans Microsoft Fabric. Dans l'app, ouvre le notebook et touche **Télécharger le notebook**. Les deux façons de le lancer sont expliquées juste en dessous.
+
+Le fichier téléchargé ne contient aucun résultat : c'est toi qui les produis. Les solutions restent dans l'app.
 
 ## Passer du Mac à l'iPhone
 
@@ -76,6 +83,8 @@ Ensuite, à chaque fois :
 | `npm test` | Vérifie les leçons : chaque solution passe, chaque code de départ échoue, chaque calcul est juste. | `Tests … passed` |
 | `npm run build` | Construit la version à publier, dans le dossier `dist`. | `built in …`, sans erreur |
 
+Les notebooks ont leur propre contrôle, qui demande PyTorch : `python3 tests/notebooks/lancer.py`. GitHub le lance à chaque envoi.
+
 Pour les tests dans un navigateur, il faut d'abord télécharger les navigateurs de test, une seule fois, avec `npx playwright install chromium webkit`. Puis `npm run verifier` lance tous les contrôles à la suite.
 
 ## Publier une nouvelle version
@@ -113,11 +122,18 @@ Ne change jamais un identifiant déjà publié, comme `1-02` : la progression en
 5. Donne à chaque ligne de calcul une `verification` : une expression Python qui doit être vraie.
 6. Lance `npm test`, puis `npm run dev`.
 
+## Ajouter un notebook
+
+1. Copie `contenu/monde-5/notebooks/n2.yaml` sous le nom de ton notebook, dans le dossier de son monde.
+2. Remplis les parties avec des cellules de trois types : `texte`, `code` et `exercice`. L'app fabrique elle-même le fichier `.ipynb`.
+3. Dès qu'un texte cite un résultat, ajoute `attendu` à la cellule de code juste avant : un `assert` qui le prouve.
+4. Lance `python3 tests/notebooks/lancer.py n2 -v`, puis `npm test`.
+
 Les règles d'écriture détaillées sont dans `.claude/skills/`. Claude Code les lit tout seul quand on lui demande une leçon ou une fiche.
 
 ## Ce qui n'est pas testé automatiquement
 
-Les tests utilisent Chromium et WebKit, le moteur de Safari, au format Mac et au format iPhone. Ils ne remplacent pas un vrai téléphone. Restent à valider à la main sur l'iPhone : le clavier, la mémoire avec scikit-learn, l'installation, le mode avion, et l'envoi du fichier de progression par le menu Partager.
+Les tests utilisent Chromium et WebKit, le moteur de Safari, au format Mac et au format iPhone. Ils ne remplacent pas un vrai téléphone. Restent à valider à la main sur l'iPhone : le clavier, la mémoire avec scikit-learn, l'installation, le mode avion, et l'envoi d'un fichier par le menu Partager. L'import d'un notebook dans Microsoft Fabric se vérifie aussi à la main.
 
 ## Logiciels utilisés
 

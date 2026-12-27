@@ -1,0 +1,210 @@
+id: t5-8
+prerequis: [m4, m6, t5-1]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un contrôleur cherche des fissures sur une grande dalle. Il n'apprend pas la dalle entière par cœur. Il prend une petite loupe, et la fait glisser partout. Une fissure se reconnaît de la même façon en haut à gauche ou en bas à droite.
+
+  Une **convolution** fait cela sur une image. Une image est un tableau de nombres : 0 pour le noir, un grand nombre pour le clair. La loupe s'appelle un **filtre** : un tout petit tableau de poids, souvent 3 × 3. À chaque position, on multiplie case par case, puis on additionne. Le résultat est grand là où l'image ressemble au motif du filtre.
+
+  Deux avantages sur une couche ordinaire :
+
+  - les **mêmes poids** servent partout, donc il y en a très peu à apprendre ;
+  - le motif est reconnu **où qu'il soit**.
+
+  Le réseau apprend lui-même ses filtres. Les premiers repèrent souvent des bords, les suivants assemblent ces bords en formes.
+
+formules:
+  - nom: Une case de la sortie
+    latex: '\sym{case-sortie}{s_{ij}} = \sym{somme}{\sum}_{\sym{place-filtre}{u,v}} \sym{case-filtre}{k_{uv}} \times \sym{case-image}{x_{i+u,\,j+v}}'
+    lecture: "s i j égale la somme, sur toutes les cases u v du filtre, de k u v fois la case de l'image qui se trouve dessous."
+    symboles: [case-sortie, somme, place-filtre, case-filtre, case-image]
+  - nom: Taille de la sortie
+    latex: '\sym{taille-sortie}{\text{sortie}} = \frac{\sym{taille-image}{\text{image}} + 2 \times \sym{marge}{\text{marge}} - \sym{taille-filtre}{\text{filtre}}}{\sym{pas-filtre}{\text{pas}}} + 1'
+    lecture: "La taille de la sortie égale la taille de l'image, plus deux fois la marge, moins la taille du filtre, le tout divisé par le pas, plus 1."
+    symboles: [taille-sortie, taille-image, marge, taille-filtre, pas-filtre]
+  - nom: Nombre de réglages d'une couche de convolution
+    latex: '\sym{nombre-reglages}{\text{réglages}} = (\sym{taille-filtre}{\text{filtre}}^2 \times \sym{nombre-canaux}{\text{canaux}} + 1) \times \sym{nombre-filtres}{\text{filtres}}'
+    lecture: "Chaque filtre a filtre au carré fois canaux poids, plus un biais. On multiplie par le nombre de filtres. La taille de l'image n'apparaît pas."
+    symboles: [nombre-reglages, taille-filtre, nombre-canaux, nombre-filtres]
+
+calculs:
+  - intro: |
+      **Repérer un bord.** Une image sombre à gauche, claire à droite. Le filtre 2 × 2 calcule la case de droite moins celle de gauche, sur deux lignes :
+
+      $$\begin{pmatrix} 2 & 2 & 8 & 8 \\ 2 & 2 & 8 & 8 \\ 2 & 2 & 2 & 8 \end{pmatrix} \qquad \text{filtre : } \begin{pmatrix} -1 & 1 \\ -1 & 1 \end{pmatrix}$$
+    etapes:
+      - latex: '-1 \times 2 + 1 \times 2 - 1 \times 2 + 1 \times 2 = 0'
+        note: "Filtre posé en haut à gauche : la zone est unie, rien à signaler."
+        verification: '-2 + 2 - 2 + 2 == 0'
+      - latex: '-1 \times 2 + 1 \times 8 - 1 \times 2 + 1 \times 8 = 12'
+        note: "Une case plus à droite : on passe du sombre au clair. Le bord est trouvé."
+        verification: '-2 + 8 - 2 + 8 == 12'
+      - latex: '-1 \times 8 + 1 \times 8 - 1 \times 8 + 1 \times 8 = 0'
+        note: "Encore une case : zone claire, mais unie. Le filtre réagit aux changements, pas à la lumière."
+        verification: '-8 + 8 - 8 + 8 == 0'
+      - latex: '\begin{pmatrix} 0 & 12 & 0 \\ 0 & 6 & 6 \end{pmatrix}'
+        note: "La sortie complète. À la deuxième ligne, le bord se décale : la réponse se partage entre deux cases."
+        verification: '[[int((np.array([[2, 2, 8, 8], [2, 2, 8, 8], [2, 2, 2, 8]])[i:i + 2, j:j + 2] * np.array([[-1, 1], [-1, 1]])).sum()) for j in range(3)] for i in range(2)] == [[0, 12, 0], [0, 6, 6]]'
+  - intro: |
+      **Les tailles.** Une image de 28 cases de côté, et un filtre de 3.
+    etapes:
+      - latex: '\frac{28 + 2 \times 0 - 3}{1} + 1 = 26'
+        note: "Sans marge, l'image rétrécit : le filtre ne peut pas dépasser."
+        verification: '(28 + 2 * 0 - 3) / 1 + 1 == 26 and len(np.convolve(np.ones(28), np.ones(3), "valid")) == 26'
+      - latex: '\frac{28 + 2 \times 1 - 3}{1} + 1 = 28'
+        note: "Avec une bordure d'une case de zéros, la taille est conservée."
+        verification: '(28 + 2 * 1 - 3) / 1 + 1 == 28 and len(np.convolve(np.ones(30), np.ones(3), "valid")) == 28'
+  - intro: |
+      **Compter les réglages.** On compare deux premières couches, pour cette image de 28 × 28 en gris (un seul canal).
+    etapes:
+      - latex: '(28 \times 28 + 1) \times 16 = 12\,560'
+        note: "Une couche ordinaire de 16 neurones : chaque neurone a un poids par case."
+        verification: '(28 * 28 + 1) * 16 == 12560'
+      - latex: '(3^2 \times 1 + 1) \times 16 = 160'
+        note: "Une couche de 16 filtres 3 × 3 : 78 fois moins. Et ce serait le même nombre pour une image de 1 000 × 1 000."
+        verification: '(3 ** 2 * 1 + 1) * 16 == 160 and 12560 // 160 == 78'
+  - intro: |
+      **Résumer par le maximum.** Après une convolution, on réduit souvent l'image : dans chaque carré de 2 × 2, on garde la plus grande valeur. C'est le **max pooling**.
+
+      $$\begin{pmatrix} 0 & 12 & 0 & 3 \\ 0 & 6 & 6 & 1 \end{pmatrix}$$
+    etapes:
+      - latex: '\max(0\,;\,12\,;\,0\,;\,6) = 12 \qquad \max(0\,;\,3\,;\,6\,;\,1) = 6'
+        note: "Le carré de gauche, puis celui de droite. On sait encore qu'il y a un bord, mais moins précisément où."
+        verification: 'max(0, 12, 0, 6) == 12 and max(0, 3, 6, 1) == 6'
+      - latex: '\frac{28 + 2 \times 0 - 2}{2} + 1 = 14'
+        note: "Un carré de 2, un pas de 2 : l'image de 28 passe à 14. La formule des tailles marche aussi ici."
+        verification: '(28 - 2) / 2 + 1 == 14'
+
+python:
+  intro: |
+    Deux boucles suffisent : une sur les lignes, une sur les colonnes. On découpe le morceau d'image sous le filtre, on multiplie, on additionne.
+  code: |
+    import numpy as np
+
+    image = np.array([
+        [2, 2, 8, 8],
+        [2, 2, 8, 8],
+        [2, 2, 2, 8],
+    ])
+    filtre = np.array([[-1, 1], [-1, 1]])
+
+    for i in range(2):
+        ligne = []
+        for j in range(3):
+            zone = image[i:i + 2, j:j + 2]
+            ligne.append(int((zone * filtre).sum()))
+        print(ligne)
+  sortie: |
+    [0, 12, 0]
+    [0, 6, 6]
+  remarque: |
+    `zone * filtre` multiplie case par case : ce n'est pas le produit matriciel `@`. C'est un produit scalaire entre deux petits carrés.
+
+graphique:
+  type: convolution
+  consigne: |
+    Le cadre montre où le filtre est posé sur l'image. À droite, la sortie, avec la case qu'il vient de remplir. Change de filtre : lequel trouve le côté gauche du colis ? Lequel trouve le haut ?
+
+utilite:
+  - vers: 5-08
+    pourquoi: "Tu feras glisser un filtre sur une photo de colis, puis tu réduiras l'image."
+  - vers: n2
+    pourquoi: "Tu entraîneras un réseau à convolution qui trouve ses filtres tout seul."
+
+hypotheses:
+  - "Un mathématicien retournerait le filtre avant de multiplier. Les réseaux ne le font pas : comme le filtre est appris, cela ne change rien. On garde le nom de convolution."
+  - "La convolution suppose qu'un motif garde le même sens partout dans l'image. C'est vrai pour une fissure. Ce serait faux pour un formulaire, où chaque case a son propre sens."
+  - "Si la division de la formule des tailles ne tombe pas juste, on garde la partie entière : la dernière position, trop courte, est abandonnée."
+  - "Une image en couleur a 3 canaux : rouge, vert et bleu. Le filtre a alors un petit carré de poids par canal."
+
+exercices:
+  - id: taille-de-sortie
+    type: numerique
+    titre: Combien de cases ?
+    consigne: |
+      Une photo de colis fait 64 cases de côté. Tu appliques un filtre de 5, sans marge, avec un pas de 1. Quel est le côté de la sortie ?
+    reponse: 60
+    verification: '(64 + 0 - 5) / 1 + 1 == 60'
+    indices:
+      - "Quelle formule relie la taille de l'image à celle de la sortie ?"
+      - "64, moins la taille du filtre, plus 1."
+      - "64 - 5 = 59. Il reste à ajouter 1."
+    explication: |
+      $\frac{64 - 5}{1} + 1 = 60$. Pour garder 64, il faudrait une marge de 2 cases : la moitié du filtre, sans compter la case du milieu.
+
+  - id: compter-les-poids
+    type: numerique
+    titre: Une photo en couleur
+    consigne: |
+      Une couche applique 8 filtres de 3 × 3 à une photo en couleur, donc à 3 canaux. Combien a-t-elle de réglages, biais compris ?
+    reponse: 224
+    verification: '(3 ** 2 * 3 + 1) * 8 == 224'
+    indices:
+      - "Combien de poids dans un seul filtre ? Il couvre 3 × 3 cases, sur 3 canaux."
+      - "27 poids, plus un biais, pour chaque filtre."
+      - "28 fois 8."
+    explication: |
+      $(3^2 \times 3 + 1) \times 8 = 28 \times 8 = 224$. La taille de la photo ne compte pas : les mêmes poids glissent partout.
+
+  - id: lire-un-filtre
+    type: lecture
+    titre: Que cherche ce filtre ?
+    question: |
+      Ce filtre glisse sur une image. Où sa réponse est-elle la plus forte ?
+
+      $$\begin{pmatrix} -1 & -1 & -1 \\ 0 & 0 & 0 \\ 1 & 1 & 1 \end{pmatrix}$$
+    choix: ["Là où l'on passe du sombre, en haut, au clair, en bas", "Là où l'image est claire partout", "Là où l'on passe du sombre, à gauche, au clair, à droite"]
+    bonne: 0
+    verification: '(np.array([[0] * 3, [0] * 3, [9] * 3]) * np.array([[-1] * 3, [0] * 3, [1] * 3])).sum() == 27 and (np.full((3, 3), 9) * np.array([[-1] * 3, [0] * 3, [1] * 3])).sum() == 0 and (np.array([[0, 5, 9]] * 3) * np.array([[-1] * 3, [0] * 3, [1] * 3])).sum() == 0'
+    indices:
+      - "Le filtre enlève une partie de la zone et en ajoute une autre. Lesquelles ?"
+      - "Il calcule la ligne du bas, moins la ligne du haut."
+      - "Quand cette différence est-elle très grande ?"
+    explication: |
+      Le filtre fait « bas moins haut » : il réagit à un bord **horizontal**. Sur une zone unie, même très claire, les 1 et les -1 se compensent, et la réponse est 0.
+
+resume:
+  - "Une convolution fait glisser un petit filtre sur l'image. À chaque place : multiplier case par case, puis additionner."
+  - "Les mêmes poids servent partout : peu de réglages, et un motif reconnu où qu'il soit."
+  - "Sortie = (image + 2 × marge - filtre) / pas + 1. Le max pooling réduit l'image en gardant le plus grand nombre."
+
+revision:
+  - notion: convolution
+    question: "Une image de 32 cases de côté, un filtre de 3, une marge de 1, un pas de 1. Quel est le côté de la sortie ?"
+    choix: ["32", "30", "34"]
+    bonne: 0
+    verification: '(32 + 2 * 1 - 3) / 1 + 1 == 32'
+    explication: "(32 + 2 - 3) + 1 = 32. Avec un filtre de 3, une marge de 1 conserve la taille."
+  - notion: convolution
+    question: "Une couche de convolution passe d'images de 100 × 100 à des images de 200 × 200. Comment change son nombre de réglages ?"
+    choix: ["Il ne change pas", "Il est multiplié par 4", "Il est multiplié par 2"]
+    bonne: 0
+    explication: "Le nombre de réglages dépend de la taille et du nombre de filtres, pas de l'image. Le calcul est plus long, mais il n'y a rien de plus à apprendre."
+  - notion: convolution
+    question: "Un filtre vaut (-1 ; 1), sur une seule ligne. Que répond-il sur deux cases voisines qui valent 7 et 7 ?"
+    choix: ["0", "14", "7"]
+    bonne: 0
+    verification: '-1 * 7 + 1 * 7 == 0'
+    explication: "-7 + 7 = 0. Ce filtre mesure un changement, et ici rien ne change."
+
+approfondir:
+  - titre: Ce que voit un neurone profond
+    intro: |
+      Une case de la première sortie dépend de 3 × 3 cases de l'image. Et une case de la deuxième, ou de la troisième ? On empile des filtres de 3, avec un pas de 1. On appelle **champ de vision** le côté du carré de l'image dont dépend une case.
+    etapes:
+      - latex: '3'
+        note: "Une couche : le filtre lui-même."
+        verification: '3 == 1 + 1 * 2'
+      - latex: '3 + 2 = 5'
+        note: "Deux couches : le filtre du dessus couvre 3 cases voisines, qui regardent chacune 3 cases. Il déborde d'une case de chaque côté."
+        verification: 'np.count_nonzero(np.convolve(np.ones(3), np.ones(3))) == 5'
+      - latex: '1 + 2 \times 10 = 21'
+        note: "Dix couches : on gagne 2 cases à chaque fois."
+        verification: '1 + 2 * 10 == 21'
+      - latex: '2 \times 3^2 = 18 \qquad 5^2 = 25'
+        note: "Deux filtres de 3 voient autant qu'un filtre de 5, avec moins de poids. Et on peut glisser une activation entre les deux."
+        verification: '2 * 3 ** 2 == 18 and 5 ** 2 == 25'
+    conclusion: |
+      Le champ de vision grandit lentement. C'est l'autre rôle du max pooling : en divisant la taille par 2, il double d'un coup ce que voit chaque case des couches suivantes.

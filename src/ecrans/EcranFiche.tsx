@@ -4,6 +4,7 @@ import { montrerSymbole } from '../composants/Definition.tsx';
 import { PageExerciceChoix, PageExerciceCode, PageExerciceNumerique } from '../composants/Exercices.tsx';
 import { Formule } from '../composants/Formule.tsx';
 import { GraphiqueSomme } from '../composants/GraphiqueSomme.tsx';
+import { Chevron } from '../composants/Icone.tsx';
 import { Manipuler } from '../composants/Manipuler.tsx';
 import { EnLigne, Texte } from '../composants/Texte.tsx';
 import { typographie } from '../composants/typographie.ts';
@@ -189,7 +190,10 @@ function Retenir({ fiche }: { fiche: Fiche }) {
           <h2>Approfondir, si tu veux</h2>
           {fiche.approfondir.map((a) => (
             <details key={a.titre} className="approfondir">
-              <summary>{typographie(a.titre)}</summary>
+              <summary>
+                {typographie(a.titre)}
+                <Chevron />
+              </summary>
               <EtapesCalcul calcul={a} ouvert />
               <Texte>{a.conclusion}</Texte>
             </details>

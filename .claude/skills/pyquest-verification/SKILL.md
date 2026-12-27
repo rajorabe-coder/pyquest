@@ -34,6 +34,13 @@ L'app est utilisée pour de vrai. Tout changement dans `src/progression/` garde 
 
 Ouvrir les écrans modifiés en 402 px et en 1 280 px de large, en clair et en sombre, avec un résultat, une erreur et un exercice réussi. Faire défiler les longs programmes jusqu'en bas à 402 px : c'est là qu'un code coupé se voit. Regarder chaque graphique produit par une solution. Les tests ne voient pas une formule trop petite ni un résultat hors de l'écran, ni un style qui déteint sur un autre : donner à chaque classe CSS un nom unique dans `styles.css`.
 
+Pour l'interface, réutiliser ce qui existe avant d'écrire un nouveau style :
+
+- Une ligne qui ouvre un écran : `.liste` > `.rangee`, avec `Pastille` et `Chevron` (`Icone.tsx`). Un bloc isolé : `.carte`. Un choix entre 2 à 4 vues : `.segments`. Une explication sous un groupe : `.note`.
+- Une couleur s'écrit avec une variable de `:root`, qui porte déjà le clair et le sombre. Le bleu vif d'Apple (`#007aff`) ne passe pas le test de contraste en texte : prendre `--action` pour un texte, `--action-plein` pour un fond.
+- Un écran qui n'est pas un onglet a un bouton Retour. Son écran d'origine se déclare dans `parent` (`src/navigation.ts`).
+- La barre d'onglets est en verre : ce qui passe dessous change son contraste. La vérifier au-dessus d'un bouton bleu, en sombre.
+
 ## 3. Relire comme un débutant
 
 - Chaque mot technique est-il expliqué à sa première apparition ?

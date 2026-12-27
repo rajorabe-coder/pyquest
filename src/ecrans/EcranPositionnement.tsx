@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Charger } from '../composants/Charger.tsx';
 import { ChoixMultiple } from '../composants/Exercices.tsx';
+import { Pastille, type NomIcone } from '../composants/Icone.tsx';
 import { Texte } from '../composants/Texte.tsx';
 import { typographie } from '../composants/typographie.ts';
 import { chargerQuestions, etapesEcrites, notions, trouverEtape } from '../contenu/index.ts';
@@ -9,10 +10,10 @@ import { modifierEtapes, useProgression } from '../progression/magasin.ts';
 import { avancer, choisirQuestions, debut, type EtapeAQuestions } from '../progression/positionnement.ts';
 import { pluriel } from './mots.ts';
 
-const TESTS = [
-  { nom: 'Python', mondes: [1, 2] },
-  { nom: 'Mathématiques', mondes: [3] },
-  { nom: 'Machine learning et IA', mondes: [4, 5, 6] },
+const TESTS: { nom: string; mondes: number[]; icone: NomIcone; couleur: string }[] = [
+  { nom: 'Python', mondes: [1, 2], icone: 'code', couleur: '#007aff' },
+  { nom: 'Mathématiques', mondes: [3], icone: 'somme', couleur: '#ff9500' },
+  { nom: 'Machine learning et IA', mondes: [4, 5, 6], icone: 'courbe', couleur: '#af52de' },
 ];
 type Test = (typeof TESTS)[number];
 
@@ -33,7 +34,10 @@ export function EcranPositionnement() {
         const n = restantes(t).length;
         return (
           <section key={t.nom} className="carte">
-            <h2>{t.nom}</h2>
+            <h2 className="avec-pastille">
+              <Pastille nom={t.icone} couleur={t.couleur} />
+              {t.nom}
+            </h2>
             {n === 0 ? (
               <p className="discret">Tu as déjà terminé toutes les étapes écrites.</p>
             ) : (
@@ -41,7 +45,7 @@ export function EcranPositionnement() {
                 <p>
                   {pluriel(2 * n, 'question')} au plus, sur les {pluriel(n, 'étape')} que tu n’as pas terminées.
                 </p>
-                <button type="button" className="bouton principal" onClick={() => setTest(t)}>
+                <button type="button" className="bouton secondaire" onClick={() => setTest(t)}>
                   {typographie(`Commencer le test : ${t.nom}`)}
                 </button>
               </>
@@ -134,9 +138,9 @@ function Verdict({ validees, arrete, surFin }: { validees: string[]; arrete: boo
             {arrete && 'Le test s’est arrêté là où la suite devient nouvelle. '}
             Tu maîtrises {pluriel(validees.length, 'étape')} :
           </p>
-          <ul>
+          <ul className="liste">
             {validees.map((id) => (
-              <li key={id}>{typographie(trouverEtape(id)!.titre)}</li>
+              <li key={id} className="rangee">{typographie(trouverEtape(id)!.titre)}</li>
             ))}
           </ul>
           <p>

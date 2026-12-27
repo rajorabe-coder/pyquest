@@ -121,4 +121,4 @@ Les tests utilisent Chromium et WebKit, le moteur de Safari, au format Mac et au
 
 ## Logiciels utilisés
 
-[Pyodide](https://pyodide.org) (licence MPL 2.0) et ses bibliothèques Python, distribués sans modification ; React, CodeMirror, KaTeX, Vite et Workbox (licence MIT) ; polices Atkinson Hyperlegible et Bricolage Grotesque (licence OFL).
+[Pyodide](https://pyodide.org) (licence MPL 2.0) et ses bibliothèques Python, distribués sans modification ; React, CodeMirror, KaTeX, Vite et Workbox (licence MIT).

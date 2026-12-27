@@ -3,6 +3,7 @@ import type { Issue } from '../python/atelier.ts';
 import { traduireErreur } from '../python/erreurs.ts';
 import { useEtatPython } from '../python/usePython.ts';
 import { Fichiers } from './Fichiers.tsx';
+import { Icone } from './Icone.tsx';
 import { EnLigne } from './Texte.tsx';
 
 export function EtatPython() {
@@ -61,7 +62,10 @@ export function Resultat({ enCours, direct, issue, code, lignesFixes = false }: 
         {erreur && <Erreur erreur={erreur} code={code} lignesFixes={lignesFixes} />}
         {issue?.type === 'delai' && (
           <div className="erreur">
-            <h3>Arrêté après 10 secondes</h3>
+            <h3>
+              <Icone nom="alerte" />
+              Arrêté après 10 secondes
+            </h3>
             <p>
               Ton programme ne s’arrêtait pas. C’est souvent une <strong>boucle infinie</strong> : la condition du{' '}
               <code>while</code> reste toujours vraie. Vérifie que la boucle change bien la variable testée.
@@ -83,8 +87,11 @@ function Erreur({ erreur, code, lignesFixes }: { erreur: ErreurRecue; code: stri
   return (
     <div className="erreur">
       <h3>
-        {titre}
-        {erreur.ligne !== null && <span className="ligne-erreur"> (ligne {erreur.ligne})</span>}
+        <Icone nom="alerte" />
+        <span>
+          {titre}
+          {erreur.ligne !== null && <span className="ligne-erreur"> (ligne {erreur.ligne})</span>}
+        </span>
       </h3>
       <p>
         <EnLigne>{explication}</EnLigne>

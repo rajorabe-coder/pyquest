@@ -16,7 +16,7 @@ En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà inst
 
 Les tests au format iPhone avec WebKit ne tournent que sur GitHub : un raccourci clavier y vaut Cmd, pas Ctrl. Passer par `ecrire` dans `tests/navigateur/outils.ts`, qui choisit la bonne touche.
 
-Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Avant de toucher un bouton, attendre le titre de la nouvelle page (`ouvrirLecon` dans `outils.ts`) : l'écran d'avant reste visible un instant, et son bouton aussi. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
+Dans un test, une réponse au choix se clique par son texte, jamais par sa place : l'ordre change à chaque affichage. Avant de toucher un bouton, attendre le titre de la nouvelle page (`ouvrirLecon` ou `ouvrirFiche` dans `outils.ts`) : l'écran d'avant reste visible un instant, et son bouton aussi. Sans cette attente, le test échoue de temps en temps, ou réussit en regardant la mauvaise leçon. Une progression inventée pour un test utilise une seule heure (`terminee` dans `outils.ts`).
 
 La police est celle de l'appareil : sa largeur change entre GitHub, ce conteneur et un iPhone. Un test ne suppose jamais qu'un texte déborde ou tient à sa taille normale : il agrandit les lettres avant de mesurer.
 

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { choisirQuestions } from '../../src/progression/positionnement.ts';
 import { fiches, lesBoss, parcours } from '../contenu/lire.ts';
-import { allerA, ecrire, executer, lireAppareil, sansDebordement, semer, terminee } from './outils.ts';
+import { allerA, ecrire, executer, lireAppareil, ouvrirFiche, sansDebordement, semer, terminee } from './outils.ts';
 
 /** Une formule trop large rétrécit. Rend celles qui restent coupées à droite. */
 const formulesCoupees = (page: Page) =>
@@ -22,8 +22,7 @@ test('toutes les pages de toutes les fiches tiennent dans l’écran', async ({ 
   test.setTimeout(180_000);
   const coupees: string[] = [];
   for (const { fiche } of fiches) {
-    await page.goto(`#/fiche/${fiche.id}`);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await ouvrirFiche(page, fiche.id);
     const pages = page.getByRole('navigation', { name: 'Pages de la leçon' }).getByRole('button');
     for (let i = 0; i < (await pages.count()); i++) {
       await pages.nth(i).click();
@@ -40,7 +39,7 @@ test('toutes les pages de toutes les fiches tiennent dans l’écran', async ({ 
 test('chaque curseur change le dessin, d’un bout à l’autre', async ({ page }) => {
   test.setTimeout(120_000);
   for (const { fiche } of fiches.filter((f) => f.fiche.graphique && f.fiche.graphique.type !== 'somme')) {
-    await page.goto(`#/fiche/${fiche.id}`);
+    await ouvrirFiche(page, fiche.id);
     await allerA(page, 'Manipuler');
     const planche = page.locator('.planche');
     await expect(planche).toBeVisible();

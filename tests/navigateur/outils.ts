@@ -9,11 +9,13 @@ export const fiche = fiches.find((f) => f.fiche.id === 'm1')!.fiche;
 
 export const estMobile = (page: Page) => page.viewportSize()!.width < 500;
 
-/** Ouvre une leçon et attend son titre : sinon le test peut toucher un bouton de l'écran d'avant, encore visible. */
-export async function ouvrirLecon(page: Page, id: string) {
-  await page.goto(`#/lecon/${id}`);
+/** Ouvre une étape et attend son titre : sinon le test peut toucher un bouton de l'écran d'avant, encore visible. */
+async function ouvrir(page: Page, adresse: string, id: string) {
+  await page.goto(adresse + id);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(typographie(etapes.find((e) => e.id === id)!.titre));
 }
+export const ouvrirLecon = (page: Page, id: string, site = '') => ouvrir(page, `${site}#/lecon/`, id);
+export const ouvrirFiche = (page: Page, id: string, site = '') => ouvrir(page, `${site}#/fiche/`, id);
 
 /** L'éditeur modifiable de la page (les blocs « à lire » ne sont pas modifiables). */
 export const editeur = (page: Page) => page.locator('.atelier .cm-content');

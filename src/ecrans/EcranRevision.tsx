@@ -70,11 +70,13 @@ export function EcranRevision() {
       {prevues.length > 0 && (
         <>
           <h2>À venir</h2>
-          <ul className="liste-notions">
+          <ul className="liste">
             {prevues.slice(0, 8).map((s) => (
-              <li key={s.notion}>
-                <span>{notions[s.notion]!.nom}</span>
-                <span className="discret">{quand(s.echeance!, maintenant)}</span>
+              <li key={s.notion} className="rangee">
+                <span className="nom">
+                  {notions[s.notion]!.nom}
+                  <small>{quand(s.echeance!, maintenant)}</small>
+                </span>
               </li>
             ))}
           </ul>

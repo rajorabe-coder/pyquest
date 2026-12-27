@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { GRAPHIQUES, type NomGraphique } from '../graphiques/index.ts';
 import { ecrire, type Graphique } from '../graphiques/types.ts';
 import { Formule } from './Formule.tsx';
+import { Glissiere } from './Glissiere.tsx';
 import { Scene } from './Scene.tsx';
 import { EnLigne, Texte } from './Texte.tsx';
 import { typographie } from './typographie.ts';
@@ -68,15 +69,7 @@ export function Manipuler({ type, consigne }: { type: NomGraphique; consigne: st
                   <EnLigne>{c.nom}</EnLigne>
                 </label>
                 <output htmlFor={`${id}-${c.id}`}>{ecrire(valeurs[c.id]!)}</output>
-                <input
-                  id={`${id}-${c.id}`}
-                  type="range"
-                  min={c.min}
-                  max={c.max}
-                  step={c.pas}
-                  value={valeurs[c.id]}
-                  onChange={(e) => changer(c.id, Number(e.target.value))}
-                />
+                <Glissiere id={`${id}-${c.id}`} min={c.min} max={c.max} pas={c.pas} valeur={valeurs[c.id]!} surChangement={(v) => changer(c.id, v)} />
               </div>
             ),
           )}

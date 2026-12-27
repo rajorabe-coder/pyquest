@@ -153,7 +153,7 @@ function PageExerciceOrdre({ exercice, bibliotheques, fichiers, boss, brouillon,
               <button key={i} type="button" className="ligne-code" aria-pressed={rang >= 0} onClick={() => basculer(i)}>
                 <Lignes>{lignes[i]!}</Lignes>
                 {rang >= 0 && (
-                  <span className="rang">
+                  <span className="place">
                     <span className="sr">placée en </span>
                     {rang + 1}
                   </span>
@@ -341,7 +341,7 @@ export function PageExerciceNumerique({ exercice, suivi, surSuivi }: PropsSuivi 
       >
         <label>
           Ta réponse
-          <input inputMode="decimal" autoComplete="off" value={saisie} onChange={(e) => setSaisie(e.target.value)} />
+          <input inputMode="decimal" autoComplete="off" placeholder="un nombre" value={saisie} onChange={(e) => setSaisie(e.target.value)} />
         </label>
         <button type="submit" className="bouton principal">
           Vérifier

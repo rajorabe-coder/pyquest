@@ -1,7 +1,7 @@
 // Monde 2 : tableaux pandas, graphiques, révision avec une bibliothèque et projet boss.
 import { expect, test, type Page } from '@playwright/test';
 import { lesBoss } from '../contenu/lire.ts';
-import { allerA, ecrire, estMobile, executer, lireAppareil, sansDebordement, semer, sortie, terminee, trouverLecon } from './outils.ts';
+import { allerA, ecrire, executer, lireAppareil, sansDebordement, semer, sortie, terminee, trouverLecon } from './outils.ts';
 
 const images = (page: Page) => page.locator('.resultat img');
 
@@ -23,7 +23,10 @@ test('un tableau pandas garde ses colonnes alignées et défile dans son cadre',
   await expect(tableau).toContainText('commande  depot produit  quantite  prix');
   await expect(tableau).toHaveCSS('white-space', 'pre');
   await sansDebordement(page);
-  if (estMobile(page)) expect(await tableau.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+  // La police vient de l'appareil, et sa largeur change d'une machine à l'autre : de grandes lettres font déborder le tableau partout.
+  await tableau.evaluate((n) => (n.style.fontSize = '3rem'));
+  expect(await tableau.evaluate((n) => n.scrollWidth > n.clientWidth), 'le tableau défile dans son cadre').toBe(true);
+  await sansDebordement(page);
 });
 
 test('chaque plt.show() affiche un graphique, qui tient dans la page', async ({ page }) => {

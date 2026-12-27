@@ -15,7 +15,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: adresse, locale: 'fr-FR', trace: 'retain-on-failure' },
+  // Sans animation : un écran qui glisse encore fausserait la mesure des contrastes.
+  use: { baseURL: adresse, locale: 'fr-FR', trace: 'retain-on-failure', contextOptions: { reducedMotion: 'reduce' } },
   webServer: enLigne ? undefined : { command: 'npm run preview', url: adresse, reuseExistingServer: true },
   projects: [
     { name: 'mac-chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, ...chromium } },

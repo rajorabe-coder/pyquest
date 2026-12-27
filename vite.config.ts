@@ -25,12 +25,12 @@ export default defineConfig({
       manifest: {
         name: 'PyQuest',
         short_name: 'PyQuest',
-        description: "Apprendre Python, les maths et l'IA, étage par étage",
+        description: "Apprendre Python, les maths et l'IA, étape par étape",
         lang: 'fr',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#E9EFEE',
-        theme_color: '#14323A',
+        background_color: '#f2f2f7',
+        theme_color: '#f2f2f7',
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },

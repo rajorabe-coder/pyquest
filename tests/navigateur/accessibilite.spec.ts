@@ -14,6 +14,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto('#/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await verifier('accueil');
+    await page.goto('#/monde/1');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bases');
+    await verifier('monde');
     await page.goto('#/progres');
     await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
     await verifier('progrès');

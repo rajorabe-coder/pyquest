@@ -25,18 +25,20 @@ export function Bilan({ etape }: { etape: Etape }) {
     <div className="lecture seule bilan">
       <p className="genre">{suivi.terminee ? FINIES[etape.type] : 'En cours'}</p>
       <h1>{typographie(etape.titre)}</h1>
-      <p className="gain-total">
-        <strong>{pointsEtape(suivi, estBoss(etape.id))} XP</strong> <span>gagnés ici, avec {pluriel(exercices.length - restants, 'exercice réussi', 'exercices réussis')}.</span>
-      </p>
+      <div className="carte">
+        <p className="gain-total">
+          <strong>{pointsEtape(suivi, estBoss(etape.id))} XP</strong> <span>gagnés ici, avec {pluriel(exercices.length - restants, 'exercice réussi', 'exercices réussis')}.</span>
+        </p>
+        <BarreNiveau points={pointsTotal(p)} />
+      </div>
       {restants > 0 && (
         <p>
           Il reste {pluriel(restants, 'exercice')} à réussir pour gagner les points de fin.{' '}
           <a href={lienVers(etape)}>Y retourner</a>
         </p>
       )}
-      <BarreNiveau points={pointsTotal(p)} />
       {plaques.length > 0 && (
-        <ul className="plaques">
+        <ul className="liste">
           {plaques.map((b) => (
             <Plaque key={b.id} nom={b.nom} competence={b.competence} {...etatBadge(b, suivis, p)} />
           ))}

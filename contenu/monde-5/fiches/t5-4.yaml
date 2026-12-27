@@ -1,0 +1,222 @@
+id: t5-4
+prerequis: [m9, m10, t5-2, t5-3]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un client reçoit sa commande en retard. Le responsable cherche d'où vient le problème. Il part de la **fin** : de combien est-on en retard ? Puis il remonte la chaîne : le camion, le quai, la préparation. À chaque poste, il se demande : si ce poste avait fait un peu mieux, de combien le retard aurait-il baissé ?
+
+  Il ne refait pas toute l'enquête pour chaque poste. Il garde le résultat du poste suivant, et le multiplie par l'influence du poste sur celui d'après.
+
+  La **rétropropagation** fait cela dans un réseau. D'abord l'**aller** : on calcule la prévision et le coût. Puis le **retour** : on part du coût, et on remonte couche par couche avec un **signal d'erreur**, noté delta. À la fin, chaque poids connaît sa pente. Il ne reste qu'à faire un pas de descente.
+
+  C'est la règle de la chaîne, et rien d'autre. Son mérite est d'aller vite : un seul retour suffit pour **tous** les poids, même s'il y en a des millions.
+
+formules:
+  - nom: Signal d'erreur à la sortie
+    latex: '\sym{signal-2}{\delta_2} = \frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{score-2}{z_2} }'
+    lecture: "Delta 2 égale la pente du coût par rapport au score de la dernière couche."
+    symboles: [signal-2, derivee-partielle, cout, score-2]
+  - nom: Signal d'erreur, une couche plus bas
+    latex: "\\sym{signal-1}{\\delta_1} = \\sym{signal-2}{\\delta_2} \\times \\sym{poids-2}{w_2} \\times \\sym{derivee}{f'}(\\sym{score-1}{z_1})"
+    lecture: "Delta 1 égale delta 2, fois le poids qui relie les deux couches, fois la pente de l'activation en z 1."
+    symboles: [signal-1, signal-2, poids-2, derivee, score-1]
+  - nom: Pentes d'un poids et d'un biais
+    latex: '\frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{poids-2}{w_2} } = \sym{signal-2}{\delta_2} \times \sym{sortie-1}{a_1} \qquad \frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{biais-2}{b_2} } = \sym{signal-2}{\delta_2}'
+    lecture: "La pente du coût pour w 2 égale delta 2 fois ce qui est entré dans la couche. Pour le biais, c'est delta 2 tout seul."
+    symboles: [derivee-partielle, cout, poids-2, signal-2, sortie-1, biais-2]
+  - nom: Pentes d'une couche entière
+    latex: '\frac{ \sym{derivee-partielle}{\partial} \sym{cout}{J} }{ \sym{derivee-partielle}{\partial} \sym{matrice-w2}{\mathbf{W}_2} } = \sym{matrice-a1-t}{\mathbf{A}_1^\top}\,\sym{matrice-d2}{\mathbf{D}_2}'
+    lecture: "La pente du coût pour la matrice W 2 égale A 1 transposée, fois D 2. D 2 range les signaux : une ligne par exemple, une colonne par neurone."
+    symboles: [derivee-partielle, cout, matrice-w2, matrice-a1-t, matrice-d2]
+
+calculs:
+  - intro: |
+      **L'aller.** Un tout petit réseau : une entrée, un neurone avec ReLU, puis un neurone de sortie sans activation. On prend $x = 4$, $\sym{poids-1}{w_1} = 0{,}25$, $\sym{biais-1}{b_1} = 1$, $\sym{poids-2}{w_2} = 1{,}5$ et $\sym{biais-2}{b_2} = -1$. La vraie réponse est $y = 1$.
+    etapes:
+      - latex: 'z_1 = 0{,}25 \times 4 + 1 = 2'
+        note: "Score du premier neurone."
+        verification: '0.25 * 4 + 1 == 2'
+      - latex: 'a_1 = \operatorname{ReLU}(2) = 2'
+        note: "Le score est positif : ReLU le laisse passer."
+        verification: 'max(0, 2) == 2'
+      - latex: 'z_2 = 1{,}5 \times 2 - 1 = 2'
+        note: "Score du second neurone. Sans activation, c'est directement la prévision."
+        verification: '1.5 * 2 - 1 == 2'
+      - latex: 'J = (2 - 1)^2 = 1'
+        note: "Le coût : l'écart au carré, comme pour la régression."
+        verification: '(2 - 1) ** 2 == 1'
+  - intro: |
+      **Le retour.** On part de la fin, et on remonte.
+    etapes:
+      - latex: '\delta_2 = 2 \times (2 - 1) = 2'
+        note: "Dérivée d'un carré : 2 fois l'écart."
+        verification: 'proche(pente(lambda s: (s - 1) ** 2, 2), 2, 1e-6)'
+      - latex: '\frac{\partial J}{\partial w_2} = 2 \times 2 = 4 \qquad \frac{\partial J}{\partial b_2} = 2'
+        note: "Delta 2, fois ce qui est entré : a₁ = 2. Pour le biais, delta 2 tout seul."
+        verification: 'proche(pente(lambda w: (w * 2 - 1 - 1) ** 2, 1.5), 4, 1e-6) and proche(pente(lambda b: (1.5 * 2 + b - 1) ** 2, -1), 2, 1e-6)'
+      - latex: '\delta_1 = 2 \times 1{,}5 \times 1 = 3'
+        note: "On traverse le poids w₂, puis ReLU, dont la pente vaut 1 ici."
+        verification: 'proche(pente(lambda s: (1.5 * max(0, s) - 1 - 1) ** 2, 2), 3, 1e-6)'
+      - latex: '\frac{\partial J}{\partial w_1} = 3 \times 4 = 12 \qquad \frac{\partial J}{\partial b_1} = 3'
+        note: "Delta 1, fois ce qui est entré : x = 4."
+        verification: 'proche(pente(lambda w: (1.5 * max(0, w * 4 + 1) - 1 - 1) ** 2, 0.25), 12, 1e-6) and proche(pente(lambda b: (1.5 * max(0, 0.25 * 4 + b) - 1 - 1) ** 2, 1), 3, 1e-6)'
+  - intro: |
+      **Un pas de descente,** avec $\sym{taux-apprentissage}{\eta} = 0{,}01$. Les quatre réglages bougent en même temps.
+    etapes:
+      - latex: '\begin{aligned} & w_1 \leftarrow 0{,}25 - 0{,}01 \times 12 = 0{,}13 \\ & b_1 \leftarrow 1 - 0{,}01 \times 3 = 0{,}97 \end{aligned}'
+        note: "La pente la plus forte donne le plus grand pas."
+        verification: 'proche(0.25 - 0.01 * 12, 0.13) and proche(1 - 0.01 * 3, 0.97)'
+      - latex: '\begin{aligned} & w_2 \leftarrow 1{,}5 - 0{,}01 \times 4 = 1{,}46 \\ & b_2 \leftarrow -1 - 0{,}01 \times 2 = -1{,}02 \end{aligned}'
+        note: "Même geste pour la seconde couche."
+        verification: 'proche(1.5 - 0.01 * 4, 1.46) and proche(-1 - 0.01 * 2, -1.02)'
+      - latex: '\begin{aligned} & z_1 = 0{,}13 \times 4 + 0{,}97 = 1{,}49 \\ & z_2 = 1{,}46 \times 1{,}49 - 1{,}02 \approx 1{,}16 \end{aligned}'
+        note: "Nouvel aller. La prévision était de 2, elle se rapproche de 1."
+        verification: 'proche(0.13 * 4 + 0.97, 1.49) and round(1.46 * 1.49 - 1.02, 2) == 1.16'
+      - latex: 'J \approx (1{,}16 - 1)^2 \approx 0{,}03'
+        note: "Le coût passe de 1 à 0,03 en un seul pas."
+        verification: 'round((1.16 - 1) ** 2, 2) == 0.03'
+
+python:
+  intro: |
+    L'aller, le retour, puis un contrôle : on mesure la pente pour $w_1$ en le bougeant d'un tout petit peu, comme au Monde 3.
+  code: |
+    import numpy as np
+
+    x, y = 4, 1
+    w1, b1, w2, b2 = 0.25, 1, 1.5, -1
+
+    # Aller
+    z1 = w1 * x + b1
+    a1 = np.maximum(0, z1)
+    z2 = w2 * a1 + b2
+    print("Coût :", (z2 - y) ** 2)
+
+    # Retour
+    d2 = 2 * (z2 - y)
+    d1 = d2 * w2 * (z1 > 0)
+    print("Pentes couche 2 :", d2 * a1, d2)
+    print("Pentes couche 1 :", d1 * x, d1)
+
+    # Contrôle
+    def cout(w):
+        a = np.maximum(0, w * x + b1)
+        return (w2 * a + b2 - y) ** 2
+
+    h = 0.0001
+    mesure = (cout(w1 + h) - cout(w1)) / h
+    print("Mesurée :", round(mesure, 2))
+  sortie: |
+    Coût : 1.0
+    Pentes couche 2 : 4.0 2.0
+    Pentes couche 1 : 12.0 3.0
+    Mesurée : 12.0
+  remarque: |
+    Le contrôle demande deux allers **par réglage**. Avec un million de poids, il faudrait deux millions d'allers. La rétropropagation donne toutes les pentes en un seul retour.
+
+graphique:
+  type: retropropagation
+  consigne: |
+    C'est le réseau du calcul à la main. La courbe montre le coût quand $w_1$ change. La droite a exactement la pente donnée par la rétropropagation. Cherche un réglage où le neurone s'éteint : que devient la pente ?
+
+utilite:
+  - vers: 5-04
+    pourquoi: "Tu écriras ce retour pour un réseau entier, et tu le contrôleras par des pentes mesurées."
+  - vers: t5-5
+    pourquoi: "Chaque couche remontée multiplie le signal. Sur 20 couches, il peut disparaître ou exploser."
+  - vers: t5-6
+    pourquoi: "Les pentes trouvées ici sont ce que les optimiseurs utilisent pour choisir leurs pas."
+
+hypotheses:
+  - "Le petit chiffre en bas est un numéro de couche : $w_1$ est le poids de la couche 1. Dans d'autres fiches, il désigne une colonne."
+  - "Toutes les pentes sont calculées avec les réglages de l'aller. On corrige les réglages **après** le retour, tous ensemble."
+  - "Avec le softmax et l'entropie croisée, le signal de sortie est encore plus simple : la probabilité annoncée, moins la vraie réponse. Voir « Approfondir » de la fiche précédente."
+
+exercices:
+  - id: pente-du-poids
+    type: numerique
+    titre: Un poids, une pente
+    consigne: |
+      Dans un autre réseau, le signal d'erreur de la dernière couche vaut $\sym{signal-2}{\delta_2} = 0{,}5$. La sortie de la couche d'avant était $\sym{sortie-1}{a_1} = 6$. Quelle est la pente du coût pour le poids $\sym{poids-2}{w_2}$ ?
+    reponse: 3
+    verification: '0.5 * 6 == 3'
+    indices:
+      - "Relis la formule « Pentes d'un poids et d'un biais »."
+      - "Il faut multiplier le signal par ce qui est entré dans la couche."
+      - "0,5 fois 6."
+    explication: |
+      $\delta_2 \times a_1 = 0{,}5 \times 6 = 3$. Un poids qui reçoit une grande entrée a une grande pente : il a eu plus d'influence sur l'erreur. Et si $a_1$ valait 0, le poids ne bougerait pas du tout.
+
+  - id: neurone-ferme
+    type: lecture
+    titre: Le signal bloqué
+    question: |
+      Le premier neurone utilise ReLU. Pour cet exemple, son score est $z_1 = -3$. Que devient le signal d'erreur en le traversant ?
+    choix: ["Il devient 0 : ce neurone n'apprend rien de cet exemple", "Il est multiplié par -3", "Il passe sans changer"]
+    bonne: 0
+    verification: 'proche(pente(lambda s: (1.5 * max(0, s) - 1 - 1) ** 2, -3), 0, 1e-6)'
+    indices:
+      - "Regarde la formule de delta 1 : quel facteur dépend de z₁ ?"
+      - "C'est la pente de ReLU en -3."
+      - "ReLU est plate pour tous les scores négatifs."
+    explication: |
+      La pente de ReLU vaut 0 pour un score négatif, donc $\delta_1 = 0$. Ce neurone n'a pas participé à la prévision : il n'est pas corrigé non plus. Un autre exemple pourra le réveiller.
+
+  - id: tailles-du-retour
+    type: dimensions
+    titre: Vérifier par les tailles
+    question: |
+      Un lot de 100 exemples, une couche cachée de 8 neurones, 3 classes à la sortie. Quelle est la taille de $\mathbf{A}_1^\top\,\mathbf{D}_2$ ?
+    choix: ["8 × 3", "100 × 3", "8 × 100", "3 × 8"]
+    bonne: 0
+    verification: '(np.ones((100, 8)).T @ np.ones((100, 3))).shape == (8, 3)'
+    indices:
+      - "Quelle est la taille de A₁ ? Et une fois transposée ?"
+      - "D₂ a une ligne par exemple et une colonne par classe."
+      - "(8 × 100) fois (100 × 3)."
+    explication: |
+      (8 × 100) fois (100 × 3) donne 8 × 3 : exactement la taille de $\mathbf{W}_2$. C'est un bon contrôle : une pente a **toujours** la même taille que le réglage qu'elle corrige. Les 100 exemples ont été additionnés en route.
+
+resume:
+  - "L'aller calcule la prévision et garde toutes les valeurs. Le retour part du coût et remonte couche par couche."
+  - "Le signal d'erreur traverse une couche : fois le poids, fois la pente de l'activation."
+  - "Pente d'un poids = signal d'erreur × ce qui est entré. Elle a la même taille que le poids."
+
+revision:
+  - notion: retropropagation
+    question: "Dans quel ordre la rétropropagation visite-t-elle les couches ?"
+    choix: ["De la dernière à la première", "De la première à la dernière", "Dans un ordre au hasard"]
+    bonne: 0
+    explication: "Le signal d'une couche se calcule avec celui de la couche suivante. Il faut donc partir du coût et remonter."
+  - notion: retropropagation
+    question: "Le signal $\\delta_2$ vaut 3, le poids $w_2$ vaut -2, et ReLU a reçu un score positif. Que vaut $\\delta_1$ ?"
+    choix: ["-6", "6", "0"]
+    bonne: 0
+    verification: '3 * -2 * 1 == -6'
+    explication: "Delta 1 = 3 × (-2) × 1 = -6. La pente de ReLU vaut 1 pour un score positif. Le signe du poids est gardé : ici, il inverse le sens de la correction."
+  - notion: retropropagation
+    question: "La matrice $\\mathbf{W}_1$ a la taille 5 × 16. Quelle est la taille de la pente du coût pour $\\mathbf{W}_1$ ?"
+    choix: ["5 × 16", "16 × 5", "Un seul nombre"]
+    bonne: 0
+    verification: '(np.ones((40, 5)).T @ np.ones((40, 16))).shape == (5, 16)'
+    explication: "Une pente par poids, donc la même taille. Si ton code donne 16 × 5, il manque une transposée."
+
+approfondir:
+  - titre: Quand un neurone parle à plusieurs autres
+    intro: |
+      Dans un vrai réseau, la sortie d'un neurone va vers **tous** les neurones de la couche suivante. Prenons-en deux, de poids 2 et -1, avec des signaux d'erreur 0,5 et 3. Le neurone étudié utilise ReLU, avec un score positif.
+    etapes:
+      - latex: '0{,}5 \times 2 = 1'
+        note: "Effet qui revient par le premier chemin."
+        verification: '0.5 * 2 == 1'
+      - latex: '3 \times (-1) = -3'
+        note: "Effet qui revient par le second chemin."
+        verification: '3 * -1 == -3'
+      - latex: '\delta_1 = (1 + (-3)) \times 1 = -2'
+        note: "Plusieurs chemins : on **additionne** leurs effets, puis on traverse l'activation."
+        verification: '(0.5 * 2 + 3 * -1) * 1 == -2'
+      - latex: '\begin{pmatrix} 0{,}5 & 3 \end{pmatrix} \begin{pmatrix} 2 \\ -1 \end{pmatrix} = -2'
+        note: "Cette somme est un produit scalaire : (1 × 2) fois (2 × 1) donne (1 × 1)."
+        verification: '(np.array([[0.5, 3]]) @ np.array([[2], [-1]])).tolist() == [[-2.0]]'
+    conclusion: |
+      Pour toute une couche, on écrit $\mathbf{D}_1 = (\mathbf{D}_2\,\mathbf{W}_2^\top)$, multiplié case par case par la pente de l'activation. En numpy : `D1 = D2 @ W2.T * (Z1 > 0)`. Une seule ligne remonte le signal pour tous les exemples et tous les neurones.

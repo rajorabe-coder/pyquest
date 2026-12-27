@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { melanger, melangerChoix } from '../../src/contenu/melange.ts';
+import { enIpynb } from '../../src/contenu/notebook.ts';
 import type { ExerciceCode, ExerciceOrdre } from '../../src/schemas/contenu.ts';
-import { badges, etapes, fiches, lecons, lesBoss, notions, parcours, rang, symboles } from './lire.ts';
+import { badges, etapes, fiches, lecons, lesBoss, notebooks, notions, parcours, rang, symboles } from './lire.ts';
 import { demarrer } from './python.ts';
 
 let python: Awaited<ReturnType<typeof demarrer>>;
@@ -83,6 +84,13 @@ function verifierRevision(id: string, revision: (typeof lecons)[number]['lecon']
   }
 }
 
+function verifierExerciceReponse(exercice: Exclude<(typeof fiches)[number]['fiche']['exercices'][number], ExerciceCode>) {
+  if (exercice.type === 'numerique') {
+    expect(exercice.verification, 'la vérification doit contenir la réponse').toContain(String(exercice.reponse));
+  } else sansPlaceDeReponse(exercice);
+  if (exercice.verification) expect(python.evaluer(exercice.verification)).toBe(true);
+}
+
 describe('parcours', () => {
   it('n’a que des identifiants uniques', () => {
     expect(rang.size).toBe(etapes.length);
@@ -100,6 +108,7 @@ describe('parcours', () => {
     for (const { fichier, monde, id, type } of [
       ...lecons.map((l) => ({ ...l, id: l.lecon.id, type: 'lecon' })),
       ...fiches.map((f) => ({ ...f, id: f.fiche.id, type: 'fiche' })),
+      ...notebooks.map((n) => ({ ...n, id: n.notebook.id, type: 'notebook' })),
     ]) {
       const etape = etapes.find((e) => e.id === id);
       expect(etape, `${fichier} absent de parcours.yaml`).toBeDefined();
@@ -134,7 +143,7 @@ describe('badges', () => {
     }
   });
   it('couvrent toutes les notions des étapes écrites, une seule fois', () => {
-    const ecrites = new Set([...lecons.map((l) => l.lecon.id), ...fiches.map((f) => f.fiche.id)]);
+    const ecrites = new Set([...lecons.map((l) => l.lecon.id), ...fiches.map((f) => f.fiche.id), ...notebooks.map((n) => n.notebook.id)]);
     const attendues = etapes.filter((e) => ecrites.has(e.id)).flatMap((e) => e.enseigne);
     expect(badges.flatMap((b) => b.notions).sort()).toEqual(attendues.sort());
   });
@@ -184,7 +193,7 @@ describe.each(lecons)('leçon $lecon.id', ({ lecon }) => {
 });
 
 describe('liens entre la théorie et la pratique', () => {
-  const ecrites = new Map([...lecons.map((l) => l.lecon), ...fiches.map((f) => f.fiche), ...lesBoss.map((b) => b.boss)].map((e) => [e.id, e.prerequis]));
+  const ecrites = new Map([...lecons.map((l) => l.lecon), ...fiches.map((f) => f.fiche), ...notebooks.map((n) => n.notebook), ...lesBoss.map((b) => b.boss)].map((e) => [e.id, e.prerequis]));
   it.each(fiches)('$fiche.id : chaque étape annoncée dans « à quoi ça sert » la cite dans ses prérequis', ({ fiche }) => {
     expect(fiche.utilite.map((u) => u.vers).filter((v) => ecrites.has(v) && !ecrites.get(v)!.includes(fiche.id))).toEqual([]);
   });
@@ -206,6 +215,19 @@ describe.each(lesBoss)('boss $boss.id', ({ boss, monde }) => {
   it.each(boss.exercices)('étape $id : la solution passe, le départ échoue', (exercice) => {
     verifierExerciceCode(boss.id, exercice, boss.fichiers);
   });
+});
+
+it('le bilan du boss 5 compare honnêtement le réseau à une forêt', () => {
+  const { boss } = lesBoss.find((b) => b.boss.id === 'boss-5')!;
+  expect(boss.bilan).toContain('avec 200 arbres et les mêmes données, obtient 1 920 euros sur le printemps, contre 2 100');
+  const seuil = boss.exercices.find((e) => e.id === 'choisir-le-seuil')!;
+  const foret = `
+from sklearn.ensemble import RandomForestClassifier
+foret = RandomForestClassifier(n_estimators=200, random_state=0).fit(X_train, y_train)
+q = foret.predict_proba(X_val)[:, 1]
+print(facture(q, y_val, choisir_seuil(q, y_val)), facture(p_val, y_val, seuil))`;
+  const r = python.executer(seuil.solution + foret, [], boss.fichiers);
+  expect([r.erreur, r.sortie.trim().split('\n').at(-1)]).toEqual([null, '1920 2100']);
 });
 
 const REPERE = /\\sym\{([a-z0-9-]+)\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g;
@@ -256,14 +278,46 @@ describe.each(fiches)('fiche $fiche.id', ({ fiche }) => {
     expect(fiche.utilite.filter((u) => !rang.has(u.vers))).toEqual([]);
   });
   it.each(fiche.exercices)('exercice $id', (exercice) => {
-    if (estCode(exercice)) {
-      verifierExerciceCode(fiche.id, exercice);
-    } else {
-      sansPlaceDeReponse(exercice);
-      if (exercice.verification) expect(python.evaluer(exercice.verification)).toBe(true);
-      if (exercice.type === 'numerique') {
-        expect(exercice.verification, 'la vérification doit contenir la réponse').toContain(String(exercice.reponse));
+    if (estCode(exercice)) verifierExerciceCode(fiche.id, exercice);
+    else verifierExerciceReponse(exercice);
+  });
+});
+
+// Le code des notebooks utilise PyTorch : il est lancé pour de vrai par tests/notebooks/lancer.py.
+describe.each(notebooks)('notebook $notebook.id', ({ notebook }) => {
+  const cellules = notebook.parties.flatMap((p) => p.cellules);
+  it('a ses prérequis plus tôt dans le parcours', () => {
+    expect(prerequisAvant(notebook.id, notebook.prerequis)).toEqual([]);
+  });
+  it('annonce exactement les paquets qu’il utilise', () => {
+    // mlflow n'est pas annoncé : la cellule qui s'en sert fonctionne aussi sans lui.
+    const code = cellules.map((c) => (c.type === 'code' ? c.code : c.type === 'exercice' ? c.solution : '')).join('\n');
+    const importes = [...code.matchAll(/^\s*(?:import|from) (torch|numpy|pandas|matplotlib|sklearn)\b/gm)].map((m) => PAQUETS[m[1]!] ?? m[1]!);
+    expect([...new Set(importes)].sort()).toEqual([...notebook.paquets].sort());
+  });
+  it('a des exercices aux identifiants uniques', () => {
+    const ids = [...cellules.flatMap((c) => (c.type === 'exercice' ? [c.id] : [])), ...notebook.exercices.map((e) => e.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('donne un fichier .ipynb sans solution, sans contrôle caché et sans résultat', () => {
+    const fichier = enIpynb(notebook, 'Titre');
+    const { cells, nbformat, metadata } = JSON.parse(fichier);
+    expect([nbformat, metadata.language_info.name]).toEqual([4, 'python']);
+    expect(new Set(cells.map((c: { id: string }) => c.id)).size).toBe(cells.length);
+    const sources: string[] = cells.map((c: { source: string[] }) => c.source.join(''));
+    const codes = cells.filter((c: { cell_type: string }) => c.cell_type === 'code');
+    expect(codes.every((c: { outputs: unknown[]; execution_count: unknown }) => c.outputs.length === 0 && c.execution_count === null)).toBe(true);
+    for (const c of cellules) {
+      if (c.type === 'code') {
+        expect(sources).toContain(c.code.trimEnd());
+        if (c.attendu) expect(sources).not.toContain(c.attendu.trimEnd());
+      }
+      if (c.type === 'exercice') {
+        expect(sources).toContain(c.depart.trimEnd());
+        expect(sources).not.toContain(c.solution.trimEnd());
       }
     }
   });
+  it('a au moins deux questions de révision justes par notion', () => verifierRevision(notebook.id, notebook.revision));
+  it.each(notebook.exercices)('question $id', (exercice) => verifierExerciceReponse(exercice));
 });

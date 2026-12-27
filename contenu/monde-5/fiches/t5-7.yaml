@@ -1,0 +1,210 @@
+id: t5-7
+prerequis: [m12, m13, t4-7, t5-5, t5-6]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Une équipe de préparateurs compte trop sur son meilleur élément. Le jour où il est absent, plus rien ne marche. Un bon chef fait donc tourner les absences pendant la formation : chacun apprend à se débrouiller sans les autres.
+
+  Le **dropout** fait la même chose. À chaque pas d'entraînement, on éteint au hasard une partie des neurones. Aucun ne peut devenir indispensable, et le réseau apprend moins par cœur. Le jour de l'examen, tout le monde travaille.
+
+  La **normalisation** répond à un autre problème. Au fil des couches, les scores deviennent trop grands ou trop petits. On les remet à la même échelle, à l'intérieur même du réseau : moyenne 0, écart-type 1. Chaque couche reçoit alors un signal de taille connue, et on peut apprendre plus vite.
+
+  Troisième outil, déjà connu : la pénalité L2 du Monde 4, qui garde les poids petits. Dans les réseaux, on l'appelle **weight decay** : à chaque pas, les poids fondent un peu.
+
+formules:
+  - nom: Dropout, pendant l'entraînement
+    latex: '\sym{sortie-neurone}{a} \; \sym{devient}{\leftarrow} \; \frac{\sym{sortie-neurone}{a} \times \sym{masque}{\text{masque}}}{1 - \sym{taux-extinction}{p}}'
+    lecture: "a devient a fois le masque, divisé par 1 moins p. Le masque vaut 0 pour un neurone éteint, 1 pour un neurone gardé."
+    symboles: [sortie-neurone, devient, masque, taux-extinction]
+  - nom: Normalisation des scores
+    latex: '\sym{score-normalise}{\hat{z}} = \frac{\sym{score}{z} - \sym{moyenne-lot}{\mu}}{\sqrt{\sym{variance}{\sigma^2} + \sym{epsilon}{\varepsilon}}}'
+    lecture: "z chapeau égale z moins la moyenne, divisé par la racine de la variance plus epsilon."
+    symboles: [score-normalise, score, moyenne-lot, variance, epsilon]
+  - nom: Weight decay
+    latex: '\sym{coefficient}{w} \; \sym{devient}{\leftarrow} \; (1 - \sym{taux-apprentissage}{\eta} \, \sym{alpha}{\alpha}) \times \sym{coefficient}{w} - \sym{taux-apprentissage}{\eta} \times \sym{pente-lot}{g}'
+    lecture: "w devient 1 moins êta alpha, fois w, moins êta fois g. Le poids fond un peu, puis suit la pente."
+    symboles: [coefficient, devient, taux-apprentissage, alpha, pente-lot]
+
+calculs:
+  - intro: |
+      **Le dropout.** Quatre neurones donnent les sorties 4, 2, 6 et 8. On éteint une partie d'entre eux avec la probabilité $\sym{taux-extinction}{p} = 0{,}5$. Le tirage donne le masque (1 ; 0 ; 0 ; 1).
+    etapes:
+      - latex: '(4\,;\,2\,;\,6\,;\,8) \times (1\,;\,0\,;\,0\,;\,1) = (4\,;\,0\,;\,0\,;\,8)'
+        note: "Case par case : le deuxième et le troisième sont éteints."
+        verification: '(np.array([4, 2, 6, 8]) * np.array([1, 0, 0, 1])).tolist() == [4, 0, 0, 8]'
+      - latex: '\frac{4}{1 - 0{,}5} = 8 \qquad \frac{8}{1 - 0{,}5} = 16'
+        note: "On double les survivants, pour compenser les absents."
+        verification: '4 / (1 - 0.5) == 8 and 8 / (1 - 0.5) == 16'
+      - latex: '0{,}5 \times 0 + 0{,}5 \times 8 = 4'
+        note: "Contrôle pour le premier neurone : une fois sur deux 0, une fois sur deux 8. En moyenne, il donne toujours 4."
+        verification: '0.5 * 0 + 0.5 * 8 == 4'
+  - intro: |
+      **La normalisation.** Dans un mini-lot de 4 livraisons, un neurone a donné les scores 2, 4, 6 et 8.
+    etapes:
+      - latex: '\mu = \frac{2 + 4 + 6 + 8}{4} = 5'
+        note: "La moyenne de la colonne."
+        verification: '(2 + 4 + 6 + 8) / 4 == 5'
+      - latex: '\sigma^2 = \frac{9 + 1 + 1 + 9}{4} = 5'
+        note: "La moyenne des écarts au carré : (-3)², (-1)², 1² et 3²."
+        verification: 'np.array([2, 4, 6, 8]).var() == 5 == (9 + 1 + 1 + 9) / 4'
+      - latex: '\hat{z}_1 = \frac{2 - 5}{\sqrt{5}} \approx \frac{-3}{2{,}24} \approx -1{,}34'
+        note: "Epsilon est si petit qu'on l'oublie ici."
+        verification: 'round(math.sqrt(5), 2) == 2.24 and round(-3 / 2.24, 2) == -1.34'
+      - latex: '(-1{,}34\,;\,-0{,}45\,;\,0{,}45\,;\,1{,}34)'
+        note: "Les quatre scores normalisés : moyenne 0, écart-type 1. Leur ordre n'a pas changé."
+        verification: '((np.array([2, 4, 6, 8]) - 5) / math.sqrt(5)).round(2).tolist() == [-1.34, -0.45, 0.45, 1.34]'
+  - intro: |
+      **Le weight decay.** Un poids vaut 2, avec $\sym{taux-apprentissage}{\eta} = 0{,}1$, $\sym{alpha}{\alpha} = 0{,}5$ et une pente nulle.
+    etapes:
+      - latex: '1 - 0{,}1 \times 0{,}5 = 0{,}95'
+        note: "À chaque pas, le poids garde 95 % de sa valeur."
+        verification: '1 - 0.1 * 0.5 == 0.95'
+      - latex: 'w \leftarrow 0{,}95 \times 2 - 0{,}1 \times 0 = 1{,}9'
+        note: "Même sans pente, il fond. Seuls les poids vraiment utiles, que la pente retient, restent grands."
+        verification: 'proche(0.95 * 2 - 0.1 * 0, 1.9)'
+
+python:
+  intro: |
+    On normalise les quatre scores, puis on vérifie que le dropout garde la bonne moyenne. `rng.random(taille)` tire des nombres entre 0 et 1 : chacun dépasse 0,5 une fois sur deux.
+  code: |
+    import numpy as np
+
+    z = np.array([2, 4, 6, 8])
+    zn = (z - z.mean()) / z.std()
+    print("Normalisés :", zn.round(2))
+
+    rng = np.random.default_rng(0)
+    p = 0.5
+    a = np.array([4, 2, 6, 8])
+    masque = rng.random((10000, 4)) > p
+    sorties = a * masque / (1 - p)
+    print("Trois tirages :")
+    print(sorties[:3])
+    moyennes = sorties.mean(axis=0)
+    print("En moyenne :", moyennes.round(1))
+  sortie: |
+    Normalisés : [-1.34 -0.45  0.45  1.34]
+    Trois tirages :
+    [[ 8.  0.  0.  0.]
+     [ 8.  4. 12. 16.]
+     [ 8.  4. 12.  0.]]
+    En moyenne : [4.  2.  5.9 8. ]
+  remarque: |
+    Chaque tirage est très différent, mais la moyenne de 10 000 tirages retrouve 4, 2, 6 et 8, à 0,1 près. Voilà pourquoi on peut ensuite se servir du réseau entier sans rien changer.
+
+graphique:
+  type: normalisation
+  consigne: |
+    En haut, huit scores qui entrent dans une couche. En bas, les mêmes après normalisation. Déplace-les, étale-les : que deviennent ceux du bas ?
+
+utilite:
+  - vers: 5-07
+    pourquoi: "Tu verras un réseau apprendre par cœur, puis tu le stabiliseras avec du dropout et un arrêt au bon moment."
+  - vers: t6-3
+    pourquoi: "Chaque bloc d'un transformer contient une normalisation, faite sur chaque ligne et non sur le lot."
+
+hypotheses:
+  - "Le dropout ne sert que pendant l'entraînement. Pour prévoir, on garde tous les neurones, sinon la réponse changerait à chaque appel."
+  - "Ici, on normalise chaque **colonne** du mini-lot : c'est la batch normalization. Pour prévoir une seule livraison, il n'y a plus de lot : on utilise la moyenne et la variance gardées pendant l'entraînement."
+  - "La **layer normalization** fait le même calcul sur chaque **ligne**, sans dépendre du lot. C'est elle qu'utilisent les modèles de langue."
+  - "La lettre $p$ est ici la probabilité d'éteindre un neurone. Certains livres notent $p$ celle de le garder : lis toujours la définition."
+
+exercices:
+  - id: compenser-les-absents
+    type: numerique
+    titre: Un survivant du dropout
+    consigne: |
+      Un neurone donne 6. On applique un dropout avec $\sym{taux-extinction}{p} = 0{,}25$, et ce neurone est **gardé**. Quelle valeur part vers la couche suivante ?
+    reponse: 8
+    verification: '6 / (1 - 0.25) == 8'
+    indices:
+      - "Pour un neurone gardé, combien vaut le masque ?"
+      - "Il reste à diviser par 1 moins p."
+      - "6 divisé par 0,75."
+    explication: |
+      $\frac{6 \times 1}{1 - 0{,}25} = 8$. En moyenne : 3 fois sur 4 on envoie 8, 1 fois sur 4 on envoie 0, donc $0{,}75 \times 8 = 6$.
+
+  - id: score-normalise
+    type: numerique
+    titre: Remettre à l'échelle
+    consigne: |
+      Dans un mini-lot, les scores d'un neurone ont une moyenne de 20 et une variance de 16. Que devient un score de 30, une fois normalisé ?
+    reponse: 2.5
+    verification: '(30 - 20) / math.sqrt(16) == 2.5'
+    indices:
+      - "On enlève la moyenne, puis on divise. Par la variance, ou par sa racine ?"
+      - "L'écart-type est la racine de la variance : racine de 16."
+      - "(30 - 20) divisé par 4."
+    explication: |
+      $\frac{30 - 20}{\sqrt{16}} = \frac{10}{4} = 2{,}5$. C'est la cote du Monde 3 : ce score est à 2,5 écarts-types au-dessus de la moyenne du lot.
+
+  - id: dropout-oublie
+    type: lecture
+    titre: Une réponse différente à chaque fois
+    question: |
+      Ton réseau est en service. Pour la même livraison, il annonce 62 % de risque, puis 48 %, puis 71 %. Quelle est la cause la plus probable ?
+    choix: ["Le dropout est resté actif pendant la prévision", "Le weight decay est trop fort", "Les colonnes n'ont pas été normalisées"]
+    bonne: 0
+    indices:
+      - "Lequel de ces outils utilise le hasard ?"
+      - "Quand ce hasard doit-il s'arrêter ?"
+      - "Une prévision doit utiliser tous les neurones."
+    explication: |
+      Seul le dropout tire au hasard à chaque appel. Les poids, eux, ne bougent plus après l'entraînement. En PyTorch, on bascule avec `modele.eval()` : l'oublier est une erreur très courante.
+
+resume:
+  - "Le dropout éteint des neurones au hasard pendant l'entraînement, et seulement à ce moment-là."
+  - "La normalisation remet les scores à une moyenne de 0 et un écart-type de 1, à l'intérieur du réseau."
+  - "Le weight decay est la pénalité L2 : à chaque pas, les poids fondent un peu."
+
+revision:
+  - notion: dropout-normalisation
+    question: "Un réseau a un dropout de 0,5. Que fait-on au moment de prévoir ?"
+    choix: ["On garde tous les neurones", "On en éteint la moitié, comme à l'entraînement", "On double toutes les sorties"]
+    bonne: 0
+    verification: '0.5 * 0 + 0.5 * (4 / (1 - 0.5)) == 4'
+    explication: "Le dropout s'arrête après l'entraînement. Les sorties ont déjà la bonne taille en moyenne, car on a divisé par 1 moins p pendant l'entraînement."
+  - notion: dropout-normalisation
+    question: "Les scores d'un lot valent 10, 20 et 30. Quelle est leur moyenne après normalisation ?"
+    choix: ["0", "20", "1"]
+    bonne: 0
+    verification: 'proche(((np.array([10, 20, 30]) - 20) / np.array([10, 20, 30]).std()).mean(), 0)'
+    explication: "On enlève la moyenne, donc la nouvelle moyenne vaut 0. C'est l'écart-type qui devient 1."
+  - notion: dropout-normalisation
+    question: "À quoi sert surtout le dropout ?"
+    choix: ["À réduire le surapprentissage", "À accélérer chaque calcul", "À remplir les valeurs manquantes"]
+    bonne: 0
+    explication: "Aucun neurone ne peut devenir indispensable : le réseau apprend des règles plus générales. L'entraînement est même souvent plus long."
+
+approfondir:
+  - titre: D'où vient la fonte des poids ?
+    intro: |
+      Au Monde 4, on ajoutait au coût une pénalité sur les coefficients au carré. Ici, on l'écrit $\frac{\alpha}{2} w^2$. Que devient le pas de descente ?
+    etapes:
+      - latex: '\frac{\partial}{\partial w} \left( \frac{\alpha}{2} w^2 \right) = \alpha \, w'
+        note: "Dérivée d'un carré : le 2 se simplifie avec celui du dessous."
+        verification: 'derivee_juste(lambda w: 0.5 / 2 * w ** 2, lambda w: 0.5 * w)'
+      - latex: 'w \leftarrow w - \eta \times (g + \alpha \, w)'
+        note: "La pente totale est celle du coût, plus celle de la pénalité."
+        verification: 'proche(2 - 0.1 * (3 + 0.5 * 2), 1.6)'
+      - latex: 'w \leftarrow w - \eta \, \alpha \, w - \eta \, g'
+        note: "On développe."
+        verification: 'proche(2 - 0.1 * 0.5 * 2 - 0.1 * 3, 1.6)'
+      - latex: 'w \leftarrow (1 - \eta \, \alpha) \times w - \eta \, g'
+        note: "On met w en facteur : on retrouve la formule."
+        verification: 'proche((1 - 0.1 * 0.5) * 2 - 0.1 * 3, 1.6)'
+    conclusion: |
+      Avec la descente ordinaire, pénalité L2 et weight decay sont donc la même chose. Avec Adam, non : la pénalité serait divisée par $\sqrt{\hat{s}}$, comme la pente. La variante **AdamW** fait fondre les poids à part, sans cette division. C'est elle qui entraîne la plupart des modèles de langue.
+  - titre: Rendre sa liberté au réseau
+    intro: |
+      Forcer une moyenne de 0 et un écart-type de 1 peut gêner une couche. On ajoute donc deux réglages que le réseau apprend : une échelle $\gamma$ et un décalage $c$. Reprenons les scores 2, 4, 6 et 8.
+    etapes:
+      - latex: '\gamma \times \hat{z} + c'
+        note: "La sortie de la normalisation. Au départ, γ vaut 1 et c vaut 0."
+        verification: 'proche(1 * -1.34 + 0, -1.34)'
+      - latex: '\sqrt{5} \times (-1{,}34) + 5 \approx 2'
+        note: "Avec γ = √5 et c = 5, on retrouve le premier score d'origine."
+        verification: 'round(math.sqrt(5) * -1.34 + 5, 1) == 2.0'
+    conclusion: |
+      Si la normalisation gêne, le réseau peut donc apprendre à l'annuler. Il choisit lui-même l'échelle qui l'arrange, au lieu de la subir.

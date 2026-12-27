@@ -1,0 +1,488 @@
+id: n1
+prerequis: [5-05, 5-06, 5-07]
+duree_min: 45
+paquets: [torch, numpy, matplotlib]
+
+but: |
+  Tu as écrit un réseau entier avec numpy : l'aller, le retour, la correction, les mini-lots et Adam. **PyTorch** fait la même chose, et calcule le retour tout seul. C'est l'outil des laboratoires et de beaucoup d'entreprises.
+
+  Dans ce notebook, tu vas :
+
+  - manipuler des tenseurs, les tableaux de PyTorch ;
+  - retrouver, sans aucune formule, les pentes calculées à la main ;
+  - construire et entraîner un réseau qui prévoit les retards ;
+  - le comparer honnêtement à une référence simple.
+
+parties:
+  - titre: Les tenseurs
+    cellules:
+      - type: texte
+        texte: |
+          Un **tenseur** est un tableau, comme dans numpy. La plupart des gestes sont les mêmes : `shape`, `@`, `sum`, `mean`.
+
+          Une différence surprend au début : PyTorch est strict sur les types. Les nombres à virgule d'un réseau sont des `float32`, moins précis que ceux de numpy, mais deux fois plus légers.
+      - type: code
+        code: |
+          import numpy as np
+          import torch
+
+          X = torch.tensor([[4.0, 3.0], [1.0, 2.0]])
+          w = torch.tensor([1.0, 2.0])
+          b = -9.0
+
+          z = X @ w + b
+          print(X.shape, X.dtype)
+          print("Scores :", z)
+          print("Risques :", torch.sigmoid(z))
+        attendu: |
+          assert z.tolist() == [1, -4] and X.dtype == torch.float32
+          assert abs(torch.sigmoid(z)[0].item() - 0.731) < 0.001
+      - type: texte
+        texte: |
+          Tu reconnais le neurone de la première fiche de ce monde : les scores 1 et -4, et un risque de 0,73.
+
+          On passe de numpy à PyTorch avec `torch.tensor(tableau, dtype=torch.float32)`, et on revient avec `tenseur.numpy()`. Pour lire un seul nombre, on écrit `tenseur.item()`.
+      - type: code
+        code: |
+          tableau = np.array([[9.5, 12], [6.0, 20]])
+          T = torch.tensor(tableau, dtype=torch.float32)
+          print(T)
+          print("Moyenne de chaque colonne :", T.mean(dim=0))
+          print("Un seul nombre :", T.sum().item())
+        attendu: |
+          assert T.mean(dim=0).tolist() == [7.75, 16] and T.sum().item() == 47.5
+      - type: texte
+        texte: |
+          Ce que numpy appelle `axis`, PyTorch l'appelle `dim`. Le sens est le même : `dim=0` fait disparaître les lignes.
+
+  - titre: Le retour automatique
+    cellules:
+      - type: texte
+        texte: |
+          Voici le petit réseau de la fiche « Rétropropagation à la main » : une entrée, un neurone avec ReLU, une sortie. Tu avais trouvé les pentes 12, 3, 4 et 2.
+
+          `requires_grad=True` dit à PyTorch : « je veux la pente de ce réglage ». Pendant l'aller, il note chaque calcul. `J.backward()` remonte ensuite toute la chaîne, et range chaque pente dans `.grad`.
+      - type: code
+        code: |
+          x, y = 4.0, 1.0
+          w1 = torch.tensor(0.25, requires_grad=True)
+          b1 = torch.tensor(1.0, requires_grad=True)
+          w2 = torch.tensor(1.5, requires_grad=True)
+          b2 = torch.tensor(-1.0, requires_grad=True)
+
+          a1 = torch.relu(w1 * x + b1)
+          prevision = w2 * a1 + b2
+          J = (prevision - y) ** 2
+
+          J.backward()
+          print("Coût :", J.item())
+          print("Pentes :", w1.grad.item(), b1.grad.item(), w2.grad.item(), b2.grad.item())
+        attendu: |
+          assert J.item() == 1 and [t.grad.item() for t in (w1, b1, w2, b2)] == [12, 3, 4, 2]
+      - type: texte
+        texte: |
+          Les quatre pentes sont exactement celles du calcul à la main. PyTorch n'a rien d'une boîte noire : il applique la règle de la chaîne, comme toi.
+
+          Un piège : `backward()` **ajoute** les nouvelles pentes aux anciennes. Avant chaque nouveau pas, il faut donc les remettre à zéro. Et pour corriger un réglage à la main, on écrit la correction dans un bloc `with torch.no_grad():`, qui dit à PyTorch de ne pas noter ce calcul-là.
+      - type: exercice
+        id: premiere-descente
+        titre: Ta première descente avec PyTorch
+        consigne: |
+          Le coût est $J = (3w - 6)^2$. Fais descendre `w`, en partant de 0, avec 50 pas et un taux de 0,02. À la fin, `w` doit être très proche de 2.
+        depart: |
+          w = torch.tensor(0.0, requires_grad=True)
+          eta = 0.02
+
+          for pas in range(50):
+              J = (3 * w - 6) ** 2
+              # 1. Calcule la pente
+
+              with torch.no_grad():
+                  # 2. Corrige w sur place, avec w -= ...
+                  pass
+
+              # 3. Remets la pente à zéro
+
+          print(w.item())
+        solution: |
+          w = torch.tensor(0.0, requires_grad=True)
+          eta = 0.02
+
+          for pas in range(50):
+              J = (3 * w - 6) ** 2
+              J.backward()
+
+              with torch.no_grad():
+                  w -= eta * w.grad
+
+              w.grad.zero_()
+
+          print(w.item())
+        controle: |
+          assert abs(w.item() - 2) < 0.001, "w devrait être très proche de 2. As-tu remis la pente à zéro après chaque pas ?"
+        explication: |
+          Le coût vaut 0 quand $3w = 6$, donc $w = 2$. `w.grad.zero_()` remet la pente à zéro. Le trait de fin veut dire « sur place », sans créer de nouveau tenseur. Sans cette ligne, les pentes s'additionnent de pas en pas, et `w` se met à osciller autour de 2.
+        indices:
+          - "Quelle ligne de l'exemple calculait toutes les pentes ? Elle s'applique au coût."
+          - "`J.backward()` remplit `w.grad`. La correction est celle de toujours : moins le taux fois la pente."
+          - "Dans le bloc : `w -= eta * w.grad`. Puis, hors du bloc, `w.grad.zero_()`."
+
+  - titre: Un réseau en quelques lignes
+    cellules:
+      - type: texte
+        texte: |
+          `nn.Linear(2, 8)` est une couche de 2 entrées et 8 neurones : ses poids et ses biais sont créés et tirés au hasard pour toi.
+
+          Un réseau est une **classe** qui part de `nn.Module`. Dans `__init__`, on crée les couches. Dans `forward`, on écrit l'aller, et rien d'autre.
+      - type: code
+        code: |
+          from torch import nn
+
+          class Reseau(nn.Module):
+              def __init__(self, neurones=8):
+                  super().__init__()
+                  self.cachee = nn.Linear(2, neurones)
+                  self.sortie = nn.Linear(neurones, 2)
+
+              def forward(self, X):
+                  return self.sortie(torch.relu(self.cachee(X)))
+
+          torch.manual_seed(0)
+          reseau = Reseau()
+          print(reseau)
+          print("Poids cachés :", tuple(reseau.cachee.weight.shape))
+          print("Réglages :", sum(p.numel() for p in reseau.parameters()))
+        attendu: |
+          assert tuple(reseau.cachee.weight.shape) == (8, 2) and sum(p.numel() for p in reseau.parameters()) == 42
+      - type: texte
+        texte: |
+          Trois remarques.
+
+          - `super().__init__()` prépare la machinerie de PyTorch. Sans cette ligne, créer une couche provoque une erreur.
+          - Les poids ont la taille (8, 2) : une ligne **par neurone**. C'est l'inverse de nos tableaux. PyTorch transpose lui-même au moment du calcul.
+          - Le réseau rend des **scores**, pas des probabilités. Le softmax est dans le coût, `nn.CrossEntropyLoss`, qui évite ainsi les nombres trop grands.
+
+          On retrouve bien les 42 réglages comptés dans l'app : 2 × 8 + 8, puis 8 × 2 + 2.
+      - type: exercice
+        id: trois-couches
+        titre: Un réseau plus profond
+        consigne: |
+          Écris une classe `Profond` : 2 entrées, une couche de 16 neurones, une couche de 8 neurones, puis 3 sorties. Place une ReLU après chaque couche cachée, et aucune après la dernière.
+        depart: |
+          class Profond(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  # Crée tes trois couches ici
+
+              def forward(self, X):
+                  # Écris l'aller ici
+                  return X
+
+          profond = Profond()
+          print(sum(p.numel() for p in profond.parameters()), "réglages")
+        solution: |
+          class Profond(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.couche1 = nn.Linear(2, 16)
+                  self.couche2 = nn.Linear(16, 8)
+                  self.sortie = nn.Linear(8, 3)
+
+              def forward(self, X):
+                  A1 = torch.relu(self.couche1(X))
+                  A2 = torch.relu(self.couche2(A1))
+                  return self.sortie(A2)
+
+          profond = Profond()
+          print(sum(p.numel() for p in profond.parameters()), "réglages")
+        controle: |
+          essai = profond(torch.randn(5, 2))
+          assert tuple(essai.shape) == (5, 3), "Pour 5 lignes, on attend 5 lignes et 3 scores."
+          assert sum(p.numel() for p in profond.parameters()) == 211, "On attend 211 réglages : vérifie la taille de chaque couche."
+          assert (profond(torch.randn(500, 2)) < 0).any(), "Tous les scores sont positifs : il y a une ReLU de trop à la fin."
+        explication: |
+          2 × 16 + 16 = 48, puis 16 × 8 + 8 = 136, puis 8 × 3 + 3 = 27 : 211 en tout. La sortie d'une couche doit avoir la taille de l'entrée de la suivante. Une ReLU à la fin interdirait les scores négatifs, donc une partie des réponses.
+        indices:
+          - "Combien de `nn.Linear` faut-il ? Écris d'abord leurs tailles sur papier."
+          - "Les tailles s'emboîtent : (2, 16), (16, 8), (8, 3)."
+          - "Dans `forward`, reprends l'exemple et ajoute une étape : la seconde couche reçoit la sortie de la première, après ReLU."
+
+  - titre: Entraîner sur les départs de camions
+    cellules:
+      - type: texte
+        texte: |
+          On reprend les 300 départs des leçons. Ils sont fictifs : cette fonction les fabrique, avec des bouchons vers 9 h 30. Les 200 premiers servent à apprendre, les 100 autres à valider.
+      - type: code
+        code: |
+          def fabriquer(n, graine):
+              rng = np.random.default_rng(graine)
+              heure = np.round(rng.uniform(5, 14, n), 1)
+              charge = rng.integers(2, 25, n)
+              bouchon = np.exp(-(((heure - 9.5) / 1.5) ** 2))
+              score = -5 + 9 * bouchon + 0.25 * (charge - 13)
+              retard = rng.random(n) < 1 / (1 + np.exp(-score))
+              return np.column_stack([heure, charge]), retard.astype(int)
+
+          X, y = fabriquer(300, 0)
+          centre, ecart = X[:200].mean(axis=0), X[:200].std(axis=0)
+          X = torch.tensor((X - centre) / ecart, dtype=torch.float32)
+          y = torch.tensor(y)
+          X_train, y_train = X[:200], y[:200]
+          X_val, y_val = X[200:], y[200:]
+          print(X_train.shape, X_val.shape)
+          print("Part de retards :", y_train.float().mean().item())
+        attendu: |
+          lecon = np.loadtxt(DEPARTS, delimiter=",", skiprows=1)
+          E, r = fabriquer(300, 0)
+          assert np.array_equal(np.column_stack([E, r]), lecon) and tuple(X_train.shape) == (200, 2)
+      - type: texte
+        texte: |
+          `DataLoader` découpe les données en mini-lots, et change l'ordre à chaque époque. `torch.optim.Adam` fait les pas d'Adam. La boucle a toujours les mêmes cinq lignes :
+
+          1. remettre les pentes à zéro, avec `zero_grad` ;
+          2. l'aller ;
+          3. le coût ;
+          4. le retour, avec `backward` ;
+          5. la correction, avec `step`.
+      - type: code
+        code: |
+          from torch.utils.data import DataLoader, TensorDataset
+
+          torch.manual_seed(0)
+          reseau = Reseau()
+          lots = DataLoader(TensorDataset(X_train, y_train), batch_size=20, shuffle=True)
+          mesurer = nn.CrossEntropyLoss()
+          optimiseur = torch.optim.Adam(reseau.parameters(), lr=0.02)
+
+          appris, valides = [], []
+          for epoque in range(60):
+              reseau.train()
+              for X_lot, y_lot in lots:
+                  optimiseur.zero_grad()
+                  J = mesurer(reseau(X_lot), y_lot)
+                  J.backward()
+                  optimiseur.step()
+
+              reseau.eval()
+              with torch.no_grad():
+                  appris.append(mesurer(reseau(X_train), y_train).item())
+                  valides.append(mesurer(reseau(X_val), y_val).item())
+              if epoque % 10 == 9:
+                  print(f"Époque {epoque + 1} : {appris[-1]:.3f} et {valides[-1]:.3f}")
+        attendu: |
+          assert appris[-1] < 0.25 and valides[-1] < 0.25, (appris[-1], valides[-1])
+      - type: texte
+        texte: |
+          `reseau.train()` et `reseau.eval()` changent de mode : le dropout s'allume pour apprendre et s'éteint pour prévoir. Ce réseau n'en a pas encore, mais c'est une bonne habitude. `torch.no_grad()` évite de noter des calculs dont on n'aura pas besoin.
+      - type: code
+        code: |
+          import matplotlib.pyplot as plt
+
+          plt.plot(appris, label="entraînement")
+          plt.plot(valides, label="validation")
+          plt.title("Le réseau apprend")
+          plt.xlabel("époque")
+          plt.ylabel("coût")
+          plt.legend()
+          plt.show()
+      - type: texte
+        texte: |
+          Regarde la fin des deux courbes. Si la validation remonte pendant que l'entraînement descend encore, tu reconnais le surapprentissage : l'arrêt anticipé garderait le réseau d'une époque plus ancienne.
+
+  - titre: Juger le réseau
+    cellules:
+      - type: texte
+        texte: |
+          Le coût sert à apprendre. Pour en parler à l'équipe, il faut une mesure simple, et une référence.
+      - type: code
+        code: |
+          reseau.eval()
+          with torch.no_grad():
+              reponses = reseau(X_val).argmax(dim=1)
+
+          score = (reponses == y_val).float().mean().item()
+          reference = (y_val == 0).float().mean().item()
+          print(f"Réseau : {100 * score:.0f} %")
+          print(f"Jamais en retard : {100 * reference:.0f} %")
+        attendu: |
+          assert score > 0.88 and abs(reference - 0.73) < 1e-6, (score, reference)
+      - type: texte
+        texte: |
+          La référence donne 73 % de bonnes réponses, comme dans l'app. Le réseau dépasse 88 %. Son résultat exact peut changer un peu d'un ordinateur à l'autre : les poids de départ et les arrondis ne sont pas toujours les mêmes.
+
+          Que répond-il au fil de la matinée ? On fixe la charge à 13 tonnes et on fait varier l'heure.
+      - type: code
+        code: |
+          heures = np.arange(5, 14.1, 0.5)
+          essais = np.column_stack([heures, np.full(len(heures), 13)])
+          essais = torch.tensor((essais - centre) / ecart, dtype=torch.float32)
+          with torch.no_grad():
+              risques = torch.softmax(reseau(essais), dim=1)[:, 1]
+
+          plt.plot(heures, risques)
+          plt.title("Risque de retard pour 13 tonnes")
+          plt.xlabel("heure de départ")
+          plt.ylabel("risque annoncé")
+          plt.show()
+        attendu: |
+          sommet = heures[risques.argmax().item()]
+          assert 8.5 <= sommet <= 10.5 and risques[0] < 0.2 and risques[-1] < 0.2, (sommet, risques)
+      - type: texte
+        texte: |
+          La courbe monte vers 9 h 30, puis redescend. Personne ne lui a parlé des bouchons : il a trouvé cette bosse dans les données.
+      - type: exercice
+        id: ajouter-du-dropout
+        titre: Un gros réseau et du dropout
+        consigne: |
+          Écris une classe `Prudent` : 2 entrées, 64 neurones cachés avec ReLU, un dropout de 0,3, puis 2 sorties. Ensuite, calcule deux fois ses réponses pour `X_val`, en mode **prévision** : les deux doivent être identiques.
+        depart: |
+          class Prudent(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.cachee = nn.Linear(2, 64)
+                  # Ajoute nn.Dropout(...) et la couche de sortie
+
+              def forward(self, X):
+                  # Écris l'aller ici
+                  return X
+
+          prudent = Prudent()
+          # Choisis le bon mode ici
+
+          with torch.no_grad():
+              essai1 = prudent(X_val)
+              essai2 = prudent(X_val)
+          print("Identiques :", torch.equal(essai1, essai2))
+        solution: |
+          class Prudent(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.cachee = nn.Linear(2, 64)
+                  self.dropout = nn.Dropout(0.3)
+                  self.sortie = nn.Linear(64, 2)
+
+              def forward(self, X):
+                  A = torch.relu(self.cachee(X))
+                  return self.sortie(self.dropout(A))
+
+          prudent = Prudent()
+          prudent.eval()
+
+          with torch.no_grad():
+              essai1 = prudent(X_val)
+              essai2 = prudent(X_val)
+          print("Identiques :", torch.equal(essai1, essai2))
+        controle: |
+          assert tuple(essai1.shape) == (100, 2), "On attend 2 scores pour chacune des 100 lignes."
+          assert torch.equal(essai1, essai2), "Les réponses changent : le dropout est encore allumé."
+          prudent.train()
+          with torch.no_grad():
+              assert not torch.equal(prudent(X_val), prudent(X_val)), "En mode entraînement, le dropout devrait changer les réponses. Est-il utilisé dans forward ?"
+          prudent.eval()
+        explication: |
+          Un réseau neuf est en mode entraînement. `prudent.eval()` éteint le dropout, et les réponses ne changent plus. `nn.Dropout` divise lui-même par 1 - p, comme la fonction que tu as écrite.
+        indices:
+          - "Le dropout se place après l'activation de la couche cachée. Dans quel ordre passent les données ?"
+          - "`nn.Dropout(0.3)` se crée dans `__init__` et s'utilise dans `forward`, comme une couche."
+          - "Le mode prévision s'écrit en une ligne : `prudent.eval()`."
+
+  - titre: Garder une trace
+    cellules:
+      - type: texte
+        texte: |
+          On enregistre les **réglages**, pas la classe. Pour relire le réseau, on recrée la classe, puis on charge les réglages. N'oublie pas de garder aussi `centre` et `ecart` : sans eux, le réseau recevrait des nombres à la mauvaise échelle.
+      - type: code
+        code: |
+          torch.save(reseau.state_dict(), "reseau-retards.pt")
+
+          copie = Reseau()
+          copie.load_state_dict(torch.load("reseau-retards.pt", weights_only=True))
+          copie.eval()
+          with torch.no_grad():
+              print("Mêmes réponses :", torch.equal(copie(X_val), reseau(X_val)))
+        attendu: |
+          with torch.no_grad(): assert torch.equal(copie(X_val), reseau(X_val))
+      - type: texte
+        texte: |
+          **Dans Fabric**, on note chaque essai avec MLflow : les réglages choisis et les mesures obtenues. Tu compares ensuite tes essais dans l'interface, au lieu de les recopier dans un tableau. Sur ton Mac, cette cellule est facultative : elle prévient si MLflow n'est pas installé.
+      - type: code
+        code: |
+          try:
+              import mlflow
+          except ImportError:
+              mlflow = None
+              print("MLflow n'est pas installé : tu peux passer cette cellule.")
+
+          if mlflow:
+              mlflow.set_experiment("pyquest-retards")
+              with mlflow.start_run():
+                  mlflow.log_params({"neurones": 8, "taux": 0.02, "epoques": 60})
+                  mlflow.log_metric("cout_validation", valides[-1])
+                  mlflow.log_metric("bonnes_reponses", score)
+              print("Essai enregistré.")
+
+exercices:
+  - id: ordre-de-la-boucle
+    type: erreur
+    titre: Un coût qui s'affole
+    question: |
+      Dans une boucle PyTorch, un collègue a écrit l'aller, le coût, `backward()` puis `step()`. Le coût descend, puis part dans tous les sens. Que manque-t-il ?
+    choix: ["`optimiseur.zero_grad()` avant chaque nouveau lot", "`torch.no_grad()` autour de l'aller", "`reseau.eval()` avant `backward()`"]
+    bonne: 0
+    indices:
+      - "Que fait `backward()` quand il y a déjà des pentes dans `.grad` ?"
+      - "Il les additionne. Que contient `.grad` après dix lots ?"
+      - "Il faut effacer les anciennes pentes avant chaque lot."
+    explication: |
+      `backward()` ajoute les nouvelles pentes aux anciennes. Sans remise à zéro, chaque pas suit la somme de tous les lots passés. `torch.no_grad()` autour de l'aller empêcherait tout apprentissage.
+
+  - id: taille-des-poids
+    type: dimensions
+    titre: Les poids de nn.Linear
+    question: |
+      Quelle est la taille de `nn.Linear(10, 32).weight` ?
+    choix: ["(32, 10)", "(10, 32)", "(10,)"]
+    bonne: 0
+    verification: '(np.ones((5, 10)) @ np.ones((32, 10)).T).shape == (5, 32)'
+    indices:
+      - "Combien de neurones, et combien d'entrées ?"
+      - "Dans le notebook, `nn.Linear(2, 8)` avait des poids de taille (8, 2)."
+      - "PyTorch garde une ligne par neurone."
+    explication: |
+      32 neurones, donc 32 lignes, avec un poids par entrée, donc 10 colonnes. C'est la transposée de nos tableaux numpy, qui avaient une colonne par neurone.
+
+  - id: compter-les-reglages
+    type: numerique
+    titre: Combien de réglages ?
+    consigne: |
+      Combien de réglages contient un réseau fait de `nn.Linear(5, 20)` puis `nn.Linear(20, 1)` ?
+    reponse: 141
+    verification: '5 * 20 + 20 + 20 * 1 + 1 == 141'
+    indices:
+      - "Compte chaque couche à part : les poids, puis les biais."
+      - "Première couche : 5 × 20 poids et 20 biais."
+      - "120 pour la première couche. La seconde a 20 poids et 1 biais."
+    explication: |
+      5 × 20 + 20 = 120, puis 20 × 1 + 1 = 21 : 141 en tout. `sum(p.numel() for p in reseau.parameters())` donne ce nombre dans PyTorch.
+
+resume:
+  - "PyTorch note l'aller, et `backward()` calcule toutes les pentes par la règle de la chaîne."
+  - "Un réseau est une classe : les couches dans `__init__`, l'aller dans `forward`."
+  - "La boucle : `zero_grad`, aller, coût, `backward`, `step`. Puis `eval()` pour prévoir."
+
+revision:
+  - notion: pytorch
+    question: "Où PyTorch range-t-il la pente du réglage `w` après `J.backward()` ?"
+    choix: ["Dans `w.grad`", "Dans `J`", "Dans l'optimiseur"]
+    bonne: 0
+    explication: "Chaque réglage garde sa pente dans `.grad`. L'optimiseur vient la lire au moment de `step()`."
+  - notion: pytorch
+    question: "Que doit rendre le réseau quand on utilise `nn.CrossEntropyLoss` ?"
+    choix: ["Des scores, sans softmax", "Des probabilités qui font 1", "Le numéro de la classe"]
+    bonne: 0
+    explication: "Ce coût fait lui-même le softmax. Le faire deux fois écrase les écarts et ralentit l'apprentissage."
+  - notion: pytorch
+    question: "Pourquoi appelle-t-on `reseau.eval()` avant de prévoir ?"
+    choix: ["Pour éteindre le dropout", "Pour calculer les pentes", "Pour remettre les poids à zéro"]
+    bonne: 0
+    explication: "En mode prévision, tous les neurones travaillent, et les réponses ne changent plus d'un appel à l'autre."

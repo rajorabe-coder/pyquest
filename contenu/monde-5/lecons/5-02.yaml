@@ -1,0 +1,229 @@
+id: 5-02
+prerequis: [t5-2, 5-01]
+duree_min: 9
+bibliotheques: [numpy]
+
+situation: |
+  Un cariste range deux sortes de colis sur une étagère : les **lourds** et les légers, en **bas** ou en haut. La règle est simple : le lourd en bas, le léger en haut. On veut détecter les colis **mal rangés**.
+
+  On note 1 pour « lourd » et 0 pour « léger », puis 1 pour « en bas » et 0 pour « en haut » :
+
+  - (1 ; 1) et (0 ; 0) sont **bien** rangés : la réponse est 0 ;
+  - (1 ; 0) et (0 ; 1) sont **mal** rangés : la réponse est 1.
+
+  Un seul neurone n'y arrive **pas** : aucune droite ne sépare les deux colis mal rangés des deux autres. Il faut une **couche cachée**, c'est-à-dire une couche entre l'entrée et la sortie.
+
+  Une couche s'écrit comme un neurone, avec un tableau de poids `W` au lieu d'un vecteur : une ligne par entrée, une colonne par neurone. Les sorties de la première couche deviennent les entrées de la seconde. Entre les deux, on place une activation : `np.maximum(0, Z)`, pour ReLU.
+
+exemple:
+  intro: |
+    Deux neurones cachés suffisent. Leurs poids sont choisis à la main, pour que tu puisses tout suivre. Plus tard, le réseau les trouvera seul.
+  code: |
+    import numpy as np
+
+    # lourd, en bas
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+
+    W1 = np.array([[1, 1], [1, 1]])
+    b1 = np.array([0, -1])
+    W2 = np.array([1, -2])
+
+    A1 = np.maximum(0, X @ W1 + b1)
+    print("Couche cachée :")
+    print(A1)
+
+    mal_range = A1 @ W2
+    print("Mal rangé :", mal_range)
+  a_essayer: |
+    Regarde les deux colonnes de la couche cachée : la première compte les 1, la seconde ne s'allume que pour (1 ; 1). Remplace le -2 par -1 : le colis lourd et en bas est maintenant accusé à tort.
+
+prediction:
+  question: |
+    On retire l'activation : `np.maximum` a disparu. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+    W1 = np.array([[1, 1], [1, 1]])
+    b1 = np.array([0, -1])
+    W2 = np.array([1, -2])
+
+    Z1 = X @ W1 + b1
+    print(Z1 @ W2)
+  choix: ["[0 1 1 0]", "[2 1 1 0]", "[0 0 0 0]"]
+  bonne: 1
+  explication: |
+    Pour (0 ; 0), les scores sont 0 et -1, donc 0 × 1 + (-1) × (-2) = 2. Sans ReLU, le -1 n'est plus effacé. Le résultat descend régulièrement, 2, 1, 1, 0 : c'est le calcul 2 - lourd - bas, une simple droite. Deux couches sans activation n'en valent qu'une.
+
+exercices:
+  - id: fonction-couche
+    type: completer
+    titre: Une couche dans une fonction
+    consigne: |
+      Complète la fonction `couche`, qui calcule les scores puis applique ReLU. Ensuite, enchaîne deux couches.
+    depart: |
+      import numpy as np
+
+      def couche(X, W, b):
+          Z = X @ W + b
+          return ___
+
+      X = np.array([[4, 3], [1, 2]])
+      W1 = np.array([[1, 0, -1], [2, 1, 1]])
+      b1 = np.array([-9, 1, 2])
+      W2 = np.array([[1, 0], [0, 1], [1, -1]])
+      b2 = np.array([0, 2])
+
+      A1 = couche(X, W1, b1)
+      A2 = couche(___, W2, b2)
+      print(A1)
+      print(A2)
+    solution: |
+      import numpy as np
+
+      def couche(X, W, b):
+          Z = X @ W + b
+          return np.maximum(0, Z)
+
+      X = np.array([[4, 3], [1, 2]])
+      W1 = np.array([[1, 0, -1], [2, 1, 1]])
+      b1 = np.array([-9, 1, 2])
+      W2 = np.array([[1, 0], [0, 1], [1, -1]])
+      b2 = np.array([0, 2])
+
+      A1 = couche(X, W1, b1)
+      A2 = couche(A1, W2, b2)
+      print(A1)
+      print(A2)
+    explication: |
+      La première couche est celle du calcul à la main de la fiche. Son score -4 devient 0 : ce neurone reste muet pour la seconde livraison. La seconde couche reçoit `A1`, pas `X` : elle a 3 lignes de poids, une par neurone de la couche précédente.
+    indices:
+      - "Quelle fonction de numpy compare chaque case à 0 et garde la plus grande ?"
+      - "C'est `np.maximum`, avec deux valeurs entre parenthèses. Et que reçoit la seconde couche ?"
+      - "La seconde couche lit les sorties de la première : `A1`."
+    tests:
+      - verifie: "La première couche applique ReLU"
+        code: |
+          assert couche(X, W1, b1).tolist() == [[1, 4, 1], [0, 3, 3]]
+        aide: "Après ReLU, aucune case ne peut être négative."
+      - verifie: "La seconde couche lit la première"
+        code: |
+          assert A2.tolist() == [[2, 5], [3, 2]]
+        aide: "Donne `A1` à la seconde couche."
+
+  - id: poids-couches-a-l-envers
+    type: bug
+    titre: Des tailles qui ne collent pas
+    consigne: |
+      Un collègue a noté les poids avec une **ligne par neurone**. Python refuse le calcul. Répare-le, sans recopier les poids à la main : on attend 4 livraisons et 3 neurones.
+    depart: |
+      import numpy as np
+
+      X = np.array([[4, 3], [1, 2], [0, 1], [5, 5]])
+      W = np.array([
+          [1, 2],
+          [0, 1],
+          [-1, 1],
+      ])
+      b = np.array([-9, 1, 2])
+
+      A = np.maximum(0, X @ W + b)
+      print(A.shape)
+      print(A)
+    solution: |
+      import numpy as np
+
+      X = np.array([[4, 3], [1, 2], [0, 1], [5, 5]])
+      W = np.array([
+          [1, 2],
+          [0, 1],
+          [-1, 1],
+      ])
+      b = np.array([-9, 1, 2])
+
+      A = np.maximum(0, X @ W.T + b)
+      print(A.shape)
+      print(A)
+    explication: |
+      (4 × 2) fois (3 × 2) est impossible : les deux nombres du milieu, 2 et 3, doivent être égaux. La transposée `W.T` a la taille 2 × 3, et (4 × 2) fois (2 × 3) donne bien 4 × 3. Tu retrouveras ce rangement dans PyTorch : il garde une ligne par neurone, et transpose lui-même.
+    indices:
+      - "Écris les deux tailles côte à côte : (4 × 2) et (3 × 2). Quels nombres doivent être égaux ?"
+      - "Il faut échanger les lignes et les colonnes de `W`. Tu l'as appris avec les matrices."
+      - "La transposée s'écrit avec `.T`, juste après le nom du tableau."
+    tests:
+      - verifie: "La sortie a 4 lignes et 3 colonnes"
+        code: |
+          assert A.shape == (4, 3)
+        aide: "Une ligne par livraison, une colonne par neurone."
+      - verifie: "Les sorties sont justes"
+        code: |
+          assert A.tolist() == [[1, 4, 1], [0, 3, 3], [0, 2, 3], [6, 6, 2]]
+        aide: "Transpose `W` seulement, et garde ReLU."
+
+  - id: compter-les-reglages
+    type: libre
+    titre: La taille d'un réseau
+    consigne: |
+      Écris la fonction `reglages(tailles)`. Elle reçoit la liste des tailles, de l'entrée à la sortie, et rend le nombre de poids et de biais à apprendre.
+
+      Par exemple, `[2, 3, 1]` veut dire : 2 entrées, 3 neurones cachés, 1 sortie.
+    depart: |
+      def reglages(tailles):
+          # Écris la suite ici
+          return 0
+
+      print(reglages([2, 3, 1]))
+      print(reglages([10, 64, 64, 3]))
+    solution: |
+      def reglages(tailles):
+          total = 0
+          for i in range(len(tailles) - 1):
+              entrees = tailles[i]
+              neurones = tailles[i + 1]
+              total += entrees * neurones + neurones
+          return total
+
+      print(reglages([2, 3, 1]))
+      print(reglages([10, 64, 64, 3]))
+    explication: |
+      Pour `[2, 3, 1]` : 2 × 3 + 3 = 9, puis 3 × 1 + 1 = 4, soit 13. Le second réseau a 5 059 réglages, dont 4 160 entre ses deux grandes couches. Le nombre grandit avec le **produit** des tailles : doubler les deux grandes couches multiplie le total par plus de 3.
+    indices:
+      - "Combien de réglages a une seule couche ? Relis la formule de la fiche."
+      - "Une couche relie deux tailles voisines de la liste : `tailles[i]` et `tailles[i + 1]`."
+      - "Avec 3 tailles, il y a 2 couches : la boucle s'arrête à `len(tailles) - 1`."
+    tests:
+      - verifie: "Une seule couche"
+        code: |
+          assert reglages([2, 3]) == 9 and reglages([5, 1]) == 6
+        aide: "Entrées × neurones, plus un biais par neurone."
+      - verifie: "Plusieurs couches"
+        code: |
+          assert reglages([2, 3, 1]) == 13 and reglages([10, 64, 64, 3]) == 5059 and reglages([4]) == 0
+        aide: "Additionne les réglages de chaque paire de tailles voisines."
+
+resume:
+  - "Une couche : `np.maximum(0, X @ W + b)`, avec une colonne de poids par neurone."
+  - "Les sorties d'une couche sont les entrées de la suivante."
+  - "Sans activation entre elles, deux couches n'en valent qu'une."
+
+revision:
+  - notion: couche
+    question: "Une couche a 6 entrées et 10 neurones. Quelle est la taille de son tableau de poids `W` ?"
+    choix: ["(6, 10)", "(10, 6)", "(6,)"]
+    bonne: 0
+    explication: "Une ligne par entrée, une colonne par neurone. On vérifie : (n × 6) fois (6 × 10) donne (n × 10)."
+  - notion: couche
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      Z = np.array([[3, -1], [-2, 5]])
+      print(np.maximum(0, Z).sum())
+    choix: ["8", "5", "11"]
+    bonne: 0
+    explication: "ReLU remplace -1 et -2 par 0. Il reste 3 + 5 = 8."
+  - notion: couche
+    question: "Pourquoi une couche cachée sans activation ne sert-elle à rien ?"
+    choix: ["L'ensemble reste une droite", "Le calcul devient trop long", "Les biais s'annulent"]
+    bonne: 0
+    explication: "Une droite suivie d'une droite reste une droite. C'est l'activation qui plie, et qui permet de séparer des cas comme les colis mal rangés."

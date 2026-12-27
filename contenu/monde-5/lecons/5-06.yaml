@@ -1,0 +1,775 @@
+id: 5-06
+prerequis: [t5-6, 5-05]
+duree_min: 10
+bibliotheques: [numpy, pandas]
+
+fichiers:
+  departs.csv: |
+    heure,charge,retard
+    10.7,15,0
+    7.4,22,0
+    5.4,16,0
+    5.1,15,0
+    12.3,13,0
+    13.2,2,0
+    10.5,4,0
+    11.6,18,0
+    9.9,16,1
+    13.4,15,0
+    12.3,4,0
+    5.0,20,0
+    12.7,20,0
+    5.3,14,0
+    11.6,7,0
+    6.6,20,0
+    12.8,13,0
+    9.9,24,1
+    7.7,8,0
+    8.8,10,1
+    5.3,20,0
+    6.1,5,0
+    11.0,9,0
+    10.8,11,1
+    10.5,18,1
+    8.5,19,1
+    14.0,20,0
+    13.8,12,0
+    11.2,16,0
+    10.9,15,1
+    11.2,19,0
+    8.5,4,0
+    6.2,9,0
+    11.5,18,0
+    9.7,6,1
+    7.8,8,0
+    9.4,24,1
+    13.0,6,0
+    13.4,24,0
+    8.2,21,1
+    10.1,5,1
+    7.9,14,0
+    10.3,9,1
+    8.0,13,0
+    8.5,16,1
+    13.0,22,0
+    7.0,23,0
+    10.6,3,0
+    5.8,6,0
+    12.5,18,0
+    12.1,6,0
+    7.2,9,0
+    12.9,15,0
+    5.5,6,0
+    8.0,24,1
+    6.4,17,0
+    9.1,7,1
+    12.2,10,0
+    7.1,16,0
+    5.5,9,0
+    8.6,16,1
+    6.8,23,0
+    5.8,10,0
+    10.2,6,0
+    7.7,8,0
+    11.0,13,0
+    6.8,14,0
+    13.5,2,0
+    8.3,16,1
+    5.9,5,0
+    10.7,16,1
+    13.3,22,0
+    9.0,6,1
+    13.6,20,1
+    9.5,2,1
+    8.8,14,1
+    10.6,17,1
+    14.0,7,0
+    13.5,19,0
+    9.1,14,1
+    11.8,11,0
+    9.5,2,1
+    9.8,5,1
+    12.1,18,0
+    8.7,11,1
+    11.6,18,0
+    11.4,24,0
+    13.4,16,0
+    6.0,19,0
+    11.6,16,0
+    13.3,8,0
+    13.7,3,0
+    5.1,16,0
+    12.8,7,0
+    13.8,4,0
+    13.6,15,0
+    6.3,16,0
+    13.8,11,0
+    13.0,16,0
+    12.4,24,0
+    9.3,19,1
+    7.1,23,0
+    12.2,3,0
+    13.3,5,0
+    7.4,10,0
+    9.9,15,1
+    9.0,17,1
+    13.4,18,0
+    5.4,22,0
+    11.6,5,0
+    10.5,5,0
+    5.3,9,0
+    11.5,5,0
+    5.1,18,0
+    11.8,11,0
+    9.6,22,1
+    13.4,8,0
+    5.6,9,0
+    12.6,8,0
+    5.6,7,0
+    8.1,21,1
+    8.9,20,1
+    13.7,8,0
+    10.1,15,1
+    7.3,22,0
+    7.2,12,0
+    13.0,22,0
+    7.0,7,0
+    6.1,7,0
+    7.6,3,0
+    10.3,16,1
+    10.0,2,0
+    12.3,6,0
+    10.0,15,1
+    7.6,12,0
+    8.7,6,0
+    12.4,13,0
+    10.6,24,1
+    13.6,24,1
+    8.3,4,0
+    10.0,19,1
+    10.3,12,1
+    12.6,12,0
+    6.3,11,0
+    8.7,21,1
+    13.2,7,0
+    5.4,15,0
+    12.4,19,0
+    8.7,11,0
+    12.5,16,0
+    5.1,4,0
+    8.3,18,1
+    5.7,8,0
+    10.9,3,0
+    7.5,8,0
+    11.3,10,0
+    13.5,16,0
+    6.1,13,0
+    12.8,21,1
+    5.5,11,0
+    8.4,22,1
+    8.9,2,1
+    9.4,9,1
+    13.8,6,0
+    12.0,10,0
+    7.8,23,1
+    7.4,5,0
+    12.8,5,0
+    12.9,11,0
+    9.6,21,1
+    8.1,2,0
+    14.0,20,0
+    7.8,19,1
+    6.6,10,0
+    12.9,2,0
+    12.3,12,0
+    11.0,18,0
+    13.6,20,0
+    13.3,5,0
+    11.7,17,0
+    12.7,14,0
+    7.2,21,0
+    6.3,18,0
+    11.0,19,1
+    11.4,21,0
+    6.5,17,0
+    8.6,11,1
+    13.2,22,0
+    10.1,14,1
+    10.2,20,1
+    6.7,4,0
+    9.7,6,1
+    9.7,14,1
+    5.8,19,0
+    13.8,23,0
+    10.1,3,0
+    5.1,21,0
+    12.0,11,0
+    13.8,23,0
+    10.3,11,1
+    7.9,23,1
+    6.7,6,0
+    11.1,9,0
+    6.8,23,0
+    10.2,24,1
+    10.4,4,0
+    13.7,5,0
+    5.7,2,0
+    9.5,23,1
+    11.7,9,0
+    6.6,14,0
+    8.5,24,1
+    5.6,21,0
+    11.5,8,0
+    5.8,10,0
+    8.6,21,1
+    12.9,13,0
+    9.3,5,1
+    13.2,23,0
+    11.9,15,0
+    13.2,19,0
+    6.1,24,0
+    5.7,16,0
+    5.6,18,0
+    12.8,21,0
+    10.7,24,1
+    9.5,14,1
+    6.5,15,0
+    11.1,17,0
+    7.9,24,0
+    11.4,12,0
+    9.1,21,1
+    9.6,8,1
+    12.1,19,0
+    5.8,4,0
+    10.2,22,1
+    6.8,9,0
+    12.3,16,0
+    9.4,5,0
+    13.9,10,0
+    6.6,4,0
+    13.7,14,0
+    12.2,24,0
+    9.3,7,1
+    12.3,8,0
+    10.4,19,1
+    10.9,6,0
+    13.2,5,0
+    5.6,6,0
+    12.5,15,0
+    8.4,13,0
+    7.9,14,1
+    13.9,2,0
+    12.0,17,0
+    9.4,9,1
+    8.8,19,1
+    12.9,21,0
+    5.8,4,0
+    11.4,8,0
+    12.1,16,0
+    12.2,6,0
+    7.9,11,0
+    12.2,10,0
+    7.0,16,0
+    8.3,19,0
+    8.8,17,1
+    9.9,9,1
+    6.0,15,0
+    8.7,20,1
+    5.0,18,0
+    11.7,20,0
+    12.7,13,0
+    6.3,15,0
+    11.3,12,0
+    12.4,16,0
+    13.8,8,0
+    12.6,12,0
+    8.8,7,1
+    13.8,13,0
+    13.8,17,0
+    9.5,20,1
+    11.8,18,0
+    13.2,6,0
+    9.3,6,1
+    12.8,10,0
+    11.3,24,1
+    7.6,2,0
+    11.9,17,0
+    10.1,8,1
+    5.8,14,0
+    8.5,3,0
+    5.7,21,0
+    9.3,22,1
+    8.9,13,1
+    8.8,19,1
+    10.3,12,0
+    6.1,18,0
+    13.4,7,0
+    11.2,9,0
+    12.4,5,0
+
+situation: |
+  Ton réseau relit les 200 départs avant chaque petite correction. C'est comme attendre l'inventaire complet pour déplacer une palette. Avec des **mini-lots**, il corrige après 20 départs : dix corrections au lieu d'une, pour la même lecture.
+
+  Les lots changent à chaque époque. `rng.permutation(200)` rend les numéros de 0 à 199 dans un ordre au hasard. On découpe cette liste en tranches de 20, et `X[lot]` prend les lignes de ces numéros.
+
+  Pour ne plus écrire quatre corrections, on range les quatre réglages dans une liste `R`, et leurs quatre pentes dans une liste `G`, dans le même ordre. Une petite boucle les corrige tous. C'est là que se branchent le momentum et Adam.
+
+exemple:
+  intro: |
+    Même réseau, même taux, même nombre de lectures. Seule la taille des lots change.
+  code: |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.read_csv("departs.csv")
+    X = np.array(df[["heure", "charge"]])
+    y = np.array(df["retard"])
+    centre = X[:200].mean(axis=0)
+    ecart = X[:200].std(axis=0)
+    X = (X - centre) / ecart
+    X_train, y_train = X[:200], y[:200]
+    X_val, y_val = X[200:], y[200:]
+
+    def softmax(Z):
+        E = np.exp(Z - Z.max(axis=1, keepdims=True))
+        return E / E.sum(axis=1, keepdims=True)
+
+    def pentes(R, X, y):
+        W1, b1, W2, b2 = R
+        n = len(y)
+        Z1 = X @ W1 + b1
+        A1 = np.maximum(0, Z1)
+        D2 = softmax(A1 @ W2 + b2)
+        D2[range(n), y] -= 1
+        D2 = D2 / n
+        D1 = D2 @ W2.T * (Z1 > 0)
+        return [
+            X.T @ D1, D1.sum(axis=0),
+            A1.T @ D2, D2.sum(axis=0),
+        ]
+
+    def cout(R, X, y):
+        A1 = np.maximum(0, X @ R[0] + R[1])
+        P = softmax(A1 @ R[2] + R[3])
+        return -np.log(P[range(len(y)), y]).mean()
+
+    def depart(rng, m=8):
+        s = (2 / m) ** 0.5
+        return [
+            rng.normal(0, 1, (2, m)), np.zeros(m),
+            rng.normal(0, s, (m, 2)), np.zeros(2),
+        ]
+
+    def entrainer(X, y, taille, eta, epoques):
+        rng = np.random.default_rng(0)
+        R = depart(rng)
+        n = len(y)
+        for epoque in range(epoques):
+            ordre = rng.permutation(n)
+            for d in range(0, n, taille):
+                lot = ordre[d:d + taille]
+                G = pentes(R, X[lot], y[lot])
+                for k in range(4):
+                    R[k] = R[k] - eta * G[k]
+        return R
+
+    for taille in [200, 50, 20]:
+        R = entrainer(X_train, y_train, taille, 0.5, 20)
+        c = cout(R, X_train, y_train)
+        print(f"Lots de {taille} : {c:.3f}")
+  a_essayer: |
+    Ajoute 5 dans la liste des tailles : 40 corrections par époque. Le calcul est un peu plus long, et le coût ne baisse presque plus. Des lots trop petits donnent des pentes trop agitées.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    X = np.array([10, 20, 30, 40])
+    ordre = np.array([2, 0, 3, 1])
+    for d in range(0, 4, 2):
+        lot = ordre[d:d + 2]
+        print(X[lot].sum())
+  choix: ["40\n60", "30\n70", "2\n4"]
+  bonne: 0
+  explication: |
+    Le premier lot contient les numéros 2 et 0 : les valeurs 30 et 10, donc 40. Le second contient 3 et 1 : 40 et 20, donc 60. Chaque ligne sert une seule fois par époque.
+
+exercices:
+  - id: decouper-en-lots
+    type: completer
+    titre: Les lots d'une époque
+    consigne: |
+      Complète `entrainer` : à chaque époque, un nouvel ordre au hasard, puis des lots de `taille` lignes.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          D2 = softmax(A1 @ W2 + b2)
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def cout(R, X, y):
+          A1 = np.maximum(0, X @ R[0] + R[1])
+          P = softmax(A1 @ R[2] + R[3])
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def depart(rng, m=8):
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (2, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def entrainer(X, y, taille, eta, epoques):
+          rng = np.random.default_rng(0)
+          R = depart(rng)
+          n = len(y)
+          for epoque in range(epoques):
+              ordre = ___
+              for d in range(0, n, taille):
+                  lot = ordre[d:___]
+                  G = pentes(R, X[lot], y[lot])
+                  for k in range(4):
+                      R[k] = R[k] - eta * G[k]
+          return R
+
+      R = entrainer(X_train, y_train, 20, 0.5, 20)
+      print(round(cout(R, X_train, y_train), 3))
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          D2 = softmax(A1 @ W2 + b2)
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def cout(R, X, y):
+          A1 = np.maximum(0, X @ R[0] + R[1])
+          P = softmax(A1 @ R[2] + R[3])
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def depart(rng, m=8):
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (2, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      def entrainer(X, y, taille, eta, epoques):
+          rng = np.random.default_rng(0)
+          R = depart(rng)
+          n = len(y)
+          for epoque in range(epoques):
+              ordre = rng.permutation(n)
+              for d in range(0, n, taille):
+                  lot = ordre[d:d + taille]
+                  G = pentes(R, X[lot], y[lot])
+                  for k in range(4):
+                      R[k] = R[k] - eta * G[k]
+          return R
+
+      R = entrainer(X_train, y_train, 20, 0.5, 20)
+      print(round(cout(R, X_train, y_train), 3))
+    explication: |
+      Le coût descend à 0,24 après 20 époques. L'ordre est tiré **dans** la boucle des époques, pour que les lots changent. Et `X[lot]` et `y[lot]` utilisent la même liste de numéros : mélanger l'un sans l'autre donnerait à chaque camion la réponse d'un autre.
+    indices:
+      - "Quelle méthode de `rng` rend les numéros de 0 à n - 1 dans le désordre ?"
+      - "`permutation`. Ensuite, une tranche commence à `d`. Où s'arrête-t-elle ?"
+      - "La tranche va de `d` à `d + taille`, comme dans l'exemple."
+    tests:
+      - verifie: "Le réseau apprend"
+        code: |
+          assert cout(R, X_train, y_train) < 0.3
+        aide: "Vérifie que chaque lot contient `taille` numéros."
+      - verifie: "Les lots suivent un ordre tiré au hasard à chaque époque"
+        code: |
+          import numpy as np
+          vus, monde = [], entrainer.__globals__
+          ancien = monde["pentes"]
+          monde["pentes"] = lambda R, X, y: (vus.append(X[:, 0].tolist()), ancien(R, X, y))[1]
+          entrainer(np.arange(24.0).reshape(12, 2), np.array([0, 1] * 6), 5, 0.01, 2)
+          monde["pentes"] = ancien
+          assert [len(l) for l in vus] == [5, 5, 2, 5, 5, 2]
+          a, b = sum(vus[:3], []), sum(vus[3:], [])
+          assert sorted(a) == sorted(b) == [2.0 * i for i in range(12)] and a != b and a != sorted(a)
+        aide: "Un tirage par époque, et chaque ligne une seule fois."
+
+  - id: elan-perdu
+    type: bug
+    titre: Une bille sans élan
+    consigne: |
+      Ce programme devrait utiliser un momentum de 0,9 et finir sous 0,25. Il donne 0,51, comme une descente ordinaire. Où la vitesse se perd-elle ?
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          D2 = softmax(A1 @ W2 + b2)
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def cout(R, X, y):
+          A1 = np.maximum(0, X @ R[0] + R[1])
+          P = softmax(A1 @ R[2] + R[3])
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def depart(rng, m=8):
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (2, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      rng = np.random.default_rng(0)
+      R = depart(rng)
+      beta = 0.9
+      eta = 0.05
+      for epoque in range(20):
+          ordre = rng.permutation(200)
+          for d in range(0, 200, 20):
+              lot = ordre[d:d + 20]
+              G = pentes(R, X_train[lot], y_train[lot])
+              V = [0, 0, 0, 0]
+              for k in range(4):
+                  V[k] = beta * V[k] + G[k]
+                  R[k] = R[k] - eta * V[k]
+
+      final = cout(R, X_train, y_train)
+      print("Coût :", round(final, 3))
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv("departs.csv")
+      X = np.array(df[["heure", "charge"]])
+      y = np.array(df["retard"])
+      centre = X[:200].mean(axis=0)
+      ecart = X[:200].std(axis=0)
+      X = (X - centre) / ecart
+      X_train, y_train = X[:200], y[:200]
+      X_val, y_val = X[200:], y[200:]
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      def pentes(R, X, y):
+          W1, b1, W2, b2 = R
+          n = len(y)
+          Z1 = X @ W1 + b1
+          A1 = np.maximum(0, Z1)
+          D2 = softmax(A1 @ W2 + b2)
+          D2[range(n), y] -= 1
+          D2 = D2 / n
+          D1 = D2 @ W2.T * (Z1 > 0)
+          return [
+              X.T @ D1, D1.sum(axis=0),
+              A1.T @ D2, D2.sum(axis=0),
+          ]
+
+      def cout(R, X, y):
+          A1 = np.maximum(0, X @ R[0] + R[1])
+          P = softmax(A1 @ R[2] + R[3])
+          return -np.log(P[range(len(y)), y]).mean()
+
+      def depart(rng, m=8):
+          s = (2 / m) ** 0.5
+          return [
+              rng.normal(0, 1, (2, m)), np.zeros(m),
+              rng.normal(0, s, (m, 2)), np.zeros(2),
+          ]
+
+      rng = np.random.default_rng(0)
+      R = depart(rng)
+      V = [0, 0, 0, 0]
+      beta = 0.9
+      eta = 0.05
+      for epoque in range(20):
+          ordre = rng.permutation(200)
+          for d in range(0, 200, 20):
+              lot = ordre[d:d + 20]
+              G = pentes(R, X_train[lot], y_train[lot])
+              for k in range(4):
+                  V[k] = beta * V[k] + G[k]
+                  R[k] = R[k] - eta * V[k]
+
+      final = cout(R, X_train, y_train)
+      print("Coût :", round(final, 3))
+    explication: |
+      La vitesse repartait de zéro à chaque lot : `0.9 * 0 + G`, c'est la pente toute seule. Elle doit être créée **une fois**, avant les boucles, pour se souvenir des pas précédents. Avec l'élan, le coût descend à 0,24 avec le même taux.
+    indices:
+      - "Combien vaut `V` juste avant chaque correction ?"
+      - "Une mémoire ne doit pas être recréée à chaque tour. Quelle ligne est au mauvais endroit ?"
+      - "Déplace la ligne `V = [0, 0, 0, 0]` avant la première boucle."
+    tests:
+      - verifie: "Le momentum accélère la descente"
+        code: |
+          assert final < 0.25
+        aide: "La vitesse doit garder sa valeur d'un lot au suivant, et d'une époque à la suivante."
+      - verifie: "Le taux et le momentum n'ont pas changé"
+        code: |
+          assert eta == 0.05 and beta == 0.9 and len(V) == 4
+        aide: "Garde `eta = 0.05` et `beta = 0.9` : seul l'emplacement d'une ligne est faux."
+
+  - id: un-pas-d-adam
+    type: libre
+    titre: Un pas d'Adam
+    consigne: |
+      Écris `pas_adam(w, g, v, s, t, eta)`, qui fait un pas et rend `w, v, s`. Suis les formules de la fiche, avec 0,9 et 0,999 pour les deux mémoires, et 1e-8 pour epsilon.
+
+      Le programme l'essaie dans le ravin de la fiche. Le premier pas doit mener à (-3,9 ; 0,9).
+    depart: |
+      import numpy as np
+
+      def pas_adam(w, g, v, s, t, eta):
+          # Écris la suite ici
+          return w, v, s
+
+      raideur = np.array([1, 20])
+      w = np.array([-4.0, 1.0])
+      v, s = 0, 0
+      for t in range(1, 41):
+          g = raideur * w
+          w, v, s = pas_adam(w, g, v, s, t, 0.1)
+          if t == 1:
+              print("Premier pas :", w.round(2))
+      print("Pas 40 :", w.round(2))
+    solution: |
+      import numpy as np
+
+      def pas_adam(w, g, v, s, t, eta):
+          v = 0.9 * v + 0.1 * g
+          s = 0.999 * s + 0.001 * g ** 2
+          v_juste = v / (1 - 0.9 ** t)
+          s_juste = s / (1 - 0.999 ** t)
+          w = w - eta * v_juste / (s_juste ** 0.5 + 1e-8)
+          return w, v, s
+
+      raideur = np.array([1, 20])
+      w = np.array([-4.0, 1.0])
+      v, s = 0, 0
+      for t in range(1, 41):
+          g = raideur * w
+          w, v, s = pas_adam(w, g, v, s, t, 0.1)
+          if t == 1:
+              print("Premier pas :", w.round(2))
+      print("Pas 40 :", w.round(2))
+    explication: |
+      Au premier pas, les deux réglages bougent de 0,1 chacun, alors que leurs pentes valent -4 et 20 : Adam ne garde que le signe. C'est pour cela qu'un même taux convient à des réglages très différents. En pratique, on écrira `torch.optim.Adam` : tu sais maintenant ce qu'il fait.
+    indices:
+      - "Quatre calculs, dans l'ordre : les deux mémoires, les deux corrections, puis le pas."
+      - "Les mémoires : 0,9 fois l'ancienne `v`, plus 0,1 fois la pente. De même pour `s`, avec 0,999, 0,001 et la pente au carré."
+      - "Divise `v` par `1 - 0.9 ** t` et `s` par `1 - 0.999 ** t`, dans de nouvelles variables. Rends les mémoires **non** corrigées."
+    tests:
+      - verifie: "Le premier pas vaut le taux"
+        code: |
+          import numpy as np
+          r = pas_adam(np.array([5.0, 5.0]), np.array([200.0, -0.02]), 0, 0, 1, 0.1)
+          assert abs(np.array(r[0]) - [4.9, 5.1]).max() < 1e-5
+        aide: "Au pas 1, les corrections redonnent exactement la pente et son carré."
+      - verifie: "Les mémoires sont gardées d'un pas à l'autre"
+        code: |
+          r = pas_adam(1.0, 3.0, 2.0, 4.0, 5, 0.01)
+          v, s = 0.9 * 2 + 0.1 * 3, 0.999 * 4 + 0.001 * 9
+          attendu = 1 - 0.01 * (v / (1 - 0.9 ** 5)) / ((s / (1 - 0.999 ** 5)) ** 0.5 + 1e-8)
+          assert abs(r[0] - attendu) < 1e-9 and abs(r[1] - v) < 1e-9 and abs(r[2] - s) < 1e-9
+        aide: "La fonction rend trois valeurs : `w`, puis `v` et `s` sans leur correction."
+
+resume:
+  - "Un mini-lot : une tranche d'un ordre tiré au hasard. On corrige après chaque lot."
+  - "La vitesse du momentum et les mémoires d'Adam se créent une seule fois, avant les boucles."
+  - "À nombre de lectures égal, les mini-lots font bien plus de corrections, donc le coût descend plus vite."
+
+revision:
+  - notion: mini-lots
+    question: "500 lignes, des lots de 100, 3 époques. Combien de corrections ?"
+    choix: ["15", "5", "300"]
+    bonne: 0
+    verification: '500 / 100 * 3 == 15'
+    explication: "5 lots par époque, et 3 époques : 15 corrections."
+  - notion: mini-lots
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      y = np.array([5, 6, 7, 8])
+      ordre = np.array([3, 1, 0, 2])
+      print(y[ordre[0:2]])
+    choix: ["[8 6]", "[5 6]", "[3 1]"]
+    bonne: 0
+    explication: "Les deux premiers numéros sont 3 et 1. Aux places 3 et 1, `y` contient 8 et 6."
+  - notion: mini-lots
+    question: "Pourquoi tire-t-on un nouvel ordre à chaque époque ?"
+    choix: ["Pour que les lots changent", "Pour lire plus de lignes", "Pour que le taux diminue"]
+    bonne: 0
+    explication: "Avec un ordre fixe, le réseau reverrait toujours les mêmes groupes, dans la même suite. Le mélange évite qu'il s'habitue à cet ordre."

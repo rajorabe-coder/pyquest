@@ -882,3 +882,417 @@ valeur-propre-j:
   lecture: "lambda indice j"
   definition: "La variance des points le long de l'axe j."
   fiche: t4-10
+entrees:
+  latex: '\mathbf{x}'
+  nom: Entrées d'un neurone
+  lecture: "x, en gras"
+  definition: "Le vecteur des valeurs qui arrivent dans le neurone : une par colonne."
+  fiche: t5-1
+sortie-neurone:
+  latex: 'a'
+  nom: Sortie d'un neurone
+  lecture: "a"
+  definition: "Ce que le neurone envoie plus loin, après son activation. Au Monde 3, a était une constante."
+  fiche: t5-1
+matrice-w:
+  latex: '\mathbf{W}'
+  nom: Poids d'une couche
+  lecture: "W, en gras"
+  definition: "Le tableau de tous les poids de la couche : une ligne par entrée, une colonne par neurone."
+  fiche: t5-1
+vecteur-b:
+  latex: '\mathbf{b}'
+  nom: Biais d'une couche
+  lecture: "b, en gras"
+  definition: "Le vecteur des biais : un par neurone de la couche."
+  fiche: t5-1
+matrice-z:
+  latex: '\mathbf{Z}'
+  nom: Scores d'une couche
+  lecture: "Z, en gras"
+  definition: "Le tableau des scores : une ligne par exemple, une colonne par neurone."
+  fiche: t5-1
+nombre-neurones:
+  latex: 'm'
+  nom: Nombre de neurones
+  lecture: "m"
+  definition: "Combien la couche contient de neurones. C'est aussi le nombre de valeurs qui en sortent."
+  fiche: t5-1
+nombre-reglages:
+  latex: '\text{réglages}'
+  nom: Nombre de réglages
+  lecture: "réglages"
+  definition: "Combien de nombres la couche doit apprendre : tous ses poids et tous ses biais."
+  fiche: t5-1
+relu:
+  latex: '\operatorname{ReLU}'
+  nom: ReLU
+  lecture: "ré-lu"
+  definition: "L'activation qui garde les scores positifs et remplace les négatifs par 0."
+  fiche: t5-2
+plus-grand:
+  latex: '\max'
+  nom: Le plus grand
+  lecture: "maximum de"
+  definition: "Le plus grand des nombres écrits entre les parenthèses."
+  fiche: t5-2
+tanh:
+  latex: '\tanh'
+  nom: Tangente hyperbolique
+  lecture: "tangente hyperbolique"
+  definition: "Une activation en forme de S, comme la sigmoïde, mais qui va de -1 à 1."
+  fiche: t5-2
+pente-relu:
+  latex: "\\operatorname{ReLU}'"
+  nom: Pente de ReLU
+  lecture: "ré-lu prime"
+  definition: "La dérivée de ReLU : 1 pour un score positif, 0 pour un score négatif."
+  fiche: t5-2
+pente-sigmoide:
+  latex: "\\sigma'"
+  nom: Pente de la sigmoïde
+  lecture: "sigma prime"
+  definition: "La dérivée de la sigmoïde. Elle ne dépasse jamais 0,25."
+  fiche: t5-2
+pente-tanh:
+  latex: "\\tanh'"
+  nom: Pente de tanh
+  lecture: "tangente hyperbolique prime"
+  definition: "La dérivée de tanh. Elle ne dépasse jamais 1."
+  fiche: t5-2
+proba-classe:
+  latex: '\hat{p}_k'
+  nom: Probabilité de la classe k
+  lecture: "p chapeau indice k"
+  definition: "La probabilité que le réseau annonce pour la classe numéro k."
+  fiche: t5-3
+score-classe:
+  latex: 'z_k'
+  nom: Score de la classe k
+  lecture: "z indice k"
+  definition: "Le score du réseau pour la classe k, avant le softmax."
+  fiche: t5-3
+score-j:
+  latex: 'z_j'
+  nom: Score de la classe j
+  lecture: "z indice j"
+  definition: "Le score de chaque classe, l'une après l'autre. On emploie j pour ne pas confondre avec la classe k que l'on calcule."
+  fiche: t5-3
+nombre-classes:
+  latex: 'K'
+  nom: Nombre de classes
+  lecture: "K majuscule"
+  definition: "Combien il y a de réponses possibles."
+  fiche: t5-3
+vraie-classe:
+  latex: 'y_k'
+  nom: Vraie réponse pour la classe k
+  lecture: "y indice k"
+  definition: "1 si la bonne réponse est la classe k, 0 sinon."
+  fiche: t5-3
+vraie-case:
+  latex: 'y_{ik}'
+  nom: Vraie réponse de l'exemple i
+  lecture: "y indice i k"
+  definition: "1 si l'exemple i appartient à la classe k, 0 sinon. Une ligne par exemple, une colonne par classe."
+  fiche: t5-3
+proba-case:
+  latex: '\hat{p}_{ik}'
+  nom: Probabilité annoncée pour l'exemple i
+  lecture: "p chapeau indice i k"
+  definition: "La probabilité que le réseau donne à la classe k pour l'exemple i."
+  fiche: t5-3
+signal-2:
+  latex: '\delta_2'
+  nom: Signal d'erreur de la couche 2
+  lecture: "delta 2"
+  definition: "La pente du coût par rapport au score de la couche 2 : de combien le coût bouge si ce score augmente un peu."
+  fiche: t5-4
+signal-1:
+  latex: '\delta_1'
+  nom: Signal d'erreur de la couche 1
+  lecture: "delta 1"
+  definition: "La pente du coût par rapport au score de la couche 1. Il se calcule à partir de delta 2."
+  fiche: t5-4
+score-1:
+  latex: 'z_1'
+  nom: Score de la couche 1
+  lecture: "z 1"
+  definition: "Le score de la première couche, avant son activation."
+  fiche: t5-4
+score-2:
+  latex: 'z_2'
+  nom: Score de la couche 2
+  lecture: "z 2"
+  definition: "Le score de la seconde couche, avant son activation."
+  fiche: t5-4
+sortie-1:
+  latex: 'a_1'
+  nom: Sortie de la couche 1
+  lecture: "a 1"
+  definition: "Ce que la première couche envoie à la seconde."
+  fiche: t5-4
+poids-1:
+  latex: 'w_1'
+  nom: Poids de la couche 1
+  lecture: "w 1"
+  definition: "Le poids entre l'entrée et le premier neurone. Ici, le petit chiffre est un numéro de couche."
+  fiche: t5-4
+poids-2:
+  latex: 'w_2'
+  nom: Poids de la couche 2
+  lecture: "w 2"
+  definition: "Le poids entre le premier neurone et le second."
+  fiche: t5-4
+biais-1:
+  latex: 'b_1'
+  nom: Biais de la couche 1
+  lecture: "b 1"
+  definition: "Le nombre ajouté au score de la première couche."
+  fiche: t5-4
+biais-2:
+  latex: 'b_2'
+  nom: Biais de la couche 2
+  lecture: "b 2"
+  definition: "Le nombre ajouté au score de la seconde couche."
+  fiche: t5-4
+matrice-w2:
+  latex: '\mathbf{W}_2'
+  nom: Matrice des poids de la couche 2
+  lecture: "W 2, en gras"
+  definition: "Tous les poids de la couche 2 : une ligne par neurone de la couche 1, une colonne par neurone de la couche 2."
+  fiche: t5-4
+matrice-a1-t:
+  latex: '\mathbf{A}_1^\top'
+  nom: Sorties de la couche 1, transposées
+  lecture: "A 1 transposée"
+  definition: "Le tableau des sorties de la couche 1, retourné : une ligne par neurone, une colonne par exemple."
+  fiche: t5-4
+matrice-d2:
+  latex: '\mathbf{D}_2'
+  nom: Signaux d'erreur de la couche 2
+  lecture: "D 2, en gras"
+  definition: "Le tableau des signaux d'erreur : une ligne par exemple, une colonne par neurone."
+  fiche: t5-4
+signal-sortie:
+  latex: '\delta_L'
+  nom: Signal d'erreur à la sortie
+  lecture: "delta indice L"
+  definition: "Le signal d'erreur de la toute dernière couche, celui par lequel le retour commence."
+  fiche: t5-5
+facteur-couche:
+  latex: 'q'
+  nom: Facteur d'une couche
+  lecture: "q"
+  definition: "Le nombre par lequel une couche multiplie, en moyenne, le signal d'erreur."
+  fiche: t5-5
+nombre-couches:
+  latex: 'L'
+  nom: Nombre de couches
+  lecture: "L majuscule"
+  definition: "Combien de couches le signal traverse. Au Monde 3, L était la vraisemblance."
+  fiche: t5-5
+variance-de:
+  latex: '\operatorname{Var}'
+  nom: Variance de
+  lecture: "variance de"
+  definition: "La variance de ce qui est écrit entre les parenthèses. Même sens que sigma au carré."
+  fiche: t5-5
+ecart-type-poids:
+  latex: '\sigma_w'
+  nom: Écart-type des poids de départ
+  lecture: "sigma indice w"
+  definition: "La dispersion des poids tirés au hasard avant l'entraînement."
+  fiche: t5-5
+pente-lot:
+  latex: 'g'
+  nom: Pente mesurée sur le mini-lot
+  lecture: "g"
+  definition: "La pente du coût pour un réglage, calculée sur quelques lignes seulement."
+  fiche: t5-6
+vitesse:
+  latex: 'v'
+  nom: Vitesse
+  lecture: "v"
+  definition: "La mémoire des pentes récentes. Elle joue le rôle de l'élan d'une bille."
+  fiche: t5-6
+beta:
+  latex: '\beta'
+  nom: Part d'élan gardée
+  lecture: "bêta"
+  definition: "La part de la vitesse que l'on conserve d'un pas à l'autre, souvent 0,9."
+  fiche: t5-6
+beta-1:
+  latex: '\beta_1'
+  nom: Mémoire des pentes
+  lecture: "bêta 1"
+  definition: "La part gardée de la moyenne des pentes, dans Adam. Souvent 0,9."
+  fiche: t5-6
+beta-2:
+  latex: '\beta_2'
+  nom: Mémoire des carrés
+  lecture: "bêta 2"
+  definition: "La part gardée de la moyenne des pentes au carré, dans Adam. Souvent 0,999."
+  fiche: t5-6
+memoire-carres:
+  latex: 's'
+  nom: Moyenne des pentes au carré
+  lecture: "s"
+  definition: "Elle dit si les pentes de ce réglage sont habituellement grandes. Au Monde 3, s était un écart-type estimé."
+  fiche: t5-6
+vitesse-corrigee:
+  latex: '\hat{v}'
+  nom: Vitesse corrigée
+  lecture: "v chapeau"
+  definition: "La vitesse, agrandie pendant les premiers pas, parce que sa mémoire part de 0."
+  fiche: t5-6
+carres-corriges:
+  latex: '\hat{s}'
+  nom: Moyenne des carrés corrigée
+  lecture: "s chapeau"
+  definition: "La moyenne des carrés, agrandie pendant les premiers pas pour la même raison."
+  fiche: t5-6
+numero-pas:
+  latex: 't'
+  nom: Numéro du pas
+  lecture: "t"
+  definition: "Le numéro du pas de descente, en partant de 1."
+  fiche: t5-6
+epsilon:
+  latex: '\varepsilon'
+  nom: Epsilon
+  lecture: "epsilon"
+  definition: "Un nombre minuscule, ajouté pour ne jamais diviser par 0."
+  fiche: t5-6
+masque:
+  latex: '\text{masque}'
+  nom: Masque
+  lecture: "masque"
+  definition: "0 si le neurone est éteint pour ce pas, 1 s'il est gardé. Il est tiré au hasard à chaque fois."
+  fiche: t5-7
+taux-extinction:
+  latex: 'p'
+  nom: Probabilité d'éteindre un neurone
+  lecture: "p"
+  definition: "La part des neurones que le dropout éteint, en moyenne."
+  fiche: t5-7
+score-normalise:
+  latex: '\hat{z}'
+  nom: Score normalisé
+  lecture: "z chapeau"
+  definition: "Le score remis à l'échelle : moyenne 0 et écart-type 1 dans le mini-lot."
+  fiche: t5-7
+moyenne-lot:
+  latex: '\mu'
+  nom: Moyenne du mini-lot
+  lecture: "mu"
+  definition: "La moyenne des scores de ce neurone, sur les lignes du mini-lot."
+  fiche: t5-7
+case-sortie:
+  latex: 's_{ij}'
+  nom: Case de la sortie
+  lecture: "s indice i j"
+  definition: "Le résultat du filtre posé à la ligne i et à la colonne j."
+  fiche: t5-8
+case-filtre:
+  latex: 'k_{uv}'
+  nom: Case du filtre
+  lecture: "k indice u v"
+  definition: "Le poids du filtre à la ligne u et à la colonne v."
+  fiche: t5-8
+place-filtre:
+  latex: 'u,v'
+  nom: Place dans le filtre
+  lecture: "u v"
+  definition: "La ligne u et la colonne v, à l'intérieur du filtre. On les compte à partir de 0."
+  fiche: t5-8
+case-image:
+  latex: 'x_{i+u,\,j+v}'
+  nom: Case de l'image sous le filtre
+  lecture: "x indice i plus u, j plus v"
+  definition: "La case de l'image qui se trouve sous la case u, v du filtre."
+  fiche: t5-8
+taille-sortie:
+  latex: '\text{sortie}'
+  nom: Côté de la sortie
+  lecture: "sortie"
+  definition: "Le nombre de cases de la sortie, dans une direction."
+  fiche: t5-8
+taille-image:
+  latex: '\text{image}'
+  nom: Côté de l'image
+  lecture: "image"
+  definition: "Le nombre de cases de l'image, dans la même direction."
+  fiche: t5-8
+taille-filtre:
+  latex: '\text{filtre}'
+  nom: Côté du filtre
+  lecture: "filtre"
+  definition: "Le nombre de cases du filtre, dans la même direction. Souvent 3."
+  fiche: t5-8
+marge:
+  latex: '\text{marge}'
+  nom: Marge
+  lecture: "marge"
+  definition: "Le nombre de cases de zéros ajoutées sur chaque bord. En anglais, padding."
+  fiche: t5-8
+pas-filtre:
+  latex: '\text{pas}'
+  nom: Pas du filtre
+  lecture: "pas"
+  definition: "De combien de cases le filtre avance à chaque fois. En anglais, stride."
+  fiche: t5-8
+nombre-canaux:
+  latex: '\text{canaux}'
+  nom: Nombre de canaux
+  lecture: "canaux"
+  definition: "Le nombre de couches de l'image : 1 en gris, 3 en couleur."
+  fiche: t5-8
+nombre-filtres:
+  latex: '\text{filtres}'
+  nom: Nombre de filtres
+  lecture: "filtres"
+  definition: "Combien de motifs différents la couche cherche. Chaque filtre produit sa propre image."
+  fiche: t5-8
+etat:
+  latex: 'h_t'
+  nom: État au pas t
+  lecture: "h indice t"
+  definition: "Ce que le réseau retient après avoir lu le pas t. Au Monde 3, h était un petit écart."
+  fiche: t5-9
+etat-avant:
+  latex: 'h_{t-1}'
+  nom: État au pas précédent
+  lecture: "h indice t moins 1"
+  definition: "Ce que le réseau avait retenu juste avant."
+  fiche: t5-9
+entree-t:
+  latex: 'x_t'
+  nom: Entrée au pas t
+  lecture: "x indice t"
+  definition: "La valeur qui arrive au pas t : les ventes du jour, par exemple."
+  fiche: t5-9
+poids-entree:
+  latex: 'w_x'
+  nom: Poids de l'entrée
+  lecture: "w indice x"
+  definition: "L'importance donnée à ce qui arrive aujourd'hui."
+  fiche: t5-9
+poids-etat:
+  latex: 'w_h'
+  nom: Poids de l'état
+  lecture: "w indice h"
+  definition: "L'importance donnée à ce qui était déjà retenu."
+  fiche: t5-9
+porte:
+  latex: '\text{porte}'
+  nom: Porte
+  lecture: "porte"
+  definition: "Un nombre entre 0 et 1 : la part de l'ancien état que l'on recopie telle quelle."
+  fiche: t5-9
+etat-propose:
+  latex: '\tilde{h}_t'
+  nom: État proposé
+  lecture: "h tilde indice t"
+  definition: "Le nouvel état que le réseau voudrait écrire, avant que la porte ne décide."
+  fiche: t5-9

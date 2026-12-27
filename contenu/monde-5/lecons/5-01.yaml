@@ -1,0 +1,235 @@
+id: 5-01
+prerequis: [t5-1, 4-05]
+duree_min: 8
+bibliotheques: [numpy]
+
+situation: |
+  Tu as réglé un neurone à la main, avec trois curseurs. Maintenant, tu vas l'écrire en Python, et lui donner toutes les livraisons du jour d'un coup.
+
+  Un neurone tient en deux lignes. Le **score** : `X @ w + b`. Puis l'**activation** : `1 / (1 + np.exp(-z))` pour une sigmoïde. Le tableau `X` a une ligne par livraison et une colonne par entrée. Le vecteur `w` a un poids par colonne.
+
+  Le réflexe à prendre dès maintenant : vérifier les **tailles**. 10 livraisons, donc 10 réponses. Si tu obtiens autre chose, le calcul est faux, même si Python ne dit rien.
+
+exemple:
+  intro: |
+    Ce sont les dix livraisons du graphique de la fiche : la distance en dizaines de kilomètres, puis le nombre d'arrêts. Le neurone utilise les poids du calcul à la main.
+  code: |
+    import numpy as np
+
+    X = np.array([
+        [1, 2], [2, 1], [3, 2], [5, 1],
+        [1, 3], [4, 3], [6, 2], [2, 5],
+        [8, 1], [7, 4],
+    ])
+    w = np.array([1, 2])
+    b = -9
+
+    z = X @ w + b
+    a = 1 / (1 + np.exp(-z))
+    print("Tailles :", X.shape, w.shape, a.shape)
+
+    for livraison, risque in zip(X, a):
+        print(livraison, f"{risque:.2f}")
+  a_essayer: |
+    Remplace le biais -9 par -6. Tous les risques montent : le neurone s'inquiète plus vite. Le biais règle son niveau d'alerte, sans toucher à l'importance des colonnes.
+
+prediction:
+  question: |
+    Quatre livraisons, trois informations chacune. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    X = np.array([
+        [1, 2, 0], [2, 1, 1],
+        [3, 2, 0], [5, 1, 1],
+    ])
+    w = np.array([1, 2, 3])
+    z = X @ w - 9
+    print(z.shape)
+  choix: ["(4, 3)", "(4,)", "(3,)"]
+  bonne: 1
+  explication: |
+    `X @ w` multiplie chaque ligne par `w` et additionne : (4 × 3) fois (3) donne 4 nombres, un score par livraison. Le `- 9` s'ajoute à chacun, sans changer la taille.
+
+exercices:
+  - id: fonction-neurone
+    type: completer
+    titre: Un neurone dans une fonction
+    consigne: |
+      Complète la fonction `neurone` : elle reçoit des livraisons, des poids et un biais, et rend les probabilités de retard.
+    depart: |
+      import numpy as np
+
+      def neurone(X, w, b):
+          z = ___
+          return 1 / (1 + np.exp(___))
+
+      X = np.array([[4, 3], [1, 2], [8, 1]])
+      w = np.array([1, 2])
+      risques = neurone(X, w, -9)
+      print(risques.round(2))
+    solution: |
+      import numpy as np
+
+      def neurone(X, w, b):
+          z = X @ w + b
+          return 1 / (1 + np.exp(-z))
+
+      X = np.array([[4, 3], [1, 2], [8, 1]])
+      w = np.array([1, 2])
+      risques = neurone(X, w, -9)
+      print(risques.round(2))
+    explication: |
+      Les scores valent 1, -4 et 1, donc les risques 0,73, 0,02 et 0,73. La première et la troisième livraison ont le même risque pour des raisons différentes : l'une a beaucoup d'arrêts, l'autre une longue route.
+    indices:
+      - "Quels sont les deux gestes d'un neurone ?"
+      - "D'abord le score : les entrées fois les poids, puis le biais. Ensuite la sigmoïde, qui prend l'opposé du score."
+      - "Le produit de `X` et `w` s'écrit avec `@`. Dans l'exponentielle, n'oublie pas le signe moins devant `z`."
+    tests:
+      - verifie: "Les trois risques sont justes"
+        code: |
+          import numpy as np
+          assert np.shape(risques) == (3,) and abs(np.array(risques) - [0.7310586, 0.0179862, 0.7310586]).max() < 1e-6
+        aide: "On attend trois nombres : environ 0,73, 0,02 et 0,73."
+      - verifie: "La fonction marche avec d'autres entrées"
+        code: |
+          import numpy as np
+          r = neurone(np.array([[1, 0, 2], [0, 1, 1]]), np.array([1, -1, 2]), -1)
+          assert abs(r - 1 / (1 + np.exp(-np.array([4, 0])))).max() < 1e-9
+        aide: "Dans la fonction, utilise seulement `X`, `w` et `b`, pas des nombres écrits à la main."
+
+  - id: deux-risques-par-livraison
+    type: bug
+    titre: Deux risques pour une livraison
+    consigne: |
+      Trois livraisons entrent, on attend trois risques. Ce programme affiche un tableau de 3 lignes et 2 colonnes, sans aucun message d'erreur. Corrige-le.
+    depart: |
+      import numpy as np
+
+      X = np.array([[4, 3], [1, 2], [8, 1]])
+      w = np.array([1, 2])
+      b = -9
+
+      z = X * w + b
+      risques = 1 / (1 + np.exp(-z))
+      print(risques.shape)
+      print(risques.round(2))
+    solution: |
+      import numpy as np
+
+      X = np.array([[4, 3], [1, 2], [8, 1]])
+      w = np.array([1, 2])
+      b = -9
+
+      z = X @ w + b
+      risques = 1 / (1 + np.exp(-z))
+      print(risques.shape)
+      print(risques.round(2))
+    explication: |
+      `X * w` multiplie case par case et s'arrête là : il manque l'addition. `X @ w` multiplie **et** additionne chaque ligne. Python ne pouvait pas deviner ton intention : les deux calculs existent. Seule la taille du résultat trahissait l'erreur.
+    indices:
+      - "Quelle ligne produit pour la première fois un tableau de 3 lignes et 2 colonnes ?"
+      - "Le score d'une livraison est une **somme** de produits. Où est l'addition ?"
+      - "Deux signes se ressemblent : `*` multiplie case par case, `@` multiplie et additionne."
+    tests:
+      - verifie: "Il y a un risque par livraison"
+        code: |
+          assert risques.shape == (3,)
+        aide: "`risques.shape` doit valoir (3,)."
+      - verifie: "Les risques sont justes"
+        code: |
+          assert abs(risques - [0.7310586, 0.0179862, 0.7310586]).max() < 1e-6
+        aide: "Garde le biais et la sigmoïde : seul le produit est faux."
+
+  - id: classe-neurone
+    type: libre
+    titre: Un neurone avec sa mémoire
+    consigne: |
+      Écris une classe `Neurone`, qui retient ses poids et son biais. Elle a deux méthodes :
+
+      1. `risque(X)` rend les probabilités ;
+      2. `decider(X, seuil=0.5)` rend 1 quand la probabilité atteint le seuil, et 0 sinon.
+    depart: |
+      import numpy as np
+
+      class Neurone:
+          def __init__(self, w, b):
+              self.w = w
+              self.b = b
+
+          # Écris les deux méthodes ici
+
+      quai = Neurone(np.array([1, 2]), -9)
+      X = np.array([[4, 3], [1, 2], [8, 1], [3, 3]])
+      print(quai.risque(X).round(2))
+      print(quai.decider(X))
+      print(quai.decider(X, seuil=0.7))
+    solution: |
+      import numpy as np
+
+      class Neurone:
+          def __init__(self, w, b):
+              self.w = w
+              self.b = b
+
+          def risque(self, X):
+              z = X @ self.w + self.b
+              return 1 / (1 + np.exp(-z))
+
+          def decider(self, X, seuil=0.5):
+              return 1 * (self.risque(X) >= seuil)
+
+      quai = Neurone(np.array([1, 2]), -9)
+      X = np.array([[4, 3], [1, 2], [8, 1], [3, 3]])
+      print(quai.risque(X).round(2))
+      print(quai.decider(X))
+      print(quai.decider(X, seuil=0.7))
+    explication: |
+      La quatrième livraison a un score de 0, donc un risque d'exactement 0,5 : elle est signalée avec le seuil habituel, mais pas avec 0,7. Les poids vivent dans l'objet, et les données passent par les méthodes. PyTorch range ses réseaux de la même façon.
+    indices:
+      - "Où une méthode trouve-t-elle les poids de l'objet ?"
+      - "Dans `self.w` et `self.b`. La seconde méthode peut appeler la première avec `self.risque(X)`."
+      - "Une comparaison donne vrai ou faux. Multiplie-la par 1 pour obtenir 1 ou 0."
+    tests:
+      - verifie: "La méthode risque rend les bonnes probabilités"
+        code: |
+          import numpy as np
+          n = Neurone(np.array([2, -1, 1]), 3)
+          E = np.array([[1, 5, 0], [0, 1, 1]])
+          assert abs(n.risque(E) - 1 / (1 + np.exp(-np.array([0, 3])))).max() < 1e-9
+        aide: "Score avec `self.w` et `self.b`, puis sigmoïde."
+      - verifie: "La méthode decider respecte le seuil"
+        code: |
+          import numpy as np
+          n = Neurone(np.array([1, 2]), -9)
+          E = np.array([[4, 3], [1, 2], [8, 1], [3, 3]])
+          assert [int(v) for v in n.decider(E)] == [1, 0, 1, 1] and [int(v) for v in n.decider(E, seuil=0.7)] == [1, 0, 1, 0] and [int(v) for v in n.decider(E, 0.9)] == [0, 0, 0, 0]
+        aide: "Compare avec `>=`, et donne à `seuil` la valeur 0.5 par défaut."
+
+resume:
+  - "Un neurone en numpy : `z = X @ w + b`, puis l'activation."
+  - "`*` multiplie case par case, `@` multiplie et additionne. Un score a besoin de `@`."
+  - "Vérifie les tailles : autant de réponses que de lignes dans `X`."
+
+revision:
+  - notion: neurone-numpy
+    question: "`X` a 50 lignes et 4 colonnes. Combien de poids faut-il dans `w` pour calculer `X @ w` ?"
+    choix: ["4", "50", "200"]
+    bonne: 0
+    explication: "Un poids par entrée, donc par colonne. Le résultat aura 50 nombres, un par ligne."
+  - notion: neurone-numpy
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      X = np.array([[1, 2], [3, 0]])
+      w = np.array([2, 1])
+      print(X @ w - 5)
+    choix: ["[-1  1]", "[4 6]", "[[-3 -3]\n [ 1 -5]]"]
+    bonne: 0
+    explication: "Ligne 1 : 1 × 2 + 2 × 1 = 4. Ligne 2 : 3 × 2 + 0 × 1 = 6. Puis on retire 5 à chacun : -1 et 1."
+  - notion: neurone-numpy
+    question: "Tu augmentes le biais d'un neurone à sigmoïde, sans toucher à ses poids. Que deviennent ses réponses ?"
+    choix: ["Elles montent toutes", "Elles baissent toutes", "Seules les plus grandes changent"]
+    bonne: 0
+    explication: "Le biais s'ajoute à tous les scores, et la sigmoïde monte toujours avec le score."

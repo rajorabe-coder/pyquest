@@ -1,6 +1,6 @@
 ---
 name: pyquest-lecon
-description: Écrire, modifier ou relire une leçon de code PyQuest (fichier contenu/monde-X/lecons/*.yaml), ses exercices, ses tests, ses indices, ses questions de révision, un projet boss (boss.yaml) ou un badge (badges.yaml). À charger dès qu'on ajoute une leçon ou un boss, qu'on corrige un énoncé, un code de départ ou une solution, ou qu'on change parcours.yaml ou notions.yaml pour une leçon.
+description: Écrire, modifier ou relire une leçon de code PyQuest (fichier contenu/monde-X/lecons/*.yaml), ses exercices, ses tests, ses indices, ses questions de révision, un notebook PyTorch (notebooks/*.yaml), un projet boss (boss.yaml) ou un badge (badges.yaml). À charger dès qu'on ajoute une leçon ou un boss, qu'on corrige un énoncé, un code de départ ou une solution, ou qu'on change parcours.yaml ou notions.yaml pour une leçon.
 ---
 
 # Écrire une leçon
@@ -33,7 +33,7 @@ Modèle à suivre : `contenu/monde-1/lecons/1-01.yaml`. Les champs obligatoires 
 - Tester le résultat, pas la façon d'écrire. Accepter toute solution juste.
 - Contre une réponse écrite en dur : `rejouer(variable=valeur)["resultat"]` relance le code avec une autre valeur de départ, et `noms_dans("variable")` donne les noms utilisés dans le calcul.
 - Comparer les nombres à virgule avec une tolérance : `abs(x - 9) < 1e-9`.
-- `sortie` contient tout ce que le programme a affiché.
+- `sortie` contient tout ce que le programme a affiché. Ne jamais donner ce nom à une variable de l'exercice : elle serait écrasée.
 
 ## Leçons avec numpy, pandas ou matplotlib
 
@@ -57,6 +57,25 @@ Modèle à suivre : `contenu/monde-4/lecons/4-02.yaml`.
 - Importer chaque outil par son nom : `from sklearn.linear_model import LinearRegression`. `notions.yaml` le contrôle avec `Import:LinearRegression`.
 - Relier la leçon et sa fiche dans les deux sens : `prerequis` dans la leçon, `utilite` dans la fiche. `npm test` refuse un lien à sens unique.
 - Une erreur de scikit-learn que la leçon peut provoquer a sa traduction dans `src/python/erreurs.ts` et son cas dans `tests/contenu/harnais.test.ts`.
+
+## Deep learning en numpy (Monde 5)
+
+- Garder les mêmes noms partout : `R = [W1, b1, W2, b2]`, puis `avant`, `cout`, `pentes` et `depart`. Un exemple par ligne, donc `X @ W + b`.
+- Tester une rétropropagation contre une mesure directe : bouger chaque réglage de 1e-6 et comparer les coûts. Comparer à la seule solution laisserait passer la même erreur des deux côtés.
+- Deux tailles de réseau proches peuvent changer d'ordre avec un autre tirage. Mesurer avec plusieurs graines avant d'écrire « 32 est mieux que 8 », et le dire si ce n'est pas solide.
+- Une comparaison honnête reste dans le texte, même si le réseau perd : dans boss-5, une forêt fait mieux sur le printemps, et un test le vérifie.
+
+## Notebooks PyTorch (`contenu/monde-X/notebooks/*.yaml`)
+
+Modèle à suivre : `contenu/monde-5/notebooks/n2.yaml`.
+
+- L'app ne lance pas PyTorch : elle montre le notebook, donne le fichier `.ipynb` et pose les questions. Ne jamais y afficher un résultat inventé, dire plutôt ce que l'apprenant doit voir.
+- `attendu` prouve les nombres cités dans les textes. Laisser une marge : un autre ordinateur trouve 92 % au lieu de 93 %. Le texte dit donc « au moins 85 % », pas « 93,3 % ».
+- Un exercice a un `depart` qui échoue, une `solution`, et un `controle` : des `assert` avec un message qui aide.
+- Chaque notebook reprend un calcul déjà fait à la main ou en numpy, et vérifie que PyTorch trouve la même chose. Ensuite seulement, il va plus loin.
+- Moins d'une minute de calcul en tout, sans carte graphique.
+- `%pip install` reste en commentaire dans la première cellule. En production, dans Fabric, on prépare un environnement.
+- Compter les réglages d'un GRU ou d'un RNN avec PyTorch, pas à la main : il ajoute deux biais là où la fiche n'en compte qu'un.
 
 ## Lignes à remettre en ordre (`type: ordre`)
 

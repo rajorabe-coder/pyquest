@@ -112,3 +112,27 @@
   nom: Prévisionniste
   competence: Livrer une prévision de ventes complète, comparée à une référence et prête à servir.
   boss: boss-4
+- id: cableur
+  nom: Câbleur
+  competence: Assembler des neurones en couches, et prévoir la taille de chaque tableau.
+  notions: [neurone, neurone-numpy, activations, couche]
+- id: horloger
+  nom: Horloger
+  competence: Suivre un réseau à l'aller et au retour, et vérifier chaque pente à la main.
+  notions: [softmax, propagation-avant, retropropagation, retropropagation-numpy]
+- id: entraineur
+  nom: Entraîneur
+  competence: Entraîner un réseau jusqu'au bon moment, sans le laisser apprendre par cœur.
+  notions: [initialisation, entrainement-reseau, optimiseurs, mini-lots, dropout-normalisation, arret-anticipe]
+- id: vigie
+  nom: Vigie
+  competence: Repérer un motif dans une image avec un filtre, puis laisser un réseau trouver les siens.
+  notions: [convolution, filtres, reseau-convolution]
+- id: passeur
+  nom: Passeur
+  competence: Passer de numpy à PyTorch, et lire une suite sans regarder le futur.
+  notions: [pytorch, recurrence, sequences]
+- id: eclaireur
+  nom: Éclaireur
+  competence: Construire un réseau de neurones de bout en bout, et le juger en euros.
+  boss: boss-5

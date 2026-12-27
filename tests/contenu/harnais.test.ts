@@ -109,6 +109,7 @@ describe('erreurs en français', () => {
     [`${NP}np.array(["1", "2"]) * 2`, 'TypeError', 3, /textes/],
     [`${PD}df["Stock"]`, 'KeyError', 3, /`'Stock'`.*df\.columns/s],
     [`${PD}df[["stock", "prix"]]`, 'KeyError', 3, /`prix`/],
+    ['import numpy as np\nA = np.ones((4, 2))\nB = np.ones((3, 5))\nprint(A @ B)', 'ValueError', 4, /`A` a 2 colonnes.*`B` a 3 lignes/],
     [`${PD}df["ref", "stock"]`, 'KeyError', 3, /`df\[\['ref', 'stock'\]\]`/],
     [`${PD}df["stock"].mean()`, 'TypeError', 3, /df\.dtypes/],
     [`${PD}df["stock"].dt.month`, 'AttributeError', 3, /to_datetime/],

@@ -229,6 +229,13 @@ const REGLES: Record<string, Regle[]> = {
       }),
     ],
     [
+      /matmul: .*\(size (\d+) is different from (\d+)\)/,
+      (m) => ({
+        titre: 'Tailles qui ne s’emboîtent pas',
+        explication: `Avec \`A @ B\`, le nombre de colonnes de \`A\` doit être égal au nombre de lignes de \`B\`. Ici, \`A\` a ${m[2]} colonnes et \`B\` a ${m[1]} lignes. Affiche les deux \`.shape\` : tu as peut-être inversé l’ordre, ou oublié un \`.T\`.`,
+      }),
+    ],
+    [
       /setting an array element with a sequence|inhomogeneous shape/,
       () => ({
         titre: 'Lignes de longueurs différentes',

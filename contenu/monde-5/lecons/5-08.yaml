@@ -1,0 +1,309 @@
+id: 5-08
+prerequis: [t5-8, 5-02]
+duree_min: 9
+bibliotheques: [numpy, pandas, matplotlib]
+
+fichiers:
+  photo.csv: |
+    a,b,c,d,e,f,g,h,i,j,k,l
+    20,22,19,21,20,23,18,20,22,21,19,20
+    21,20,22,20,19,21,20,22,20,19,21,20
+    19,21,90,92,91,89,90,92,91,20,22,21
+    20,20,91,90,92,91,89,90,90,21,20,19
+    22,19,89,91,90,30,90,91,92,20,21,20
+    20,21,90,92,89,28,91,90,89,19,20,22
+    21,20,92,90,91,31,92,89,90,22,19,20
+    20,22,91,89,90,29,90,91,92,20,21,21
+    19,20,90,91,92,30,89,90,91,21,20,20
+    21,21,89,90,91,90,92,91,90,20,22,19
+    20,19,21,20,22,20,21,19,20,21,20,22
+    22,20,20,21,19,20,22,20,21,20,19,21
+
+situation: |
+  Une caméra photographie les colis sur le tapis. La photo est un tableau de 12 lignes et 12 colonnes : 0 pour le noir, 100 pour le blanc. Le colis est clair, le tapis est sombre, et une **fissure** sombre traverse le carton. Il faut la repérer.
+
+  Le filtre glisse sur l'image avec deux boucles. À chaque place, on découpe une **zone** de la taille du filtre, on multiplie case par case, et on additionne. Pour une image de 12 et un filtre de 3, il y a 12 - 3 + 1 = 10 places dans chaque sens.
+
+  Ensuite, le **max pooling** résume : dans chaque carré de 2 × 2, il garde la plus grande valeur. L'image devient deux fois plus petite.
+
+  Pour voir une image, `plt.imshow(photo, cmap="gray")` transforme chaque nombre en un carré gris.
+
+exemple:
+  intro: |
+    Ce filtre cherche une ligne sombre et verticale : il compare la colonne du milieu à ses deux voisines.
+  code: |
+    import numpy as np
+    import pandas as pd
+    import matplotlib.pyplot as plt
+
+    photo = np.array(pd.read_csv("photo.csv"))
+    filtre = np.array([
+        [1, -2, 1],
+        [1, -2, 1],
+        [1, -2, 1],
+    ])
+
+    def filtrer(image, filtre):
+        f = len(filtre)
+        n = len(image) - f + 1
+        reponse = np.zeros((n, n))
+        for i in range(n):
+            for j in range(n):
+                zone = image[i:i + f, j:j + f]
+                reponse[i, j] = (zone * filtre).sum()
+        return reponse
+
+    reponse = filtrer(photo, filtre)
+    print(photo.shape, "devient", reponse.shape)
+    print("Plus forte réponse :", reponse.max())
+
+    plt.imshow(photo, cmap="gray")
+    plt.title("La photo du colis")
+    plt.xlabel("colonne")
+    plt.ylabel("ligne")
+    plt.show()
+
+    plt.imshow(reponse, cmap="gray")
+    plt.title("La réponse du filtre")
+    plt.xlabel("colonne")
+    plt.ylabel("ligne")
+    plt.show()
+  a_essayer: |
+    Remplace `filtre` par `filtre.T` dans l'appel. Le filtre cherche maintenant une ligne horizontale : la fissure ne donne plus qu'environ 60, à ses deux bouts, contre 367 avant.
+
+prediction:
+  question: |
+    Le filtre glisse sur une image de 6 lignes et 6 colonnes. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    image = np.zeros((6, 6))
+    f = 3
+    places = len(image) - f + 1
+    print(places * places)
+  choix: ["36", "9", "16"]
+  bonne: 2
+  explication: |
+    Le filtre de 3 a 6 - 3 + 1 = 4 places dans chaque sens, donc 4 × 4 = 16 réponses. Le résultat est un peu plus petit que l'image, car le filtre ne dépasse pas des bords.
+
+exercices:
+  - id: filtre-qui-glisse
+    type: completer
+    titre: Faire glisser le filtre
+    consigne: |
+      Complète la fonction : la découpe de la zone, puis le calcul de la réponse.
+    depart: |
+      import numpy as np
+
+      def filtrer(image, filtre):
+          f = len(filtre)
+          n = len(image) - f + 1
+          reponse = np.zeros((n, n))
+          for i in range(n):
+              for j in range(n):
+                  zone = image[i:i + f, ___]
+                  reponse[i, j] = ___
+          return reponse
+
+      image = np.array([
+          [2, 2, 8],
+          [2, 2, 8],
+          [2, 2, 2],
+      ])
+      filtre = np.array([[-1, 1], [-1, 1]])
+      reponse = filtrer(image, filtre)
+      print(reponse)
+    solution: |
+      import numpy as np
+
+      def filtrer(image, filtre):
+          f = len(filtre)
+          n = len(image) - f + 1
+          reponse = np.zeros((n, n))
+          for i in range(n):
+              for j in range(n):
+                  zone = image[i:i + f, j:j + f]
+                  reponse[i, j] = (zone * filtre).sum()
+          return reponse
+
+      image = np.array([
+          [2, 2, 8],
+          [2, 2, 8],
+          [2, 2, 2],
+      ])
+      filtre = np.array([[-1, 1], [-1, 1]])
+      reponse = filtrer(image, filtre)
+      print(reponse)
+    explication: |
+      En haut à droite, la réponse vaut 12 : le bord traverse toute la zone. Juste en dessous, elle vaut 6 : une seule des deux lignes change. À gauche, tout est uni, donc 0. La zone suit les deux boucles : `i` pour les lignes, `j` pour les colonnes.
+    indices:
+      - "Les lignes de la zone vont de `i` à `i + f`. Et ses colonnes ?"
+      - "Une réponse est une somme de produits, case par case. Quel signe multiplie case par case ?"
+      - "Second trou : le produit de `zone` et `filtre` avec `*`, entre parenthèses, puis `.sum()`."
+    tests:
+      - verifie: "Les quatre réponses sont justes"
+        code: |
+          assert reponse.tolist() == [[0, 12], [0, 6]]
+        aide: "La zone a la même taille que le filtre, et la réponse est un seul nombre."
+      - verifie: "La fonction marche avec une autre image et un autre filtre"
+        code: |
+          import numpy as np
+          im = np.arange(25).reshape(5, 5) ** 2
+          k = np.array([[0, 1, 0], [2, -4, 1], [0, 0, 3]])
+          r = [[(im[a:a + 3, b:b + 3] * k).sum() for b in range(3)] for a in range(3)]
+          assert abs(filtrer(im, k) - np.array(r)).max() < 1e-9
+        aide: "Utilise `f`, `i` et `j`, pas des nombres écrits à la main."
+
+  - id: filtre-qui-deborde
+    type: bug
+    titre: Le filtre sort de l'image
+    consigne: |
+      Ce programme s'arrête avec une erreur : arrivé au bord droit, le filtre dépasse de l'image. Corrige le nombre de places.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      photo = np.array(pd.read_csv("photo.csv"))
+      filtre = np.array([
+          [1, -2, 1],
+          [1, -2, 1],
+          [1, -2, 1],
+      ])
+
+      f = len(filtre)
+      n = len(photo)
+      reponse = np.zeros((n, n))
+      for i in range(n):
+          for j in range(n):
+              zone = photo[i:i + f, j:j + f]
+              reponse[i, j] = (zone * filtre).sum()
+
+      fortes = (reponse > 230).sum()
+      print(reponse.shape)
+      print("Réponses fortes :", fortes)
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      photo = np.array(pd.read_csv("photo.csv"))
+      filtre = np.array([
+          [1, -2, 1],
+          [1, -2, 1],
+          [1, -2, 1],
+      ])
+
+      f = len(filtre)
+      n = len(photo) - f + 1
+      reponse = np.zeros((n, n))
+      for i in range(n):
+          for j in range(n):
+              zone = photo[i:i + f, j:j + f]
+              reponse[i, j] = (zone * filtre).sum()
+
+      fortes = (reponse > 230).sum()
+      print(reponse.shape)
+      print("Réponses fortes :", fortes)
+    explication: |
+      À la dernière colonne, il ne restait qu'une ou deux colonnes sous le filtre, et numpy ne sait pas multiplier deux tableaux de tailles différentes. Il y a 12 - 3 + 1 = 10 places. Les 5 réponses fortes sont toutes dans la même colonne : le long de la fissure. Les bords du colis font réagir le filtre aussi, mais moins fort, autour de 210.
+    indices:
+      - "Affiche `zone.shape` juste avant l'erreur. Est-ce la taille du filtre ?"
+      - "Combien de places un filtre de 3 a-t-il sur 12 cases ? Relis la situation."
+      - "Corrige `n` : la taille de la photo, moins celle du filtre, plus 1."
+    tests:
+      - verifie: "La sortie a la bonne taille"
+        code: |
+          assert reponse.shape == (10, 10)
+        aide: "12 - 3 + 1 = 10 places dans chaque sens."
+      - verifie: "La fissure est repérée"
+        code: |
+          assert fortes == 5 and set(reponse.argmax(axis=1)[3:8].tolist()) == {4}
+        aide: "Ne change ni le filtre ni le seuil de 230."
+
+  - id: max-pooling
+    type: libre
+    titre: Réduire sans perdre l'essentiel
+    consigne: |
+      Écris la fonction `reduire(image)`, qui fait un max pooling 2 × 2 : elle découpe l'image en carrés de 2 sur 2, sans chevauchement, et garde le maximum de chacun. La taille de l'image est toujours paire.
+    depart: |
+      import numpy as np
+
+      def reduire(image):
+          n = len(image) // 2
+          reponse = np.zeros((n, n))
+          # Écris la suite ici
+          return reponse
+
+      image = np.array([
+          [0, 12, 0, 3],
+          [0, 6, 6, 1],
+          [5, 0, 0, 0],
+          [1, 2, 0, 9],
+      ])
+      print(reduire(image))
+    solution: |
+      import numpy as np
+
+      def reduire(image):
+          n = len(image) // 2
+          reponse = np.zeros((n, n))
+          for i in range(n):
+              for j in range(n):
+                  a, b = 2 * i, 2 * j
+                  zone = image[a:a + 2, b:b + 2]
+                  reponse[i, j] = zone.max()
+          return reponse
+
+      image = np.array([
+          [0, 12, 0, 3],
+          [0, 6, 6, 1],
+          [5, 0, 0, 0],
+          [1, 2, 0, 9],
+      ])
+      print(reduire(image))
+    explication: |
+      On obtient 12, 6, 5 et 9. Le pas est de 2 : la case `i` de la sortie commence à la ligne `2 * i` de l'image. L'image garde quatre fois moins de nombres, et les signaux forts sont toujours là. Le max pooling n'a aucun poids à apprendre.
+    indices:
+      - "Combien de carrés y a-t-il dans chaque sens ? C'est déjà calculé dans `n`."
+      - "Comme pour le filtre, deux boucles et une zone. Mais la zone suivante commence 2 cases plus loin."
+      - "Le carré numéro `i` commence à la ligne `2 * i`. Le maximum d'un tableau s'écrit `zone.max()`."
+    tests:
+      - verifie: "L'exemple est juste"
+        code: |
+          import numpy as np
+          assert reduire(np.array([[0, 12, 0, 3], [0, 6, 6, 1], [5, 0, 0, 0], [1, 2, 0, 9]])).tolist() == [[12, 6], [5, 9]]
+        aide: "Un carré de 2 sur 2 par case de sortie, sans chevauchement."
+      - verifie: "Une image plus grande, avec des nombres négatifs"
+        code: |
+          import numpy as np
+          im = np.random.default_rng(3).integers(-50, 0, (8, 8))
+          assert reduire(im).tolist() == im.reshape(4, 2, 4, 2).max(axis=(1, 3)).tolist()
+        aide: "Prends le maximum de la zone, pas `np.maximum` avec 0."
+
+resume:
+  - "Convolution : deux boucles, une zone de la taille du filtre, `(zone * filtre).sum()`."
+  - "Le nombre de places est : taille de l'image - taille du filtre + 1."
+  - "Le max pooling garde le plus grand nombre de chaque carré, et divise la taille par 2."
+
+revision:
+  - notion: filtres
+    question: "Une image de 10 × 10 passe dans un filtre de 3 × 3 sans marge, puis dans un max pooling 2 × 2. Quel est le côté du résultat ?"
+    choix: ["4", "5", "8"]
+    bonne: 0
+    verification: '(10 - 3 + 1) // 2 == 4'
+    explication: "Le filtre laisse 10 - 3 + 1 = 8 places, puis le max pooling divise par 2 : 4."
+  - notion: filtres
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      zone = np.array([[1, 5], [1, 5]])
+      filtre = np.array([[-1, 1], [-1, 1]])
+      print((zone * filtre).sum())
+    choix: ["8", "12", "4"]
+    bonne: 0
+    explication: "-1 + 5 - 1 + 5 = 8 : la colonne de droite moins celle de gauche, sur deux lignes."
+  - notion: filtres
+    question: "Le filtre de la leçon répond 0 sur une zone. Que peut-on en dire ?"
+    choix: ["La colonne du milieu ressemble à ses voisines", "La zone est noire", "La fissure est là"]
+    bonne: 0
+    explication: "Il compare la colonne du milieu à ses deux voisines. Sur une zone unie, claire ou sombre, les nombres se compensent."

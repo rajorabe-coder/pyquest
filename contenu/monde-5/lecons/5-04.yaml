@@ -1,0 +1,287 @@
+id: 5-04
+prerequis: [t5-4, 5-03]
+duree_min: 10
+bibliotheques: [numpy]
+
+situation: |
+  Le réseau se trompe. De combien faut-il bouger chaque poids ? Tu as fait ce calcul à la main pour deux neurones. En numpy, il tient en cinq lignes, pour tous les exemples à la fois.
+
+  Le retour part du signal de sortie. Avec un softmax et l'entropie croisée, c'est `(P - Y) / n` : la probabilité annoncée, moins la vraie réponse. `Y` contient un 1 à la place de la bonne classe et des 0 ailleurs. Pour l'obtenir, on **copie** `P`, puis on enlève 1 à la bonne case de chaque ligne.
+
+  Ensuite, `D1 = D2 @ W2.T * (Z1 > 0)` remonte d'une couche. Et chaque pente est un produit : ce qui est entré, transposé, fois le signal.
+
+  Deux outils nouveaux : `np.zeros(4)` crée quatre zéros, et `P.copy()` crée un tableau séparé. Sans `copy`, modifier l'un modifierait l'autre.
+
+exemple:
+  intro: |
+    Un petit réseau, 6 exemples, 3 classes. On calcule toutes les pentes en un retour, puis on en vérifie une en bougeant un seul poids.
+  code: |
+    import numpy as np
+
+    def softmax(Z):
+        E = np.exp(Z - Z.max(axis=1, keepdims=True))
+        return E / E.sum(axis=1, keepdims=True)
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(0, 1, (6, 2))
+    y = np.array([0, 1, 2, 0, 1, 2])
+    n = len(y)
+    W1 = rng.normal(0, 1, (2, 4))
+    b1 = np.zeros(4)
+    W2 = rng.normal(0, 1, (4, 3))
+    b2 = np.zeros(3)
+
+    def cout(W1):
+        A1 = np.maximum(0, X @ W1 + b1)
+        P = softmax(A1 @ W2 + b2)
+        return -np.log(P[range(n), y]).mean()
+
+    # Aller, en gardant tout
+    Z1 = X @ W1 + b1
+    A1 = np.maximum(0, Z1)
+    P = softmax(A1 @ W2 + b2)
+
+    # Retour
+    D2 = P.copy()
+    D2[range(n), y] -= 1
+    D2 = D2 / n
+    D1 = D2 @ W2.T * (Z1 > 0)
+    pente_W2 = A1.T @ D2
+    pente_W1 = X.T @ D1
+    print("Tailles :", pente_W1.shape, pente_W2.shape)
+    print("Trouvée :", round(pente_W1[0, 1], 4))
+
+    # Contrôle sur un seul poids
+    h = 0.0001
+    W = W1.copy()
+    W[0, 1] += h
+    mesure = (cout(W) - cout(W1)) / h
+    print("Mesurée :", round(mesure, 4))
+  a_essayer: |
+    Contrôle un autre poids : remplace `[0, 1]` par `[1, 3]` aux deux endroits. Les deux nombres restent proches.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    W = np.array([1, 2, 3])
+    V = W
+    V[0] = 9
+    print(W[0])
+  choix: ["1", "9", "10"]
+  bonne: 1
+  explication: |
+    `V = W` ne crée pas de second tableau : ce sont deux noms pour le **même**. Changer l'un change l'autre. Avec `V = W.copy()`, `W[0]` vaudrait toujours 1. Dans un contrôle de pente, cet oubli abîme le réseau que l'on veut vérifier.
+
+exercices:
+  - id: retour-en-desordre
+    type: ordre
+    titre: Le retour dans l'ordre
+    consigne: |
+      C'est le réseau du calcul à la main, avec deux neurones. Remets les lignes en ordre : le programme fait un aller, un retour, puis corrige le premier poids. Il affiche 0.13.
+    lignes:
+      - "x, y = 4, 1"
+      - "w1, b1, w2, b2 = 0.25, 1, 1.5, -1"
+      - "a1 = max(0, w1 * x + b1)"
+      - "prevision = w2 * a1 + b2"
+      - "d2 = 2 * (prevision - y)"
+      - "d1 = d2 * w2 * (a1 > 0)"
+      - "w1 = w1 - 0.01 * d1 * x"
+      - "print(w1)"
+    explication: |
+      L'aller va de l'entrée vers la sortie : `a1`, puis `prevision`. Le retour fait le chemin inverse : `d2`, puis `d1`. La correction vient en dernier, quand la pente est connue : 0,25 - 0,01 × 12 = 0,13.
+    indices:
+      - "Quelles lignes ne dépendent d'aucune autre ?"
+      - "Après l'aller, le signal de sortie `d2` se calcule en premier, car `d1` en a besoin."
+      - "Ordre du calcul : a1, prevision, d2, d1, puis la correction de w1."
+    tests:
+      - verifie: "Le premier poids est corrigé"
+        code: |
+          assert abs(w1 - 0.13) < 1e-9 and "0.13" in sortie
+        aide: "Aller, retour, correction, et affichage à la fin."
+
+  - id: activation-oubliee
+    type: bug
+    titre: Un contrôle qui échoue
+    consigne: |
+      Ce programme compare les pentes du retour avec des pentes mesurées. Le plus grand écart devrait être presque nul. Il ne l'est pas : une ligne du retour est incomplète. Trouve-la.
+    depart: |
+      import numpy as np
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      rng = np.random.default_rng(1)
+      X = rng.normal(0, 1, (8, 3))
+      y = np.array([0, 1, 1, 0, 1, 0, 0, 1])
+      n = len(y)
+      W1 = rng.normal(0, 1, (3, 4))
+      W2 = rng.normal(0, 1, (4, 2))
+
+      def cout(W1):
+          P = softmax(np.maximum(0, X @ W1) @ W2)
+          return -np.log(P[range(n), y]).mean()
+
+      Z1 = X @ W1
+      A1 = np.maximum(0, Z1)
+      D2 = softmax(A1 @ W2)
+      D2[range(n), y] -= 1
+      D2 = D2 / n
+      D1 = D2 @ W2.T
+      pente = X.T @ D1
+
+      h = 0.0001
+      ecarts = []
+      for i in range(3):
+          for j in range(4):
+              W = W1.copy()
+              W[i, j] += h
+              mesure = (cout(W) - cout(W1)) / h
+              ecarts.append(abs(pente[i, j] - mesure))
+      print(f"Plus grand écart : {max(ecarts):.4f}")
+    solution: |
+      import numpy as np
+
+      def softmax(Z):
+          E = np.exp(Z - Z.max(axis=1, keepdims=True))
+          return E / E.sum(axis=1, keepdims=True)
+
+      rng = np.random.default_rng(1)
+      X = rng.normal(0, 1, (8, 3))
+      y = np.array([0, 1, 1, 0, 1, 0, 0, 1])
+      n = len(y)
+      W1 = rng.normal(0, 1, (3, 4))
+      W2 = rng.normal(0, 1, (4, 2))
+
+      def cout(W1):
+          P = softmax(np.maximum(0, X @ W1) @ W2)
+          return -np.log(P[range(n), y]).mean()
+
+      Z1 = X @ W1
+      A1 = np.maximum(0, Z1)
+      D2 = softmax(A1 @ W2)
+      D2[range(n), y] -= 1
+      D2 = D2 / n
+      D1 = D2 @ W2.T * (Z1 > 0)
+      pente = X.T @ D1
+
+      h = 0.0001
+      ecarts = []
+      for i in range(3):
+          for j in range(4):
+              W = W1.copy()
+              W[i, j] += h
+              mesure = (cout(W) - cout(W1)) / h
+              ecarts.append(abs(pente[i, j] - mesure))
+      print(f"Plus grand écart : {max(ecarts):.4f}")
+    explication: |
+      À l'aller, on traverse ReLU ; au retour, il faut traverser sa pente. `Z1 > 0` vaut vrai ou faux, donc 1 ou 0 dans un produit : le signal ne passe que par les neurones allumés. Cette erreur est sournoise, car le réseau apprend quand même un peu. Seul le contrôle la révèle.
+    indices:
+      - "Compare chaque ligne du retour avec la formule du signal d'erreur, une couche plus bas."
+      - "Il y a trois facteurs dans cette formule : le signal, les poids, et la pente de l'activation."
+      - "Multiplie `D1` par la pente de ReLU, que l'on obtient en comparant `Z1` à 0."
+    tests:
+      - verifie: "Les pentes trouvées et mesurées sont les mêmes"
+        code: |
+          assert len(ecarts) == 12 and max(ecarts) < 0.001
+        aide: "Corrige le calcul de `D1`, sans toucher au contrôle."
+      - verifie: "Le signal ne passe que par les neurones allumés"
+        code: |
+          assert D1.shape == (8, 4) and abs(D1[Z1 <= 0]).max() == 0 and abs(D1).max() > 0
+        aide: "Là où `Z1` est négatif, `D1` doit valoir 0."
+
+  - id: mesurer-les-pentes
+    type: libre
+    titre: Ton propre contrôle
+    consigne: |
+      Écris `pentes_mesurees(f, W)`. `f` est une fonction qui reçoit un tableau et rend un coût. Ta fonction rend un tableau de la même taille que `W`, avec la pente de `f` pour chaque case.
+
+      Prends un écart `h` de 0,0001. À la fin, `W` doit être intact.
+    depart: |
+      import numpy as np
+
+      def pentes_mesurees(f, W):
+          pentes = np.zeros(W.shape)
+          h = 0.0001
+          # Écris la suite ici
+          return pentes
+
+      def f(W):
+          return (W ** 2).sum()
+
+      W = np.array([[1.0, 2.0], [-3.0, 0.5]])
+      print(pentes_mesurees(f, W).round(2))
+    solution: |
+      import numpy as np
+
+      def pentes_mesurees(f, W):
+          pentes = np.zeros(W.shape)
+          h = 0.0001
+          lignes, colonnes = W.shape
+          for i in range(lignes):
+              for j in range(colonnes):
+                  V = W.copy()
+                  V[i, j] += h
+                  pentes[i, j] = (f(V) - f(W)) / h
+          return pentes
+
+      def f(W):
+          return (W ** 2).sum()
+
+      W = np.array([[1.0, 2.0], [-3.0, 0.5]])
+      print(pentes_mesurees(f, W).round(2))
+    explication: |
+      La dérivée d'un carré est 2 fois le nombre : on retrouve 2, 4, -6 et 1. Chaque case demande sa propre copie, sinon les petits écarts s'accumulent. Ce contrôle est lent, donc on ne l'utilise jamais pour apprendre. On le lance une fois, sur un petit réseau, pour vérifier le retour.
+    indices:
+      - "Combien de cases faut-il visiter ? Deux boucles, une sur les lignes et une sur les colonnes."
+      - "Pour chaque case : une copie de `W`, un petit écart sur cette seule case, puis la pente de la corde."
+      - "Dans la boucle : `V = W.copy()`, puis `V[i, j] += h`. La pente compare `f(V)` et `f(W)`."
+    tests:
+      - verifie: "Les pentes sont justes"
+        code: |
+          import numpy as np
+          M = np.array([[1.0, -2.0, 0.5], [4.0, 0.0, 3.0]])
+          C = np.array([[1, 2, 3], [4, 5, 6]])
+          r = pentes_mesurees(lambda t: (C * t ** 2).sum(), M)
+          assert r.shape == (2, 3) and abs(r - 2 * C * M).max() < 0.01
+        aide: "Une seule case change à la fois. Repars d'une copie neuve pour chaque case."
+      - verifie: "Le tableau de départ est intact"
+        code: |
+          import numpy as np
+          M = np.array([[1.0, 2.0], [3.0, 4.0]])
+          pentes_mesurees(lambda t: t.sum(), M)
+          assert M.tolist() == [[1, 2], [3, 4]] and abs(pentes_mesurees(lambda t: 3 * t.sum(), M) - 3).max() < 0.01
+        aide: "Modifie la copie, jamais `W`."
+
+resume:
+  - "Le retour en numpy : `D2 = (P - Y) / n`, puis `D1 = D2 @ W2.T * (Z1 > 0)`."
+  - "Pente d'un tableau de poids : entrées transposées `@` signal. Même taille que les poids."
+  - "On vérifie un retour une fois, en bougeant chaque poids d'une copie."
+
+revision:
+  - notion: retropropagation-numpy
+    question: "`X` a 20 lignes et 5 colonnes, `D1` a 20 lignes et 8 colonnes. Quelle est la taille de `X.T @ D1` ?"
+    choix: ["(5, 8)", "(20, 20)", "(8, 5)"]
+    bonne: 0
+    explication: "(5 × 20) fois (20 × 8) donne (5 × 8) : la taille du tableau de poids de la première couche."
+  - notion: retropropagation-numpy
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      A = np.array([1, 2])
+      B = A.copy()
+      B[0] = 7
+      print(A[0] + B[0])
+    choix: ["8", "14", "2"]
+    bonne: 0
+    explication: "`copy` crée un tableau séparé : `A[0]` vaut toujours 1, et `B[0]` vaut 7. La somme est 8."
+  - notion: retropropagation-numpy
+    question: "Le softmax annonce 0,7 pour la bonne classe. Que vaut le signal d'erreur sur cette case, avant de diviser par n ?"
+    choix: ["-0,3", "0,7", "0,3"]
+    bonne: 0
+    verification: 'proche(0.7 - 1, -0.3)'
+    explication: "Probabilité annoncée moins vraie réponse : 0,7 - 1 = -0,3. Le signe moins veut dire : fais monter ce score."

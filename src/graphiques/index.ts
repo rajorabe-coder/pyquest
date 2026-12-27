@@ -4,6 +4,7 @@ import { convexite, gradient, tangente } from './analyse.ts';
 import { acp, kMeans } from './groupes.ts';
 import { bayes, correlation, dispersion, intervalles, loiNormale, vraisemblance } from './hasard.ts';
 import { coupure, descente, metriques, moindresCarres, regularisation, seuil, sigmoide, surapprentissage } from './modeles.ts';
+import { activation, convolution, gradientCouches, neurone, normalisation, optimiseurs, recurrence, retropropagation, softmax } from './reseaux.ts';
 import type { Graphique } from './types.ts';
 
 export const GRAPHIQUES = {
@@ -32,5 +33,14 @@ export const GRAPHIQUES = {
   coupure,
   'k-means': kMeans,
   acp,
+  neurone,
+  activation,
+  softmax,
+  retropropagation,
+  'gradient-couches': gradientCouches,
+  optimiseurs,
+  normalisation,
+  convolution,
+  recurrence,
 } satisfies Record<string, Graphique>;
 export type NomGraphique = keyof typeof GRAPHIQUES;

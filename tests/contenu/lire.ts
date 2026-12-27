@@ -7,12 +7,14 @@ import {
   schemaBoss,
   schemaFiche,
   schemaLecon,
+  schemaNotebook,
   schemaNotions,
   schemaParcours,
   schemaSymboles,
   type Boss,
   type Fiche,
   type Lecon,
+  type Notebook,
 } from '../../src/schemas/contenu.ts';
 
 const DOSSIER = path.resolve(import.meta.dirname, '../../contenu');
@@ -38,6 +40,10 @@ export const fiches: { fichier: string; monde: number; fiche: Fiche }[] = tous(/
 );
 export const lesBoss: { fichier: string; monde: number; boss: Boss }[] = tous(/\/boss\.yaml$/).map(
   ({ fichier, monde, brut }) => ({ fichier, monde, boss: schemaBoss.parse(brut) }),
+);
+
+export const notebooks: { fichier: string; monde: number; notebook: Notebook }[] = tous(/\/notebooks\/.+\.yaml$/).map(
+  ({ fichier, monde, brut }) => ({ fichier, monde, notebook: schemaNotebook.parse(brut) }),
 );
 
 /** Toutes les étapes, dans l'ordre du parcours. */

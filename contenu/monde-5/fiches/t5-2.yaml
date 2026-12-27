@@ -1,0 +1,254 @@
+id: t5-2
+prerequis: [m2, m8, t4-4, t5-1]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un tapis roulant alimente une balance. Trois réglages possibles pour le voyant de sortie :
+
+  - il s'allume **peu à peu**, de 0 à 1, puis reste bloqué à 1 : c'est la **sigmoïde** ;
+  - il va de -1 à 1, avec 0 au milieu : c'est la **tangente hyperbolique**, écrite tanh ;
+  - il reste éteint sous zéro, puis suit le poids sans limite : c'est **ReLU**, la plus simple et la plus utilisée.
+
+  Pourquoi faut-il une activation ? Sans elle, chaque couche est une droite. Or une droite suivie d'une droite reste une droite. Cent couches ne feraient pas mieux qu'une seule. L'activation **plie** la droite, et c'est ce pli qui permet d'apprendre des formes compliquées.
+
+  La **pente** de l'activation compte autant que sa valeur. Pour corriger un réseau, on fait remonter l'erreur à travers chaque activation. Si la courbe est plate à cet endroit, l'erreur ne passe pas, et le neurone n'apprend rien.
+
+formules:
+  - nom: ReLU
+    latex: '\sym{relu}{\operatorname{ReLU}}(\sym{score}{z}) = \sym{plus-grand}{\max}(0\,;\,\sym{score}{z})'
+    lecture: "ReLU de z égale le plus grand des deux nombres, 0 ou z."
+    symboles: [relu, score, plus-grand]
+  - nom: Tangente hyperbolique
+    latex: '\sym{tanh}{\tanh}(\sym{score}{z}) = \frac{\sym{exponentielle}{e}^{\sym{score}{z}} - \sym{exponentielle}{e}^{-\sym{score}{z}}}{\sym{exponentielle}{e}^{\sym{score}{z}} + \sym{exponentielle}{e}^{-\sym{score}{z}}}'
+    lecture: "Tangente hyperbolique de z égale e puissance z moins e puissance moins z, divisé par e puissance z plus e puissance moins z."
+    symboles: [tanh, score, exponentielle]
+  - nom: Pente de ReLU
+    latex: "\\sym{pente-relu}{\\operatorname{ReLU}'}(\\sym{score}{z}) = 1 \\text{ si } \\sym{score}{z} > 0 \\text{, et } 0 \\text{ sinon}"
+    lecture: "La pente de ReLU vaut 1 si z est positif, et 0 sinon."
+    symboles: [pente-relu, score]
+  - nom: Pente de la sigmoïde
+    latex: "\\sym{pente-sigmoide}{\\sigma'}(\\sym{score}{z}) = \\sym{sigmoide}{\\sigma}(\\sym{score}{z}) \\times (1 - \\sym{sigmoide}{\\sigma}(\\sym{score}{z}))"
+    lecture: "Sigma prime de z égale sigma de z, fois 1 moins sigma de z."
+    symboles: [pente-sigmoide, sigmoide, score]
+  - nom: Pente de tanh
+    latex: "\\sym{pente-tanh}{\\tanh'}(\\sym{score}{z}) = 1 - \\sym{tanh}{\\tanh}(\\sym{score}{z})^2"
+    lecture: "La pente de tanh en z égale 1 moins le carré de tanh de z."
+    symboles: [pente-tanh, tanh, score]
+
+calculs:
+  - intro: |
+      **Le même score, trois avis.** Prenons $\sym{score}{z} = 2$, puis $\sym{score}{z} = -2$.
+    etapes:
+      - latex: '\operatorname{ReLU}(2) = 2 \qquad \operatorname{ReLU}(-2) = 0'
+        note: "ReLU garde les positifs et remplace les négatifs par 0."
+        verification: 'max(0, 2) == 2 and max(0, -2) == 0'
+      - latex: '\sigma(2) \approx 0{,}88 \qquad \sigma(-2) \approx 0{,}12'
+        note: "Entre 0 et 1. Tu les as déjà calculés au Monde 4."
+        verification: 'round(1 / (1 + math.exp(-2)), 2) == 0.88 and round(1 / (1 + math.exp(2)), 2) == 0.12'
+      - latex: '\tanh(2) \approx \frac{7{,}389 - 0{,}135}{7{,}389 + 0{,}135} \approx 0{,}96'
+        note: "Et tanh(-2) vaut -0,96 : la courbe est symétrique autour de 0."
+        verification: 'round(math.exp(2), 3) == 7.389 and round(math.exp(-2), 3) == 0.135 and round((7.389 - 0.135) / (7.389 + 0.135), 2) == 0.96 == round(math.tanh(2), 2) and proche(math.tanh(-2), -math.tanh(2))'
+  - intro: |
+      **Et leurs pentes,** au même endroit, $\sym{score}{z} = 2$.
+    etapes:
+      - latex: "\\operatorname{ReLU}'(2) = 1"
+        note: "La pente reste 1, même pour un score de 1 000."
+        verification: 'proche(pente(lambda z: max(0, z), 2), 1, 1e-6) and proche(pente(lambda z: max(0, z), 1000), 1, 1e-6)'
+      - latex: "\\sigma'(2) \\approx 0{,}88 \\times (1 - 0{,}88) \\approx 0{,}11"
+        note: "La sigmoïde est déjà presque plate."
+        verification: 'round(0.88 * (1 - 0.88), 2) == 0.11 and abs(pente(lambda z: 1 / (1 + math.exp(-z)), 2) - 0.11) < 0.006'
+      - latex: "\\tanh'(2) \\approx 1 - 0{,}96^2 \\approx 0{,}08"
+        note: "Même problème pour tanh. La vraie valeur, sans arrondir en route, est 0,07."
+        verification: 'round(1 - 0.96 ** 2, 2) == 0.08 and round(pente(math.tanh, 2), 2) == 0.07'
+      - latex: "\\sigma'(0) = 0{,}5 \\times 0{,}5 = 0{,}25"
+        note: "C'est le mieux que la sigmoïde puisse faire. Tanh, en 0, a une pente de 1."
+        verification: 'proche(pente(lambda z: 1 / (1 + math.exp(-z)), 0), 0.25, 1e-6) and proche(pente(math.tanh, 0), 1, 1e-6)'
+  - intro: |
+      **Deux couches sans activation.** Une entrée $\sym{variable}{x}$. La première couche calcule $2x + 1$, la seconde multiplie par 4 et retire 3.
+    etapes:
+      - latex: '4 \times (2x + 1) - 3 = 8x + 4 - 3'
+        note: "On met la première couche dans la seconde, puis on développe."
+        verification: 'all(4 * (2 * x + 1) - 3 == 8 * x + 4 - 3 for x in [-2, 0, 3])'
+      - latex: '8x + 4 - 3 = 8x + 1'
+        note: "Une seule droite : la seconde couche n'a servi à rien."
+        verification: 'all(8 * x + 4 - 3 == 8 * x + 1 for x in [-2, 0, 3])'
+      - latex: '4 \times \operatorname{ReLU}(2x + 1) - 3 \text{ vaut } -3 \text{ en } x = -1'
+        note: "Avec ReLU entre les deux, le résultat n'est plus -7. La droite est pliée en x = -0,5."
+        verification: '4 * max(0, 2 * -1 + 1) - 3 == -3 and 8 * -1 + 1 == -7 and 2 * -0.5 + 1 == 0'
+
+python:
+  intro: |
+    `np.maximum(0, z)` compare chaque case à 0 et garde la plus grande. À ne pas confondre avec `z.max()`, qui rend un seul nombre. `z > 0` donne vrai ou faux, et `1 * (z > 0)` en fait 1 ou 0 : c'est la pente de ReLU.
+  code: |
+    import numpy as np
+
+    z = np.array([-2, 0, 2])
+
+    relu = np.maximum(0, z)
+    tanh = np.tanh(z)
+    sigma = 1 / (1 + np.exp(-z))
+    print("ReLU :", relu)
+    print("tanh :", tanh.round(2))
+    print("sigmoïde :", sigma.round(2))
+
+    print("Pentes")
+    print("ReLU :", 1 * (z > 0))
+    print("tanh :", (1 - tanh ** 2).round(2))
+    pente = sigma * (1 - sigma)
+    print("sigmoïde :", pente.round(2))
+  sortie: |
+    ReLU : [0 0 2]
+    tanh : [-0.96  0.    0.96]
+    sigmoïde : [0.12 0.5  0.88]
+    Pentes
+    ReLU : [0 0 1]
+    tanh : [0.07 1.   0.07]
+    sigmoïde : [0.1  0.25 0.1 ]
+  remarque: |
+    La pente de tanh et celle de la sigmoïde se calculent avec la **sortie** de la fonction, déjà connue. Pas besoin de recalculer des exponentielles : c'est rapide.
+
+graphique:
+  type: activation
+  consigne: |
+    Choisis une activation, puis déplace le score. La droite en couleur montre la pente. Éloigne-toi de 0 : que devient-elle ?
+
+utilite:
+  - vers: 5-02
+    pourquoi: "Tu verras un réseau échouer sans activation, puis réussir avec."
+  - vers: t5-4
+    pourquoi: "La rétropropagation multiplie l'erreur par la pente de chaque activation traversée."
+  - vers: t5-5
+    pourquoi: "Des pentes plus petites que 1, multipliées sur 20 couches, font disparaître l'erreur."
+  - vers: t5-9
+    pourquoi: "Un réseau récurrent utilise tanh pour garder sa mémoire entre -1 et 1."
+
+hypotheses:
+  - "En 0 exactement, ReLU a un coin et n'a pas de pente. Par convention, on prend 0. En pratique, un score tombe rarement pile sur 0."
+  - "Il existe d'autres activations, souvent des versions adoucies de ReLU. Leur rôle est le même : plier la droite."
+
+exercices:
+  - id: neurone-eteint
+    type: numerique
+    titre: Un neurone avec ReLU
+    consigne: |
+      Un neurone a les poids $(1\,;\,-2)$, un biais nul, et ReLU comme activation. Il reçoit $(5\,;\,3)$. Que vaut sa sortie ?
+    reponse: 0
+    verification: 'max(0, 1 * 5 - 2 * 3) == 0'
+    indices:
+      - "Deux gestes : le score, puis l'activation."
+      - "Le score vaut 1 × 5 - 2 × 3."
+      - "Le score est négatif. Que fait ReLU d'un nombre négatif ?"
+    explication: |
+      Le score vaut $5 - 6 = -1$. ReLU le remplace par 0 : pour cette livraison, le neurone est **éteint**. Il ne donne aucun avis, et sa pente est nulle.
+
+  - id: qui-laisse-passer
+    type: lecture
+    titre: Un score très grand
+    question: |
+      Un neurone reçoit un score de 50. Avec quelle activation pourra-t-il encore être corrigé ?
+    choix: ["ReLU, sa pente vaut 1", "La sigmoïde, sa sortie vaut presque 1", "Tanh, sa sortie vaut presque 1"]
+    bonne: 0
+    verification: '1 - math.tanh(50) ** 2 < 1e-9 and (1 / (1 + math.exp(-50))) * (1 - 1 / (1 + math.exp(-50))) < 1e-9 and max(0, 50.1) - max(0, 50) > 0.09'
+    indices:
+      - "Pour corriger un neurone, on a besoin de la pente de son activation, pas de sa sortie."
+      - "À quoi ressemble la courbe de la sigmoïde très loin à droite ?"
+      - "Une seule des trois courbes continue de monter."
+    explication: |
+      Loin de 0, la sigmoïde et tanh sont plates : leur pente est presque nulle. On dit qu'elles **saturent**. ReLU garde une pente de 1. C'est la principale raison de son succès.
+
+  - id: relu-et-sa-pente
+    type: completer
+    titre: ReLU en code
+    consigne: |
+      Complète les deux fonctions. La seconde rend 1 quand le score est positif, et 0 sinon. Elles doivent marcher sur un tableau entier.
+    depart: |
+      import numpy as np
+
+      def relu(z):
+          return np.maximum(___, z)
+
+      def pente_relu(z):
+          return 1 * (___)
+
+      scores = np.array([-3, 5, 0, 1.5])
+      print(relu(scores))
+      print(pente_relu(scores))
+    solution: |
+      import numpy as np
+
+      def relu(z):
+          return np.maximum(0, z)
+
+      def pente_relu(z):
+          return 1 * (z > 0)
+
+      scores = np.array([-3, 5, 0, 1.5])
+      print(relu(scores))
+      print(pente_relu(scores))
+    explication: |
+      `np.maximum(0, z)` traite chaque case. `z > 0` est un masque, comme au Monde 2 : fois 1, il devient un tableau de 1 et de 0. Pour le score nul, on obtient 0, comme le veut la convention.
+    indices:
+      - "Relis la formule : ReLU garde le plus grand de deux nombres. Lesquels ?"
+      - "Pour la pente, écris un test qui est vrai quand le score est positif."
+      - "Le premier trou est un nombre. Le second compare `z` à ce même nombre."
+    tests:
+      - verifie: "relu garde les positifs et annule les négatifs"
+        code: |
+          assert relu(np.array([-2.0, 0.0, 3.0])).tolist() == [0, 0, 3]
+        aide: "On attend 0, 0 et 3 pour les scores -2, 0 et 3."
+      - verifie: "pente_relu rend 1 ou 0"
+        code: |
+          assert pente_relu(np.array([-2.0, 0.0, 3.0, 40.0])).tolist() == [0, 0, 1, 1]
+        aide: "La pente vaut 1 seulement si le score est strictement positif."
+
+resume:
+  - "Sans activation, empiler des couches ne sert à rien : on obtient toujours une droite."
+  - "ReLU garde les scores positifs et remplace les autres par 0. Sa pente vaut 1 ou 0."
+  - "La sigmoïde et tanh deviennent plates loin de 0 : leur pente disparaît, et le neurone n'apprend plus."
+
+revision:
+  - notion: activations
+    question: "Que vaut ReLU(-7) ?"
+    choix: ["0", "7", "-7"]
+    bonne: 0
+    verification: 'max(0, -7) == 0'
+    explication: "ReLU remplace tout score négatif par 0. Ce n'est pas une valeur absolue."
+  - notion: activations
+    question: "On empile 10 couches sans aucune activation. Que peut apprendre ce réseau ?"
+    choix: ["La même chose qu'une seule couche", "Des formes 10 fois plus compliquées", "Rien du tout"]
+    bonne: 0
+    verification: 'all(4 * (2 * x + 1) - 3 == 8 * x + 1 for x in range(-5, 6))'
+    explication: "Une droite suivie d'une droite reste une droite. Il apprend donc quelque chose, mais pas plus qu'une couche seule."
+  - notion: activations
+    question: "La sortie d'une sigmoïde vaut 0,9. Que vaut sa pente à cet endroit ?"
+    choix: ["0,09", "0,9", "0,1"]
+    bonne: 0
+    verification: 'proche(0.9 * (1 - 0.9), 0.09)'
+    explication: "La pente est la sortie fois 1 moins la sortie : 0,9 × 0,1 = 0,09."
+
+approfondir:
+  - titre: La pente de tanh, à partir de la sigmoïde
+    intro: |
+      Tanh est une sigmoïde étirée : deux fois plus haute, descendue de 1, et deux fois plus raide. On s'en sert pour trouver sa pente avec la règle de la chaîne.
+    etapes:
+      - latex: '\frac{e^z - e^{-z}}{e^z + e^{-z}} = \frac{1 - e^{-2z}}{1 + e^{-2z}}'
+        note: "On divise le haut et le bas de la fraction par eᶻ."
+        verification: 'all(proche(math.tanh(z), (1 - math.exp(-2 * z)) / (1 + math.exp(-2 * z))) for z in [-1.5, 0, 0.7, 2])'
+      - latex: '\frac{1 - e^{-2z}}{1 + e^{-2z}} = \frac{2}{1 + e^{-2z}} - 1'
+        note: "On écrit le haut de la fraction 2 - (1 + e⁻²ᶻ), puis on sépare en deux morceaux."
+        verification: 'all(proche((1 - math.exp(-2 * z)) / (1 + math.exp(-2 * z)), 2 / (1 + math.exp(-2 * z)) - 1) for z in [-1.5, 0, 0.7, 2])'
+      - latex: '\tanh(z) = 2 \times \sigma(2z) - 1'
+        note: "On reconnaît la sigmoïde, calculée en 2z."
+        verification: 'all(proche(math.tanh(z), 2 / (1 + math.exp(-2 * z)) - 1) for z in [-1.5, 0, 0.7, 2])'
+      - latex: "\\tanh'(z) = 2 \\times \\sigma'(2z) \\times 2"
+        note: "Règle de la chaîne : la pente de la sigmoïde, fois la pente de 2z. Le -1 disparaît."
+        verification: 'derivee_juste(math.tanh, lambda z: 4 * (1 / (1 + math.exp(-2 * z))) * (1 - 1 / (1 + math.exp(-2 * z))))'
+      - latex: "\\begin{aligned} & 4 \\times \\sigma(2z) \\times (1 - \\sigma(2z)) \\\\ & = (1 + \\tanh(z)) \\times (1 - \\tanh(z)) \\end{aligned}"
+        note: "D'après la troisième ligne, 2 σ(2z) = 1 + tanh(z), et 2 (1 - σ(2z)) = 1 - tanh(z)."
+        verification: 'all(proche(4 * (1 / (1 + math.exp(-2 * z))) * (1 - 1 / (1 + math.exp(-2 * z))), (1 + math.tanh(z)) * (1 - math.tanh(z))) for z in [-1.5, 0, 0.7, 2])'
+      - latex: "\\tanh'(z) = 1 - \\tanh(z)^2"
+        note: "On développe (1 + t) × (1 - t) = 1 - t²."
+        verification: 'derivee_juste(math.tanh, lambda z: 1 - math.tanh(z) ** 2)'
+    conclusion: |
+      La pente de tanh atteint 1 en $z = 0$, quatre fois plus que celle de la sigmoïde. Entre deux couches, tanh laisse donc mieux passer l'erreur. Mais elle devient plate, elle aussi, quand le score s'éloigne de 0.

@@ -1,0 +1,381 @@
+id: n3
+prerequis: [n1, t5-9]
+duree_min: 45
+paquets: [torch, numpy, matplotlib, scikit-learn]
+
+but: |
+  Le quai doit prévoir les ventes de **demain** pour préparer les bonnes équipes. Tu as près de quatre ans de ventes, jour par jour.
+
+  Un réseau récurrent sait lire une suite. Mais fait-il mieux qu'une règle toute simple ? Tu vas :
+
+  - découper la série en **fenêtres**, sans jamais regarder le futur ;
+  - mesurer trois références simples ;
+  - retrouver le calcul de la fiche dans `nn.RNN` ;
+  - entraîner un GRU, puis juger s'il mérite sa place.
+
+parties:
+  - titre: La série de ventes
+    cellules:
+      - type: texte
+        texte: |
+          Les ventes sont fictives, mais fabriquées avec les défauts des vraies : un rythme de la semaine, des saisons, des bonnes et des mauvaises périodes qui durent, et du hasard.
+      - type: code
+        code: |
+          import copy
+
+          import matplotlib.pyplot as plt
+          import numpy as np
+          import torch
+          from sklearn.linear_model import LinearRegression
+          from torch import nn
+
+          rng = np.random.default_rng(0)
+          jours = np.arange(1400)
+
+          semaine = np.array([1.15, 1.05, 1, 1.05, 1.2, 0.55, 0.3])[jours % 7]
+          saison = 1 + 0.25 * np.sin(2 * np.pi * (jours - 80) / 365)
+          periode = np.zeros(1400)
+          for j in range(1, 1400):
+              periode[j] = 0.9 * periode[j - 1] + rng.normal(0, 0.05)
+          hasard = 1 + rng.normal(0, 0.05, 1400)
+
+          ventes = 200 * semaine * saison * (1 + periode) * hasard
+          print("Ventes par jour, en moyenne :", round(ventes.mean()))
+          print("Première semaine :", ventes[:7].round())
+        attendu: |
+          assert 150 < ventes.mean() < 200 and ventes.min() > 0
+      - type: code
+        code: |
+          fig, axes = plt.subplots(1, 2, figsize=(11, 3))
+          axes[0].plot(ventes)
+          axes[0].set_title("Tous les jours")
+          axes[1].plot(ventes[:56], marker="o")
+          axes[1].set_title("Les 8 premières semaines")
+          plt.show()
+      - type: texte
+        texte: |
+          À gauche, les saisons. À droite, le rythme de la semaine : le samedi et le dimanche sont bas.
+
+          **On coupe dans l'ordre du temps**, jamais au hasard : les 1 000 premiers jours pour apprendre, les 200 suivants pour choisir, les 200 derniers pour juger. La moyenne et l'écart type viennent de l'entraînement seul.
+      - type: code
+        code: |
+          FIN_APPRIS, FIN_VAL = 1000, 1200
+          centre = ventes[:FIN_APPRIS].mean()
+          ecart = ventes[:FIN_APPRIS].std()
+          serie = (ventes - centre) / ecart
+          print("Centre :", round(centre), "écart type :", round(ecart))
+
+  - titre: Des fenêtres de 28 jours
+    cellules:
+      - type: texte
+        texte: |
+          Un exemple, c'est une **fenêtre** : 28 jours qui se suivent, et la réponse est le jour juste après. On décale ensuite la fenêtre d'un jour, et ainsi de suite.
+      - type: exercice
+        id: decouper-en-fenetres
+        titre: Découper la série
+        consigne: |
+          Complète `fenetres(serie, longueur)`. Elle rend deux tableaux :
+
+          - `X` : une ligne par fenêtre, avec `longueur` jours ;
+          - `y` : pour chaque fenêtre, la valeur du **jour qui suit**.
+
+          Avec `[10, 20, 30, 40, 50]` et une longueur de 3, on veut deux fenêtres : `[10, 20, 30]` vers 40, et `[20, 30, 40]` vers 50.
+        depart: |
+          def fenetres(serie, longueur):
+              X = []
+              y = []
+              for debut in range(len(serie) - longueur):
+                  fin = debut + longueur
+                  # Ajoute la fenêtre à X et sa réponse à y
+              return np.array(X), np.array(y)
+
+          print(fenetres(np.array([10, 20, 30, 40, 50]), 3))
+        solution: |
+          def fenetres(serie, longueur):
+              X = []
+              y = []
+              for debut in range(len(serie) - longueur):
+                  fin = debut + longueur
+                  X.append(serie[debut:fin])
+                  y.append(serie[fin])
+              return np.array(X), np.array(y)
+
+          print(fenetres(np.array([10, 20, 30, 40, 50]), 3))
+        controle: |
+          X_essai, y_essai = fenetres(np.array([10, 20, 30, 40, 50]), 3)
+          assert X_essai.tolist() == [[10, 20, 30], [20, 30, 40]], "Les fenêtres ne sont pas les bonnes."
+          assert y_essai.tolist() == [40, 50], "La réponse est le jour juste après la fenêtre."
+        explication: |
+          `serie[debut:fin]` s'arrête juste avant `fin` : la case `fin` est donc le jour suivant. Si la réponse était aussi dans la fenêtre, le modèle la recopierait, et ses résultats seraient faux : ce serait une fuite de données.
+        indices:
+          - "Une fenêtre est une tranche de la série, entre `debut` et `fin`."
+          - "Une tranche ne contient pas la case `fin`. Quel jour est-ce ?"
+          - "`X.append(serie[debut:fin])`, puis `y.append(serie[fin])`."
+      - type: code
+        code: |
+          LONGUEUR = 28
+          X, y = fenetres(serie, LONGUEUR)
+
+          # La réponse de la fenêtre i est le jour i + 28
+          a, b = FIN_APPRIS - LONGUEUR, FIN_VAL - LONGUEUR
+          X_app, y_app = X[:a], y[:a]
+          X_val, y_val = X[a:b], y[a:b]
+          X_test, y_test = X[b:], y[b:]
+          print(X_app.shape, X_val.shape, X_test.shape)
+        attendu: |
+          assert (len(X_app), len(X_val), len(X_test)) == (972, 200, 200)
+
+  - titre: Trois références
+    cellules:
+      - type: texte
+        texte: |
+          Avant tout réseau, on mesure le plus simple. L'erreur est l'écart moyen en valeur absolue, remis en ventes par jour :
+
+          - **comme hier** : on recopie le dernier jour ;
+          - **comme la semaine dernière** : on recopie le même jour, 7 jours plus tôt ;
+          - **régression linéaire** sur les 28 jours : 28 pentes et une ordonnée.
+      - type: code
+        code: |
+          def erreur(prevu, vrai):
+              return abs(prevu - vrai).mean() * ecart
+
+          lineaire = LinearRegression().fit(X_app, y_app)
+          print("Sur la validation, erreur moyenne en ventes par jour :")
+          print("  comme hier            ", round(erreur(X_val[:, -1], y_val), 1))
+          print("  la semaine dernière   ", round(erreur(X_val[:, -7], y_val), 1))
+          print("  régression linéaire   ", round(erreur(lineaire.predict(X_val), y_val), 1))
+        attendu: |
+          hier, avant, droite = erreur(X_val[:, -1], y_val), erreur(X_val[:, -7], y_val), erreur(lineaire.predict(X_val), y_val)
+          assert hier > 3 * avant > 3 * droite, (hier, avant, droite)
+      - type: texte
+        texte: |
+          « Comme hier » est très mauvais : un dimanche ne ressemble pas à un samedi. « Comme la semaine dernière » est déjà utile, et la régression fait mieux. Voilà la barre à dépasser.
+
+  - titre: La récurrence dans PyTorch
+    cellules:
+      - type: texte
+        texte: |
+          `nn.RNN(1, 1)` est la récurrence simple de la fiche : 1 nombre par jour, et un état de 1 nombre. On y place les poids du calcul à la main : 1 pour l'entrée, 0,5 pour l'état, et aucun biais.
+
+          Avec `batch_first=True`, l'entrée a trois dimensions : `(suites, jours, nombres par jour)`.
+      - type: code
+        code: |
+          simple = nn.RNN(1, 1, bias=False, batch_first=True)
+          with torch.no_grad():
+              simple.weight_ih_l0[0, 0] = 1    # de l'entrée vers l'état
+              simple.weight_hh_l0[0, 0] = 0.5  # de l'ancien état vers le nouveau
+              suite = torch.tensor([[[1.0], [0.0], [0.0]]])
+              etats, dernier = simple(suite)
+
+          print("États :", etats.flatten().numpy().round(2))
+        attendu: |
+          assert etats.flatten().numpy().round(2).tolist() == np.array([0.76, 0.36, 0.18], dtype=np.float32).tolist()
+      - type: texte
+        texte: |
+          0,76, puis 0,36, puis 0,18 : ce sont les nombres de ton calcul à la main. La couche rend deux choses : `etats`, l'état à **chaque** jour, et `dernier`, celui du dernier jour.
+
+          `nn.GRU` s'utilise de la même façon. Il ajoute les portes, et il les règle tout seul.
+      - type: exercice
+        id: ecrire-le-gru
+        titre: Un GRU pour prévoir
+        consigne: |
+          Complète la classe `Previseur` :
+
+          1. un GRU avec 1 nombre par jour et un état de 32 nombres ;
+          2. une couche ordinaire, de l'état du **dernier jour** vers 1 prévision.
+
+          Le résultat doit avoir une seule dimension : une prévision par fenêtre. `squeeze(1)` retire la dimension de taille 1.
+        depart: |
+          class Previseur(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.memoire = nn.GRU(1, 32, batch_first=True)
+                  # Crée la couche prevision ici
+
+              def forward(self, X):
+                  etats, _ = self.memoire(X)
+                  # Garde l'état du dernier jour, puis prévois
+                  return etats
+
+          print(Previseur()(torch.zeros(5, 28, 1)).shape)
+        solution: |
+          class Previseur(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.memoire = nn.GRU(1, 32, batch_first=True)
+                  self.prevision = nn.Linear(32, 1)
+
+              def forward(self, X):
+                  etats, _ = self.memoire(X)
+                  dernier = etats[:, -1]
+                  return self.prevision(dernier).squeeze(1)
+
+          print(Previseur()(torch.zeros(5, 28, 1)).shape)
+        controle: |
+          essai = Previseur()
+          assert tuple(essai(torch.zeros(5, 28, 1)).shape) == (5,), "Pour 5 fenêtres, on attend 5 prévisions, sur une seule dimension."
+          assert sum(p.numel() for p in essai.parameters()) == 3393, "On attend 3 393 réglages : un GRU de 32, puis une couche de 32 vers 1."
+          x = torch.zeros(1, 28, 1)
+          x[0, 0, 0] = 5
+          assert not torch.equal(essai(x), essai(torch.zeros(1, 28, 1))), "Le premier jour ne change rien à la prévision : prends-tu bien le dernier état ?"
+        explication: |
+          `etats` a la taille (5, 28, 32) : un état pour chaque jour. `etats[:, -1]` garde celui du dernier jour, qui résume toute la fenêtre. Sans `squeeze(1)`, la sortie aurait la taille (5, 1), et le coût la comparerait mal aux réponses de taille (5).
+        indices:
+          - "Quelle est la taille de `etats` ? Suites, jours, puis 32 nombres."
+          - "Pour toutes les suites, le dernier jour : `etats[:, -1]`."
+          - "`self.prevision = nn.Linear(32, 1)`, puis `self.prevision(etats[:, -1]).squeeze(1)`."
+
+  - titre: Entraîner le GRU
+    cellules:
+      - type: texte
+        texte: |
+          La boucle est celle que tu connais, avec deux différences :
+
+          - on prévoit un nombre, donc le coût est l'erreur quadratique moyenne, `nn.MSELoss` ;
+          - `clip_grad_norm_` raccourcit le gradient s'il devient trop grand, car il peut exploser le long des 28 jours.
+
+          On peut mélanger l'ordre des **fenêtres** : dans chacune, les jours restent dans l'ordre, et toutes sont dans la période d'entraînement.
+      - type: code
+        code: |
+          def tenseur(X):
+              return torch.tensor(X, dtype=torch.float32).unsqueeze(2)
+
+          T_app, T_val = tenseur(X_app), tenseur(X_val)
+          R_app = torch.tensor(y_app, dtype=torch.float32)
+
+          def prevoir(reseau, T):
+              reseau.eval()
+              with torch.no_grad():
+                  return reseau(T).numpy()
+
+          def entrainer(graine, epoques=40):
+              torch.manual_seed(graine)
+              reseau = Previseur()
+              optimiseur = torch.optim.Adam(reseau.parameters(), lr=0.005)
+              mesurer = nn.MSELoss()
+              meilleur, meilleure = None, np.inf
+              for epoque in range(epoques):
+                  reseau.train()
+                  for lot in torch.randperm(len(T_app)).split(32):
+                      optimiseur.zero_grad()
+                      mesurer(reseau(T_app[lot]), R_app[lot]).backward()
+                      nn.utils.clip_grad_norm_(reseau.parameters(), 1)
+                      optimiseur.step()
+                  e = erreur(prevoir(reseau, T_val), y_val)
+                  if e < meilleure:
+                      meilleur, meilleure = copy.deepcopy(reseau), e
+              return meilleur, meilleure
+
+          essais = [entrainer(graine) for graine in range(3)]
+          for graine, (reseau, e) in enumerate(essais):
+              print(f"départ {graine} : erreur de validation {e:.1f}")
+        attendu: |
+          droite = erreur(lineaire.predict(X_val), y_val)
+          assert all(e < droite for _, e in essais), (droite, [e for _, e in essais])
+      - type: texte
+        texte: |
+          Pourquoi trois départs ? Un réseau part de poids tirés au hasard : un seul essai peut avoir de la chance. Ici, les trois font mieux que la régression. L'écart est donc solide, même s'il est petit.
+
+  - titre: Juger honnêtement
+    cellules:
+      - type: texte
+        texte: |
+          On garde le réseau qui a la plus petite erreur de validation. Puis on ouvre la période de test, **une seule fois**, pour tout le monde.
+      - type: code
+        code: |
+          reseau, _ = min(essais, key=lambda essai: essai[1])
+          prevu_gru = prevoir(reseau, tenseur(X_test))
+          prevu_lin = lineaire.predict(X_test)
+          reglages = sum(p.numel() for p in reseau.parameters())
+
+          moyenne = ventes[FIN_VAL:].mean()
+          for nom, prevu, n in [
+              ("la semaine dernière", X_test[:, -7], 0),
+              ("régression linéaire", prevu_lin, 29),
+              ("GRU", prevu_gru, reglages),
+          ]:
+              e = erreur(prevu, y_test)
+              print(f"{nom} : {e:.1f} ventes, soit {100 * e / moyenne:.0f} % ({n} réglages)")
+        attendu: |
+          avant, droite, gru = erreur(X_test[:, -7], y_test), erreur(prevu_lin, y_test), erreur(prevu_gru, y_test)
+          assert gru < droite < avant and avant - droite > 2 * (droite - gru), (avant, droite, gru)
+      - type: code
+        code: |
+          plt.plot(ventes[FIN_VAL:FIN_VAL + 42], marker="o", label="vraies ventes")
+          plt.plot(prevu_gru[:42] * ecart + centre, label="GRU")
+          plt.xlabel("jour de la période de test")
+          plt.legend()
+          plt.show()
+      - type: texte
+        texte: |
+          Lis bien ce résultat. La régression linéaire, avec 29 réglages, apporte déjà **l'essentiel** du progrès. Le GRU gagne encore un peu, avec plus de cent fois plus de réglages.
+
+          Pourquoi gagne-t-il ici ? Nos ventes sont un **produit** : semaine × saison × période. Une régression ne sait qu'additionner. Un réseau peut approcher ce produit.
+
+          Que faire dans un vrai entrepôt ? Commencer par la semaine dernière et la régression. Garder le GRU seulement si ce petit gain vaut le travail en plus : le lancer chaque jour, le surveiller, l'expliquer. Et il ne connaît ni les jours fériés, ni les promotions, si tu ne les lui donnes pas.
+
+exercices:
+  - id: compter-les-fenetres
+    type: numerique
+    titre: Combien de fenêtres ?
+    consigne: |
+      Une série compte 100 jours. On découpe des fenêtres de 14 jours, et la réponse est le jour suivant. Combien d'exemples obtiens-tu ?
+    reponse: 86
+    verification: '100 - 14 == 86 and len([d for d in range(100) if d + 14 <= 99]) == 86'
+    indices:
+      - "Quelle est la première réponse possible ? Et la dernière ?"
+      - "Le jour 15 est la première réponse, le jour 100 est la dernière."
+      - "100 - 14."
+    explication: |
+      Chaque jour, à partir du quinzième, sert une fois de réponse : 100 - 14 = 86 exemples.
+
+  - id: couper-dans-l-ordre
+    type: erreur
+    titre: Un résultat trop beau
+    question: |
+      Une collègue mélange toutes les fenêtres, puis en garde 20 % au hasard pour le test. Son erreur de test est très basse. Où est le problème ?
+    choix: ["Des jours du test sont aussi dans des fenêtres d'entraînement", "20 %, c'est trop peu pour un test", "Il ne faut jamais mélanger les fenêtres d'entraînement"]
+    bonne: 0
+    indices:
+      - "Deux fenêtres voisines partagent 27 jours sur 28."
+      - "Si l'une est dans l'entraînement et l'autre dans le test, que connaît déjà le modèle ?"
+      - "En vrai, connaît-on les ventes de la semaine prochaine ?"
+    explication: |
+      Les réponses du test apparaissent dans des fenêtres d'entraînement voisines : c'est une fuite. On coupe d'abord dans l'ordre du temps. Ensuite seulement, on peut mélanger les fenêtres de la période d'entraînement.
+
+  - id: taille-des-etats
+    type: dimensions
+    titre: La sortie d'un GRU
+    question: |
+      `nn.GRU(3, 16, batch_first=True)` reçoit 50 suites de 10 jours, avec 3 nombres par jour. Quelle est la taille de `etats` ?
+    choix: ["(50, 10, 16)", "(50, 16)", "(50, 10, 3)"]
+    bonne: 0
+    indices:
+      - "`etats` garde un état pour chaque jour."
+      - "Quelle est la taille d'un état ?"
+      - "Suites, jours, puis les 16 nombres de l'état."
+    explication: |
+      50 suites, 10 jours, et un état de 16 nombres par jour. Pour prévoir la suite, on garde seulement le dernier jour, avec `etats[:, -1]`, de taille (50, 16).
+
+resume:
+  - "Une série devient des exemples grâce à des fenêtres : les jours passés en entrée, le jour suivant en réponse."
+  - "On coupe toujours dans l'ordre du temps, et on se compare d'abord à la semaine dernière et à une régression."
+  - "Un GRU peut gagner un peu. À toi de juger si ce gain vaut un modèle plus lourd."
+
+revision:
+  - notion: sequences
+    question: "Tu veux prévoir les ventes de demain avec des fenêtres de 28 jours. Que contient une réponse ?"
+    choix: ["Le jour juste après la fenêtre", "Le dernier jour de la fenêtre", "La moyenne de la fenêtre"]
+    bonne: 0
+    explication: "Si la réponse était dans la fenêtre, le modèle la recopierait : ce serait une fuite."
+  - notion: sequences
+    question: "Ton GRU se trompe de 13 ventes, une régression de 14, et « comme la semaine dernière » de 24. Que conclure ?"
+    choix: ["La régression apporte presque tout le progrès", "Le GRU est indispensable", "Les trois se valent"]
+    bonne: 0
+    verification: '(24 - 14) / (24 - 13) > 0.9'
+    explication: "La régression gagne 10 ventes sur les 11 possibles. Le GRU n'en ajoute qu'une : à toi de voir si elle vaut l'effort."
+  - notion: sequences
+    question: "Comment sépare-t-on l'entraînement et le test pour des ventes par jour ?"
+    choix: ["Dans l'ordre : le passé pour apprendre, le plus récent pour juger", "Au hasard, comme d'habitude", "Un jour sur deux pour chacun"]
+    bonne: 0
+    explication: "En vrai, on prévoit toujours le futur avec le passé. Le test doit faire pareil."

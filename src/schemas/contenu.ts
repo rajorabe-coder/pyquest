@@ -141,6 +141,39 @@ export const schemaFiche = z.strictObject({
     .default([]),
 });
 
+/** Bibliothèques qu'un notebook peut demander. Elles s'installent sur le Mac ou dans Fabric, jamais dans l'app. */
+export const PAQUETS = ['torch', 'numpy', 'pandas', 'matplotlib', 'scikit-learn'] as const;
+
+const cellule = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('texte'), texte }),
+  // « attendu » : contrôle lancé par les tests après cette cellule. Il prouve les nombres cités dans le texte, et ne va pas dans le notebook.
+  z.strictObject({ type: z.literal('code'), code: texte, attendu: texte.optional() }),
+  z.strictObject({
+    type: z.literal('exercice'),
+    id: identifiant,
+    titre: texte,
+    consigne: texte,
+    depart: texte,
+    solution: texte,
+    controle: texte,
+    explication: texte,
+    indices,
+  }),
+]);
+
+/** Notebook à ouvrir sur le Mac ou dans Fabric. L'app le montre, le donne, et pose les questions qui rapportent des points. */
+export const schemaNotebook = z.strictObject({
+  id: identifiant,
+  prerequis: z.array(identifiant),
+  duree_min: z.int().min(20).max(90),
+  paquets: z.array(z.enum(PAQUETS)).min(1),
+  but: texte,
+  parties: z.array(z.strictObject({ titre: texte, cellules: z.array(cellule).min(1) })).min(2),
+  exercices: z.array(z.union([exerciceNumerique, exerciceChoix])).min(2).max(4),
+  resume: z.array(texte).length(3, 'le résumé fait exactement 3 lignes'),
+  revision,
+});
+
 export const schemaParcours = z.strictObject({
   mondes: z
     .array(
@@ -188,6 +221,7 @@ export type Lecon = z.output<typeof schemaLecon>;
 export type Boss = z.output<typeof schemaBoss>;
 export type Badges = z.output<typeof schemaBadges>;
 export type Fiche = z.output<typeof schemaFiche>;
+export type Notebook = z.output<typeof schemaNotebook>;
 export type Parcours = z.output<typeof schemaParcours>;
 export type Notions = z.output<typeof schemaNotions>;
 export type Symboles = z.output<typeof schemaSymboles>;
@@ -208,5 +242,6 @@ export function schemaPour(chemin: string) {
   if (chemin.endsWith('/boss.yaml')) return schemaBoss;
   if (chemin.includes('/lecons/')) return schemaLecon;
   if (chemin.includes('/fiches/')) return schemaFiche;
+  if (chemin.includes('/notebooks/')) return schemaNotebook;
   throw new Error(`Emplacement de contenu inconnu : ${chemin}`);
 }

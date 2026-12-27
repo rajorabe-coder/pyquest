@@ -1,5 +1,6 @@
 // Exporter et importer la progression, pour passer du Mac à l'iPhone.
 import { useEffect, useRef, useState } from 'react';
+import { donnerFichier } from '../composants/fichier.ts';
 import { typographie } from '../composants/typographie.ts';
 import { ecrireReglage, lireReglage } from '../progression/base.ts';
 import { remplacer, useProgression } from '../progression/magasin.ts';
@@ -25,17 +26,7 @@ export function Transfert() {
   const envoyer = async () => {
     const maintenant = new Date();
     const fichier = new File([exporter(p, maintenant)], nomFichier(maintenant), { type: 'application/json' });
-    // Sur iPhone, le menu Partager propose AirDrop et Fichiers. Ailleurs, un simple téléchargement.
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [fichier] })) {
-      try {
-        await navigator.share({ files: [fichier] });
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return;
-        telecharger(fichier);
-      }
-    } else {
-      telecharger(fichier);
-    }
+    if (!(await donnerFichier(fichier))) return;
     await ecrireReglage(DERNIER_EXPORT, maintenant.toISOString());
     setDernier(maintenant.toISOString());
     setMessage(`Fichier ${fichier.name} créé.`);
@@ -110,10 +101,3 @@ export function Transfert() {
 }
 
 const resumer = (p: Progression) => `${pluriel(terminees(p), 'étape terminée', 'étapes terminées')}, ${pointsTotal(p)} XP`;
-
-function telecharger(fichier: File) {
-  const adresse = URL.createObjectURL(fichier);
-  const lien = Object.assign(document.createElement('a'), { href: adresse, download: fichier.name });
-  lien.click();
-  setTimeout(() => URL.revokeObjectURL(adresse), 60_000);
-}

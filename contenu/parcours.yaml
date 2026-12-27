@@ -108,10 +108,10 @@ mondes:
       - { id: 5-07, type: lecon, titre: "Stabiliser l'apprentissage", enseigne: [arret-anticipe] }
       - { id: t5-8, type: fiche, titre: "Convolution", enseigne: [convolution] }
       - { id: 5-08, type: lecon, titre: "Convolution à la main", enseigne: [filtres] }
-      - { id: n1, type: notebook, titre: "Premiers pas avec PyTorch" }
-      - { id: n2, type: notebook, titre: "Réseau à convolution" }
+      - { id: n1, type: notebook, titre: "Premiers pas avec PyTorch", enseigne: [pytorch] }
+      - { id: n2, type: notebook, titre: "Réseau à convolution", enseigne: [reseau-convolution] }
       - { id: t5-9, type: fiche, titre: "Récurrence", enseigne: [recurrence] }
-      - { id: n3, type: notebook, titre: "Séquences" }
+      - { id: n3, type: notebook, titre: "Séquences", enseigne: [sequences] }
       - { id: boss-5, type: boss, titre: "Prédire les retards de livraison" }
   - numero: 6
     titre: IA

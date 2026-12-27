@@ -91,3 +91,6 @@ arret-anticipe: { nom: "Arrêt anticipé", domaine: ia }
 convolution: { nom: "Convolution", domaine: ia }
 filtres: { nom: "Filtres et max pooling", domaine: ia, python: ["Methode:imshow"] }
 recurrence: { nom: "Récurrence", domaine: ia }
+pytorch: { nom: "PyTorch", domaine: ia }
+reseau-convolution: { nom: "Réseau à convolution", domaine: ia }
+sequences: { nom: "Réseaux et séquences", domaine: ia }

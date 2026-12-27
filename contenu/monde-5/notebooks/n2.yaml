@@ -1,0 +1,370 @@
+id: n2
+prerequis: [n1, t5-8, 5-08]
+duree_min: 45
+paquets: [torch, numpy, matplotlib]
+
+but: |
+  À la réception, une caméra photographie les dalles. Il faut trier : intacte, fissure **verticale** ou fissure **horizontale**. Les photos sont bruitées, et la fissure peut être n'importe où.
+
+  Tu as fait glisser un filtre choisi à la main. Ici, le réseau va trouver ses filtres **tout seul**. Tu vas :
+
+  - fabriquer des photos fictives, pour tout maîtriser ;
+  - essayer d'abord un réseau ordinaire, qui servira de référence ;
+  - vérifier que `nn.Conv2d` fait le même calcul que ta fonction ;
+  - entraîner un réseau à convolution, et mesurer ce qu'il apporte.
+
+parties:
+  - titre: Fabriquer les photos
+    cellules:
+      - type: texte
+        texte: |
+          Chaque photo est un tableau de 16 × 16. Le fond est gris clair, avec du bruit. Une fissure est un trait plus sombre, d'une seule case de large, de longueur et de place tirées au hasard.
+
+          Les réponses : 0 pour intacte, 1 pour une fissure verticale, 2 pour une fissure horizontale.
+      - type: code
+        code: |
+          import matplotlib.pyplot as plt
+          import numpy as np
+          import torch
+          from torch import nn
+
+          NOMS = ["intacte", "verticale", "horizontale"]
+
+          def fabriquer(n, graine):
+              rng = np.random.default_rng(graine)
+              photos = rng.normal(80, 12, (n, 16, 16))
+              y = rng.integers(0, 3, n)
+              for i in range(n):
+                  longueur = rng.integers(5, 10)
+                  debut = rng.integers(0, 16 - longueur)
+                  fin = debut + longueur
+                  place = rng.integers(0, 16)
+                  profondeur = rng.uniform(20, 45)
+                  if y[i] == 1:
+                      photos[i, debut:fin, place] -= profondeur
+                  if y[i] == 2:
+                      photos[i, place, debut:fin] -= profondeur
+              return photos, y
+
+          photos, y = fabriquer(1000, graine=0)
+          photos_val, y_val = fabriquer(300, graine=1)
+          photos_test, y_test = fabriquer(600, graine=2)
+          print(photos.shape, photos_val.shape, photos_test.shape)
+          print("Par type :", np.bincount(y))
+        attendu: |
+          assert photos.shape == (1000, 16, 16) and np.bincount(y).min() > 300
+      - type: code
+        code: |
+          fig, axes = plt.subplots(1, 3, figsize=(9, 3))
+          for type_photo in range(3):
+              numero = np.argmax(y == type_photo)
+              axes[type_photo].imshow(photos[numero], cmap="gray")
+              axes[type_photo].set_title(NOMS[type_photo])
+          plt.show()
+      - type: texte
+        texte: |
+          Ce n'est pas si facile à l'œil : le bruit cache une partie des traits. Une réponse au hasard aurait raison une fois sur trois.
+
+          On centre les nombres autour de 0. Un réseau à convolution attend quatre dimensions : `(photos, canaux, lignes, colonnes)`. Nos photos sont en gris, donc il y a un seul canal, ajouté par `unsqueeze(1)`.
+      - type: code
+        code: |
+          def preparer(photos):
+              T = torch.tensor((photos - 80) / 20, dtype=torch.float32)
+              return T.unsqueeze(1)
+
+          X, X_val, X_test = preparer(photos), preparer(photos_val), preparer(photos_test)
+          y, y_val, y_test = torch.tensor(y), torch.tensor(y_val), torch.tensor(y_test)
+          print(X.shape)
+        attendu: |
+          assert tuple(X.shape) == (1000, 1, 16, 16)
+
+  - titre: La référence, un réseau ordinaire
+    cellules:
+      - type: texte
+        texte: |
+          `nn.Flatten()` met les 256 cases d'une photo en ligne, et des couches ordinaires font le reste. `nn.Sequential` enchaîne des couches dans l'ordre : c'est un raccourci pour une classe dont le `forward` va tout droit.
+
+          La fonction `entrainer` garde le meilleur réseau sur la validation : c'est l'arrêt anticipé de la leçon.
+      - type: code
+        code: |
+          import copy
+
+          def bonnes_reponses(reseau, X, y):
+              reseau.eval()
+              with torch.no_grad():
+                  return (reseau(X).argmax(dim=1) == y).float().mean().item()
+
+          def entrainer(reseau, epoques=30):
+              optimiseur = torch.optim.Adam(reseau.parameters(), lr=0.003)
+              mesurer = nn.CrossEntropyLoss()
+              meilleur, meilleur_score = copy.deepcopy(reseau), 0
+              for epoque in range(epoques):
+                  reseau.train()
+                  for lot in torch.randperm(len(X)).split(32):
+                      optimiseur.zero_grad()
+                      mesurer(reseau(X[lot]), y[lot]).backward()
+                      optimiseur.step()
+                  score = bonnes_reponses(reseau, X_val, y_val)
+                  if score > meilleur_score:
+                      meilleur, meilleur_score = copy.deepcopy(reseau), score
+              return meilleur
+
+          def bilan(nom, reseau):
+              reglages = sum(p.numel() for p in reseau.parameters())
+              appris = bonnes_reponses(reseau, X, y)
+              valide = bonnes_reponses(reseau, X_val, y_val)
+              print(f"{nom} : {reglages} réglages")
+              print(f"  entraînement {100 * appris:.0f} %, validation {100 * valide:.0f} %")
+
+          torch.manual_seed(0)
+          ordinaire = entrainer(nn.Sequential(
+              nn.Flatten(), nn.Linear(256, 64), nn.ReLU(), nn.Linear(64, 3),
+          ))
+          bilan("Réseau ordinaire", ordinaire)
+        attendu: |
+          assert sum(p.numel() for p in ordinaire.parameters()) == 16643
+          assert bonnes_reponses(ordinaire, X, y) > 0.95 and 0.4 < bonnes_reponses(ordinaire, X_val, y_val) < 0.6
+      - type: texte
+        texte: |
+          Avec plus de 16 000 réglages, ce réseau connaît ses 1 000 photos presque par cœur. Sur des photos nouvelles, il n'a raison qu'une fois sur deux environ.
+
+          Pourquoi ? Pour lui, une fissure en colonne 3 et une fissure en colonne 12 n'ont rien en commun : ce ne sont pas les mêmes cases, donc pas les mêmes poids. Il devrait revoir chaque motif à chaque place.
+
+  - titre: La convolution dans PyTorch
+    cellules:
+      - type: texte
+        texte: |
+          `nn.Conv2d(1, 1, 3)` est une couche de convolution : 1 canal en entrée, 1 filtre, de taille 3. Vérifions qu'elle fait le même calcul que ta fonction de la leçon. On y place ton filtre à la main, sans biais.
+      - type: code
+        code: |
+          def filtrer(image, filtre):
+              f = len(filtre)
+              n = len(image) - f + 1
+              reponse = np.zeros((n, n))
+              for i in range(n):
+                  for j in range(n):
+                      zone = image[i:i + f, j:j + f]
+                      reponse[i, j] = (zone * filtre).sum()
+              return reponse
+
+          filtre = np.array([[1, -2, 1], [1, -2, 1], [1, -2, 1]])
+          photo = X[0, 0].numpy()
+
+          couche = nn.Conv2d(1, 1, 3, bias=False)
+          with torch.no_grad():
+              couche.weight[0, 0] = torch.tensor(filtre)
+              par_pytorch = couche(X[:1])[0, 0].numpy()
+
+          print("Tailles :", filtrer(photo, filtre).shape, par_pytorch.shape)
+          print("Plus grand écart :", abs(filtrer(photo, filtre) - par_pytorch).max())
+        attendu: |
+          assert par_pytorch.shape == (14, 14) and abs(filtrer(photo, filtre) - par_pytorch).max() < 1e-4
+      - type: texte
+        texte: |
+          L'écart est minuscule : seuls les arrondis diffèrent. PyTorch fait le même calcul, beaucoup plus vite.
+
+          Deux réglages utiles : `padding=1` ajoute une marge d'une case, pour garder la taille avec un filtre de 3. Et `nn.MaxPool2d(2)` fait ton max pooling 2 × 2.
+      - type: exercice
+        id: suivre-les-tailles
+        titre: Suivre les tailles
+        consigne: |
+          Prévois les trois tailles **avant** de lancer, avec la formule de la fiche : sortie = (image + 2 × marge - filtre) / pas + 1. Écris-les dans `t1`, `t2` et `t3`, sous la forme `(canaux, lignes, colonnes)`.
+        depart: |
+          A = nn.Conv2d(1, 8, 3, padding=1)(X[:1])
+          B = nn.MaxPool2d(2)(A)
+          C = nn.Conv2d(8, 16, 5)(B)
+
+          t1 = (0, 0, 0)  # taille de A
+          t2 = (0, 0, 0)  # taille de B
+          t3 = (0, 0, 0)  # taille de C
+        solution: |
+          A = nn.Conv2d(1, 8, 3, padding=1)(X[:1])
+          B = nn.MaxPool2d(2)(A)
+          C = nn.Conv2d(8, 16, 5)(B)
+
+          t1 = (8, 16, 16)
+          t2 = (8, 8, 8)
+          t3 = (16, 4, 4)
+        controle: |
+          for nom, t, vrai in [("t1", t1, A), ("t2", t2, B), ("t3", t3, C)]:
+              assert t == tuple(vrai.shape[1:]), f"{nom} n'est pas juste. Reprends la formule, étape par étape."
+        explication: |
+          A : (16 + 2 - 3) + 1 = 16, avec 8 filtres, donc 8 canaux. B : le max pooling divise 16 par 2, sans toucher aux canaux. C : (8 - 5) + 1 = 4, avec 16 filtres. Le nombre de canaux de sortie est toujours le nombre de filtres.
+        indices:
+          - "Pour chaque couche, demande-toi d'abord combien il y a de filtres : c'est le nombre de canaux qui sortent."
+          - "Première couche : image 16, marge 1, filtre 3, pas 1. Le max pooling divise la taille par 2."
+          - "Dernière couche : image 8, sans marge, filtre 5."
+
+  - titre: Un réseau à convolution
+    cellules:
+      - type: texte
+        texte: |
+          L'architecture classique : convolution, ReLU, max pooling, puis on recommence, et une couche ordinaire à la fin pour décider.
+      - type: exercice
+        id: ecrire-le-detecteur
+        titre: Ton détecteur de fissures
+        consigne: |
+          Complète la classe `Detecteur` :
+
+          1. 8 filtres de 3 avec une marge de 1, ReLU, max pooling 2 ;
+          2. 16 filtres de 3 avec une marge de 1, ReLU, max pooling 2 ;
+          3. `flatten`, puis une couche ordinaire vers 3 scores.
+
+          Quelle est la taille d'une photo après les deux max pooling ? C'est la clé de la dernière couche.
+        depart: |
+          class Detecteur(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+                  self.reduire = nn.MaxPool2d(2)
+                  # Crée conv2 et decision ici
+
+              def forward(self, X):
+                  A = self.reduire(torch.relu(self.conv1(X)))
+                  # Écris la suite ici
+                  return A
+
+          print(Detecteur()(X[:5]).shape)
+        solution: |
+          class Detecteur(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.conv1 = nn.Conv2d(1, 8, 3, padding=1)
+                  self.reduire = nn.MaxPool2d(2)
+                  self.conv2 = nn.Conv2d(8, 16, 3, padding=1)
+                  self.decision = nn.Linear(16 * 4 * 4, 3)
+
+              def forward(self, X):
+                  A = self.reduire(torch.relu(self.conv1(X)))
+                  B = self.reduire(torch.relu(self.conv2(A)))
+                  return self.decision(B.flatten(start_dim=1))
+
+          print(Detecteur()(X[:5]).shape)
+        controle: |
+          essai = Detecteur()
+          assert tuple(essai(X[:5]).shape) == (5, 3), "Pour 5 photos, on attend 5 lignes et 3 scores."
+          assert sum(p.numel() for p in essai.parameters()) == 2019, "On attend 2 019 réglages : vérifie le nombre de filtres et leurs tailles."
+        explication: |
+          Chaque max pooling divise la taille par 2 : 16, puis 8, puis 4. Il reste 16 canaux de 4 × 4, soit 256 nombres par photo. `start_dim=1` garde la dimension des photos : sans lui, les 5 photos seraient collées en une seule. Les réglages : 80, puis 1 168, puis 771.
+        indices:
+          - "Une photo de 16 passe dans deux max pooling. Quelle taille reste-t-il ?"
+          - "4 × 4, avec 16 canaux. La dernière couche reçoit donc 16 × 4 × 4 nombres."
+          - "Pour aplatir : `B.flatten(start_dim=1)`, puis `self.decision(...)`."
+      - type: code
+        code: |
+          torch.manual_seed(0)
+          detecteur = entrainer(Detecteur())
+          bilan("Réseau ordinaire", ordinaire)
+          bilan("Réseau à convolution", detecteur)
+        attendu: |
+          assert bonnes_reponses(detecteur, X_val, y_val) > 0.85, bonnes_reponses(detecteur, X_val, y_val)
+      - type: texte
+        texte: |
+          Huit fois moins de réglages, et bien plus de bonnes réponses : au moins 85 % sur la validation, contre environ 50 %. La différence ne vient pas de la taille du réseau, mais de son **idée** : un même filtre sert partout, donc une fissure vue une fois est reconnue ailleurs.
+
+  - titre: Regarder, puis conclure
+    cellules:
+      - type: texte
+        texte: |
+          Que cherchent les 8 premiers filtres ? Le réseau les a trouvés tout seul.
+      - type: code
+        code: |
+          filtres = detecteur.conv1.weight.detach()
+          fig, axes = plt.subplots(2, 4, figsize=(8, 4))
+          for k, axe in enumerate(axes.flat):
+              axe.imshow(filtres[k, 0], cmap="gray")
+              axe.set_title(f"filtre {k + 1}")
+              axe.axis("off")
+          plt.show()
+      - type: texte
+        texte: |
+          Cherche une colonne sombre ou une ligne sombre : certains filtres ressemblent à celui que tu avais écrit à la main. D'autres restent difficiles à lire, et c'est normal. Un réseau n'apprend pas pour nous plaire.
+
+          Il reste la mesure finale. Les photos de **test** n'ont servi ni à apprendre, ni à choisir. On les utilise une seule fois.
+      - type: code
+        code: |
+          score = bonnes_reponses(detecteur, X_test, y_test)
+          print(f"Test : {100 * score:.0f} % de bonnes réponses")
+
+          with torch.no_grad():
+              reponses = detecteur(X_test).argmax(dim=1)
+          for vrai in range(3):
+              ligne = [((y_test == vrai) & (reponses == r)).sum().item() for r in range(3)]
+              print(f"{NOMS[vrai]} : {ligne}")
+        attendu: |
+          assert score > 0.82, score
+          erreurs = [((y_test != r) & (reponses == r)).sum().item() for r in range(3)]
+          rates = ((y_test != 0) & (reponses == 0)).sum().item()
+          confondues = ((y_test == 1) & (reponses == 2)).sum().item() + ((y_test == 2) & (reponses == 1)).sum().item()
+          assert rates > confondues, (rates, confondues)
+      - type: texte
+        texte: |
+          Chaque ligne est un vrai type, et chaque colonne une réponse : c'est la matrice de confusion du Monde 4. Regarde où sont les erreurs. Le détecteur confond rarement une fissure verticale avec une horizontale. Il rate surtout des fissures peu profondes, qu'il croit intactes.
+
+          Pour un vrai contrôle qualité, une fissure ratée coûte plus cher qu'une fausse alerte : on baisserait le seuil, comme au Monde 4. Et il faudrait de vraies photos, prises sous plusieurs lumières. Un réseau entraîné sur nos photos fabriquées ne marcherait pas sur un vrai quai.
+
+exercices:
+  - id: reglages-d-une-convolution
+    type: numerique
+    titre: Les réglages d'une couche
+    consigne: |
+      Combien de réglages contient `nn.Conv2d(8, 16, 3)`, biais compris ?
+    reponse: 1168
+    verification: '(3 * 3 * 8 + 1) * 16 == 1168'
+    indices:
+      - "Un filtre couvre 3 × 3 cases, sur combien de canaux ?"
+      - "Il a 3 × 3 × 8 poids, et un biais."
+      - "73 réglages par filtre, et 16 filtres."
+    explication: |
+      Un filtre a 72 poids et un biais, soit 73. Avec 16 filtres : 16 × 73 = 1 168. La taille de la photo n'apparaît nulle part.
+
+  - id: quatre-dimensions
+    type: dimensions
+    titre: L'entrée d'une convolution
+    question: |
+      Tu as 50 photos en couleur, de 64 × 64. Quelle taille de tenseur donnes-tu à `nn.Conv2d` ?
+    choix: ["(50, 3, 64, 64)", "(50, 64, 64, 3)", "(50, 64, 64)"]
+    bonne: 0
+    indices:
+      - "Quel est l'ordre utilisé dans le notebook ?"
+      - "Photos, canaux, lignes, colonnes."
+      - "Une photo en couleur a 3 canaux : rouge, vert et bleu."
+    explication: |
+      PyTorch attend `(photos, canaux, lignes, colonnes)`. Beaucoup d'outils d'image rangent les canaux à la fin : il faut alors changer l'ordre avant de donner les photos au réseau.
+
+  - id: reference-ordinaire
+    type: erreur
+    titre: Pourquoi le réseau ordinaire échoue
+    question: |
+      Le réseau ordinaire a huit fois plus de réglages, et connaît presque toutes ses photos par cœur. Pourquoi se trompe-t-il sur les nouvelles ?
+    choix: ["Il doit réapprendre le même motif à chaque place", "Il n'a pas assez de réglages", "Il ne sait pas lire des nombres négatifs"]
+    bonne: 0
+    indices:
+      - "Que devient une photo quand on la met en ligne avec `nn.Flatten()` ?"
+      - "Une fissure décalée d'une colonne tombe sur d'autres cases, donc sur d'autres poids."
+      - "Quel avantage a un filtre qui glisse partout ?"
+    explication: |
+      Chaque case a son propre poids. Ce qu'il apprend sur une fissure à gauche ne l'aide pas pour une fissure à droite. Le filtre, lui, garde les mêmes poids partout.
+
+resume:
+  - "Une couche `nn.Conv2d(canaux, filtres, taille)` fait glisser des filtres que le réseau apprend."
+  - "L'entrée a quatre dimensions : photos, canaux, lignes, colonnes."
+  - "Sur des images, la convolution fait mieux avec bien moins de réglages, car les mêmes poids servent partout."
+
+revision:
+  - notion: reseau-convolution
+    question: "Une photo de 32 × 32 passe dans deux blocs « convolution avec marge, puis max pooling 2 ». Quelle est sa taille à la sortie ?"
+    choix: ["8 × 8", "16 × 16", "4 × 4"]
+    bonne: 0
+    verification: '32 // 2 // 2 == 8'
+    explication: "La convolution avec marge garde la taille, et chaque max pooling la divise par 2 : 32, 16, puis 8."
+  - notion: reseau-convolution
+    question: "Dans `nn.Conv2d(3, 32, 5)`, que veut dire 32 ?"
+    choix: ["Le nombre de filtres, donc de canaux à la sortie", "La taille de l'image", "Le nombre de photos par lot"]
+    bonne: 0
+    explication: "3 canaux entrent, 32 filtres de taille 5 donnent 32 canaux. La taille de l'image n'est pas demandée."
+  - notion: reseau-convolution
+    question: "Qui choisit les nombres écrits dans les filtres d'un réseau à convolution ?"
+    choix: ["L'entraînement, par descente de gradient", "La personne qui écrit le réseau", "PyTorch, dans une liste de filtres connus"]
+    bonne: 0
+    explication: "Les filtres partent du hasard. Le retour calcule leurs pentes, comme pour tous les autres poids."

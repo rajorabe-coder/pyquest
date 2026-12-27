@@ -1,0 +1,264 @@
+id: 5-03
+prerequis: [t5-3, 5-02]
+duree_min: 10
+bibliotheques: [numpy]
+
+situation: |
+  Pour chaque commande, le réseau doit choisir un véhicule : 0 pour la camionnette, 1 pour le porteur, 2 pour la semi. Faire passer les données de l'entrée jusqu'aux probabilités, puis au coût, s'appelle la **propagation avant**.
+
+  Tu connais déjà chaque morceau. Il reste deux écritures nouvelles.
+
+  - **Une somme par ligne, qui garde sa colonne.** `E.sum(axis=1)` rend une simple liste. Avec `keepdims=True`, le résultat garde une colonne, donc numpy peut diviser chaque ligne par **son** total.
+  - **Une case par ligne.** `P[range(n), y]` prend, à la ligne 0, la colonne `y[0]`, à la ligne 1, la colonne `y[1]`, et ainsi de suite. C'est exactement la probabilité donnée à la bonne réponse.
+
+exemple:
+  intro: |
+    Un réseau tout neuf : ses poids sont tirés au hasard, et il n'a rien appris. On calcule ses probabilités et son coût sur quatre commandes.
+  code: |
+    import numpy as np
+
+    def softmax(Z):
+        E = np.exp(Z)
+        return E / E.sum(axis=1, keepdims=True)
+
+    # tonnes, palettes
+    X = np.array([[1, 1], [6, 8], [20, 28], [3, 2]])
+    X = (X - X.mean(axis=0)) / X.std(axis=0)
+    y = np.array([0, 1, 2, 0])
+
+    rng = np.random.default_rng(0)
+    W1 = rng.normal(0, 1, (2, 5))
+    W2 = rng.normal(0, 0.1, (5, 3))
+
+    A1 = np.maximum(0, X @ W1)
+    P = softmax(A1 @ W2)
+    print(P.round(2))
+    print("Par ligne :", P.sum(axis=1))
+
+    bonnes = P[range(4), y]
+    print("Bonne réponse :", bonnes.round(2))
+    cout = -np.log(bonnes).mean()
+    print("Coût :", round(cout, 2))
+    print("ln 3 :", round(np.log(3), 2))
+  a_essayer: |
+    Remplace 0.1 par 5 dans `W2`. Le réseau n'a toujours rien appris, mais il devient très sûr de lui : son coût s'éloigne de 1,10. C'est pour cela que l'on commence avec de petits poids.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    E = np.array([[1, 2, 1], [5, 3, 2]])
+    total = E.sum(axis=1, keepdims=True)
+    print(total.shape)
+  choix: ["(2,)", "(2, 1)", "(1, 3)"]
+  bonne: 1
+  explication: |
+    `axis=1` additionne chaque ligne : 4 et 10. `keepdims=True` garde le résultat en colonne : 2 lignes, 1 colonne. Sans lui, on aurait (2,), et numpy refuserait de diviser un tableau de 3 colonnes par 2 nombres.
+
+exercices:
+  - id: calculer-le-cout
+    type: completer
+    titre: La punition du modèle
+    consigne: |
+      Voici les probabilités annoncées pour trois commandes, et les bons véhicules. Complète le calcul de l'entropie croisée.
+    depart: |
+      import numpy as np
+
+      P = np.array([
+          [0.7, 0.2, 0.1],
+          [0.1, 0.8, 0.1],
+          [0.5, 0.3, 0.2],
+      ])
+      y = np.array([0, 1, 2])
+
+      n = len(y)
+      bonnes = P[range(n), ___]
+      cout = -___(bonnes).mean()
+      print(bonnes)
+      print(round(cout, 3))
+    solution: |
+      import numpy as np
+
+      P = np.array([
+          [0.7, 0.2, 0.1],
+          [0.1, 0.8, 0.1],
+          [0.5, 0.3, 0.2],
+      ])
+      y = np.array([0, 1, 2])
+
+      n = len(y)
+      bonnes = P[range(n), y]
+      cout = -np.log(bonnes).mean()
+      print(bonnes)
+      print(round(cout, 3))
+    explication: |
+      Les probabilités des bonnes réponses sont 0,7, 0,8 et 0,2. Le coût vaut 0,73. À elle seule, la troisième commande donne $-\ln 0{,}2 \approx 1{,}61$, contre 0,36 et 0,22 pour les deux autres : une grosse erreur pèse très lourd.
+    indices:
+      - "Pour chaque ligne, quelle colonne contient la probabilité de la bonne réponse ?"
+      - "Le numéro de la bonne colonne est dans `y`. Et l'entropie croisée utilise un logarithme."
+      - "Deuxième trou : la fonction logarithme de numpy, sans ses parenthèses."
+    tests:
+      - verifie: "Les bonnes probabilités sont choisies"
+        code: |
+          assert [round(float(v), 6) for v in bonnes] == [0.7, 0.8, 0.2]
+        aide: "On attend une probabilité par ligne : 0,7, 0,8 et 0,2."
+      - verifie: "Le coût est juste"
+        code: |
+          import math
+          assert abs(cout + (math.log(0.7) + math.log(0.8) + math.log(0.2)) / 3) < 1e-9
+        aide: "Moins le logarithme de `bonnes`, puis la moyenne."
+
+  - id: exponentielle-trop-grande
+    type: bug
+    titre: Des probabilités qui disparaissent
+    consigne: |
+      Avec de grands scores, ce softmax affiche `nan` : « pas un nombre ». La première ligne devrait donner environ 0,88, 0,12 et 0. Corrige la fonction.
+    depart: |
+      import numpy as np
+
+      def softmax(Z):
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      Z = np.array([[802, 800, 700], [2, 1, 0]])
+      P = softmax(Z)
+      print(P.round(2))
+    solution: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      Z = np.array([[802, 800, 700], [2, 1, 0]])
+      P = softmax(Z)
+      print(P.round(2))
+    explication: |
+      $e^{802}$ dépasse le plus grand nombre que l'ordinateur sait écrire. Il note `inf`, et l'infini divisé par l'infini ne veut rien dire. Tu l'as vu dans la fiche : enlever le même nombre à tous les scores d'une ligne ne change pas le softmax. En retirant le plus grand, tous les scores deviennent négatifs ou nuls, et l'exponentielle reste entre 0 et 1.
+    indices:
+      - "Que vaut l'exponentielle de 802 ? Affiche `np.exp(802)`."
+      - "Dans le graphique de la fiche, que se passait-il quand tu ajoutais 1 aux trois scores ?"
+      - "Avant l'exponentielle, enlève à chaque ligne son plus grand score. `max` accepte aussi `axis=1, keepdims=True`."
+    tests:
+      - verifie: "Les grands scores donnent des probabilités"
+        code: |
+          import numpy as np
+          assert abs(softmax(np.array([[802, 800, 700]])) - [0.880797, 0.119203, 0]).max() < 1e-5
+        aide: "Enlève le maximum de chaque ligne avant de calculer l'exponentielle."
+      - verifie: "Les petits scores donnent toujours le même résultat"
+        code: |
+          import numpy as np
+          r = softmax(np.array([[2, 1, 0], [0, 0, 0], [-900, -900, 5]]))
+          assert abs(r - [[0.665241, 0.244728, 0.090031], [1 / 3] * 3, [0, 0, 1]]).max() < 1e-5
+        aide: "Garde la division par le total de chaque ligne. Enlève le maximum de **la ligne**, pas du tableau entier."
+
+  - id: aller-complet
+    type: libre
+    titre: L'aller complet
+    consigne: |
+      Écris deux fonctions :
+
+      1. `avant(X, W1, b1, W2, b2)` : une couche cachée avec ReLU, puis une couche de sortie avec softmax. Elle rend les probabilités ;
+      2. `cout(P, y)` : l'entropie croisée moyenne.
+
+      Avec une couche de sortie remplie de zéros, le réseau n'a aucun avis : le coût doit valoir $\ln 3$.
+    depart: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      # Écris les deux fonctions ici
+
+      X = np.array([[1, 2], [0, 1], [3, 0], [2, 2]])
+      y = np.array([0, 1, 2, 1])
+      W1 = np.array([[1, 0, -1], [2, 1, 1]])
+      b1 = np.array([-1, 1, 2])
+      W2 = np.array([[0, 0, 0]] * 3)
+      b2 = np.array([0, 0, 0])
+      P = avant(X, W1, b1, W2, b2)
+      print(P.shape)
+      print(round(cout(P, y), 4))
+      print(round(np.log(3), 4))
+    solution: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      def avant(X, W1, b1, W2, b2):
+          A1 = np.maximum(0, X @ W1 + b1)
+          return softmax(A1 @ W2 + b2)
+
+      def cout(P, y):
+          bonnes = P[range(len(y)), y]
+          return -np.log(bonnes).mean()
+
+      X = np.array([[1, 2], [0, 1], [3, 0], [2, 2]])
+      y = np.array([0, 1, 2, 1])
+      W1 = np.array([[1, 0, -1], [2, 1, 1]])
+      b1 = np.array([-1, 1, 2])
+      W2 = np.array([[0, 0, 0]] * 3)
+      b2 = np.array([0, 0, 0])
+      P = avant(X, W1, b1, W2, b2)
+      print(P.shape)
+      print(round(cout(P, y), 4))
+      print(round(np.log(3), 4))
+    explication: |
+      Tous les scores de sortie valent 0, donc chaque véhicule reçoit une chance sur trois, et le coût vaut exactement $\ln 3 \approx 1{,}0986$. C'est un bon contrôle à faire **avant** tout entraînement : si le coût de départ est très loin de ce nombre, il y a une erreur quelque part.
+    indices:
+      - "Dans quel ordre passe-t-on : softmax, ReLU, première couche, seconde couche ?"
+      - "`avant` tient en deux lignes : la couche cachée avec `np.maximum`, puis `softmax` de la couche de sortie."
+      - "Pour `cout`, reprends l'exercice précédent : la bonne case de chaque ligne, le logarithme, la moyenne, et le signe moins."
+    tests:
+      - verifie: "La fonction avant enchaîne les deux couches"
+        code: |
+          import numpy as np
+          a, b, c, d = np.array([[1, 0], [1, 1]]), np.array([0, -1]), np.array([[1, 0], [0, 2]]), np.array([0, 1])
+          r = avant(np.array([[0, 0], [0, 1], [1, 1]]), a, b, c, d)
+          e = [[1, np.exp(1)], [np.exp(1), np.exp(1)], [np.exp(2), np.exp(1)]]
+          e = np.array(e)
+          assert abs(r - e / e.sum(axis=1, keepdims=True)).max() < 1e-9
+        aide: "ReLU après la première couche, softmax après la seconde, et les deux biais."
+      - verifie: "Le coût est l'entropie croisée moyenne"
+        code: |
+          import numpy as np
+          assert abs(cout(np.array([[0.5, 0.5], [0.25, 0.75]]), np.array([0, 0])) - 1.5 * np.log(2)) < 1e-9
+        aide: "Moins le logarithme de la probabilité de la bonne classe, en moyenne."
+
+resume:
+  - "La propagation avant : couche cachée, ReLU, couche de sortie, softmax, puis le coût."
+  - "`keepdims=True` garde la colonne, pour diviser chaque ligne par son propre total."
+  - "`P[range(n), y]` prend la probabilité de la bonne réponse. Au départ, le coût doit être proche de ln(nombre de classes)."
+
+revision:
+  - notion: propagation-avant
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      P = np.array([[0.9, 0.1], [0.4, 0.6]])
+      y = np.array([1, 1])
+      print(P[range(2), y])
+    choix: ["[0.1 0.6]", "[0.9 0.4]", "[0.4 0.6]"]
+    bonne: 0
+    explication: "Ligne 0, colonne 1 : 0,1. Ligne 1, colonne 1 : 0,6. On prend une case par ligne."
+  - notion: propagation-avant
+    question: "Un réseau tout neuf doit choisir entre 10 classes. Quel coût attends-tu avant l'entraînement ?"
+    choix: ["Environ 2,3", "0", "Environ 10"]
+    bonne: 0
+    verification: 'round(math.log(10), 1) == 2.3'
+    explication: "Sans avis, il donne une chance sur 10 à chaque classe, et le coût vaut ln(10), environ 2,3."
+  - notion: propagation-avant
+    question: "Pourquoi retire-t-on le plus grand score de chaque ligne avant l'exponentielle ?"
+    choix: ["Pour éviter des nombres trop grands, sans changer le résultat", "Pour que les probabilités fassent 1", "Pour aller plus vite"]
+    bonne: 0
+    verification: 'all(proche(math.exp(z) / (math.exp(2) + math.exp(5)), math.exp(z - 5) / (math.exp(-3) + math.exp(0))) for z in [2, 5])'
+    explication: "Enlever le même nombre à tous les scores ne change pas le softmax. Mais l'exponentielle de 800 dépasse ce que l'ordinateur sait écrire."

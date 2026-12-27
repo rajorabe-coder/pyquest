@@ -1,0 +1,216 @@
+id: t5-1
+prerequis: [m4, m6, t4-4]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Au quai, un chef d'équipe regarde une livraison et dit si elle risque d'être en retard. Dans sa tête, chaque information a une importance : la distance compte un peu, le nombre d'arrêts compte beaucoup. Il fait un total, il le compare à son niveau d'alerte, et il donne son avis.
+
+  Un **neurone** artificiel fait exactement cela, en deux gestes :
+
+  - il calcule un **score** : chaque entrée est multipliée par son **poids**, on additionne tout, puis on ajoute un nombre fixe, le **biais** ;
+  - puis il passe ce score dans une fonction, l'**activation**, qui donne son avis final.
+
+  Tu en connais déjà un : la régression logistique est un neurone, avec la sigmoïde comme activation.
+
+  Une **couche**, ce sont plusieurs chefs d'équipe devant la même feuille. Chacun a ses propres poids, donc chacun remarque autre chose. Et les chefs de la couche suivante ne lisent plus la feuille : ils lisent les avis des premiers. C'est cela, un **réseau de neurones**.
+
+formules:
+  - nom: Score d'un neurone
+    latex: '\sym{score}{z} = \sym{vecteur-w}{\mathbf{w}} \sym{produit-scalaire}{\cdot} \sym{entrees}{\mathbf{x}} + \sym{ordonnee}{b}'
+    lecture: "z égale w scalaire x, plus b. On multiplie chaque entrée par son poids, on additionne, puis on ajoute le biais."
+    symboles: [score, vecteur-w, produit-scalaire, entrees, ordonnee]
+  - nom: Sortie d'un neurone
+    latex: '\sym{sortie-neurone}{a} = \sym{fonction}{f}(\sym{score}{z})'
+    lecture: "a égale f de z. f est l'activation, par exemple la sigmoïde."
+    symboles: [sortie-neurone, fonction, score]
+  - nom: Scores d'une couche entière
+    latex: '\sym{matrice-z}{\mathbf{Z}} = \sym{matrice-x}{\mathbf{X}}\,\sym{matrice-w}{\mathbf{W}} + \sym{vecteur-b}{\mathbf{b}}'
+    lecture: "Z égale X fois W, plus b. Une ligne par exemple, une colonne par neurone. Le biais de chaque neurone s'ajoute à toute sa colonne."
+    symboles: [matrice-z, matrice-x, matrice-w, vecteur-b]
+  - nom: Nombre de réglages d'une couche
+    latex: '\sym{nombre-reglages}{\text{réglages}} = \sym{nombre-colonnes}{d} \times \sym{nombre-neurones}{m} + \sym{nombre-neurones}{m}'
+    lecture: "Le nombre de réglages égale d fois m, plus m. Un poids par entrée et par neurone, et un biais par neurone."
+    symboles: [nombre-reglages, nombre-colonnes, nombre-neurones]
+
+calculs:
+  - intro: |
+      **Un seul neurone.** Une livraison à 40 km avec 3 arrêts : $\sym{entrees}{\mathbf{x}} = (4\,;\,3)$, la distance étant en dizaines de kilomètres. Les poids sont $\sym{vecteur-w}{\mathbf{w}} = (1\,;\,2)$ et le biais $\sym{ordonnee}{b} = -9$.
+    etapes:
+      - latex: 'z = 1 \times 4 + 2 \times 3 - 9'
+        note: "Chaque entrée fois son poids, puis le biais."
+        verification: 'np.array([1, 2]) @ np.array([4, 3]) - 9 == 1 * 4 + 2 * 3 - 9'
+      - latex: 'z = 4 + 6 - 9 = 1'
+        note: "Ici, un arrêt pèse deux fois plus que 10 km."
+        verification: '4 + 6 - 9 == 1'
+      - latex: 'a = \sigma(1) \approx 0{,}73'
+        note: "Avec la sigmoïde comme activation : 73 % de risque de retard."
+        verification: 'round(1 / (1 + math.exp(-1)), 2) == 0.73'
+  - intro: |
+      **Une couche de 3 neurones.** Deux livraisons, deux entrées. Les tailles d'abord, toujours.
+    etapes:
+      - latex: '\mathbf{X} = \begin{pmatrix} 4 & 3 \\ 1 & 2 \end{pmatrix}'
+        note: "2 livraisons, 2 entrées : taille 2 × 2."
+        verification: 'np.array([[4, 3], [1, 2]]).shape == (2, 2)'
+      - latex: '\mathbf{W} = \begin{pmatrix} 1 & 0 & -1 \\ 2 & 1 & 1 \end{pmatrix}'
+        note: "2 entrées, 3 neurones : taille 2 × 3. Chaque **colonne** est un neurone. On reconnaît le premier : 1 et 2."
+        verification: 'np.array([[1, 0, -1], [2, 1, 1]]).shape == (2, 3)'
+      - latex: '\mathbf{b} = (-9\,;\,1\,;\,2)'
+        note: "Un biais par neurone : taille 3."
+        verification: 'len((-9, 1, 2)) == 3'
+      - latex: '\mathbf{X}\,\mathbf{W} = \begin{pmatrix} 10 & 3 & -1 \\ 5 & 2 & 1 \end{pmatrix}'
+        note: "(2 × 2) fois (2 × 3) donne (2 × 3)."
+        verification: '(np.array([[4, 3], [1, 2]]) @ np.array([[1, 0, -1], [2, 1, 1]])).tolist() == [[10, 3, -1], [5, 2, 1]]'
+      - latex: '\mathbf{Z} = \begin{pmatrix} 1 & 4 & 1 \\ -4 & 3 & 3 \end{pmatrix}'
+        note: "On ajoute les biais, colonne par colonne. En haut à gauche, on retrouve le 1 du premier calcul."
+        verification: '(np.array([[10, 3, -1], [5, 2, 1]]) + np.array([-9, 1, 2])).tolist() == [[1, 4, 1], [-4, 3, 3]]'
+  - intro: |
+      **Combien de réglages ?** Notre couche a $\sym{nombre-colonnes}{d} = 2$ entrées et $\sym{nombre-neurones}{m} = 3$ neurones.
+    etapes:
+      - latex: '2 \times 3 = 6'
+        note: "Les poids : toutes les cases de W."
+        verification: 'np.array([[1, 0, -1], [2, 1, 1]]).size == 2 * 3 == 6'
+      - latex: '6 + 3 = 9'
+        note: "Plus un biais par neurone. Il y a donc 9 nombres à apprendre."
+        verification: '2 * 3 + 3 == 9'
+
+python:
+  intro: |
+    La même couche. numpy ajoute les trois biais à **chaque ligne** du tableau : une petite ligne s'étale toute seule sur un grand tableau, si les tailles collent.
+  code: |
+    import numpy as np
+
+    X = np.array([[4, 3], [1, 2]])
+    W = np.array([[1, 0, -1], [2, 1, 1]])
+    b = np.array([-9, 1, 2])
+
+    print(X.shape, W.shape, b.shape)
+    Z = X @ W + b
+    print(Z)
+
+    A = 1 / (1 + np.exp(-Z))
+    print(A.round(2))
+  sortie: |
+    (2, 2) (2, 3) (3,)
+    [[ 1  4  1]
+     [-4  3  3]]
+    [[0.73 0.98 0.73]
+     [0.02 0.95 0.95]]
+  remarque: |
+    L'activation s'applique à chaque case, sans changer la taille du tableau. Les sorties forment un tableau de 2 livraisons sur 3 neurones : ce sera l'entrée de la couche suivante.
+
+graphique:
+  type: neurone
+  consigne: |
+    Dix livraisons, avec leur distance et leurs arrêts. Le neurone dit « retard » du côté de la flèche. Règle ses deux poids et son biais pour faire le moins d'erreurs possible.
+
+utilite:
+  - vers: 5-01
+    pourquoi: "Tu vas écrire ce neurone, puis le faire travailler sur plusieurs livraisons à la fois."
+  - vers: t5-2
+    pourquoi: "Le choix de l'activation change tout ce qu'un réseau peut apprendre."
+  - vers: t5-8
+    pourquoi: "Un filtre de convolution est un neurone qui se promène sur une image."
+
+hypotheses:
+  - "Une ligne par exemple, une colonne par information : c'est la convention de scikit-learn et de PyTorch. Certains livres font l'inverse, et écrivent $\\mathbf{W}\\,\\mathbf{x}$."
+  - "Deux lettres changent de sens ici. $a$ n'est plus une constante, mais la sortie du neurone. Le biais $b$ n'a rien à voir avec le biais de la fiche « Biais et variance »."
+  - "Un neurone artificiel est une image très simplifiée d'une cellule du cerveau. C'est un calcul, il ne pense pas."
+
+exercices:
+  - id: score-du-neurone
+    type: numerique
+    titre: Le score, à la main
+    consigne: |
+      Un neurone a les poids $\sym{vecteur-w}{\mathbf{w}} = (0{,}5\,;\,3)$ et le biais $\sym{ordonnee}{b} = -4$. Il reçoit $\sym{entrees}{\mathbf{x}} = (6\,;\,2)$. Quel est son score ?
+    reponse: 5
+    verification: '0.5 * 6 + 3 * 2 - 4 == 5'
+    indices:
+      - "Quel poids va avec quelle entrée ?"
+      - "0,5 × 6 d'un côté, 3 × 2 de l'autre. On additionne."
+      - "Il reste à ajouter le biais, qui est négatif."
+    explication: |
+      $0{,}5 \times 6 + 3 \times 2 - 4 = 3 + 6 - 4 = 5$. La seconde entrée est plus petite que la première, mais elle compte deux fois plus dans le total : son poids est plus grand.
+
+  - id: taille-des-poids
+    type: dimensions
+    titre: Quelle taille pour W ?
+    question: |
+      Tu as 500 livraisons, décrites par 8 informations. La première couche a 20 neurones. Quelle est la taille de la matrice des poids ?
+    choix: ["8 × 20", "500 × 20", "500 × 8", "20 × 500"]
+    bonne: 0
+    verification: '(np.ones((500, 8)) @ np.ones((8, 20))).shape == (500, 20)'
+    indices:
+      - "Quelle est la taille de X ? Et celle du résultat Z ?"
+      - "(500 × 8) fois (… × …) doit donner (500 × 20)."
+      - "Le premier nombre doit être égal au 8 du milieu, le second est celui du résultat."
+    explication: |
+      (500 × 8) fois (8 × 20) donne (500 × 20). Remarque : le nombre de livraisons n'apparaît pas dans $\mathbf{W}$. Le même réseau traite 1 livraison ou 10 000.
+
+  - id: compter-les-reglages
+    type: numerique
+    titre: Combien de nombres à apprendre ?
+    consigne: |
+      Cette même couche a 8 entrées et 20 neurones. Combien a-t-elle de réglages en tout ?
+    reponse: 180
+    verification: '8 * 20 + 20 == 180'
+    indices:
+      - "Il y a deux sortes de réglages dans une couche. Lesquelles ?"
+      - "Les poids : 8 par neurone, pour 20 neurones."
+      - "8 × 20 = 160 poids. Il manque les biais, un par neurone."
+    explication: |
+      160 poids et 20 biais, soit 180 réglages. C'est déjà beaucoup plus que les 9 d'une régression sur 8 colonnes. Un réseau de neurones demande donc plus de données pour ne pas apprendre par cœur.
+
+resume:
+  - "Un neurone calcule un score, poids fois entrées plus biais, puis le passe dans une activation."
+  - "Une couche fait travailler plusieurs neurones d'un coup : Z = X W + b, une ligne par exemple, une colonne par neurone."
+  - "Une couche de d entrées et m neurones a d × m + m réglages à apprendre."
+
+revision:
+  - notion: neurone
+    question: "Un neurone a les poids (2 ; -1) et le biais 3. Il reçoit (1 ; 4). Quel est son score ?"
+    choix: ["1", "9", "-2"]
+    bonne: 0
+    verification: '2 * 1 - 1 * 4 + 3 == 1'
+    explication: "2 × 1 - 1 × 4 + 3 = 1. Pour trouver -2, il faut oublier le biais ; pour trouver 9, il faut oublier le signe moins."
+  - notion: neurone
+    question: "Une couche reçoit un tableau de taille 100 × 5 et donne un tableau de taille 100 × 12. Combien a-t-elle de neurones ?"
+    choix: ["12", "5", "100"]
+    bonne: 0
+    verification: '(np.ones((100, 5)) @ np.ones((5, 12))).shape == (100, 12)'
+    explication: "Une colonne par neurone : 12. Les 100 lignes sont les exemples, et les 5 colonnes du départ sont les entrées."
+  - notion: neurone
+    question: "Une couche a 4 entrées et 10 neurones. Combien de nombres doit-elle apprendre ?"
+    choix: ["50", "40", "14"]
+    bonne: 0
+    verification: '4 * 10 + 10 == 50'
+    explication: "4 × 10 = 40 poids, plus 10 biais, un par neurone : 50 réglages."
+
+approfondir:
+  - titre: La frontière d'un neurone est une droite
+    intro: |
+      Un neurone à deux entrées bascule quand son score vaut 0. Où sont tous les points $(\sym{premiere-variable}{x_1}\,;\,\sym{deuxieme-variable}{x_2})$ pour lesquels il hésite ? On reprend $\mathbf{w} = (1\,;\,2)$ et $b = -9$.
+    etapes:
+      - latex: '1 \times x_1 + 2 \times x_2 - 9 = 0'
+        note: "Le score est nul : la sigmoïde donne exactement 0,5."
+        verification: '1 * 1 + 2 * 4 - 9 == 0 and 1 / (1 + math.exp(0)) == 0.5'
+      - latex: '2 \times x_2 = 9 - x_1'
+        note: "On fait passer les autres termes de l'autre côté du signe égal."
+        verification: 'all(proche(2 * ((9 - a) / 2), 9 - a) for a in [0, 1, 5])'
+      - latex: 'x_2 = 4{,}5 - 0{,}5 \times x_1'
+        note: "On divise par 2. C'est l'équation d'une droite, de pente -0,5."
+        verification: 'all(proche(1 * a + 2 * (4.5 - 0.5 * a) - 9, 0) for a in [-3, 0, 1, 7])'
+    conclusion: |
+      Quels que soient ses poids, un neurone seul coupe le plan avec **une droite**. Il ne peut donc pas isoler un groupe au milieu, ni séparer deux coins opposés. Pour cela, il faut plusieurs neurones, et au moins deux couches.
+  - titre: Pourquoi PyTorch range les poids dans l'autre sens
+    intro: |
+      Dans PyTorch, les poids d'une couche de 2 entrées et 3 neurones ont la taille 3 × 2, et non 2 × 3. Le calcul est pourtant le même. On utilise la règle de la transposée d'un produit : l'ordre s'inverse.
+    etapes:
+      - latex: '(\mathbf{X}\,\mathbf{W})^\top = \mathbf{W}^\top\,\mathbf{X}^\top'
+        note: "(2 × 2) fois (2 × 3), transposé, a la taille 3 × 2. À droite : (3 × 2) fois (2 × 2) donne aussi 3 × 2."
+        verification: 'proche((np.array([[4, 3], [1, 2]]) @ np.array([[1, 0, -1], [2, 1, 1]])).T, np.array([[1, 0, -1], [2, 1, 1]]).T @ np.array([[4, 3], [1, 2]]).T)'
+      - latex: '\mathbf{W}^\top = \begin{pmatrix} 1 & 2 \\ 0 & 1 \\ -1 & 1 \end{pmatrix}'
+        note: "Taille 3 × 2 : une **ligne** par neurone. C'est ce que garde PyTorch."
+        verification: 'np.array([[1, 0, -1], [2, 1, 1]]).T.tolist() == [[1, 2], [0, 1], [-1, 1]]'
+    conclusion: |
+      Quand tu liras `couche.weight.shape` dans un notebook, tu verras (neurones, entrées). Ne sois pas surpris : tes données, elles, gardent une ligne par exemple.

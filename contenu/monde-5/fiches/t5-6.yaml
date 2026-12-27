@@ -1,0 +1,270 @@
+id: t5-6
+prerequis: [m9, m11, t4-3, t5-4]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Tu descends une vallée longue et étroite, comme un ravin. Les bords sont raides, le fond descend à peine. Avec la descente de gradient, tu suis la pente la plus forte : tu rebondis d'un bord à l'autre, et tu avances très peu vers la sortie.
+
+  Trois idées rendent la descente plus efficace :
+
+  - le **mini-lot** : au lieu de relire toutes les livraisons à chaque pas, on en lit un petit paquet. Le pas est moins précis, mais on en fait beaucoup plus. C'est la descente **stochastique**, ou SGD. Un passage sur toutes les données s'appelle une **époque** ;
+  - le **momentum** : on descend comme une bille, qui garde son élan. Les rebonds se compensent, et la vitesse grandit dans la bonne direction ;
+  - **Adam** : en plus de l'élan, chaque réglage a son propre pas. Si ses pentes sont habituellement fortes, on le ralentit ; si elles sont faibles, on l'accélère.
+
+formules:
+  - nom: Un pas de SGD, sur un mini-lot
+    latex: '\sym{coefficient}{w} \; \sym{devient}{\leftarrow} \; \sym{coefficient}{w} - \sym{taux-apprentissage}{\eta} \times \sym{pente-lot}{g}'
+    lecture: "w devient w, moins êta fois g. g est la pente du coût, mesurée sur un petit paquet de lignes."
+    symboles: [coefficient, devient, taux-apprentissage, pente-lot]
+  - nom: Momentum
+    latex: '\begin{aligned} \sym{vitesse}{v} &\; \sym{devient}{\leftarrow} \; \sym{beta}{\beta} \times \sym{vitesse}{v} + \sym{pente-lot}{g} \\ \sym{coefficient}{w} &\; \sym{devient}{\leftarrow} \; \sym{coefficient}{w} - \sym{taux-apprentissage}{\eta} \times \sym{vitesse}{v} \end{aligned}'
+    lecture: "La vitesse garde une part bêta d'elle-même et reçoit la pente. Puis w recule de êta fois la vitesse."
+    symboles: [vitesse, devient, beta, pente-lot, coefficient, taux-apprentissage]
+  - nom: Les deux mémoires d'Adam
+    latex: '\begin{aligned} \sym{vitesse}{v} &\; \sym{devient}{\leftarrow} \; \sym{beta-1}{\beta_1} \, \sym{vitesse}{v} + (1 - \sym{beta-1}{\beta_1}) \, \sym{pente-lot}{g} \\ \sym{memoire-carres}{s} &\; \sym{devient}{\leftarrow} \; \sym{beta-2}{\beta_2} \, \sym{memoire-carres}{s} + (1 - \sym{beta-2}{\beta_2}) \, \sym{pente-lot}{g}^2 \end{aligned}'
+    lecture: "v est la moyenne récente des pentes. s est la moyenne récente de leurs carrés : elle dit si elles sont habituellement grandes."
+    symboles: [vitesse, devient, beta-1, pente-lot, memoire-carres, beta-2]
+  - nom: Un pas d'Adam
+    latex: '\begin{aligned} \sym{vitesse-corrigee}{\hat{v}} &= \frac{\sym{vitesse}{v}}{1 - \sym{beta-1}{\beta_1}^{\sym{numero-pas}{t}}} \qquad \sym{carres-corriges}{\hat{s}} = \frac{\sym{memoire-carres}{s}}{1 - \sym{beta-2}{\beta_2}^{\sym{numero-pas}{t}}} \\ \sym{coefficient}{w} &\; \sym{devient}{\leftarrow} \; \sym{coefficient}{w} - \sym{taux-apprentissage}{\eta} \times \frac{\sym{vitesse-corrigee}{\hat{v}}}{\sqrt{\sym{carres-corriges}{\hat{s}}} + \sym{epsilon}{\varepsilon}} \end{aligned}'
+    lecture: "On corrige d'abord les deux mémoires, trop petites au début. Puis w recule de êta fois v chapeau, divisé par la racine de s chapeau plus epsilon."
+    symboles: [vitesse-corrigee, vitesse, beta-1, numero-pas, carres-corriges, memoire-carres, beta-2, coefficient, devient, taux-apprentissage, epsilon]
+
+calculs:
+  - intro: |
+      **L'élan qui grandit.** La pente vaut toujours $\sym{pente-lot}{g} = 2$, comme sur une longue descente régulière. On prend $\sym{beta}{\beta} = 0{,}9$, et la vitesse part de 0.
+    etapes:
+      - latex: 'v \leftarrow 0{,}9 \times 0 + 2 = 2'
+        note: "Premier pas : comme la descente ordinaire."
+        verification: '0.9 * 0 + 2 == 2'
+      - latex: 'v \leftarrow 0{,}9 \times 2 + 2 = 3{,}8'
+        note: "La vitesse garde 90 % de son élan, et la pente en rajoute."
+        verification: 'proche(0.9 * 2 + 2, 3.8)'
+      - latex: 'v \leftarrow 0{,}9 \times 3{,}8 + 2 = 5{,}42'
+        note: "Au troisième pas, on va presque 3 fois plus vite. La limite est 10 fois."
+        verification: 'proche(0.9 * 3.8 + 2, 5.42)'
+  - intro: |
+      **Les rebonds qui se compensent.** Maintenant, la pente change de signe à chaque pas : 2, puis -2, puis 2. On rebondit d'un bord à l'autre du ravin.
+    etapes:
+      - latex: 'v \leftarrow 0{,}9 \times 2 - 2 = -0{,}2'
+        note: "Deuxième pas : l'élan et la pente s'annulent presque."
+        verification: 'proche(0.9 * 2 - 2, -0.2)'
+      - latex: 'v \leftarrow 0{,}9 \times (-0{,}2) + 2 = 1{,}82'
+        note: "La vitesse ne dépasse jamais 2 : les rebonds ne grandissent pas."
+        verification: 'proche(0.9 * -0.2 + 2, 1.82)'
+  - intro: |
+      **Le premier pas d'Adam.** Un réglage a une pente énorme, $\sym{pente-lot}{g} = 200$. On prend $\sym{beta-1}{\beta_1} = 0{,}9$, $\sym{beta-2}{\beta_2} = 0{,}999$ et $\sym{taux-apprentissage}{\eta} = 0{,}1$.
+    etapes:
+      - latex: 'v = 0{,}1 \times 200 = 20 \qquad s = 0{,}001 \times 200^2 = 40'
+        note: "Les deux mémoires partaient de 0."
+        verification: 'proche((1 - 0.9) * 200, 20) and proche((1 - 0.999) * 200 ** 2, 40)'
+      - latex: '\hat{v} = \frac{20}{1 - 0{,}9} = 200 \qquad \hat{s} = \frac{40}{1 - 0{,}999} = 40\,000'
+        note: "La correction retrouve la pente, et son carré."
+        verification: 'proche(20 / (1 - 0.9), 200, 1e-6) and proche(40 / (1 - 0.999), 40000, 1e-6)'
+      - latex: '0{,}1 \times \frac{200}{\sqrt{40\,000}} = 0{,}1 \times \frac{200}{200} = 0{,}1'
+        note: "Le pas vaut exactement êta. Avec une pente de 0,02, on trouverait aussi 0,1 : Adam regarde le signe et la régularité, pas la taille."
+        verification: 'proche(0.1 * 200 / math.sqrt(40000), 0.1) and proche(0.1 * 0.02 / math.sqrt(0.02 ** 2), 0.1)'
+
+python:
+  intro: |
+    Le ravin a pour coût $\frac{1}{2}(w_1^2 + 20 \, w_2^2)$ : vingt fois plus raide dans un sens que dans l'autre. On part de (-4 ; 1) et on fait 20 pas avec le même taux, 0,08.
+  code: |
+    import numpy as np
+
+    raideur = np.array([1, 20])
+
+    def cout(w):
+        return (raideur * w ** 2).sum() / 2
+
+    for beta in [0, 0.5, 0.9]:
+        w = np.array([-4, 1])
+        v = 0
+        for pas in range(20):
+            g = raideur * w
+            v = beta * v + g
+            w = w - 0.08 * v
+        print(beta, round(cout(w), 3))
+  sortie: |
+    0 0.285
+    0.5 0.001
+    0.9 1.954
+  remarque: |
+    Avec un élan de 0,5, le coût est plus de 200 fois plus bas que sans élan. Avec 0,9, c'est pire : la bille va si vite qu'elle dépasse le but et remonte en face. Elle finit par se poser, mais plus tard. L'élan est donc un réglage, à choisir sur la validation.
+
+graphique:
+  type: optimiseurs
+  consigne: |
+    Le ravin est vu d'en haut, et le but est au centre. Choisis un optimiseur, règle son taux, puis avance pas à pas. Lequel explose le premier quand le taux grandit ?
+
+utilite:
+  - vers: 5-06
+    pourquoi: "Tu coderas les mini-lots, le momentum et Adam, et tu les compareras sur le même réseau."
+  - vers: t5-7
+    pourquoi: "La pénalité sur les poids s'ajoute directement dans le pas de l'optimiseur."
+
+hypotheses:
+  - "Le coût d'un réseau n'est pas un bol : il a des ravins, des plateaux, plusieurs vallées. Aucun optimiseur ne promet le meilleur fond possible. En pratique, un bon fond suffit."
+  - "Le momentum existe sous deux écritures. Ici, on ajoute la pente entière, comme PyTorch. Adam, lui, fait une moyenne, avec le facteur 1 moins bêta."
+  - "Deux lettres changent de sens : $v$ est une vitesse, et $s$ une moyenne de carrés, pas un écart-type estimé. $\\varepsilon$ est minuscule, environ 0,000 000 01 : il évite seulement de diviser par 0."
+
+exercices:
+  - id: pas-par-epoque
+    type: numerique
+    titre: Combien de pas ?
+    consigne: |
+      Tu as 2 000 livraisons, et des mini-lots de 50. Combien de pas de descente fais-tu pendant une époque ?
+    reponse: 40
+    verification: '2000 / 50 == 40'
+    indices:
+      - "Une époque, c'est un passage sur toutes les livraisons."
+      - "Un pas par mini-lot. Combien y a-t-il de paquets ?"
+      - "2 000 divisé par 50."
+    explication: |
+      40 pas, contre un seul si l'on relisait tout à chaque fois. Le nombre de lignes lues est le même, mais le réseau a été corrigé 40 fois.
+
+  - id: la-vitesse
+    type: numerique
+    titre: Un pas avec élan
+    consigne: |
+      La vitesse vaut $\sym{vitesse}{v} = 10$, la nouvelle pente $\sym{pente-lot}{g} = 4$, et $\sym{beta}{\beta} = 0{,}5$. Combien vaut la nouvelle vitesse ?
+    reponse: 9
+    verification: '0.5 * 10 + 4 == 9'
+    indices:
+      - "Quelle part de son élan la bille garde-t-elle ?"
+      - "La moitié de 10. Puis on ajoute la pente."
+      - "5 + 4."
+    explication: |
+      $0{,}5 \times 10 + 4 = 9$. Avec $\beta = 0$, la vitesse serait la pente elle-même : on retrouverait la descente ordinaire.
+
+  - id: pente-minuscule
+    type: lecture
+    titre: Le réglage oublié
+    question: |
+      Un poids reçoit toujours des pentes très faibles, environ 0,000 1, mais toujours du même signe. Avec un taux de 0,01, quel optimiseur le fera avancer le plus vite ?
+    choix: ["Adam", "La descente ordinaire", "Le momentum"]
+    bonne: 0
+    verification: '0.01 * 0.0001 / math.sqrt(0.0001 ** 2) > 0.01 * 10 * 0.0001 > 0.01 * 0.0001'
+    indices:
+      - "Quelle est la taille du pas de la descente ordinaire ? 0,01 fois la pente."
+      - "Le momentum peut aller jusqu'à 10 fois plus vite, avec un bêta de 0,9. Est-ce beaucoup ici ?"
+      - "Lequel divise la pente par sa taille habituelle ?"
+    explication: |
+      Adam divise la pente par sa taille habituelle : son pas vaut environ 0,01, contre 0,000 001 pour la descente ordinaire et 0,000 01 pour le momentum. Voilà pourquoi il demande peu de réglages.
+
+  - id: coder-le-momentum
+    type: completer
+    titre: La bille en code
+    consigne: |
+      Ajoute l'élan à cette descente dans le ravin. `beta` vaut 0,8, et la vitesse part de 0.
+    depart: |
+      import numpy as np
+
+      raideur = np.array([1, 20])
+      w = np.array([-4, 1])
+      eta = 0.05
+      beta = 0.8
+      v = 0
+
+      for pas in range(60):
+          g = raideur * w
+          v = ___
+          w = ___
+
+      print(w.round(3))
+    solution: |
+      import numpy as np
+
+      raideur = np.array([1, 20])
+      w = np.array([-4, 1])
+      eta = 0.05
+      beta = 0.8
+      v = 0
+
+      for pas in range(60):
+          g = raideur * w
+          v = beta * v + g
+          w = w - eta * v
+
+      print(w.round(3))
+    explication: |
+      Les deux réglages arrivent à 0,005 du but, ou plus près. Sans élan, avec le même taux, le premier en serait encore à 0,18 après 60 pas : c'est la direction où le fond du ravin descend à peine.
+    indices:
+      - "La bille garde une part de son élan, et la pente en rajoute."
+      - "Première ligne : `beta` fois l'ancienne vitesse, plus la pente. Seconde ligne : un pas de descente, mais avec la vitesse."
+      - "Dans la seconde ligne, `v` prend la place que `g` avait dans la descente ordinaire."
+    tests:
+      - verifie: "La descente arrive près du centre"
+        code: |
+          assert abs(w).max() < 0.02
+        aide: "On attend deux nombres très proches de 0."
+      - verifie: "La vitesse garde bien une part bêta"
+        code: |
+          import numpy as np
+          def f(b):
+              u, r = np.array([-4.0, 1.0]), 0
+              for _ in range(60):
+                  r = b * r + np.array([1, 20]) * u
+                  u = u - 0.05 * r
+              return u
+          assert abs(w - f(0.8)).max() < 1e-9 and abs(rejouer(beta=0.3)["w"] - f(0.3)).max() < 1e-9
+        aide: "Utilise `beta * v + g` pour la vitesse, puis `eta * v` pour le pas."
+
+resume:
+  - "SGD corrige le réseau après chaque mini-lot. Une époque est un passage sur toutes les données."
+  - "Le momentum garde l'élan : il accélère dans les descentes régulières et amortit les rebonds."
+  - "Adam donne à chaque réglage son propre pas. C'est un bon premier choix, souvent avec un taux de 0,001."
+
+revision:
+  - notion: optimiseurs
+    question: "1 200 lignes, des mini-lots de 100. Combien de pas pendant 5 époques ?"
+    choix: ["60", "12", "500"]
+    bonne: 0
+    verification: '1200 / 100 * 5 == 60'
+    explication: "1 200 / 100 = 12 pas par époque, et 5 époques font 60 pas."
+  - notion: optimiseurs
+    question: "Dans le momentum, que se passe-t-il avec un bêta de 0 ?"
+    choix: ["On retrouve la descente ordinaire", "Le modèle ne bouge plus", "La bille ne s'arrête jamais"]
+    bonne: 0
+    verification: '0 * 7 + 3 == 3'
+    explication: "La vitesse oublie tout son passé et vaut la pente du moment : c'est la descente ordinaire."
+  - notion: optimiseurs
+    question: "Au tout premier pas, avec un taux de 0,01, de combien Adam change-t-il un réglage dont la pente vaut 5 000 ?"
+    choix: ["Environ 0,01", "50", "0,000 002"]
+    bonne: 0
+    verification: 'proche(0.01 * 5000 / math.sqrt(5000 ** 2), 0.01)'
+    explication: "Adam divise la pente par sa taille habituelle. Au premier pas, il reste 1 : le pas vaut le taux."
+
+approfondir:
+  - titre: La vitesse limite de la bille
+    intro: |
+      La pente $g$ reste la même à chaque pas. Jusqu'où monte la vitesse ? On cherche la valeur qui ne change plus d'un pas au suivant.
+    etapes:
+      - latex: 'v = \beta \times v + g'
+        note: "À la vitesse limite, l'ancienne et la nouvelle sont égales."
+        verification: 'proche(0.9 * 20 + 2, 20)'
+      - latex: 'v - \beta \times v = g'
+        note: "On regroupe les v à gauche."
+        verification: 'proche(20 - 0.9 * 20, 2)'
+      - latex: 'v = \frac{g}{1 - \beta}'
+        note: "On met v en facteur, puis on divise par 1 moins bêta."
+        verification: 'proche(2 / (1 - 0.9), 20)'
+    conclusion: |
+      Avec $\beta = 0{,}9$, la bille va jusqu'à 10 fois plus vite. C'est pour cela que l'on prend souvent un taux plus petit quand on ajoute un momentum.
+  - titre: Pourquoi Adam corrige ses mémoires au début
+    intro: |
+      La mémoire $v$ part de 0. Même si la pente vaut toujours $g$, il lui faut du temps pour y arriver. Suivons-la avec $\beta_1 = 0{,}9$.
+    etapes:
+      - latex: 'v = 0{,}1 \, g'
+        note: "Pas 1 : 0,9 × 0 + 0,1 × g. C'est 10 fois trop petit."
+        verification: 'proche(0.9 * 0 + 0.1 * 7, 0.1 * 7)'
+      - latex: 'v = 0{,}9 \times 0{,}1 \, g + 0{,}1 \, g = 0{,}19 \, g'
+        note: "Pas 2. Remarque : 0,19 = 1 - 0,81 = 1 - 0,9²."
+        verification: 'proche(0.9 * 0.1 + 0.1, 0.19) and proche(1 - 0.9 ** 2, 0.19)'
+      - latex: 'v = 0{,}9 \times 0{,}19 \, g + 0{,}1 \, g = 0{,}271 \, g'
+        note: "Pas 3. Et 0,271 = 1 - 0,9³."
+        verification: 'proche(0.9 * 0.19 + 0.1, 0.271) and proche(1 - 0.9 ** 3, 0.271)'
+      - latex: '\frac{v}{1 - 0{,}9^3} = \frac{0{,}271 \, g}{0{,}271} = g'
+        note: "Diviser par 1 moins 0,9 puissance t redonne la bonne taille."
+        verification: 'proche(0.271 * 7 / (1 - 0.9 ** 3), 7)'
+    conclusion: |
+      Au centième pas, $0{,}9^{100}$ vaut presque 0 : la correction ne change plus rien. Elle ne sert qu'au démarrage.

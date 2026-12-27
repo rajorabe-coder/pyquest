@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { GRAPHIQUES, type NomGraphique } from '../../src/graphiques/index.ts';
 import { CLIENTS, DEPARTS, PALETTES } from '../../src/graphiques/groupes.ts';
 import { ABSCISSES, ECHANTILLONS, LIVRAISONS, RETARDS, RISQUES, TOURNEES } from '../../src/graphiques/modeles.ts';
+import { COLIS, QUAI, SCORES } from '../../src/graphiques/reseaux.ts';
 import type { Graphique, Reglages } from '../../src/graphiques/types.ts';
 import { etapes, fiches, rang, symboles } from './lire.ts';
 import { demarrer } from './python.ts';
@@ -116,7 +117,42 @@ const PYTHON: Record<NomGraphique, string> = {
     return r`,
   acp: `
     P = np.array(${JSON.stringify(PALETTES)}, dtype=float); t = math.radians(angle); v = np.array([math.cos(t), math.sin(t)])
-    return dict(variance=(P @ v).var(), part=v @ np.cov(P.T, bias=True) @ v / np.linalg.eigvalsh(np.cov(P.T, bias=True)).sum())`,
+    return dict(variance=(P @ v).var(), part=v @ np.cov(P.T, bias=True) @ v / np.linalg.eigvalsh(np.cov(P.T, bias=True)).sum())`,  neurone: `
+    Q = np.array(${JSON.stringify(QUAI)}); w = np.array([w1, w2]); z = np.array([4, 3]) @ w + b
+    return dict(erreurs=((Q[:, :2] @ w + b > 0) != Q[:, 2]).sum(), z=z, a=1 / (1 + math.exp(-z)))`,
+  activation: `
+    f = [lambda t: 1 / (1 + math.exp(-t)), math.tanh, lambda t: max(0, t)][int(fonction)]
+    return dict(a=f(z), pente=(z > 0) if fonction == 2 else (f(z + 1e-5) - f(z - 1e-5)) / 2e-5)`,
+  softmax: `
+    e = np.exp([z1, z2, z3]); p = e / e.sum()
+    return dict(p1=p[0], p2=p[1], p3=p[2], perte=math.log(e.sum()) - z2)`,
+  retropropagation: `
+    J = lambda u, v: (v * max(0, 4 * u + 1) - 2) ** 2
+    d = 1e-4; w1 = round(w1, 6)
+    return dict(cout=J(w1, w2), pente1=(3 * J(w1, w2) - 4 * J(w1 - d, w2) + J(w1 - 2 * d, w2)) / (2 * d), pente2=(J(w1, w2 + d) - J(w1, w2 - d)) / (2 * d))`,
+  'gradient-couches': `return dict(puissance=math.log10(np.full(int(l), q).prod()))`,
+  optimiseurs: `
+    raideur = np.array([1, 20]); w = np.array([-4.0, 1.0]); v = np.zeros(2); s = np.zeros(2)
+    for t in range(1, int(pas) + 1):
+        g = raideur * w
+        if optimiseur == 0: w = w - eta * g
+        elif optimiseur == 1:
+            v = 0.9 * v + g; w = w - eta * v
+        else:
+            v = 0.9 * v + 0.1 * g; s = 0.999 * s + 0.001 * g ** 2
+            w = w - eta * v / (1 - 0.9 ** t) / (np.sqrt(s / (1 - 0.999 ** t)) + 1e-8)
+    return dict(cout=min(1000, (raideur * w ** 2).sum() / 2))`,
+  normalisation: `
+    z = centre + etale * np.array(${JSON.stringify(SCORES)}); c = (z - z.mean()) / z.std()
+    return dict(mu=z.mean(), variance=z.var(), premier=c[0], dernier=c[7], plats=(abs(z) > 2).sum())`,
+  convolution: `
+    I = np.array(${JSON.stringify(COLIS)}); v = np.array([[-1, 0, 1]] * 3); K = [v, v.T, np.full((3, 3), 1 / 9)][int(filtre)]
+    i, j = int(ligne) - 1, int(colonne) - 1
+    return dict(sortie=(I[i:i + 3, j:j + 3] * K).sum())`,
+  recurrence: `
+    h = g = math.tanh(1)
+    for jour in range(11): h, g = math.tanh(wh * h), porte * g
+    return dict(simple=h, porte=g)`,
 };
 
 /** Toutes les positions des curseurs, ou un échantillon régulier s'il y en a trop. */

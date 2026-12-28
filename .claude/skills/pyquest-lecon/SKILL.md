@@ -65,7 +65,15 @@ Modèle à suivre : `contenu/monde-4/lecons/4-02.yaml`.
 - Deux tailles de réseau proches peuvent changer d'ordre avec un autre tirage. Mesurer avec plusieurs graines avant d'écrire « 32 est mieux que 8 », et le dire si ce n'est pas solide.
 - Une comparaison honnête reste dans le texte, même si le réseau perd : dans boss-5, une forêt fait mieux sur le printemps, et un test le vérifie.
 
-## Notebooks PyTorch (`contenu/monde-X/notebooks/*.yaml`)
+## Leçons sur le langage (Monde 6)
+
+- Fabriquer le petit corpus, mesurer, puis écrire. Un corpus refait, même avec la même recette, change tous les nombres : le figer dans `fichiers` avant de rédiger.
+- Avec si peu de mots, une perplexité peut être infinie. C'est voulu dans 6-05 : la leçon montre pourquoi, et comment l'éviter.
+- Une mesure donnée comme vraie se refait dans un test. `essais.csv` (6-07) est recalculé depuis les questions du boss 6 : changer une procédure ou une question du boss demande de refaire ce fichier.
+- Dans le boss 6, les questions de réglage choisissent la taille et le seuil. Les questions d'examen servent une seule fois, à la dernière étape.
+- Une solution ne redéfinit pas `sortie`. Un test ne redéfinit pas `rng` : il en prend une copie avec `copy.deepcopy(rng)`.
+
+## Notebooks (`contenu/monde-X/notebooks/*.yaml`)
 
 Modèle à suivre : `contenu/monde-5/notebooks/n2.yaml`.
 
@@ -73,9 +81,19 @@ Modèle à suivre : `contenu/monde-5/notebooks/n2.yaml`.
 - `attendu` prouve les nombres cités dans les textes. Laisser une marge : un autre ordinateur trouve 92 % au lieu de 93 %. Le texte dit donc « au moins 85 % », pas « 93,3 % ».
 - Un exercice a un `depart` qui échoue, une `solution`, et un `controle` : des `assert` avec un message qui aide.
 - Chaque notebook reprend un calcul déjà fait à la main ou en numpy, et vérifie que PyTorch trouve la même chose. Ensuite seulement, il va plus loin.
-- Moins d'une minute de calcul en tout, sans carte graphique.
+- Moins d'une minute de calcul en tout, sans carte graphique. Avec un modèle de langue, moins de cinq, et le but l'annonce avec la mémoire à prévoir.
 - `%pip install` reste en commentaire dans la première cellule. En production, dans Fabric, on prépare un environnement.
 - Compter les réglages d'un GRU ou d'un RNN avec PyTorch, pas à la main : il ajoute deux biais là où la fiche n'en compte qu'un.
+
+### Avec un vrai modèle de langue (n4, n5, n6)
+
+- `modeles` annonce chaque téléchargement : nom, taille, rôle. L'app l'affiche avant le bouton de téléchargement. Prendre un modèle libre, qui tourne sans carte graphique, sans compte ni clé.
+- Lancer d'abord le modèle, lire ses vraies réponses, et écrire ensuite. La première idée de `n4` ne tenait pas : ce modèle classait presque tous les messages en « devis ». Extraire une commande en JSON marchait.
+- `do_sample=False` partout où l'on mesure. Remettre aussi `temperature`, `top_p` et `top_k` à `None`, sinon `transformers` avertit.
+- Dans les textes, décrire la réponse sans la citer mot à mot, et la contrôler dans `attendu` avec une marge : « au moins 8 sur 10 », jamais « 9 ».
+- Garder les échecs du modèle : ce sont les meilleures leçons. Un prompt ou une description d'outil réglés sur dix questions se contrôlent sur dix autres.
+- Un outil qui agit passe toujours par un accord écrit dans le code, jamais seulement dans la consigne.
+- Changer de modèle (`NOM`) demande de relancer les trois notebooks et de relire tous leurs textes.
 
 ## Lignes à remettre en ordre (`type: ordre`)
 

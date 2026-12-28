@@ -38,7 +38,7 @@ PyTorch et les modèles de langue sont trop lourds pour l'app. Les notebooks des
 
 Le fichier téléchargé ne contient aucun résultat : c'est toi qui les produis. Les solutions restent dans l'app.
 
-Les notebooks du Monde 6 téléchargent un petit modèle de langue libre, Qwen3-0.6B (1,5 Go), au premier lancement. Il tourne ensuite sur la machine, sans compte ni clé, et rien de ce que tu écris n'est envoyé ailleurs. Prévois 4 Go de mémoire libre.
+Les notebooks du Monde 6 téléchargent un petit modèle de langue libre, Qwen3-0.6B (1,5 Go), au premier lancement. Il tourne ensuite sur la machine, sans compte ni clé, et rien de ce que tu écris n'est envoyé ailleurs. Prévois 5 Go de mémoire libre.
 
 ## Passer du Mac à l'iPhone
 

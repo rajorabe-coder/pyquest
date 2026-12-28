@@ -94,3 +94,20 @@ recurrence: { nom: "Récurrence", domaine: ia }
 pytorch: { nom: "PyTorch", domaine: ia }
 reseau-convolution: { nom: "Réseau à convolution", domaine: ia }
 sequences: { nom: "Réseaux et séquences", domaine: ia }
+jetons: { nom: "Jetons et vocabulaire", domaine: ia }
+embeddings: { nom: "Embeddings", domaine: ia }
+vecteurs-mots: { nom: "Vecteurs de mots", domaine: ia, python: ["Methode:xticks", "Methode:yticks"] }
+attention: { nom: "Attention", domaine: ia }
+attention-numpy: { nom: "Attention en numpy", domaine: ia, python: ["Methode:triu", "Methode:ones", "Attribut:inf"] }
+position: { nom: "Têtes et position", domaine: ia, python: ["Methode:sin", "Methode:cos"] }
+bloc-transformer: { nom: "Bloc transformer", domaine: ia }
+perplexite: { nom: "Mot suivant et perplexité", domaine: ia }
+temperature: { nom: "Température, top-k et top-p", domaine: ia, python: ["Methode:sort", "Methode:cumsum", "Methode:choice"] }
+modele-langue: { nom: "Modèle de langue", domaine: ia }
+recherche-vectorielle: { nom: "Recherche vectorielle", domaine: ia, python: ["Methode:argsort"] }
+rag: { nom: "RAG", domaine: ia, python: ["Methode:join"] }
+prompts: { nom: "Prompts", domaine: ia }
+rag-complet: { nom: "RAG complet", domaine: ia }
+agents: { nom: "Agents et outils", domaine: ia }
+evaluation-ia: { nom: "Évaluer un système d'IA", domaine: ia }
+confidentialite: { nom: "Limites et confidentialité", domaine: ia, python: ["Import:re", "Methode:sub", "Methode:findall"] }

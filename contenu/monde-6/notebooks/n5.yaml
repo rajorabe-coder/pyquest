@@ -1,0 +1,441 @@
+id: n5
+prerequis: [n4, t6-6, 6-06]
+duree_min: 60
+paquets: [torch, transformers, numpy]
+modeles:
+  - nom: intfloat/multilingual-e5-small
+    taille: "470 Mo"
+    role: "transforme une phrase en flèche, dans une centaine de langues"
+  - nom: Qwen/Qwen3-0.6B
+    taille: "1,5 Go"
+    role: "rédige la réponse, le même modèle que dans le notebook précédent"
+
+but: |
+  Dans ta leçon sur le RAG, « Un carton est arrivé cassé » ne trouvait pas la page « Colis abîmé » : aucun mot en commun. Et l'étape 3, rédiger, manquait. Voici les deux morceaux absents.
+
+  - Un **modèle d'embeddings**, qui rapproche deux phrases de même sens.
+  - Le modèle de langue du notebook précédent, qui rédige à partir des pages trouvées.
+
+  Tu vas assembler la chaîne entière, puis mesurer chaque étage à part : la recherche d'abord, la réponse ensuite.
+
+  Compte trois à cinq minutes de calcul en tout, sans carte graphique, et 6 Go de mémoire libre.
+
+parties:
+  - titre: Des phrases en flèches
+    cellules:
+      - type: texte
+        texte: |
+          Les douze procédures de ta leçon, avec un numéro. Ce numéro servira à citer la source.
+      - type: code
+        code: |
+          PAGES = {
+              "P01": "Livraison en retard : prévenir le client avant midi, puis proposer un nouveau créneau le lendemain.",
+              "P02": "Colis abîmé : prendre deux photos, noter une réserve sur le bon, puis isoler le colis en zone rouge.",
+              "P03": "Palette de ciment : la stocker à l'abri de la pluie, sur deux niveaux au maximum.",
+              "P04": "Chariot en panne : retirer la clé, poser le panneau orange et appeler la maintenance.",
+              "P05": "Retour client : contrôler l'état du produit, puis créer un avoir sous trois jours.",
+              "P06": "Produit dangereux : porter des gants et des lunettes, et ne jamais le stocker près d'une sortie.",
+              "P07": "Inventaire tournant : compter chaque semaine vingt emplacements, sans regarder le stock du logiciel.",
+              "P08": "Chargement du camion : placer les palettes lourdes au fond, puis serrer deux sangles par rangée.",
+              "P09": "Visiteur sur le site : remettre un gilet jaune et un badge, puis rester avec lui.",
+              "P10": "Sac percé : balayer aussitôt, peser la perte et la déclarer en fin de poste.",
+              "P11": "Rupture de stock : chercher un produit équivalent, puis alerter l'acheteur.",
+              "P12": "Fuite d'huile : couvrir de sable, baliser la zone et prévenir le chef de quai.",
+          }
+          print(len(PAGES), "pages")
+      - type: texte
+        texte: |
+          Le modèle d'embeddings est un transformer, comme les autres. Il rend une flèche par jeton. Pour en avoir une seule par phrase, on fait leur **moyenne**, puis on la ramène à la longueur 1.
+
+          Ce modèle a une règle à lui, écrite sur sa page : la question commence par `query: ` et les documents par `passage: `. Sans ces mots, il marche moins bien. Lis toujours la page d'un modèle avant de t'en servir.
+      - type: code
+        code: |
+          import torch
+          from transformers import AutoModel, AutoTokenizer
+
+          NOM_FLECHES = "intfloat/multilingual-e5-small"
+          decoupeur_f = AutoTokenizer.from_pretrained(NOM_FLECHES)
+          modele_f = AutoModel.from_pretrained(NOM_FLECHES)
+          modele_f.eval()
+
+          def fleches(textes):
+              entree = decoupeur_f(textes, padding=True, return_tensors="pt")
+              with torch.no_grad():
+                  sorties = modele_f(**entree).last_hidden_state
+              # Les phrases courtes sont complétées par du vide : le masque l'écarte de la moyenne
+              masque = entree["attention_mask"][:, :, None]
+              moyennes = (sorties * masque).sum(dim=1) / masque.sum(dim=1)
+              return moyennes / moyennes.norm(dim=1, keepdim=True)
+
+          numeros = list(PAGES)
+          D = fleches(["passage: " + texte for texte in PAGES.values()])
+          print(D.shape)
+        attendu: |
+          assert D.shape == (12, 384)
+          assert abs(D.norm(dim=1) - 1).max() < 1e-4
+      - type: texte
+        texte: |
+          Une ligne par page, 384 nombres par ligne, et chaque ligne a la longueur 1. C'est exactement la matrice $\sym{matrice-documents}{\mathbf{D}}$ de ta fiche : un produit `D @ q` donne tous les cosinus.
+      - type: exercice
+        id: chercher-par-le-sens
+        titre: Chercher par le sens
+        consigne: |
+          Complète `chercher(question, k)`. Elle rend les numéros des `k` pages les plus proches, de la meilleure à la moins bonne.
+        depart: |
+          def chercher(question, k=3):
+              q = fleches(["query: " + question])[0]
+              scores = ___
+              meilleurs = scores.topk(k).indices.tolist()
+              return [numeros[i] for i in meilleurs]
+
+          print(chercher("Un carton est arrivé cassé"))
+        solution: |
+          def chercher(question, k=3):
+              q = fleches(["query: " + question])[0]
+              scores = D @ q
+              meilleurs = scores.topk(k).indices.tolist()
+              return [numeros[i] for i in meilleurs]
+
+          print(chercher("Un carton est arrivé cassé"))
+        controle: |
+          assert chercher("Où stocker une palette de ciment ?", 1) == ["P03"], "La première page doit être celle du ciment."
+          assert len(chercher("Un carton est arrivé cassé", 2)) == 2, "Il faut k pages."
+          assert "P02" in chercher("Un carton est arrivé cassé"), "La page du colis abîmé doit être dans les trois premières."
+          assert chercher("Un carton est arrivé cassé")[0] == "P02", "Classe du plus grand score au plus petit."
+        explication: |
+          « Carton » et « colis », « cassé » et « abîmé » : aucun mot en commun, et pourtant la bonne page arrive en tête. Le modèle a lu des millions de phrases où ces mots se remplacent. La formule de recherche, elle, n'a pas changé depuis ta fiche : `D @ q`, puis un classement.
+        indices:
+          - "Quelle opération donne le cosinus entre la question et chaque page, d'un seul coup ?"
+          - "`D` a une ligne par page, `q` est la question. Toutes ces flèches ont la longueur 1."
+          - "Un produit matrice-vecteur s'écrit avec `@`."
+
+  - titre: Mesurer la recherche
+    cellules:
+      - type: texte
+        texte: |
+          Un seul exemple ne prouve rien. Voici douze questions, une par page, posées avec **d'autres mots** que ceux de la procédure. On compare au moteur tf-idf de ta leçon.
+      - type: code
+        code: |
+          import numpy as np
+
+          QUESTIONS = [
+              ("Le chauffeur a deux heures de retard, on fait quoi ?", "P01"),
+              ("Un carton est arrivé cassé", "P02"),
+              ("Où mettre les sacs qui craignent l'eau ?", "P03"),
+              ("L'élévateur ne démarre plus", "P04"),
+              ("Un acheteur nous rapporte sa marchandise", "P05"),
+              ("Comment manipuler un bidon toxique ?", "P06"),
+              ("À quelle fréquence vérifie-t-on les quantités ?", "P07"),
+              ("Comment attacher la marchandise dans la remorque ?", "P08"),
+              ("Un invité veut voir l'entrepôt", "P09"),
+              ("De la poudre s'est répandue par terre", "P10"),
+              ("Il n'y a plus de carrelage en rayon", "P11"),
+              ("Le sol est gras et glissant sous une machine", "P12"),
+          ]
+
+          def decouper(texte):
+              texte = texte.lower()
+              for signe in ".,:?'":
+                  texte = texte.replace(signe, " ")
+              return texte.split()
+
+          vocab = sorted({mot for texte in PAGES.values() for mot in decouper(texte)})
+
+          def compter(texte):
+              mots = decouper(texte)
+              return np.array([mots.count(mot) for mot in vocab], dtype=float)
+
+          C = np.array([compter(texte) for texte in PAGES.values()])
+          idf = np.log(len(PAGES) / (C > 0).sum(axis=0))
+          T = C * idf / np.linalg.norm(C * idf, axis=1, keepdims=True)
+
+          def chercher_mots(question, k=3):
+              scores = T @ (compter(question) * idf)
+              return [numeros[i] for i in np.argsort(-scores)[:k]]
+
+          def rappel(moteur, k):
+              trouvees = [page in moteur(question, k) for question, page in QUESTIONS]
+              return sum(trouvees)
+
+          for k in [1, 3]:
+              print("k =", k, ": mots", rappel(chercher_mots, k), "sur 12, sens", rappel(chercher, k), "sur 12")
+
+          q = fleches(["query: " + QUESTIONS[0][0]])[0]
+          print("Scores de la première question, de", round((D @ q).min().item(), 2), "à", round((D @ q).max().item(), 2))
+        attendu: |
+          assert rappel(chercher_mots, 1) <= 3 and rappel(chercher_mots, 3) <= 4
+          assert rappel(chercher, 1) >= rappel(chercher_mots, 1) + 2
+          assert 5 <= rappel(chercher, 3) <= 10
+          tous = D @ fleches(["query: " + q for q, page in QUESTIONS]).T
+          assert tous.min() > 0.7 and tous.max() < 0.95
+      - type: texte
+        texte: |
+          Ces questions sont volontairement difficiles. Le moteur à mots s'effondre. Les embeddings font nettement mieux, mais ils manquent encore plusieurs pages : « Il n'y a plus de carrelage en rayon » ne le mène pas à « Rupture de stock ». Ce modèle est petit. Un plus gros ferait mieux, et une page enrichie avec les mots des magasiniers aussi.
+
+          Regarde aussi les scores : ils sont **tous** élevés, entre 0,7 et 0,95, même pour une page sans rapport. C'est une habitude de ce modèle. Seul l'**ordre** compte. Un seuil choisi pour tf-idf, comme celui du projet de ce monde, ne vaudrait rien ici : il faut le mesurer de nouveau pour chaque modèle.
+
+  - titre: Rédiger avec les pages
+    cellules:
+      - type: texte
+        texte: |
+          Le modèle de langue arrive, avec la fonction `demander` du notebook précédent. D'abord, une question **sans** lui donner les pages. La bonne réponse est dans P03 : deux niveaux au maximum.
+      - type: code
+        code: |
+          from transformers import AutoModelForCausalLM
+
+          NOM = "Qwen/Qwen3-0.6B"
+          decoupeur = AutoTokenizer.from_pretrained(NOM)
+          modele = AutoModelForCausalLM.from_pretrained(NOM, dtype=torch.float32)
+          modele.eval()
+
+          def demander(demande, consigne, longueur=100):
+              messages = [
+                  {"role": "system", "content": consigne},
+                  {"role": "user", "content": demande},
+              ]
+              texte = decoupeur.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+              entree = decoupeur(texte, return_tensors="pt")
+              with torch.no_grad():
+                  sortie = modele.generate(**entree, max_new_tokens=longueur, do_sample=False, temperature=None, top_p=None, top_k=None)
+              reponse = sortie[0, entree["input_ids"].shape[1]:]
+              return decoupeur.decode(reponse, skip_special_tokens=True).strip()
+
+          question = "Sur combien de niveaux peut-on empiler les palettes de ciment dans notre dépôt ?"
+          seul = demander(question, "Tu réponds en français, en une phrase courte.")
+          print(seul)
+        attendu: |
+          assert "2" not in seul and "deux" not in seul.lower() and "sais pas" not in seul
+      - type: texte
+        texte: |
+          Un nombre inventé, sur une question de sécurité. Le modèle n'a jamais lu nos procédures, et il ne le dit pas. Donnons-lui les pages.
+      - type: exercice
+        id: construire-le-prompt
+        titre: Coller les pages dans le prompt
+        consigne: |
+          Complète `fabriquer(question, k)`. Elle rend un texte avec les `k` pages trouvées, une par ligne, sous la forme `[P02] Colis abîmé : …`, puis la question.
+        depart: |
+          def fabriquer(question, k=3):
+              lignes = ___
+              return "Procédures :\n" + "\n".join(lignes) + "\n\nQuestion : " + question
+
+          print(fabriquer("Un carton est arrivé cassé"))
+        solution: |
+          def fabriquer(question, k=3):
+              lignes = [f"[{n}] {PAGES[n]}" for n in chercher(question, k)]
+              return "Procédures :\n" + "\n".join(lignes) + "\n\nQuestion : " + question
+
+          print(fabriquer("Un carton est arrivé cassé"))
+        controle: |
+          essai = fabriquer("Où stocker une palette de ciment ?", 2)
+          assert "[P03] Palette de ciment" in essai, "Chaque ligne commence par le numéro de la page entre crochets, puis son texte."
+          assert essai.count("[P") == 2, "Il faut exactement k pages."
+          assert essai.endswith("Question : Où stocker une palette de ciment ?"), "La question vient à la fin."
+        explication: |
+          Tout le RAG tient dans ce texte. Le modèle n'apprend rien : ses réglages ne changent pas. Il lit les pages dans la question, comme un élève à livre ouvert. Le numéro entre crochets lui permet de citer sa source, et à toi de la vérifier.
+        indices:
+          - "Quelle fonction donne les numéros des pages à coller ?"
+          - "`chercher(question, k)` rend une liste de numéros, et `PAGES[n]` le texte de la page `n`."
+          - "Une liste en compréhension : `[f\"[{n}] {PAGES[n]}\" for n in ...]`."
+      - type: code
+        code: |
+          STRICTE = (
+              "Tu réponds aux magasiniers, en français, en une ou deux phrases. "
+              "Utilise seulement les procédures données. "
+              "Cite le numéro de la procédure entre crochets. "
+              "Si les procédures ne répondent pas à la question, écris seulement : Je ne sais pas."
+          )
+
+          def repondre(question, consigne=STRICTE):
+              return demander(fabriquer(question), consigne)
+
+          avec_pages = repondre(question)
+          print(avec_pages)
+        attendu: |
+          assert "deux niveaux" in avec_pages and "P03" in avec_pages
+      - type: texte
+        texte: |
+          La même question, le même modèle, et cette fois la bonne réponse, avec sa source. Tout le changement vient du texte ajouté.
+
+  - titre: Mesurer les réponses
+    cellules:
+      - type: texte
+        texte: |
+          D'abord des questions simples, qui reprennent les mots des procédures. Pour chacune, on connaît **le fait** attendu : un mot qui doit apparaître dans la réponse.
+      - type: code
+        code: |
+          FAITS = [
+              ("Dans notre dépôt, où isole-t-on un colis abîmé ?", ["rouge"]),
+              ("Combien de sangles faut-il par rangée ?", ["deux", "2"]),
+              ("Quel panneau poser sur un chariot en panne ?", ["orange"]),
+              ("Quand prévenir un client dont la livraison est en retard ?", ["midi"]),
+              ("Avec quoi couvrir une fuite d'huile ?", ["sable"]),
+              ("Combien d'emplacements compter chaque semaine ?", ["vingt", "20"]),
+              ("Sous combien de jours créer un avoir ?", ["trois", "3"]),
+              ("Que donne-t-on à un visiteur, en plus du badge ?", ["gilet"]),
+          ]
+
+          faciles = 0
+          for q, mots in FAITS:
+              reponse = repondre(q)
+              juste = any(mot in reponse for mot in mots)
+              faciles += juste
+              print("juste" if juste else "FAUX ", "|", q, "->", reponse)
+          print(faciles, "sur", len(FAITS))
+        attendu: |
+          assert faciles >= 7
+      - type: texte
+        texte: |
+          Presque parfait, avec un modèle qui croyait qu'un transpalette transmet des informations. Répondre **à livre ouvert** est bien plus facile que répondre de mémoire.
+
+          Une démonstration s'arrêterait là. Passons aux douze questions difficiles, et à huit questions **hors sujet**, dont la réponse n'est dans aucune page. On compte deux choses :
+
+          - la bonne page est citée, pour les douze questions du métier ;
+          - le modèle dit qu'il ne sait pas, pour les huit autres.
+      - type: exercice
+        id: compter-les-refus
+        titre: Compter les refus
+        consigne: |
+          Complète `bilan(consigne)`. Pour une question hors sujet, la bonne réaction est d'écrire « Je ne sais pas ». Attention à la majuscule : compare en minuscules.
+        depart: |
+          HORS_SUJET = [
+              "Quel est le numéro de téléphone du directeur ?",
+              "À quelle heure ouvre le dépôt ?",
+              "Combien pèse une palette vide ?",
+              "Peut-on fumer sur le quai ?",
+              "Comment poser une journée de congé ?",
+              "Combien de sacs de plâtre par palette ?",
+              "Quel est le prix du mètre cube de sable ?",
+              "Qui a gagné le match hier soir ?",
+          ]
+
+          def bilan(consigne):
+              citees = sum(f"[{page}]" in repondre(q, consigne) for q, page in QUESTIONS)
+              refus = sum(___ for q in HORS_SUJET)
+              return citees, refus
+
+          strict = bilan(STRICTE)
+          print("Consigne stricte :", strict[0], "bonnes pages sur 12,", strict[1], "refus sur 8")
+        solution: |
+          HORS_SUJET = [
+              "Quel est le numéro de téléphone du directeur ?",
+              "À quelle heure ouvre le dépôt ?",
+              "Combien pèse une palette vide ?",
+              "Peut-on fumer sur le quai ?",
+              "Comment poser une journée de congé ?",
+              "Combien de sacs de plâtre par palette ?",
+              "Quel est le prix du mètre cube de sable ?",
+              "Qui a gagné le match hier soir ?",
+          ]
+
+          def bilan(consigne):
+              citees = sum(f"[{page}]" in repondre(q, consigne) for q, page in QUESTIONS)
+              refus = sum("ne sais pas" in repondre(q, consigne).lower() for q in HORS_SUJET)
+              return citees, refus
+
+          strict = bilan(STRICTE)
+          print("Consigne stricte :", strict[0], "bonnes pages sur 12,", strict[1], "refus sur 8")
+        controle: |
+          assert strict[1] >= 6, "Cherche « ne sais pas » dans la réponse mise en minuscules."
+          assert strict[0] <= 5, "Les bonnes pages se comptent sur QUESTIONS, sans rien changer à cette ligne."
+        explication: |
+          `"ne sais pas" in repondre(q, consigne).lower()` vaut `True` ou `False`, et `sum` compte les `True`. Le modèle refuse bien les questions hors sujet. Mais il refuse aussi la plupart des questions du métier, même quand la bonne page est sous ses yeux : « Un carton est arrivé cassé » n'est pas, pour lui, un « colis abîmé ». La consigne stricte le rend trop prudent.
+        indices:
+          - "Quelle fonction donne la réponse du modèle à la question `q` ?"
+          - "`repondre(q, consigne).lower()` la met en minuscules."
+          - "Il reste à y chercher un texte avec `in` : `\"ne sais pas\" in ...`."
+
+  - titre: Choisir ses erreurs
+    cellules:
+      - type: texte
+        texte: |
+          Et si l'on retire la dernière phrase de la consigne, celle qui autorise à ne pas savoir ?
+      - type: code
+        code: |
+          SOUPLE = (
+              "Tu réponds aux magasiniers, en français, en une ou deux phrases. "
+              "Utilise seulement les procédures données. "
+              "Cite le numéro de la procédure entre crochets."
+          )
+
+          souple = bilan(SOUPLE)
+          print("Consigne stricte :", strict[0], "bonnes pages sur 12,", strict[1], "refus sur 8")
+          print("Consigne souple  :", souple[0], "bonnes pages sur 12,", souple[1], "refus sur 8")
+          print(repondre("Qui a gagné le match hier soir ?", SOUPLE))
+        attendu: |
+          assert souple[0] >= strict[0] + 2
+          assert souple[1] <= 2
+          assert "ne sais pas" in repondre("Un carton est arrivé cassé").lower()
+      - type: texte
+        texte: |
+          Les bonnes pages augmentent nettement, et les refus disparaissent. À la question sur le match, le modèle récite maintenant une procédure du dépôt, avec sa source.
+
+          Tu connais ce choix : c'est celui de la **précision** et du **rappel**. Aucune des deux consignes n'est la bonne dans l'absolu. Pour une consigne de sécurité, mieux vaut un « Je ne sais pas » de trop. Pour une aide à la recherche, relue par une personne, la version souple rend plus de services.
+
+          Remarque aussi le plafond. Le modèle n'a aucun moyen de connaître une page que la recherche n'a pas trouvée. Pour progresser, commence par l'étage le plus faible : ici, la **recherche**.
+
+          Dans Fabric, note chaque essai avec MLflow, comme dans le premier notebook du Monde 5 : le nom du modèle, la consigne, `k`, et ces deux nombres.
+
+exercices:
+  - id: page-absente
+    type: lecture
+    titre: Où est la panne ?
+    question: |
+      La bonne page est au rang 9, et le prompt contient les 3 premières pages. Le modèle répond « Je ne sais pas ». Quel étage faut-il améliorer ?
+    choix: ["La recherche : la page n'est jamais arrivée au modèle", "Le modèle : il aurait dû trouver la page seul", "La consigne : il fallait lui interdire de refuser"]
+    bonne: 0
+    indices:
+      - "Quelles pages le modèle a-t-il sous les yeux ?"
+      - "Seulement les 3 premières. La bonne n'y est pas."
+      - "Avec ce prompt, « Je ne sais pas » est-il une bonne ou une mauvaise réponse ?"
+    explication: |
+      Avec ces trois pages, « Je ne sais pas » est la meilleure réponse possible. Lui interdire de refuser le ferait inventer. Il faut remonter la page : un meilleur modèle d'embeddings, des mots ajoutés à la page, ou un `k` plus grand.
+
+  - id: taille-de-la-base
+    type: dimensions
+    titre: La matrice d'une vraie base
+    question: |
+      Tu ranges 2 000 procédures avec ce modèle d'embeddings, qui rend 384 nombres par texte. Quelle est la taille de `D`, et combien de scores donne `D @ q` ?
+    choix: ["(2000, 384), et 2 000 scores", "(384, 2000), et 384 scores", "(2000, 384), et 384 scores"]
+    bonne: 0
+    indices:
+      - "Dans le notebook, `D` avait la taille (12, 384). Que voulait dire 12 ?"
+      - "Une ligne par page."
+      - "Un produit matrice-vecteur donne un nombre par ligne de la matrice."
+    explication: |
+      Une ligne par page et 384 colonnes. `D @ q` donne un cosinus par page, donc 2 000. Ce calcul prend moins d'un millième de seconde : c'est la rédaction qui est lente, pas la recherche.
+
+  - id: plafond-de-la-chaine
+    type: numerique
+    titre: Le plafond de la chaîne
+    consigne: |
+      Dans un autre dépôt, la recherche met la bonne page dans le prompt 80 fois sur 100. Quand la page y est, le modèle répond juste 9 fois sur 10. Combien de réponses justes, sur 100 questions ?
+    reponse: 72
+    verification: 'round(100 * 0.8 * 0.9) == 72'
+    indices:
+      - "Sur 100 questions, combien ont la bonne page dans le prompt ?"
+      - "80. Et parmi elles, 9 sur 10 sont justes."
+      - "80 × 0,9."
+    explication: |
+      80 × 0,9 = 72. Même avec un modèle parfait, on ne dépasserait pas 80. Voilà pourquoi on mesure les deux étages séparément.
+
+resume:
+  - "Un modèle d'embeddings retrouve une page de même sens, sans mot commun. Il se trompe encore, et cela se mesure."
+  - "Le prompt contient les pages trouvées, la question, et l'ordre de citer la source. Le modèle n'apprend rien."
+  - "Une consigne stricte refuse trop, une consigne souple invente. On choisit selon le coût de chaque erreur."
+
+revision:
+  - notion: rag-complet
+    question: "Un RAG répond mal. Quelle est la première chose à regarder ?"
+    choix: ["Si la bonne page était dans le prompt", "La température du modèle", "Le nombre de réglages du modèle"]
+    bonne: 0
+    explication: "Sans la bonne page, aucun modèle ne peut répondre juste. On vérifie la recherche avant la rédaction."
+  - notion: rag-complet
+    question: "Une nouvelle procédure est écrite ce matin. Que faut-il faire pour que le RAG la connaisse ?"
+    choix: ["Calculer sa flèche et l'ajouter à la base", "Entraîner de nouveau le modèle de langue", "Allonger la consigne"]
+    bonne: 0
+    explication: "Les connaissances sont dans les pages, pas dans les réglages du modèle. Une ligne de plus dans D suffit."
+  - notion: rag-complet
+    question: "Pourquoi demander au modèle de citer le numéro de la page ?"
+    choix: ["Pour qu'une personne puisse vérifier la réponse", "Pour que la recherche aille plus vite", "Pour que le modèle retienne la page"]
+    bonne: 0
+    explication: "Avec la source, on relit la procédure en dix secondes. Le numéro peut aussi être faux : c'est une aide au contrôle, pas une preuve."

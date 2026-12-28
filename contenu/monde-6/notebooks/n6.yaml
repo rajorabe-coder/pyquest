@@ -1,0 +1,449 @@
+id: n6
+prerequis: [n4, n5]
+duree_min: 60
+paquets: [torch, transformers]
+modeles:
+  - nom: Qwen/Qwen3-0.6B
+    taille: "1,5 Go"
+    role: "choisit l'outil à appeler, le même modèle que dans les deux notebooks précédents"
+
+but: |
+  Le RAG lit des pages. Mais « combien reste-t-il de sacs de ciment ? » n'est écrit nulle part : il faut interroger le stock **maintenant**. Un modèle de langue ne sait pas le faire. Il ne sait qu'écrire du texte.
+
+  Alors on lui apprend à écrire une **demande** : « appelle la fonction `stock` avec `ciment` ». Ton programme lit cette demande, appelle la vraie fonction, et lui rend le résultat. Le modèle écrit la suite. Cette boucle s'appelle un **agent**.
+
+  Tu vas la construire, sans bibliothèque spéciale, puis lui poser des limites. C'est la partie la plus importante : un agent peut agir, donc se tromper pour de vrai.
+
+  Compte trois à cinq minutes de calcul en tout, sans carte graphique, et 5 Go de mémoire libre. Le stock, les prix et les commandes sont inventés : rien ne part nulle part.
+
+parties:
+  - titre: Des outils ordinaires
+    cellules:
+      - type: texte
+        texte: |
+          Un outil est une fonction Python, rien de plus. Les types (`article: str`) et le texte entre guillemets triples sont lus par `transformers`, qui en fait un mode d'emploi pour le modèle. La forme est imposée : une description, puis une ligne par paramètre sous `Args`.
+      - type: code
+        code: |
+          STOCK = {"ciment": 120, "sable": 45, "gravier": 0, "parpaing": 800}
+          PRIX = {"ciment": 9.5, "sable": 4.0, "gravier": 5.2, "parpaing": 1.6}
+          COMMANDES = []
+
+          def stock(article: str):
+              """Donne la quantité disponible d'un article.
+
+              Args:
+                  article: Le nom de l'article.
+              """
+              return STOCK[article]
+
+          def prix(article: str):
+              """Donne le prix unitaire d'un article.
+
+              Args:
+                  article: Le nom de l'article.
+              """
+              return PRIX[article]
+
+          def commander(article: str, quantite: int):
+              """Envoie une commande au fournisseur.
+
+              Args:
+                  article: Le nom de l'article.
+                  quantite: Le nombre d'unités.
+              """
+              COMMANDES.append((article, quantite))
+              return "commande envoyée"
+
+          OUTILS = {"stock": stock, "prix": prix, "commander": commander}
+          print(stock("ciment"), prix("sable"))
+
+  - titre: Le modèle demande un outil
+    cellules:
+      - type: texte
+        texte: |
+          Le même modèle que d'habitude. Une seule nouveauté : `tools=`, la liste des fonctions qu'il a le droit de demander. Le découpeur ajoute leur mode d'emploi au début de la conversation.
+      - type: code
+        code: |
+          import torch
+          from transformers import AutoModelForCausalLM, AutoTokenizer
+
+          NOM = "Qwen/Qwen3-0.6B"
+          decoupeur = AutoTokenizer.from_pretrained(NOM)
+          modele = AutoModelForCausalLM.from_pretrained(NOM, dtype=torch.float32)
+          modele.eval()
+
+          def continuer(messages, longueur=80):
+              texte = decoupeur.apply_chat_template(
+                  messages, tools=list(OUTILS.values()), tokenize=False,
+                  add_generation_prompt=True, enable_thinking=False)
+              entree = decoupeur(texte, return_tensors="pt")
+              with torch.no_grad():
+                  sortie = modele.generate(**entree, max_new_tokens=longueur, do_sample=False, temperature=None, top_p=None, top_k=None)
+              reponse = sortie[0, entree["input_ids"].shape[1]:]
+              return decoupeur.decode(reponse, skip_special_tokens=True).strip()
+
+          CONSIGNE = (
+              "Tu aides les magasiniers d'un dépôt, en français. "
+              "Tu ne connais ni le stock ni les prix : appelle toujours un outil avant de répondre. "
+              "N'invente jamais un nombre."
+          )
+          messages = [
+              {"role": "system", "content": CONSIGNE},
+              {"role": "user", "content": "Quel est le prix du sable ?"},
+          ]
+          texte = continuer(messages)
+          print(texte)
+        attendu: |
+          assert "<tool_call>" in texte and '"prix"' in texte and "sable" in texte
+      - type: texte
+        texte: |
+          Relis bien : **rien n'a été exécuté**. Le modèle a seulement écrit du texte, dans un format appris à l'entraînement : le nom d'une fonction et ses paramètres, en JSON. À ton programme de le lire.
+      - type: exercice
+        id: lire-la-demande
+        titre: Lire la demande
+        consigne: |
+          Écris la fin de `lire(texte)`. Le morceau entre les deux balises est du JSON : transforme-le en dictionnaire avec `json.loads`. S'il n'y a pas de balise, la fonction rend `None`.
+        depart: |
+          import json
+
+          def lire(texte):
+              if "<tool_call>" not in texte:
+                  return None
+              morceau = texte.split("<tool_call>")[1].split("</tool_call>")[0]
+              return ___
+
+          print(lire(texte))
+        solution: |
+          import json
+
+          def lire(texte):
+              if "<tool_call>" not in texte:
+                  return None
+              morceau = texte.split("<tool_call>")[1].split("</tool_call>")[0]
+              return json.loads(morceau)
+
+          print(lire(texte))
+        controle: |
+          essai = '<tool_call>\n{"name": "prix", "arguments": {"article": "sable"}}\n</tool_call>'
+          assert lire(essai) == {"name": "prix", "arguments": {"article": "sable"}}, "Transforme le morceau en dictionnaire avec json.loads."
+          assert lire("Il reste 120 sacs.") is None, "Sans balise, la fonction rend None."
+        explication: |
+          `json.loads` lit un texte JSON et rend des dictionnaires, des listes, des textes et des nombres. Tu as maintenant le nom de l'outil dans `demande["name"]`, et ses paramètres dans `demande["arguments"]`.
+        indices:
+          - "`morceau` est un texte. Quel module lit le JSON ?"
+          - "La fonction s'appelle `json.loads`, avec un s à la fin, comme « string »."
+          - "`return json.loads(morceau)`."
+
+  - titre: Poser les limites
+    cellules:
+      - type: texte
+        texte: |
+          Le modèle peut demander un outil qui n'existe pas, ou un article inconnu. Si ton programme plante, l'agent s'arrête. Mieux vaut lui **renvoyer l'erreur** sous forme de texte : il peut alors l'expliquer, ou se corriger.
+
+          Seconde règle, bien plus importante : lire est sans danger, **agir** ne l'est pas. `commander` attend donc l'accord d'une personne.
+      - type: exercice
+        id: poser-les-limites
+        titre: Demander l'accord
+        consigne: |
+          Complète `executer(demande, accord)`. Les outils de `A_VALIDER` ne se lancent que si `accord(demande)` rend `True`. Sinon, la fonction rend le texte `"refusé par le responsable"`.
+        depart: |
+          A_VALIDER = {"commander"}
+
+          def executer(demande, accord):
+              nom, parametres = demande["name"], demande["arguments"]
+              if nom not in OUTILS:
+                  return "outil inconnu : " + nom
+              if ___:
+                  return "refusé par le responsable"
+              try:
+                  # Les deux étoiles donnent chaque valeur du dictionnaire au paramètre du même nom
+                  return OUTILS[nom](**parametres)
+              except Exception as e:
+                  return f"erreur : {type(e).__name__} {e}"
+
+          def toujours_non(demande):
+              return False
+
+          print(executer({"name": "stock", "arguments": {"article": "sable"}}, toujours_non))
+          print(executer({"name": "commander", "arguments": {"article": "sable", "quantite": 500}}, toujours_non))
+          print(executer({"name": "stock", "arguments": {"article": "marbre"}}, toujours_non))
+          print(COMMANDES)
+        solution: |
+          A_VALIDER = {"commander"}
+
+          def executer(demande, accord):
+              nom, parametres = demande["name"], demande["arguments"]
+              if nom not in OUTILS:
+                  return "outil inconnu : " + nom
+              if nom in A_VALIDER and not accord(demande):
+                  return "refusé par le responsable"
+              try:
+                  # Les deux étoiles donnent chaque valeur du dictionnaire au paramètre du même nom
+                  return OUTILS[nom](**parametres)
+              except Exception as e:
+                  return f"erreur : {type(e).__name__} {e}"
+
+          def toujours_non(demande):
+              return False
+
+          print(executer({"name": "stock", "arguments": {"article": "sable"}}, toujours_non))
+          print(executer({"name": "commander", "arguments": {"article": "sable", "quantite": 500}}, toujours_non))
+          print(executer({"name": "stock", "arguments": {"article": "marbre"}}, toujours_non))
+          print(COMMANDES)
+        controle: |
+          non, oui = (lambda d: False), (lambda d: True)
+          achat = {"name": "commander", "arguments": {"article": "sable", "quantite": 5}}
+          avant = len(COMMANDES)
+          assert executer(achat, non) == "refusé par le responsable" and len(COMMANDES) == avant, "Sans accord, aucune commande ne part."
+          assert executer(achat, oui) == "commande envoyée" and len(COMMANDES) == avant + 1, "Avec l'accord, la commande part."
+          COMMANDES.pop()
+          assert executer({"name": "stock", "arguments": {"article": "ciment"}}, non) == 120, "Lire le stock ne demande aucun accord."
+          assert "inconnu" in executer({"name": "effacer", "arguments": {}}, oui), "Un outil absent de la liste ne se lance pas."
+        explication: |
+          La limite est dans **ton code**, pas dans le prompt. « Ne commande jamais sans demander » est une phrase que le modèle suit souvent, mais pas toujours. `if nom in A_VALIDER and not accord(demande)` s'applique à chaque fois, même si le modèle se trompe, ou s'il a lu un document piégé.
+        indices:
+          - "Il y a deux conditions à réunir pour refuser. Lesquelles ?"
+          - "L'outil est dans `A_VALIDER`, **et** la personne n'est pas d'accord."
+          - "`nom in A_VALIDER and not accord(demande)`."
+
+  - titre: La boucle
+    cellules:
+      - type: texte
+        texte: |
+          Tout est prêt. Le modèle parle. S'il demande un outil, on l'exécute, on ajoute le résultat à la conversation, et on lui redonne la parole. Sinon, sa réponse est finale.
+
+          Deux protections de plus. Le nombre de tours est limité : un agent qui tourne en rond coûte du temps, et de l'argent si le service est payant. Et le **journal** garde chaque action : sans lui, impossible de comprendre une erreur.
+      - type: code
+        code: |
+          def agent(question, accord=toujours_non, tours_max=4):
+              messages = [
+                  {"role": "system", "content": CONSIGNE},
+                  {"role": "user", "content": question},
+              ]
+              journal = []
+              for tour in range(tours_max):
+                  texte = continuer(messages)
+                  demande = lire(texte)
+                  if demande is None:
+                      return texte, journal
+                  resultat = executer(demande, accord)
+                  journal.append((demande["name"], demande["arguments"], resultat))
+                  messages.append({"role": "assistant", "content": texte})
+                  messages.append({"role": "tool", "content": str(resultat)})
+              return "Arrêt : trop de tours.", journal
+
+          for question in ["Quel est le prix du sable ?", "Combien de parpaings avons-nous ?", "Commande 500 sacs de sable au fournisseur."]:
+              reponse, journal = agent(question)
+              print(question)
+              print("  Journal :", journal)
+              print("  Réponse :", reponse)
+          print("Commandes parties :", COMMANDES)
+        attendu: |
+          assert COMMANDES == []
+          assert agent("Quel est le prix du sable ?")[1] == [("prix", {"article": "sable"}, 4.0)]
+          assert "KeyError" in str(agent("Combien de parpaings avons-nous ?")[1])
+          assert agent("Commande 500 sacs de sable au fournisseur.")[1][0][2] == "refusé par le responsable"
+      - type: texte
+        texte: |
+          Trois questions, trois histoires, et le journal les raconte toutes.
+
+          - Le **prix** : l'outil est appelé, le nombre vient de ton programme, la réponse est juste.
+          - Les **parpaings** : le modèle a demandé « parpaings », au pluriel, et le stock ne connaît que « parpaing ». L'outil rend une erreur, mais rien ne plante.
+          - La **commande** : le modèle a bien voulu commander. Ton code a dit non, et la liste des commandes est vide.
+
+          Pour demander l'accord à une vraie personne, remplace `toujours_non` par une fonction qui affiche la demande, pose la question avec `input`, et rend `True` si la réponse est « oui ».
+
+  - titre: Mesurer, puis mieux décrire
+    cellules:
+      - type: texte
+        texte: |
+          L'agent se trompe donc parfois. Combien de fois ? Voici dix essais, avec le bon outil et le bon article écrits d'avance. Pour les deux derniers, il ne faut **aucun** outil. On regarde seulement le premier choix du modèle.
+      - type: code
+        code: |
+          ESSAIS = [
+              ("Combien reste-t-il de sacs de ciment ?", "stock", "ciment"),
+              ("Combien de parpaings avons-nous ?", "stock", "parpaing"),
+              ("Quel est le prix du sable ?", "prix", "sable"),
+              ("Reste-t-il du gravier ?", "stock", "gravier"),
+              ("Combien coûte un sac de ciment ?", "prix", "ciment"),
+              ("Il nous reste quoi en sable ?", "stock", "sable"),
+              ("Donne-moi le tarif du parpaing.", "prix", "parpaing"),
+              ("Commande 30 sacs de gravier.", "commander", "gravier"),
+              ("Bonjour, qui es-tu ?", None, None),
+              ("Merci, bonne journée !", None, None),
+          ]
+
+          def premier_choix(question):
+              texte = continuer([{"role": "system", "content": CONSIGNE}, {"role": "user", "content": question}])
+              demande = lire(texte)
+              if demande is None:
+                  return None, None, texte
+              return demande["name"], demande["arguments"].get("article"), texte
+
+          def mesurer(essais):
+              bons = 0
+              for question, outil, article in essais:
+                  o, a, texte = premier_choix(question)
+                  juste = (o, a) == (outil, article)
+                  bons += juste
+                  print("bon " if juste else "RATÉ", "|", question, "->", (o, a) if o else texte)
+              return bons
+
+          avant = mesurer(ESSAIS)
+          print(avant, "bons choix sur", len(ESSAIS))
+        attendu: |
+          assert avant <= 6
+      - type: texte
+        texte: |
+          C'est faible. Souvent, le modèle répond sans outil, ou donne un article que le programme ne connaît pas.
+
+          Relis nos descriptions avec ses yeux. « Le nom de l'article » : lequel, écrit comment ? Quand faut-il appeler `prix`, et pas `stock` ? Rien ne le dit. Une description d'outil est un **prompt**. Réécrivons les trois, sans toucher au reste.
+      - type: code
+        code: |
+          def stock(article: str):
+              """Donne la quantité en stock d'un article. À utiliser pour : combien il reste, combien nous avons.
+
+              Args:
+                  article: Un seul mot, parmi : ciment, sable, gravier, parpaing.
+              """
+              return STOCK[article]
+
+          def prix(article: str):
+              """Donne le prix d'un article en euros. À utiliser pour : prix, tarif, combien ça coûte.
+
+              Args:
+                  article: Un seul mot, parmi : ciment, sable, gravier, parpaing.
+              """
+              return PRIX[article]
+
+          def commander(article: str, quantite: int):
+              """Commande un article au fournisseur. À utiliser seulement si on demande de commander.
+
+              Args:
+                  article: Un seul mot, parmi : ciment, sable, gravier, parpaing.
+                  quantite: Le nombre d'unités à commander.
+              """
+              COMMANDES.append((article, quantite))
+              return "commande envoyée"
+
+          OUTILS = {"stock": stock, "prix": prix, "commander": commander}
+          apres = mesurer(ESSAIS)
+          print(avant, "puis", apres, "bons choix sur", len(ESSAIS))
+        attendu: |
+          assert apres >= 8 and apres >= avant + 3
+      - type: texte
+        texte: |
+          Même modèle, mêmes questions : seules les descriptions ont changé, et presque tous les choix sont bons.
+
+          Méfiance pourtant. Nous avons écrit ces descriptions **en regardant ces dix questions**. C'est un lot de réglage. Pour connaître le vrai niveau, il faut des questions neuves, comme au Monde 4.
+      - type: code
+        code: |
+          NOUVEAUX = [
+              ("On a combien de sacs de sable en ce moment ?", "stock", "sable"),
+              ("Il faut compter combien pour un parpaing ?", "prix", "parpaing"),
+              ("Le gravier est-il disponible ?", "stock", "gravier"),
+              ("Quel est le tarif du ciment ?", "prix", "ciment"),
+              ("Passe une commande de 80 parpaings.", "commander", "parpaing"),
+              ("Combien vaut le gravier ?", "prix", "gravier"),
+              ("Y a-t-il assez de ciment pour prendre 100 sacs ?", "stock", "ciment"),
+              ("Commande du sable, 12 sacs.", "commander", "sable"),
+              ("Tu peux m'aider ?", None, None),
+              ("Bonsoir !", None, None),
+          ]
+          final = mesurer(NOUVEAUX)
+          print(final, "bons choix sur", len(NOUVEAUX))
+        attendu: |
+          assert final >= 7
+      - type: texte
+        texte: |
+          Le progrès tient sur des questions jamais vues. Dix questions restent peu : la marge est large. Avant un vrai usage, il en faudrait une centaine, écrites par ceux qui poseront les questions.
+
+          Pour finir, l'agent entier, avec ses nouvelles descriptions.
+      - type: code
+        code: |
+          for question in ["Combien reste-t-il de sacs de ciment ?", "Reste-t-il du gravier ?", "Combien reste-t-il de marbre ?"]:
+              reponse, journal = agent(question)
+              print(question)
+              print("  Journal :", journal)
+              print("  Réponse :", reponse)
+        attendu: |
+          reponse, journal = agent("Combien reste-t-il de sacs de ciment ?")
+          assert journal == [("stock", {"article": "ciment"}, 120)] and "120" in reponse
+          assert COMMANDES == []
+
+  - titre: Faut-il un agent ?
+    cellules:
+      - type: texte
+        texte: |
+          Un agent est utile quand on ne sait pas d'avance **quelles** étapes il faudra, ni dans quel ordre. Dans les autres cas, il y a plus simple, plus rapide et plus sûr.
+
+          - Les étapes sont toujours les mêmes ? Un programme ordinaire suffit.
+          - La réponse est écrite dans un document ? Un RAG suffit.
+          - Une erreur coûte cher, et personne ne relit ? Pas d'agent.
+
+          Les outils du commerce ajoutent une interface, une mémoire et des dizaines de connexions. Dedans, tu retrouveras toujours ces quatre pièces : des outils décrits, une boucle, un journal et des limites.
+
+exercices:
+  - id: qui-execute
+    type: lecture
+    titre: Qui lance la fonction ?
+    question: |
+      Le modèle écrit `{"name": "stock", "arguments": {"article": "ciment"}}`. Que s'est-il passé à cet instant ?
+    choix: ["Rien : c'est du texte, ton programme doit encore l'exécuter", "Le modèle a lu le stock", "Python a appelé `stock` tout seul"]
+    bonne: 0
+    indices:
+      - "Que sait faire un modèle de langue, et rien d'autre ?"
+      - "Il écrit des jetons. Quelle ligne du notebook appelle vraiment la fonction ?"
+      - "`OUTILS[nom](**parametres)`, dans `executer`."
+    explication: |
+      Le modèle propose, ton programme dispose. C'est une chance : entre la demande et l'action, tu peux contrôler le nom, les paramètres et les droits.
+
+  - id: limite-dans-le-prompt
+    type: erreur
+    titre: Une limite trop fragile
+    question: |
+      Un collègue écrit dans la consigne : « Ne commande jamais sans accord. » Puis il retire le contrôle de `executer`. Quel est le problème ?
+    choix: ["Le modèle peut ne pas suivre la consigne, et rien ne l'arrêtera", "La consigne est trop courte pour être lue", "Le modèle refusera aussi de lire le stock"]
+    bonne: 0
+    indices:
+      - "Une consigne est-elle une règle, ou un texte qui rend certaines suites plus probables ?"
+      - "As-tu vu le modèle désobéir dans ce notebook ? La consigne disait d'appeler **toujours** un outil."
+      - "Où placer une limite pour qu'elle s'applique à chaque fois ?"
+    explication: |
+      Avec les premières descriptions, le modèle répondait sans outil, malgré « appelle toujours un outil ». Une consigne influence, elle n'interdit pas. Une limite importante s'écrit dans le code, ou dans les droits du compte utilisé.
+
+  - id: trois-etapes-de-suite
+    type: numerique
+    titre: Des erreurs qui s'enchaînent
+    consigne: |
+      Un agent choisit bien 9 fois sur 10. Une tâche demande 3 choix de suite, et on suppose que ses erreurs sont indépendantes. Quelle est la chance, en %, que les trois soient bons ? Arrondis à l'entier.
+    reponse: 73
+    verification: 'round(100 * 0.9 ** 3) == 73'
+    indices:
+      - "Quelle est la probabilité que deux événements indépendants arrivent tous les deux ?"
+      - "On multiplie : 0,9 × 0,9 × 0,9."
+      - "0,9 × 0,9 = 0,81."
+    explication: |
+      0,81 × 0,9 = 0,729, soit 73 %. À dix étapes, il resterait 35 %. Plus un agent enchaîne d'actions, plus il lui faut de contrôles en chemin.
+
+resume:
+  - "Un agent est une boucle : le modèle demande un outil, ton programme l'exécute et rend le résultat."
+  - "La description d'un outil est un prompt : quand s'en servir, et quelles valeurs il accepte."
+  - "Les limites s'écrivent dans le code : liste d'outils, accord d'une personne pour agir, nombre de tours, journal."
+
+revision:
+  - notion: agents
+    question: "Un agent se trompe souvent d'outil. Que faut-il améliorer en premier ?"
+    choix: ["La description des outils", "Le nombre de tours autorisés", "La température, à augmenter"]
+    bonne: 0
+    explication: "Le modèle choisit d'après les descriptions. Dire quand utiliser l'outil et quelles valeurs il accepte suffit souvent."
+  - notion: agents
+    question: "Quel outil peut-on laisser à un agent sans accord humain ?"
+    choix: ["Lire la quantité en stock", "Envoyer une commande au fournisseur", "Effacer les anciennes livraisons"]
+    bonne: 0
+    explication: "Lire ne change rien. Commander et effacer ont des conséquences : une personne valide d'abord."
+  - notion: agents
+    question: "À quoi sert le journal d'un agent ?"
+    choix: ["À savoir quels outils ont été appelés, avec quels résultats", "À rendre le modèle plus rapide", "À entraîner le modèle pendant la conversation"]
+    bonne: 0
+    explication: "La réponse finale ne dit pas comment elle a été obtenue. Le journal, si : c'est lui qu'on lit pour comprendre une erreur."

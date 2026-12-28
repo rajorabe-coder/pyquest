@@ -1,0 +1,203 @@
+id: t6-4
+prerequis: [m1, m2, m14, m17, t5-3]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un collègue te dit « le cariste conduit le… ». Tu finis la phrase dans ta tête : chariot, camion, fourgon. Tu n'as pas pensé à « ciment ». Sans le savoir, tu as donné une probabilité à chaque mot possible.
+
+  Un **modèle de langue** ne fait que cela : lire le début d'un texte, et annoncer une probabilité pour chaque mot suivant. Pour écrire une page, il recommence mot après mot. Tout le reste, répondre, résumer, traduire, vient de là.
+
+  La façon la plus simple de l'apprendre est de compter : après « le », combien de fois a-t-on vu « camion » ? Un transformer remplace ce comptage par un réseau, qui lit tout ce qui précède, et pas seulement le dernier mot.
+
+  Comment noter un tel modèle ? On lui montre un texte qu'il n'a jamais lu, et on regarde sa **surprise** à chaque mot. La **perplexité** traduit cette surprise en nombre de mots : « il a hésité, en moyenne, comme entre 4 mots ». Plus elle est petite, meilleur est le modèle.
+
+formules:
+  - nom: Mot suivant, en comptant
+    latex: '\sym{proba-suivant}{P(b \mid a)} = \frac{\sym{nombre-paires}{n_{ab}}}{\sym{nombre-mot}{n_a}}'
+    lecture: "La probabilité de b sachant a égale le nombre de fois où b suit a, divisé par le nombre de fois où l'on voit a."
+    symboles: [proba-suivant, nombre-paires, nombre-mot]
+  - nom: Probabilité d'une phrase
+    latex: '\sym{proba-phrase}{P(\text{phrase})} = \sym{produit}{\prod}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{proba-mot-i}{p_i}'
+    lecture: "La probabilité de la phrase égale le produit des p i. Chaque p i est la probabilité donnée au vrai mot numéro i, sachant ceux d'avant."
+    symboles: [proba-phrase, produit, indice, nombre, proba-mot-i]
+  - nom: Coût moyen par mot
+    latex: '\sym{cout}{J} = -\frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{logarithme}{\ln} \sym{proba-mot-i}{p_i}'
+    lecture: "J égale moins un sur n, fois la somme des logarithmes des p i. C'est l'entropie croisée du Monde 5 : chaque mot du vocabulaire est une classe."
+    symboles: [cout, nombre, somme, indice, logarithme, proba-mot-i]
+  - nom: Perplexité
+    latex: '\sym{perplexite}{\text{perplexité}} = \sym{exponentielle}{e}^{\sym{cout}{J}}'
+    lecture: "La perplexité égale e puissance J. Elle se lit comme un nombre de mots entre lesquels le modèle hésite."
+    symboles: [perplexite, exponentielle, cout]
+
+calculs:
+  - intro: |
+      **Compter.** Dans un petit texte, « le » apparaît 24 fois. Il est suivi 6 fois de « camion ».
+    etapes:
+      - latex: 'P(\text{camion} \mid \text{le}) = \frac{6}{24}'
+        note: "On range les 24 « le », et on regarde la part suivie de « camion »."
+        verification: '6 / 24 == 1 / 4'
+      - latex: '= 0{,}25'
+        note: "Un « le » sur quatre annonce un camion."
+        verification: '6 / 24 == 0.25'
+  - intro: |
+      **Une phrase de 3 mots.** Le modèle a donné aux vrais mots les probabilités 0,5, puis 0,25, puis 0,125.
+    etapes:
+      - latex: 'P(\text{phrase}) = 0{,}5 \times 0{,}25 \times 0{,}125'
+        note: "Un facteur par mot."
+        verification: 'proche(0.5 * 0.25 * 0.125, 1 / 2 * 1 / 4 * 1 / 8)'
+      - latex: '= \frac{1}{2 \times 4 \times 8} = \frac{1}{64}'
+        note: "La probabilité d'une phrase est toujours minuscule. Elle ne dit rien toute seule : une phrase longue en a une plus petite."
+        verification: '0.5 * 0.25 * 0.125 == 1 / 64'
+      - latex: 'J = \frac{\ln 2 + \ln 4 + \ln 8}{3} = \frac{\ln 64}{3} \approx 1{,}386'
+        note: "Moins le logarithme de 1/2, c'est le logarithme de 2. Et une somme de logarithmes est le logarithme du produit."
+        verification: 'proche((math.log(2) + math.log(4) + math.log(8)) / 3, math.log(64) / 3) and round(math.log(64) / 3, 3) == 1.386'
+      - latex: '\text{perplexité} = e^{1{,}386} \approx 4'
+        note: "Le modèle a hésité, en moyenne, comme entre 4 mots. Contrôle : 4 × 4 × 4 = 64."
+        verification: 'round(math.exp(1.386), 2) == 4.0 and 4 ** 3 == 64'
+  - intro: |
+      **Le repère du hasard.** Un modèle qui ne sait rien donne la même probabilité à chacun des $V = 1\,000$ mots du vocabulaire.
+    etapes:
+      - latex: 'J = -\ln \frac{1}{1\,000} = \ln 1\,000 \approx 6{,}908'
+        note: "Le même coût à chaque mot, donc aussi en moyenne."
+        verification: 'proche(-math.log(1 / 1000), math.log(1000)) and round(math.log(1000), 3) == 6.908'
+      - latex: '\text{perplexité} = e^{\ln 1\,000} = 1\,000'
+        note: "Il hésite entre tous les mots. Un modèle utile doit faire bien mieux que V."
+        verification: 'proche(math.exp(math.log(1000)), 1000)'
+
+python:
+  intro: |
+    Le calcul de la phrase, puis un texte de 2 000 mots qui valent tous 0,25. Pourquoi ne calcule-t-on jamais le produit directement ?
+  code: |
+    import numpy as np
+
+    p = np.array([0.5, 0.25, 0.125])
+    print("Phrase :", p[0] * p[1] * p[2])
+    J = -np.log(p).mean()
+    print("Coût :", J.round(3))
+    print("Perplexité :", np.exp(J).round(3))
+
+    long = 0.25 * np.ones(2000)
+    produit = 1
+    for facteur in long:
+        produit = produit * facteur
+    print("Produit de 2 000 mots :", produit)
+    J = -np.log(long).mean()
+    print("Perplexité :", np.exp(J).round(3))
+  sortie: |
+    Phrase : 0.015625
+    Coût : 1.386
+    Perplexité : 4.0
+    Produit de 2 000 mots : 0.0
+    Perplexité : 4.0
+  remarque: |
+    Le produit de 2 000 petits nombres est trop petit pour l'ordinateur : il affiche 0.0. La moyenne des logarithmes, elle, ne pose aucun problème, et la perplexité ne dépend plus de la longueur du texte.
+
+graphique:
+  type: perplexite
+  consigne: |
+    Trois mots, trois probabilités. Mets-les toutes à 0,5 et lis la perplexité. Puis baisse un seul curseur au minimum : que coûte une seule grosse surprise ?
+
+utilite:
+  - vers: t6-5
+    pourquoi: "Une fois les probabilités connues, il faut choisir un mot : toujours le premier, ou parfois un autre ?"
+  - vers: 6-05
+    pourquoi: "Tu construiras un modèle de langue en comptant, et tu mesureras sa perplexité sur des phrases nouvelles."
+  - vers: n4
+    pourquoi: "Tu liras ces probabilités dans un vrai modèle de langue."
+
+hypotheses:
+  - "Compter les paires suppose que seul le dernier mot compte. C'est faux, mais simple : on appelle ce modèle un bigramme. Un transformer regarde tout le début du texte."
+  - "Les vrais modèles prédisent des **jetons**, des morceaux de mots. Deux perplexités ne se comparent que sur le même texte, découpé de la même façon."
+  - "La lettre $p_i$ est ici la probabilité donnée au mot numéro i. $P$, suivi d'une parenthèse, est une probabilité, et non le résultat d'un produit."
+  - "Si le modèle a donné 0 à un mot qui arrive vraiment, le logarithme n'existe pas : la perplexité devient infinie. La leçon suivante montre comment l'éviter."
+
+exercices:
+  - id: compter-un-suivant
+    type: numerique
+    titre: Après « client »
+    consigne: |
+      Dans un texte, « client » apparaît 20 fois. Il est suivi 8 fois de « commande » et 12 fois de « attend ». Quelle probabilité le modèle donne-t-il à « commande » après « client » ?
+    reponse: 0.4
+    tolerance: 0.001
+    verification: '8 / 20 == 0.4 and 8 + 12 == 20'
+    indices:
+      - "Parmi toutes les fois où l'on voit « client », quelle part est suivie de « commande » ?"
+      - "Divise le nombre de paires par le nombre de « client »."
+      - "8 ÷ 20."
+    explication: |
+      $\frac{8}{20} = 0{,}4$. Il reste $\frac{12}{20} = 0{,}6$ pour « attend » : les probabilités de tous les mots suivants font toujours 1. Un mot jamais vu après « client » reçoit 0.
+
+  - id: une-perplexite
+    type: numerique
+    titre: Lire une perplexité
+    consigne: |
+      Sur une phrase de 4 mots, un modèle a donné 0,2 à chacun des vrais mots. Quelle est sa perplexité ?
+    reponse: 5
+    tolerance: 0.01
+    verification: 'proche(math.exp(-np.log([0.2, 0.2, 0.2, 0.2]).mean()), 5)'
+    indices:
+      - "Si toutes les probabilités sont égales, que vaut leur coût moyen ?"
+      - "J est égal à moins le logarithme de 0,2. Et 0,2, c'est un cinquième."
+      - "e puissance ln 5."
+    explication: |
+      $J = -\ln 0{,}2 = \ln 5$, donc la perplexité vaut $e^{\ln 5} = 5$. Donner 0,2 au bon mot, c'est bien hésiter entre 5 mots à égalité.
+
+  - id: mot-impossible
+    type: lecture
+    titre: Une probabilité nulle
+    question: |
+      Un modèle donne 0,9 à 99 mots d'un texte, et 0 au dernier. Que vaut sa perplexité ?
+    choix: ["Elle est infinie", "À peu près 1,1", "0"]
+    bonne: 0
+    verification: 'math.exp(-(99 * math.log(0.9) + math.log(1e-300)) / 100) > 900'
+    indices:
+      - "Que vaut le produit des 100 probabilités ?"
+      - "Le coût contient le logarithme de 0. Vers quoi va le logarithme quand un nombre s'approche de 0 ?"
+      - "Vers moins l'infini. Et J porte un signe moins."
+    explication: |
+      Un seul mot jugé impossible suffit : $-\ln p$ grandit sans fin quand $p$ s'approche de 0. Un modèle ne doit donc jamais dire « impossible », seulement « très improbable ».
+
+resume:
+  - "Un modèle de langue donne une probabilité à chaque mot suivant. Écrire, c'est recommencer mot après mot."
+  - "Son coût est l'entropie croisée : la moyenne des -ln p des vrais mots."
+  - "Perplexité = e puissance le coût : entre combien de mots il hésite. Au hasard, elle vaut V."
+
+revision:
+  - notion: perplexite
+    question: "Deux modèles lisent le même texte inconnu. A obtient une perplexité de 12, B de 30. Lequel est le meilleur ?"
+    choix: ["A, car il hésite moins", "B, car son score est plus grand", "On ne peut pas savoir"]
+    bonne: 0
+    verification: 'math.log(12) < math.log(30)'
+    explication: "La perplexité mesure l'hésitation : 12 mots possibles au lieu de 30. Plus elle est petite, mieux c'est."
+  - notion: perplexite
+    question: "Un modèle donne toujours 0,1 au vrai mot. Quelle est sa perplexité ?"
+    choix: ["10", "0,1", "1"]
+    bonne: 0
+    verification: 'proche(math.exp(-math.log(0.1)), 10)'
+    explication: "Donner une chance sur dix au bon mot, c'est hésiter entre 10 mots. La perplexité vaut 1 seulement si le modèle est sûr de lui, et a raison, à chaque mot."
+  - notion: perplexite
+    question: "Que fait un modèle de langue, à la base ?"
+    choix: ["Il donne une probabilité à chaque mot suivant possible", "Il cherche la réponse dans une base de phrases", "Il applique des règles de grammaire écrites à la main"]
+    bonne: 0
+    explication: "Il annonce une probabilité pour chaque mot suivant, puis un mot est choisi, et il recommence. Rien ne garantit donc que la phrase soit vraie."
+
+approfondir:
+  - titre: Pourquoi « entre 4 mots »
+    intro: |
+      Montrons que la perplexité est une moyenne des hésitations $\frac{1}{p_i}$. C'est une moyenne particulière, dite **géométrique** : on multiplie, puis on prend la racine n-ième. On suit le calcul sur les probabilités 0,5, 0,25 et 0,125.
+    etapes:
+      - latex: 'e^J = e^{\frac{1}{n}\left(\ln \frac{1}{p_1} + \dots + \ln \frac{1}{p_n}\right)}'
+        note: "Moins ln p est égal à ln de 1 sur p."
+        verification: 'proche(-math.log(0.25), math.log(1 / 0.25))'
+      - latex: '= e^{\frac{1}{n} \ln\left(\frac{1}{p_1} \times \dots \times \frac{1}{p_n}\right)}'
+        note: "Une somme de logarithmes est le logarithme du produit."
+        verification: 'proche(math.log(2) + math.log(4) + math.log(8), math.log(2 * 4 * 8))'
+      - latex: '= \left(\frac{1}{p_1} \times \dots \times \frac{1}{p_n}\right)^{1/n}'
+        note: "Car e puissance (1/n) fois ln A est A puissance 1/n."
+        verification: 'proche(math.exp(math.log(64) / 3), 64 ** (1 / 3))'
+      - latex: '(2 \times 4 \times 8)^{1/3} = 64^{1/3} = 4'
+        note: "Le modèle a hésité entre 2, puis 4, puis 8 mots. Quatre à chaque fois aurait donné la même probabilité totale."
+        verification: 'proche((2 * 4 * 8) ** (1 / 3), 4) and 4 * 4 * 4 == 2 * 4 * 8'
+    conclusion: |
+      La perplexité répond à la question : « entre combien de mots équiprobables aurait-il fallu hésiter, à chaque pas, pour arriver à la même probabilité ? »

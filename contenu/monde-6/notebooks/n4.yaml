@@ -1,0 +1,419 @@
+id: n4
+prerequis: [n1, 6-04, 6-05, t6-4, t6-5]
+duree_min: 50
+paquets: [torch, transformers]
+modeles:
+  - nom: Qwen/Qwen3-0.6B
+    taille: "1,5 Go"
+    role: "un petit modèle de langue, libre d'usage, qui écrit les réponses"
+
+but: |
+  Ton bigramme connaissait 33 mots et regardait seulement le dernier. Voici un vrai modèle de langue : 28 blocs transformer, et tout le début du texte sous les yeux. Il tourne sur ta machine, sans compte ni clé.
+
+  C'est un **petit** modèle : ceux des assistants connus sont des centaines de fois plus gros. Ses erreurs seront donc faciles à voir, et c'est très utile pour apprendre. Tu vas :
+
+  - regarder comment il découpe un texte en jetons ;
+  - lire ses probabilités, et calculer sa perplexité ;
+  - régler sa température ;
+  - lui donner des consignes, et **mesurer** laquelle marche le mieux.
+
+  Compte trois à cinq minutes de calcul en tout, sans carte graphique, et 5 Go de mémoire libre.
+
+parties:
+  - titre: Charger le modèle
+    cellules:
+      - type: texte
+        texte: |
+          `transformers` est la bibliothèque la plus utilisée pour lancer ces modèles. Le premier lancement télécharge 1,5 Go : compte quelques minutes. Les suivants vont vite.
+
+          Pour essayer un autre modèle, il suffira de changer la ligne `NOM`.
+      - type: code
+        code: |
+          import torch
+          from transformers import AutoModelForCausalLM, AutoTokenizer
+
+          NOM = "Qwen/Qwen3-0.6B"
+          decoupeur = AutoTokenizer.from_pretrained(NOM)
+          modele = AutoModelForCausalLM.from_pretrained(NOM, dtype=torch.float32)
+          modele.eval()
+
+          reglages = sum(p.numel() for p in modele.parameters())
+          print(f"{reglages:,} réglages")
+          c = modele.config
+          print(c.num_hidden_layers, "blocs,", c.num_attention_heads, "têtes")
+          print(c.hidden_size, "nombres par jeton,", c.vocab_size, "jetons connus")
+        attendu: |
+          assert 590e6 < reglages < 610e6
+          assert (c.num_hidden_layers, c.num_attention_heads, c.hidden_size) == (28, 16, 1024)
+      - type: texte
+        texte: |
+          Environ 600 millions de réglages, cinq fois plus que GPT-2. Ce sont les mêmes pièces que dans ta leçon : une table d'embeddings, puis 28 fois « attention, raccourci, petit réseau, raccourci ».
+
+  - titre: Des jetons, pas des mots
+    cellules:
+      - type: texte
+        texte: |
+          Le découpeur transforme un texte en numéros. Il ne coupe pas aux espaces : il connaît des morceaux fréquents, et compose les mots rares avec plusieurs morceaux.
+      - type: code
+        code: |
+          def morceaux(texte):
+              numeros = decoupeur(texte)["input_ids"]
+              return [decoupeur.decode([n]) for n in numeros]
+
+          for texte in ["The truck delivers cement.", "Le camion livre le ciment.", "Le transpalette est déchargé."]:
+              m = morceaux(texte)
+              print(len(texte.split()), "mots,", len(m), "jetons :", m)
+        attendu: |
+          assert len(morceaux("Le transpalette est déchargé.")) > len(morceaux("The truck delivers cement."))
+          assert "".join(morceaux("Le camion livre le ciment.")) == "Le camion livre le ciment."
+      - type: texte
+        texte: |
+          Le français coûte plus de jetons que l'anglais, car le modèle a lu surtout de l'anglais et du chinois. Or tout se compte en jetons : la longueur maximale d'un texte, le temps de calcul, et le prix quand le service est payant.
+      - type: exercice
+        id: compter-les-jetons
+        titre: Combien de jetons par mot
+        consigne: |
+          Écris `jetons_par_mot(texte)` : le nombre de jetons divisé par le nombre de mots. Un mot est ce qui est séparé par des espaces.
+        depart: |
+          def jetons_par_mot(texte):
+              return ___
+
+          print(round(jetons_par_mot("Le magasinier range les palettes de ciment sous le hangar."), 2))
+        solution: |
+          def jetons_par_mot(texte):
+              return len(decoupeur(texte)["input_ids"]) / len(texte.split())
+
+          print(round(jetons_par_mot("Le magasinier range les palettes de ciment sous le hangar."), 2))
+        controle: |
+          assert abs(jetons_par_mot("un deux") - len(decoupeur("un deux")["input_ids"]) / 2) < 1e-9, "Divise le nombre de jetons par le nombre de mots."
+          assert jetons_par_mot("transpalettes déchargés") > 1, "Un mot rare compte plusieurs jetons."
+        explication: |
+          `decoupeur(texte)["input_ids"]` est la liste des numéros. Un rapport de 1,5 veut dire qu'une page de 400 mots coûte environ 600 jetons. Avant de payer un service, mesure ce rapport sur **tes** textes.
+        indices:
+          - "Où trouve-t-on la liste des numéros de jetons ?"
+          - "`len(decoupeur(texte)[\"input_ids\"])` donne le nombre de jetons."
+          - "Divise par `len(texte.split())`."
+
+  - titre: Lire dans ses probabilités
+    cellules:
+      - type: texte
+        texte: |
+          Le modèle rend un score pour chaque jeton connu, à chaque place du texte. La dernière ligne concerne le jeton qui n'est pas encore écrit. Un softmax, et l'on a ses probabilités.
+      - type: code
+        code: |
+          def suivants(texte, k=5):
+              entree = decoupeur(texte, return_tensors="pt")
+              with torch.no_grad():
+                  scores = modele(**entree).logits[0, -1]
+              p = torch.softmax(scores, dim=0)
+              chances, numeros = p.topk(k)
+              return [(decoupeur.decode([n]), round(c, 3)) for c, n in zip(chances.tolist(), numeros.tolist())]
+
+          for debut in ["La capitale de la France est", "Le chauffeur conduit le", "Le chat dort sur le"]:
+              print(debut)
+              for mot, chance in suivants(debut):
+                  print(f"   {100 * chance:5.1f} %  {mot!r}")
+        attendu: |
+          assert suivants("La capitale de la France est")[0][0].strip() == "Paris"
+      - type: exercice
+        id: perplexite-d-une-phrase
+        titre: Une phrase le surprend-elle ?
+        consigne: |
+          Écris la fin de `perplexite(texte)`. `p_vrais` contient déjà la probabilité donnée à chaque vrai jeton. Applique la formule de la fiche : `e` puissance le coût moyen.
+        depart: |
+          def perplexite(texte):
+              numeros = decoupeur(texte, return_tensors="pt")["input_ids"][0]
+              with torch.no_grad():
+                  scores = modele(numeros[None]).logits[0]
+              # La ligne i prédit le jeton i + 1
+              p = torch.softmax(scores[:-1], dim=1)
+              p_vrais = p[torch.arange(len(numeros) - 1), numeros[1:]]
+              return ___
+
+          print(perplexite("Le camion livre le ciment sur le chantier."))
+          print(perplexite("Le chantier livre sur ciment camion le le."))
+        solution: |
+          def perplexite(texte):
+              numeros = decoupeur(texte, return_tensors="pt")["input_ids"][0]
+              with torch.no_grad():
+                  scores = modele(numeros[None]).logits[0]
+              # La ligne i prédit le jeton i + 1
+              p = torch.softmax(scores[:-1], dim=1)
+              p_vrais = p[torch.arange(len(numeros) - 1), numeros[1:]]
+              return torch.exp(-torch.log(p_vrais).mean()).item()
+
+          print(perplexite("Le camion livre le ciment sur le chantier."))
+          print(perplexite("Le chantier livre sur ciment camion le le."))
+        controle: |
+          import math
+          normale = perplexite("Le camion livre le ciment sur le chantier.")
+          melangee = perplexite("Le chantier livre sur ciment camion le le.")
+          assert 1 < normale < 1000, "La perplexité est toujours plus grande que 1 : vérifie le signe moins."
+          assert melangee > 3 * normale, "Une phrase mélangée doit surprendre beaucoup plus."
+        explication: |
+          Les mêmes mots, dans un autre ordre, surprennent bien davantage le modèle : il a appris la grammaire sans qu'on la lui enseigne. Ton bigramme avait une perplexité de 3,5, mais sur 33 mots et des phrases très répétitives. Deux perplexités ne se comparent que sur le même texte et le même découpage.
+        indices:
+          - "Il manque trois opérations, de l'intérieur vers l'extérieur. La première est un logarithme."
+          - "Le coût est `-torch.log(p_vrais).mean()`."
+          - "`torch.exp(...)` de ce coût, puis `.item()` pour obtenir un nombre simple."
+
+  - titre: La température
+    cellules:
+      - type: texte
+        texte: |
+          Écrire, c'est tirer un jeton, l'ajouter, et recommencer. Voici la même boucle que dans ta leçon, avec le vrai modèle. Le pourcentage affiché est la chance du jeton favori, juste après « Le chauffeur conduit le ».
+      - type: code
+        code: |
+          def ecrire(debut, T, longueur=8):
+              numeros = decoupeur(debut, return_tensors="pt")["input_ids"]
+              for tour in range(longueur):
+                  with torch.no_grad():
+                      scores = modele(numeros).logits[0, -1]
+                  p = torch.softmax(scores / T, dim=0)
+                  tirage = torch.multinomial(p, 1)
+                  numeros = torch.cat([numeros, tirage[None]], dim=1)
+              return decoupeur.decode(numeros[0])
+
+          debut = "Le chauffeur conduit le"
+          with torch.no_grad():
+              scores = modele(**decoupeur(debut, return_tensors="pt")).logits[0, -1]
+
+          favori, textes = {}, {}
+          for T in [0.2, 1.0, 2.0]:
+              torch.manual_seed(0)
+              favori[T] = torch.softmax(scores / T, dim=0).max().item()
+              textes[T] = [ecrire(debut, T) for i in range(3)]
+              print(f"Température {T}, favori : {100 * favori[T]:.2f} %")
+              for t in textes[T]:
+                  print("  ", repr(t))
+        attendu: |
+          assert favori[0.2] > 5 * favori[1.0] > 5 * favori[2.0]
+          assert any(ord(lettre) > 879 for t in textes[2.0] for lettre in t)
+      - type: texte
+        texte: |
+          Froid, le modèle garde ses jetons favoris : le texte ressemble à du français, mais tourne en rond. À 2, les 151 936 jetons ont presque tous leur chance, et le texte mélange des alphabets.
+
+          Pour la suite, nous prendrons toujours le jeton le plus probable (`do_sample=False`). La même question donnera la même réponse, et l'on pourra mesurer.
+
+  - titre: Lui parler
+    cellules:
+      - type: texte
+        texte: |
+          Un modèle qui dialogue reste un modèle qui prédit la suite. On lui présente la conversation comme un seul texte, avec des repères : qui parle, et à qui c'est le tour. Le découpeur fabrique ce texte, que l'on appelle le **prompt**.
+
+          - `system` donne la consigne générale ;
+          - `user` contient ta demande ;
+          - `assistant` annonce la réponse, que le modèle complète.
+
+          Ce modèle sait aussi écrire un brouillon entre deux balises `<think>` avant de répondre. C'est plus long : `enable_thinking=False` lui donne un brouillon déjà vide.
+      - type: code
+        code: |
+          def demander(demande, consigne=None, longueur=60):
+              messages = [{"role": "user", "content": demande}]
+              if consigne:
+                  messages = [{"role": "system", "content": consigne}] + messages
+              texte = decoupeur.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+              entree = decoupeur(texte, return_tensors="pt")
+              with torch.no_grad():
+                  sortie = modele.generate(**entree, max_new_tokens=longueur, do_sample=False, temperature=None, top_p=None, top_k=None)
+              reponse = sortie[0, entree["input_ids"].shape[1]:]
+              return decoupeur.decode(reponse, skip_special_tokens=True).strip()
+
+          exemple = [{"role": "user", "content": "Bonjour"}]
+          print(decoupeur.apply_chat_template(exemple, tokenize=False, add_generation_prompt=True, enable_thinking=False))
+          print("---")
+          COURT = "Tu réponds en français, en une phrase courte."
+          r1 = demander("À quoi sert un transpalette ?", COURT)
+          r2 = demander("Quelle est la procédure P42 de mon dépôt ?", COURT)
+          print(r1)
+          print(r2)
+        attendu: |
+          assert "palettes" not in r1 and "soul" not in r1
+          assert "ne sais pas" not in r2 and "P42" in r2
+      - type: texte
+        texte: |
+          Un transpalette est un chariot à main, qui soulève et déplace des palettes. Quant à la procédure P42, elle n'existe pas. Le modèle a pourtant répondu aux deux, sans hésiter, dans un français correct.
+
+          Voilà une **hallucination**. Il n'a pas menti : il a écrit une suite vraisemblable, c'est son seul métier. Rien dans le ton ne signale l'erreur. Un modèle plus gros se trompe moins souvent, mais de la même manière.
+
+          Une réponse sans source ne vaut donc rien. En revanche, quand la réponse est **dans le texte que tu lui donnes**, même ce petit modèle devient utile.
+
+  - titre: Mesurer une consigne
+    cellules:
+      - type: texte
+        texte: |
+          Un besoin réel : transformer des messages de clients en lignes de commande. Trois informations à trouver, l'article, la quantité et le jour, à rendre en **JSON**, le format que Python lit avec `json.loads`.
+
+          Voici dix messages, avec la bonne réponse écrite d'avance. La fonction `mesurer` compte deux choses : les réponses lisibles, et les réponses entièrement justes.
+      - type: code
+        code: |
+          import json
+
+          COMMANDES = [
+              ("Bonjour, il nous faudrait 12 palettes de ciment pour mardi.", "ciment", 12, "mardi"),
+              ("Pouvez-vous livrer 300 parpaings vendredi matin ? Merci.", "parpaings", 300, "vendredi"),
+              ("Je veux 5 sacs de sable, livraison lundi.", "sable", 5, "lundi"),
+              ("Pour jeudi : 40 planches, comme la dernière fois.", "planches", 40, "jeudi"),
+              ("On a besoin de gravier, 8 sacs, au plus tard mercredi.", "gravier", 8, "mercredi"),
+              ("Commande urgente de 25 tuiles pour samedi.", "tuiles", 25, "samedi"),
+              ("Notre chantier démarre mardi, prévoyez 60 briques.", "briques", 60, "mardi"),
+              ("Il manque 3 portes. Vous pouvez passer lundi ?", "portes", 3, "lundi"),
+              ("Merci d'envoyer 150 carreaux jeudi avant midi.", "carreaux", 150, "jeudi"),
+              ("Vendredi, il me faut 2 fenêtres.", "fenêtres", 2, "vendredi"),
+          ]
+
+          def lire(reponse):
+              try:
+                  return json.loads(reponse)
+              except ValueError:
+                  return None
+
+          def mesurer(fabriquer, bavard=False):
+              lisibles = justes = 0
+              for message, article, quantite, jour in COMMANDES:
+                  reponse = demander(fabriquer(message))
+                  trouve = lire(reponse)
+                  if trouve is not None:
+                      lisibles += 1
+                  if trouve == {"article": article, "quantite": quantite, "jour": jour}:
+                      justes += 1
+                  elif bavard:
+                      print("  raté :", reponse)
+              return lisibles, justes
+
+          def vague(message):
+              return "Extrais les informations de cette commande : " + message
+
+          CONSIGNE = (
+              "Extrais la commande du message. Réponds seulement en JSON, "
+              'avec les clés "article", "quantite" et "jour".'
+          )
+
+          def precis(message):
+              return CONSIGNE + "\n\nMessage : " + message
+
+          note_vague, note_precis = mesurer(vague), mesurer(precis)
+          print("vague  :", note_vague[0], "lisibles,", note_vague[1], "justes")
+          print("précis :", note_precis[0], "lisibles,", note_precis[1], "justes")
+          print(demander(precis(COMMANDES[0][0])))
+        attendu: |
+          assert note_vague[0] <= 2 and note_vague[1] <= 1
+          assert note_precis[0] >= 8 and note_precis[1] <= 4
+      - type: texte
+        texte: |
+          La demande vague donne des phrases ou des listes, chaque fois différentes : aucun programme ne peut les lire. En imposant un format, presque toutes les réponses deviennent lisibles. Elles restent fausses pour la plupart : le modèle n'a pas compris que l'article est **un seul mot**, et recopie toute la phrase.
+
+          On pourrait ajouter des règles. Il y a souvent plus efficace : **montrer**.
+      - type: exercice
+        id: donner-un-exemple
+        titre: Montrer un exemple
+        consigne: |
+          Écris dans `EXEMPLE` un message inventé et la réponse attendue, en JSON. Garde les trois clés dans le même ordre. N'utilise aucun des dix messages : ils servent à mesurer.
+        depart: |
+          EXEMPLE = """
+          Exemple
+          Message : ___
+          Réponse : ___
+          """
+
+          def avec_exemple(message):
+              return CONSIGNE + "\n" + EXEMPLE + "\nMessage : " + message + "\nRéponse :"
+
+          note_exemple = mesurer(avec_exemple, bavard=True)
+          print("avec un exemple :", note_exemple[0], "lisibles,", note_exemple[1], "justes")
+        solution: |
+          EXEMPLE = """
+          Exemple
+          Message : Livrez-nous 7 sacs de plâtre mercredi, svp.
+          Réponse : {"article": "plâtre", "quantite": 7, "jour": "mercredi"}
+          """
+
+          def avec_exemple(message):
+              return CONSIGNE + "\n" + EXEMPLE + "\nMessage : " + message + "\nRéponse :"
+
+          note_exemple = mesurer(avec_exemple, bavard=True)
+          print("avec un exemple :", note_exemple[0], "lisibles,", note_exemple[1], "justes")
+        controle: |
+          assert "___" not in EXEMPLE, "Remplace les deux trous : un message, et sa réponse."
+          assert not any(c[0] in EXEMPLE for c in COMMANDES), "Un message de la mesure ne peut pas servir d'exemple."
+          modele_json = lire(EXEMPLE.split("Réponse :")[1])
+          assert modele_json is not None, "La réponse doit être du JSON : des accolades, et des guillemets doubles autour des textes."
+          assert list(modele_json) == ["article", "quantite", "jour"], "Garde les trois clés, dans cet ordre."
+          assert note_exemple[1] > note_precis[1], "Le nombre de réponses justes doit monter. Ton exemple a-t-il un article en un seul mot ?"
+        explication: |
+          Un seul exemple, et le nombre de réponses justes monte nettement. Aucun réglage du modèle n'a changé : il prédit la suite d'un texte où cette façon de répondre est maintenant évidente. Regarde ce qui reste raté. En préparant ce notebook, nous avons vu « vendredi matin » au lieu de « vendredi », « grain » au lieu de « gravier », et un jour recopié depuis l'exemple. Un exemple guide, il ne garantit rien : le programme qui reçoit la réponse doit la contrôler.
+        indices:
+          - "Que voudrais-tu lire si un client commandait 7 sacs de plâtre pour mercredi ?"
+          - "La réponse commence par `{\"article\": ` et finit par une accolade."
+          - "`{\"article\": \"plâtre\", \"quantite\": 7, \"jour\": \"mercredi\"}`, avec le message qui va avec."
+      - type: texte
+        texte: |
+          Tu as amélioré un prompt comme un modèle du Monde 4 : une mesure, une référence, un changement à la fois. Deux réserves.
+
+          - Dix messages, c'est très peu. La marge d'erreur est énorme.
+          - Si tu essaies vingt prompts sur ces dix messages, le meilleur gagnera en partie par chance. Garde d'autres messages pour le contrôle final.
+
+exercices:
+  - id: marge-du-prompt
+    type: numerique
+    titre: La marge d'une petite mesure
+    consigne: |
+      Un prompt donne 6 réponses justes sur 10. Quelle est la marge à 95 %, en points de pourcentage ? Arrondis à l'entier.
+    reponse: 30
+    verification: 'round(100 * 1.96 * math.sqrt(0.6 * (1 - 0.6) / 10)) == 30'
+    indices:
+      - "C'est la formule de l'intervalle de confiance d'une proportion, du Monde 3."
+      - "1,96 fois la racine de p × (1 - p) ÷ n, avec p = 0,6 et n = 10."
+      - "La racine de 0,024 vaut environ 0,155."
+    explication: |
+      1,96 × 0,155 ≈ 0,30, soit 30 points. Le vrai taux est quelque part entre 30 % et 90 %. Pour une marge de 10 points, il faudrait une centaine de messages.
+
+  - id: format-ou-exemple
+    type: lecture
+    titre: Lisible n'est pas juste
+    question: |
+      Avec la consigne précise, presque toutes les réponses étaient en JSON, mais peu étaient justes. Qu'en déduire ?
+    choix: ["Un format imposé rend la réponse lisible, pas vraie", "Le JSON fait perdre des informations", "Le modèle a besoin d'une température plus haute"]
+    bonne: 0
+    indices:
+      - "Que vérifie `json.loads` : la forme, ou le contenu ?"
+      - "Une réponse comme `{\"article\": \"Il manque 3 portes\"}` est-elle du JSON correct ?"
+      - "La forme est bonne et le contenu faux : ce sont deux mesures séparées."
+    explication: |
+      `json.loads` contrôle seulement la forme. Le contenu se vérifie à part : l'article existe-t-il dans le catalogue ? La quantité est-elle raisonnable ? C'est pour cela que `mesurer` compte deux nombres.
+
+  - id: transpalette-invente
+    type: erreur
+    titre: Une réponse sûre d'elle
+    question: |
+      Un collègue dit : « Le modèle a répondu sans hésiter sur la procédure P42, donc elle existe. » Où est l'erreur ?
+    choix: ["Le modèle écrit une suite vraisemblable, même quand il ne sait pas", "Il fallait poser la question en anglais", "Le modèle avait oublié de chercher dans les fichiers du dépôt"]
+    bonne: 0
+    indices:
+      - "Que calcule le modèle à chaque jeton ?"
+      - "Une probabilité, à partir du texte déjà écrit. A-t-il accès aux fichiers du dépôt ?"
+      - "Le ton d'une phrase dit-il quelque chose de sa vérité ?"
+    explication: |
+      Le modèle ne consulte rien : il prédit des jetons. « La procédure P42 est… » appelle une suite, il l'écrit. Pour une réponse fiable, il faut lui donner la page. C'est le sujet du notebook suivant.
+
+resume:
+  - "Un modèle de langue découpe le texte en jetons, et prédit le suivant. Son ton est assuré, même quand il invente."
+  - "Un bon prompt dit la tâche, impose un format et montre un exemple."
+  - "Un prompt se juge sur des cas dont la réponse est connue d'avance, avec toujours la même température."
+
+revision:
+  - notion: prompts
+    question: "Ton programme doit lire la réponse d'un modèle de langue. Que faut-il ajouter au prompt ?"
+    choix: ["Le format exact, avec un exemple rempli", "« Réponds le mieux possible »", "La même question, écrite deux fois"]
+    bonne: 0
+    explication: "Un format imposé rend la réponse lisible par un programme, et l'exemple montre ce que doit contenir chaque clé."
+  - notion: prompts
+    question: "Tu veux comparer deux prompts. Quelle est la bonne méthode ?"
+    choix: ["Les essayer sur les mêmes messages, avec les réponses écrites d'avance", "Essayer chacun une fois, et garder la plus belle réponse", "Demander au modèle lequel il préfère"]
+    bonne: 0
+    explication: "Mêmes cas, bonnes réponses connues, un compte à la fin : c'est la seule comparaison honnête."
+  - notion: prompts
+    question: "Pourquoi prendre toujours le jeton le plus probable quand on mesure un prompt ?"
+    choix: ["Pour que la même question donne la même réponse", "Pour que le modèle réfléchisse plus longtemps", "Pour que toutes les réponses soient vraies"]
+    bonne: 0
+    explication: "Sans tirage au hasard, un changement de note vient du prompt, et non de la chance. Cela ne rend pas les réponses plus vraies."

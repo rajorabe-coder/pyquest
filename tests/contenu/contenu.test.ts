@@ -230,6 +230,52 @@ print(facture(q, y_val, choisir_seuil(q, y_val)), facture(p_val, y_val, seuil))`
   expect([r.erreur, r.sortie.trim().split('\n').at(-1)]).toEqual([null, '1920 2100']);
 });
 
+it('les mesures données par la leçon 6-07 sont refaites sur les questions du boss 6', async () => {
+  await python.charger(['pandas']);
+  const { boss } = lesBoss.find((b) => b.boss.id === 'boss-6')!;
+  const mesures = lecons.find((l) => l.lecon.id === '6-07')!.lecon.fichiers['essais.csv']!;
+  const refaire = `
+import numpy as np
+import pandas as pd
+
+def decouper(texte):
+    for signe in ".,:?'-":
+        texte = texte.lower().replace(signe, " ")
+    return texte.split()
+
+pages = pd.read_csv("procedures.csv", sep=";").dropna().drop_duplicates().reset_index(drop=True)
+textes = (pages["titre"] + " " + pages["texte"]).tolist()
+vocab = {m: i for i, m in enumerate(dict.fromkeys(m for t in textes for m in decouper(t)))}
+
+def compter(texte):
+    v = np.zeros(len(vocab))
+    for m in decouper(texte):
+        if m in vocab:
+            v[vocab[m]] += 1
+    return v
+
+C = np.array([compter(t) for t in textes])
+rarete = np.log(len(textes) / (C > 0).sum(axis=0))
+questions = pd.concat([pd.read_csv(f, sep=";") for f in ["reglage.csv", "examen.csv"]])
+questions = questions[questions["page"] != "aucune"]
+
+def rangs(poids):
+    D = C * poids
+    D = D / np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-9)
+    liste = []
+    for q, page in zip(questions["question"], questions["page"]):
+        ordre = np.argsort(-(D @ (compter(q) * poids)), kind="stable")
+        r = pages["id"].iloc[ordre].tolist().index(page) + 1
+        liste.append(r if r <= 10 else 0)
+    return liste
+
+print("question,moteur_a,moteur_b")
+for i, (a, b) in enumerate(zip(rangs(np.ones(len(vocab))), rangs(rarete)), 1):
+    print(f"{i},{a},{b}")`;
+  const r = python.executer(refaire, [], boss.fichiers);
+  expect([r.erreur, r.sortie.trim()]).toEqual([null, mesures.trim()]);
+});
+
 const REPERE = /\\sym\{([a-z0-9-]+)\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g;
 /** Mise en forme et signes déjà connus. Tout le reste doit être un symbole expliqué. */
 const NEUTRES = /\\text\{[^{}]*\}|\\(?:begin|end)\{aligned\}|\\\\|\\(times|frac|sqrt|dots|left|right|to|Rightarrow|mid|pm|approx|neq|le|ge|qquad|quad|[,;%{} ])/g;
@@ -292,7 +338,7 @@ describe.each(notebooks)('notebook $notebook.id', ({ notebook }) => {
   it('annonce exactement les paquets qu’il utilise', () => {
     // mlflow n'est pas annoncé : la cellule qui s'en sert fonctionne aussi sans lui.
     const code = cellules.map((c) => (c.type === 'code' ? c.code : c.type === 'exercice' ? c.solution : '')).join('\n');
-    const importes = [...code.matchAll(/^\s*(?:import|from) (torch|numpy|pandas|matplotlib|sklearn)\b/gm)].map((m) => PAQUETS[m[1]!] ?? m[1]!);
+    const importes = [...code.matchAll(/^\s*(?:import|from) (torch|transformers|numpy|pandas|matplotlib|sklearn)\b/gm)].map((m) => PAQUETS[m[1]!] ?? m[1]!);
     expect([...new Set(importes)].sort()).toEqual([...notebook.paquets].sort());
   });
   it('a des exercices aux identifiants uniques', () => {

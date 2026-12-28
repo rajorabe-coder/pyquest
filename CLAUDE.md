@@ -12,7 +12,7 @@ Jeu d'apprentissage en français : des bases de Python à l'IA, avec les maths u
 | `npm run build` | valide le contenu, vérifie les types, construit `dist/` |
 | `npm run test:navigateur` | teste `dist/` dans un navigateur (faire `build` avant) |
 | `npm run verifier` | tout ce qui précède, dans l'ordre |
-| `python3 tests/notebooks/lancer.py` | lance les notebooks avec un vrai PyTorch (à installer à part) |
+| `python3 tests/notebooks/lancer.py` | lance les notebooks avec un vrai PyTorch et un vrai modèle de langue (à installer à part, 2 Go de modèles) |
 
 ## Arborescence
 

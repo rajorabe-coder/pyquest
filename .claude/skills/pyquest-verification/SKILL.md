@@ -10,7 +10,7 @@ description: Vérifier PyQuest avant de dire qu'un travail est fini, avant de pu
 1. `npm test` : solutions qui passent, codes de départ qui échouent, calculs et sorties justes, notions et symboles déjà enseignés. Aussi les règles de progression : XP, révisions, badges, export et import.
 2. `npm run build` : contenu valide et types corrects.
 3. `npm run test:navigateur` : leçon, fiche et boss complets, révision, positionnement, export et import, boucle infinie, hors-ligne, clavier, contrastes, diagnostic. Formats Mac et iPhone.
-4. `python3 tests/notebooks/lancer.py`, si un notebook a changé : il faut PyTorch, numpy, matplotlib, scikit-learn et pyyaml. GitHub le lance aussi, et ne publie rien s'il échoue.
+4. `python3 tests/notebooks/lancer.py`, si un notebook a changé : il faut PyTorch, transformers, numpy, matplotlib, scikit-learn et pyyaml. Donner les noms pour n'en lancer que certains : `lancer.py n4 -v`. GitHub les lance aussi, et ne publie rien si l'un échoue. Les notebooks du Monde 6 téléchargent 2 Go de modèles depuis huggingface.co, la première fois. Dans un conteneur, autoriser `huggingface.co` et `us.aws.cdn.hf.co`, qui envoie les fichiers.
 
 En local, `CHROMIUM_LOCAL=/chemin/vers/chromium` utilise un Chromium déjà installé. WebKit, le moteur de Safari, tourne dans GitHub Actions, dans l'image officielle de Playwright : l'installation classique s'y bloquait par moments. Après un échec, relancer seulement le test concerné : `npx playwright test fiche --project=iphone-chromium`.
 
@@ -42,6 +42,7 @@ Pour l'interface, réutiliser ce qui existe avant d'écrire un nouveau style :
 - Une ligne qui ouvre un écran : `.liste` > `.rangee`, avec `Pastille` et `Chevron` (`Icone.tsx`). Un bloc isolé : `.carte`. Un choix entre 2 à 4 vues : `.segments`. Une explication sous un groupe : `.note`.
 - Une couleur s'écrit avec une variable de `:root`, qui porte déjà le clair et le sombre. Le bleu vif d'Apple (`#007aff`) ne passe pas le test de contraste en texte : prendre `--action` pour un texte, `--action-plein` pour un fond.
 - Un écran qui n'est pas un onglet a un bouton Retour. Son écran d'origine se déclare dans `parent` (`src/navigation.ts`).
+- Dans une grille ou une ligne `flex`, une phrase qui contient du code compte pour plusieurs éléments. L'entourer d'un `<span>`, sinon chaque morceau part dans sa colonne.
 - La barre d'onglets est en verre : ce qui passe dessous change son contraste. La vérifier au-dessus d'un bouton bleu, en sombre.
 
 ## 3. Relire comme un débutant

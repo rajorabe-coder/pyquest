@@ -1,0 +1,216 @@
+id: t6-2
+prerequis: [m6, m12, t5-3, t5-9, t6-1]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  « Le camion ne passe pas sous le portail, car **il** est trop haut. » Qui est trop haut ? Pour comprendre « il », tu reviens en arrière et tu t'arrêtes sur « camion ». Tu ne relis pas tous les mots avec la même force.
+
+  L'**attention** fait cela. Chaque mot regarde tous les autres, décide lesquels comptent, et emporte un mélange de ce qu'ils disent.
+
+  Imagine un magasin de pièces. Un client arrive avec une **requête** : « je cherche un véhicule ». Chaque rayon porte une étiquette, sa **clé** : « véhicules », « matériaux ». Derrière l'étiquette se trouve le contenu du rayon, sa **valeur**. Plus la clé répond à la requête, plus le client se sert dans ce rayon.
+
+  Trois vecteurs par mot, donc : **Q** pour ce qu'il cherche (query), **K** pour ce qu'il annonce (key), **V** pour ce qu'il donne (value). Contrairement au réseau récurrent, rien ne passe de relais en relais : le dernier mot voit directement le premier.
+
+formules:
+  - nom: Score d'un mot pour une requête
+    latex: '\sym{score-attention}{s_j} = \frac{\sym{requete}{\mathbf{q}} \sym{produit-scalaire}{\cdot} \sym{cle-j}{\mathbf{k}_j}}{\sqrt{\sym{dimension-cle}{d_k}}}'
+    lecture: "s j égale q scalaire k j, divisé par la racine carrée de d k."
+    symboles: [score-attention, requete, produit-scalaire, cle-j, dimension-cle]
+  - nom: Ce que le mot emporte
+    latex: '\sym{sortie-attention}{\mathbf{o}} = \sym{somme}{\sum}_{\sym{mot-j}{j}=1}^{\sym{nombre}{n}} \sym{poids-attention}{\alpha_j} \, \sym{valeur-j}{\mathbf{v}_j}'
+    lecture: "o égale la somme, sur les n mots, de alpha j fois la valeur v j. Les alpha sont le softmax des scores : leur total fait 1."
+    symboles: [sortie-attention, somme, mot-j, nombre, poids-attention, valeur-j]
+  - nom: L'attention de toute la phrase
+    latex: '\sym{attention}{\operatorname{Attention}} = \sym{softmax}{\operatorname{softmax}}\left(\frac{\sym{matrice-q}{\mathbf{Q}} \, \sym{matrice-k-t}{\mathbf{K}^\top}}{\sqrt{\sym{dimension-cle}{d_k}}}\right) \sym{matrice-v}{\mathbf{V}}'
+    lecture: "L'attention égale le softmax de Q K transposée, divisé par la racine de d k, le tout fois V. Le softmax se fait ligne par ligne."
+    symboles: [attention, softmax, matrice-q, matrice-k-t, dimension-cle, matrice-v]
+  - nom: D'où viennent Q, K et V
+    latex: '\begin{aligned} \sym{matrice-q}{\mathbf{Q}} &= \sym{matrice-x}{\mathbf{X}} \, \sym{matrice-wq}{\mathbf{W}_Q} \\ \sym{matrice-k}{\mathbf{K}} &= \sym{matrice-x}{\mathbf{X}} \, \sym{matrice-wk}{\mathbf{W}_K} \\ \sym{matrice-v}{\mathbf{V}} &= \sym{matrice-x}{\mathbf{X}} \, \sym{matrice-wv}{\mathbf{W}_V} \end{aligned}'
+    lecture: "Q égale X fois W Q, K égale X fois W K, V égale X fois W V. X contient un embedding par ligne. Les trois matrices W sont apprises."
+    symboles: [matrice-q, matrice-x, matrice-wq, matrice-k, matrice-wk, matrice-v, matrice-wv]
+
+calculs:
+  - intro: |
+      **Un mot en regarde trois.** « il » porte la requête $\mathbf{q} = (2\,;\,0\,;\,1\,;\,1)$. Les clés de « camion », « portail » et « sous » sont $(1\,;\,0\,;\,1\,;\,1)$, $(0\,;\,1\,;\,1\,;\,1)$ et $(0\,;\,1\,;\,0\,;\,0)$. Ici, $d_k = 4$.
+    etapes:
+      - latex: '\mathbf{q} \cdot \mathbf{k}_1 = 2 + 0 + 1 + 1 = 4'
+        note: "« camion » répond bien à la requête."
+        verification: 'np.dot([2, 0, 1, 1], [1, 0, 1, 1]) == 4'
+      - latex: '\mathbf{q} \cdot \mathbf{k}_2 = 2 \qquad \mathbf{q} \cdot \mathbf{k}_3 = 0'
+        note: "« portail » répond un peu, « sous » pas du tout."
+        verification: 'np.dot([2, 0, 1, 1], [0, 1, 1, 1]) == 2 and np.dot([2, 0, 1, 1], [0, 1, 0, 0]) == 0'
+      - latex: '\sqrt{4} = 2 \qquad s = (2\,;\,1\,;\,0)'
+        note: "On divise les trois produits par la racine de d k."
+        verification: '[4 / math.sqrt(4), 2 / math.sqrt(4), 0 / math.sqrt(4)] == [2, 1, 0]'
+      - latex: '\alpha \approx (0{,}67\,;\,0{,}24\,;\,0{,}09)'
+        note: "Le softmax de (2 ; 1 ; 0) : tu l'as calculé à la main au Monde 5. « il » accorde 67 % de son attention à « camion »."
+        verification: 'proche(np.exp([2, 1, 0]) / np.exp([2, 1, 0]).sum(), [0.67, 0.24, 0.09], 0.005)'
+  - intro: |
+      **Ce que « il » emporte.** Les valeurs des trois mots sont $(10\,;\,0)$, $(0\,;\,10)$ et $(0\,;\,0)$.
+    etapes:
+      - latex: '0{,}67 \times 10 + 0{,}24 \times 0 + 0{,}09 \times 0 = 6{,}7'
+        note: "Première colonne : surtout « camion »."
+        verification: 'proche(0.67 * 10 + 0.24 * 0 + 0.09 * 0, 6.7)'
+      - latex: '0{,}67 \times 0 + 0{,}24 \times 10 + 0{,}09 \times 0 = 2{,}4'
+        note: "Seconde colonne : un peu de « portail ». Le nouveau vecteur de « il » est (6,7 ; 2,4)."
+        verification: 'proche(0.67 * 0 + 0.24 * 10 + 0.09 * 0, 2.4)'
+  - intro: |
+      **Pourquoi diviser ?** Refaisons le softmax sans la division, sur (4 ; 2 ; 0).
+    etapes:
+      - latex: 'e^4 \approx 54{,}6 \qquad e^2 \approx 7{,}4 \qquad e^0 = 1'
+        note: "Les écarts explosent."
+        verification: 'round(math.exp(4), 1) == 54.6 and round(math.exp(2), 1) == 7.4'
+      - latex: '\alpha \approx (0{,}87\,;\,0{,}12\,;\,0{,}02)'
+        note: "Le mot ne regarde presque plus qu'un seul autre mot. Avec des vecteurs de 512 nombres, ce serait tout ou rien, et les pentes seraient presque nulles."
+        verification: 'proche(np.exp([4, 2, 0]) / np.exp([4, 2, 0]).sum(), [0.87, 0.12, 0.02], 0.005)'
+  - intro: |
+      **Les tailles.** Une phrase de 5 mots, des clés de 4 nombres, des valeurs de 8 nombres.
+    etapes:
+      - latex: '\mathbf{Q} \mathbf{K}^\top : (5, 4) \times (4, 5) \to (5, 5)'
+        note: "Une ligne par mot qui regarde, une colonne par mot regardé."
+        verification: '(np.ones((5, 4)) @ np.ones((5, 4)).T).shape == (5, 5)'
+      - latex: '(5, 5) \times (5, 8) \to (5, 8)'
+        note: "Un nouveau vecteur par mot, de la taille des valeurs."
+        verification: '(np.ones((5, 5)) @ np.ones((5, 8))).shape == (5, 8)'
+
+python:
+  intro: |
+    Le même calcul, puis une mesure : que deviennent les produits scalaires quand les vecteurs s'allongent ? On en tire 2 000 au hasard pour chaque taille.
+  code: |
+    import numpy as np
+
+    q = np.array([2, 0, 1, 1])
+    K = np.array([[1, 0, 1, 1], [0, 1, 1, 1], [0, 1, 0, 0]])
+    V = np.array([[10, 0], [0, 10], [0, 0]])
+
+    s = K @ q / np.sqrt(4)
+    alpha = np.exp(s) / np.exp(s).sum()
+    print("Scores :", s)
+    print("Attention :", alpha.round(2))
+    print("Sortie :", (alpha @ V).round(2))
+
+    rng = np.random.default_rng(0)
+    for d in [4, 64, 1024]:
+        A = rng.normal(0, 1, (2000, d))
+        B = rng.normal(0, 1, (2000, d))
+        produits = (A * B).sum(axis=1)
+        divises = produits / np.sqrt(d)
+        print(d, produits.std().round(1), divises.std().round(1))
+  sortie: |
+    Scores : [2. 1. 0.]
+    Attention : [0.67 0.24 0.09]
+    Sortie : [6.65 2.45]
+    4 2.0 1.0
+    64 7.9 1.0
+    1024 32.7 1.0
+  remarque: |
+    L'écart-type des produits suit la racine de $d_k$ : environ 2, 8, puis 32. Après la division, il reste à 1, quelle que soit la taille. Le softmax reçoit toujours des scores raisonnables.
+
+graphique:
+  type: attention
+  consigne: |
+    Une flèche porte la requête de « il », les trois autres sont des clés. Tourne la requête vers « portail », puis allonge-la : que devient le partage ? Compare ensuite avec et sans la division.
+
+utilite:
+  - vers: 6-03
+    pourquoi: "Tu coderas l'attention en quelques lignes, puis tu verras qui regarde qui dans une phrase."
+  - vers: t6-3
+    pourquoi: "Un modèle fait plusieurs attentions à la fois, et il a besoin de connaître la place des mots."
+
+hypotheses:
+  - "Q, K et V sont choisis ici à la main. Dans un modèle, les trois matrices W sont apprises, et personne ne décide ce qu'un mot doit chercher."
+  - "La racine de $d_k$ se justifie si les nombres de q et de k sont indépendants, de moyenne 0 et de variance 1. C'est à peu près vrai au début de l'entraînement. La démonstration est dans « Approfondir »."
+  - "La lettre $k$ désigne ici une clé, et non une classe. Et $\\mathbf{V}$, en gras, est le tableau des valeurs, alors que $V$ est la taille du vocabulaire."
+  - "Un poids d'attention élevé montre où le modèle a pris de l'information. Ce n'est pas une explication complète de sa réponse."
+
+exercices:
+  - id: un-score
+    type: numerique
+    titre: Un score d'attention
+    consigne: |
+      Une requête vaut $(1\,;\,2\,;\,0\,;\,1)$ et une clé $(3\,;\,1\,;\,5\,;\,1)$. Quel est le score, après la division ?
+    reponse: 3
+    verification: 'np.dot([1, 2, 0, 1], [3, 1, 5, 1]) / math.sqrt(4) == 3'
+    indices:
+      - "Deux opérations : un produit scalaire, puis une division."
+      - "Le produit scalaire vaut 3 + 2 + 0 + 1. Et combien y a-t-il de nombres dans une clé ?"
+      - "6, divisé par la racine de 4."
+    explication: |
+      $\frac{3 + 2 + 0 + 1}{\sqrt{4}} = \frac{6}{2} = 3$. Le 5 de la clé n'a servi à rien : la requête ne demandait rien à cette place.
+
+  - id: taille-des-poids
+    type: dimensions
+    titre: Qui regarde qui
+    question: |
+      Une phrase compte 10 mots. $\mathbf{Q}$ et $\mathbf{K}$ ont la taille (10, 64). Quelle est la taille du tableau des poids d'attention ?
+    choix: ["(10, 10)", "(64, 64)", "(10, 64)"]
+    bonne: 0
+    verification: '(np.ones((10, 64)) @ np.ones((10, 64)).T).shape == (10, 10)'
+    indices:
+      - "Chaque mot regarde chaque mot. Combien de couples cela fait-il ?"
+      - "Écris les tailles de Q et de K transposée, l'une à côté de l'autre."
+      - "(10, 64) × (64, 10)."
+    explication: |
+      Le 64 disparaît, et il reste une case par couple de mots. Deux fois plus de mots donnent donc **quatre fois** plus de cases : c'est pour cela qu'un texte très long coûte cher à un modèle.
+
+  - id: toutes-les-cles-pareilles
+    type: lecture
+    titre: Des clés identiques
+    question: |
+      Les quatre mots d'une phrase ont tous la même clé. Que rend l'attention pour un mot de cette phrase ?
+    choix: ["La moyenne des quatre valeurs", "La valeur du premier mot", "Un vecteur de zéros"]
+    bonne: 0
+    verification: 'proche(np.exp([3, 3, 3, 3]) / np.exp([3, 3, 3, 3]).sum(), [0.25] * 4)'
+    indices:
+      - "Si les clés sont égales, que peut-on dire des quatre scores ?"
+      - "Ils sont égaux aussi. Que donne le softmax de quatre scores égaux ?"
+      - "Un quart chacun. Relis la formule de la sortie avec ces poids."
+    explication: |
+      Quatre scores égaux donnent quatre poids de 0,25 : la sortie est la moyenne simple des valeurs. L'attention devient utile quand les clés permettent de **choisir**.
+
+resume:
+  - "Chaque mot pose une question (Q), annonce ce qu'il contient (K) et donne une information (V)."
+  - "Attention = softmax(Q Kᵀ / √d_k) V : des scores, un partage qui fait 100 %, puis un mélange des valeurs."
+  - "Diviser par √d_k garde des scores raisonnables. Sans cela, le softmax choisirait un seul mot et n'apprendrait plus."
+
+revision:
+  - notion: attention
+    question: "Une requête obtient les scores (5 ; 5) avec deux mots. Comment se partage son attention ?"
+    choix: ["Moitié-moitié", "Tout au premier", "5 % chacun"]
+    bonne: 0
+    verification: 'math.exp(5) / (math.exp(5) + math.exp(5)) == 0.5'
+    explication: "Deux scores égaux donnent deux poids égaux, et leur total fait toujours 1 : 0,5 et 0,5."
+  - notion: attention
+    question: "À quoi sert la division par la racine de d k ?"
+    choix: ["À garder des scores de taille raisonnable avant le softmax", "À obtenir des poids dont le total fait 1", "À calculer plus vite"]
+    bonne: 0
+    explication: "Le total de 1 vient du softmax. La division évite que de longs vecteurs donnent des scores énormes, donc un choix tout ou rien."
+  - notion: attention
+    question: "Quel tableau dit ce que chaque mot donne aux autres, une fois qu'on l'a choisi ?"
+    choix: ["V, les valeurs", "K, les clés", "Q, les requêtes"]
+    bonne: 0
+    explication: "Q et K servent à calculer les poids. Ce qui est mélangé et emporté, ce sont les valeurs V."
+
+approfondir:
+  - titre: D'où vient la racine de d k
+    intro: |
+      Supposons que chaque nombre de $\mathbf{q}$ et de $\mathbf{k}$ est tiré au hasard, indépendamment des autres, avec une moyenne de 0 et une variance de 1. Quelle est la dispersion du produit scalaire ? Pour contrôler, on prend des nombres qui valent -1 ou 1, une fois sur deux : leur moyenne est bien 0, leur variance 1, et on peut écrire tous les cas.
+    etapes:
+      - latex: '\operatorname{Var}(q_1 k_1) = \mathbb{E}(q_1^2 k_1^2) - 0^2'
+        note: "La variance est la moyenne des carrés, moins le carré de la moyenne. La moyenne de q₁k₁ vaut 0."
+        verification: 'np.mean([a * b for a in (-1, 1) for b in (-1, 1)]) == 0 and np.var([a * b for a in (-1, 1) for b in (-1, 1)]) == np.mean([(a * b) ** 2 for a in (-1, 1) for b in (-1, 1)])'
+      - latex: '= \mathbb{E}(q_1^2) \times \mathbb{E}(k_1^2) = 1 \times 1 = 1'
+        note: "Pour des nombres indépendants, la moyenne d'un produit est le produit des moyennes."
+        verification: 'np.var([a * b for a in (-1, 1) for b in (-1, 1)]) == 1'
+      - latex: '\operatorname{Var}(\mathbf{q} \cdot \mathbf{k}) = 1 + 1 + \dots + 1 = d_k'
+        note: "Les variances de termes indépendants s'additionnent : une fois 1 par nombre. Contrôle avec 2 nombres."
+        verification: 'np.var([a * b + c * d for a in (-1, 1) for b in (-1, 1) for c in (-1, 1) for d in (-1, 1)]) == 2'
+      - latex: '\sigma = \sqrt{d_k}'
+        note: "L'écart-type est la racine de la variance. C'est l'écart mesuré par le programme : 2, 8, 32."
+        verification: 'math.sqrt(4) == 2 and math.sqrt(64) == 8 and math.sqrt(1024) == 32'
+      - latex: '\operatorname{Var}\left(\frac{\mathbf{q} \cdot \mathbf{k}}{\sqrt{d_k}}\right) = \frac{d_k}{d_k} = 1'
+        note: "Diviser par un nombre divise la variance par son carré. Le score a de nouveau une variance de 1."
+        verification: 'proche(np.var([(a * b + c * d) / math.sqrt(2) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1) for d in (-1, 1)]), 1)'
+    conclusion: |
+      La division par $\sqrt{d_k}$ n'est pas un réglage trouvé par hasard : c'est exactement ce qu'il faut pour que l'écart-type des scores ne dépende plus de la taille des vecteurs.

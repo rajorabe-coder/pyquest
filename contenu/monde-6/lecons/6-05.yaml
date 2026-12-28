@@ -1,0 +1,478 @@
+id: 6-05
+prerequis: [t6-4, t6-5, 6-02]
+duree_min: 10
+bibliotheques: [numpy, matplotlib]
+
+fichiers:
+  corpus.txt: |
+    le cariste ferme le quai à sept heures
+    le camion arrive au dépôt à sept heures
+    le porteur part du quai à neuf heures
+    le cariste range le gravier dans le hangar
+    le cariste conduit le fourgon
+    le client attend le camion au dépôt
+    le client commande du ciment
+    le magasinier charge le sable dans le camion
+    le client commande du gravier
+    le chauffeur ferme le dépôt à neuf heures
+    le fourgon livre le ciment au client
+    le cariste range le sable dans le dépôt
+    le camion livre le ciment au chantier
+    le cariste range le ciment dans le quai
+    le client commande du sable
+    le magasinier range le gravier dans le hangar
+    le magasinier charge le gravier dans le fourgon
+    le magasinier ferme le hangar à huit heures
+    le chauffeur ferme le quai à neuf heures
+    le cariste ferme le quai à sept heures
+    le cariste charge le gravier dans le porteur
+    le porteur livre le sable au client
+    le client commande du sable
+    le camion arrive au hangar à huit heures
+    le cariste range le gravier dans le quai
+    le porteur arrive au dépôt à sept heures
+    le client commande du sable
+    le camion livre le sable au chantier
+    le magasinier charge le ciment dans le camion
+    le magasinier ferme le dépôt à sept heures
+    le client commande du sable
+    le chauffeur conduit le porteur
+    le magasinier range le gravier dans le hangar
+    le porteur arrive au dépôt à huit heures
+    le magasinier charge le ciment dans le porteur
+    le fourgon livre le sable au chantier
+    le porteur arrive au hangar à neuf heures
+    le porteur part du hangar à sept heures
+    le cariste charge le ciment dans le fourgon
+    le magasinier conduit le porteur
+    le cariste charge le sable dans le porteur
+    le fourgon part du dépôt à huit heures
+    le client attend le fourgon au chantier
+    le client attend le fourgon au dépôt
+    le fourgon livre le gravier au chantier
+    le cariste charge le sable dans le fourgon
+    le porteur arrive au dépôt à huit heures
+    le porteur arrive au hangar à neuf heures
+    le client attend le porteur au chantier
+    le camion part du hangar à neuf heures
+    le client attend le porteur au dépôt
+    le chauffeur ferme le dépôt à neuf heures
+    le porteur livre le gravier au chantier
+    le chauffeur charge le sable dans le porteur
+    le magasinier charge le sable dans le porteur
+    le fourgon arrive au dépôt à sept heures
+    le client attend le porteur au chantier
+    le client attend le porteur au chantier
+    le cariste charge le sable dans le fourgon
+    le porteur part du hangar à sept heures
+    le magasinier ferme le dépôt à huit heures
+    le chauffeur range le gravier dans le hangar
+    le camion arrive au dépôt à neuf heures
+    le fourgon part du hangar à neuf heures
+    le camion arrive au quai à neuf heures
+    le chauffeur conduit le fourgon
+    le chauffeur charge le sable dans le porteur
+    le client attend le camion au dépôt
+    le client commande du ciment
+    le camion arrive au dépôt à neuf heures
+    le camion part du dépôt à sept heures
+    le chauffeur ferme le hangar à huit heures
+    le cariste ferme le hangar à neuf heures
+    le fourgon livre le sable au client
+    le cariste range le sable dans le hangar
+    le cariste ferme le hangar à neuf heures
+    le cariste conduit le camion
+    le chauffeur range le sable dans le dépôt
+    le magasinier ferme le dépôt à neuf heures
+    le chauffeur charge le gravier dans le porteur
+    le fourgon livre le gravier au chantier
+    le magasinier charge le gravier dans le camion
+    le camion livre le sable au client
+    le camion livre le sable au chantier
+    le porteur arrive au hangar à huit heures
+    le client attend le porteur au chantier
+    le porteur livre le sable au client
+    le cariste range le sable dans le quai
+    le fourgon arrive au quai à neuf heures
+    le client commande du gravier
+    le camion livre le gravier au client
+    le magasinier range le sable dans le hangar
+    le fourgon part du quai à huit heures
+    le magasinier conduit le porteur
+    le camion arrive au dépôt à sept heures
+    le chauffeur ferme le hangar à sept heures
+    le client commande du sable
+    le client attend le fourgon au dépôt
+    le client attend le porteur au dépôt
+    le magasinier ferme le dépôt à huit heures
+
+situation: |
+  Tu vas construire un modèle de langue complet : il lit, il prédit, il écrit. Pas de transformer cette fois, mais un **bigramme** : il compte quel mot suit quel mot. Il tient en 20 lignes, et tout ce qu'on y fait existe aussi dans les grands modèles.
+
+  1. **Lire** le texte et compter les paires dans un tableau `C`. La ligne est le mot présent, la colonne le mot suivant.
+  2. **Prédire** : diviser chaque ligne par son total. On obtient des probabilités.
+  3. **Écrire** : tirer un mot, puis repartir de ce mot, et recommencer.
+
+  Une phrase a un début et une fin. On ajoute donc un mot spécial, `<fin>`, qui sert aux deux. Les vrais modèles ont le même : c'est lui qui leur dit de s'arrêter.
+
+exemple:
+  intro: |
+    Le modèle apprend sur les 100 phrases du dépôt. Que prévoit-il après « camion » ?
+  code: |
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    with open("corpus.txt") as f:
+        lignes = f.read().strip().split("\n")
+
+    # Un numéro par mot
+    mots = ["<fin>"]
+    num = {"<fin>": 0}
+    for ligne in lignes:
+        for m in ligne.split():
+            if m not in num:
+                num[m] = len(mots)
+                mots.append(m)
+    V = len(mots)
+    print(V, "mots connus")
+
+    # Compter les paires
+    C = np.zeros((V, V))
+    for ligne in lignes:
+        a = 0
+        for m in ligne.split() + ["<fin>"]:
+            b = num[m]
+            C[a, b] += 1
+            a = b
+
+    P = C / C.sum(axis=1, keepdims=True)
+
+    choisi = "camion"
+    noms = []
+    chances = []
+    for m, p in zip(mots, P[num[choisi]]):
+        if p > 0:
+            print(m, ":", round(p, 2))
+            noms.append(m)
+            chances.append(100 * p)
+    plt.bar(noms, chances)
+    plt.title("Après « " + choisi + " »")
+    plt.xlabel("mot suivant")
+    plt.ylabel("probabilité (%)")
+    plt.show()
+  a_essayer: |
+    Remplace `"camion"` par `"sept"` : le modèle est sûr de lui, à 100 %. Puis par `"le"` : il hésite entre tous les noms du dépôt.
+
+prediction:
+  question: |
+    Trois mots, et leurs paires comptées. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    C = np.array([[0, 3, 1],
+                  [2, 0, 2],
+                  [4, 0, 0]])
+    P = C / C.sum(axis=1, keepdims=True)
+    print(P[0])
+  choix: ["[0.   0.75 0.25]", "[0.         1.         0.33333333]", "[0 3 1]"]
+  bonne: 0
+  explication: |
+    La première ligne compte 4 paires : 3 sur 4 mènent au deuxième mot, 1 sur 4 au troisième. Chaque ligne se divise par son propre total, donc chaque ligne fait 1.
+
+exercices:
+  - id: compter-les-suivants
+    type: completer
+    titre: Compter qui suit qui
+    consigne: |
+      Complète la boucle de comptage, puis la ligne des probabilités.
+    depart: |
+      import numpy as np
+
+      lignes = ["le camion livre", "le camion part",
+                "le client attend", "le camion livre"]
+      mots = ["<fin>", "le", "camion", "livre",
+              "part", "client", "attend"]
+      num = {}
+      for i in range(len(mots)):
+          num[mots[i]] = i
+
+      C = np.zeros((7, 7))
+      for ligne in lignes:
+          a = 0
+          for m in ligne.split() + ["<fin>"]:
+              b = num[m]
+              C[___, ___] += 1
+              a = ___
+
+      P = C / C.sum(axis=___, keepdims=True)
+      print("Après camion :")
+      for m, p in zip(mots, P[num["camion"]]):
+          print(m, round(p, 2))
+    solution: |
+      import numpy as np
+
+      lignes = ["le camion livre", "le camion part",
+                "le client attend", "le camion livre"]
+      mots = ["<fin>", "le", "camion", "livre",
+              "part", "client", "attend"]
+      num = {}
+      for i in range(len(mots)):
+          num[mots[i]] = i
+
+      C = np.zeros((7, 7))
+      for ligne in lignes:
+          a = 0
+          for m in ligne.split() + ["<fin>"]:
+              b = num[m]
+              C[a, b] += 1
+              a = b
+
+      P = C / C.sum(axis=1, keepdims=True)
+      print("Après camion :")
+      for m, p in zip(mots, P[num["camion"]]):
+          print(m, round(p, 2))
+    explication: |
+      « camion » est suivi deux fois de « livre » et une fois de « part » : 0,67 et 0,33. La ligne `a = b` fait avancer la lecture : le mot suivant devient le mot présent. Sans elle, on compterait seulement ce qui suit le début de la phrase.
+    indices:
+      - "`a` est le mot présent, `b` le mot suivant. Lequel choisit la ligne du tableau ?"
+      - "Pour lire la paire suivante, le mot `b` doit devenir le mot présent."
+      - "`C[a, b] += 1`, puis `a = b`. Les probabilités d'une ligne font 1 : quel axe additionner ?"
+    tests:
+      - verifie: "Les paires sont bien comptées"
+        code: |
+          assert C.sum() == 16 and C[0, 1] == 4 and C[1, 2] == 3 and C[2, 3] == 2 and C[3, 0] == 2
+        aide: "« le camion » apparaît 3 fois, et « camion livre » 2 fois. As-tu fait avancer `a` ?"
+      - verifie: "Chaque ligne fait 1"
+        code: |
+          assert abs(P.sum(axis=1) - 1).max() < 1e-9
+        aide: "Le total se fait le long de chaque ligne : `axis=1`."
+
+  - id: surprise-infinie
+    type: bug
+    titre: Une surprise infinie
+    consigne: |
+      On apprend sur 60 phrases, et on mesure la perplexité sur les 40 autres. Résultat : `inf`, l'infini. Deux paires correctes, « chauffeur range » et « au quai », n'avaient jamais été vues. Le modèle les croyait **impossibles**.
+
+      Corrige la ligne de `P` : ajoute 0,05 à chaque case de `C` avant de diviser. Aucune paire ne sera plus à zéro. Cela s'appelle le **lissage**.
+    depart: |
+      import numpy as np
+
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+      mots = ["<fin>"]
+      num = {"<fin>": 0}
+      for ligne in lignes:
+          for m in ligne.split():
+              if m not in num:
+                  num[m] = len(mots)
+                  mots.append(m)
+      V = len(mots)
+
+      def paires(lignes):
+          liste = []
+          for ligne in lignes:
+              a = 0
+              for m in ligne.split() + ["<fin>"]:
+                  liste.append((a, num[m]))
+                  a = num[m]
+          return liste
+
+      C = np.zeros((V, V))
+      for a, b in paires(lignes[:60]):
+          C[a, b] += 1
+      P = C / C.sum(axis=1, keepdims=True)
+
+      def perplexite(lignes):
+          p = np.array([P[a, b] for a, b in paires(lignes)])
+          return np.exp(-np.log(p).mean())
+
+      print("Phrases apprises :", perplexite(lignes[:60]).round(2))
+      print("Phrases nouvelles :", perplexite(lignes[60:]).round(2))
+      print("Au hasard :", V)
+    solution: |
+      import numpy as np
+
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+      mots = ["<fin>"]
+      num = {"<fin>": 0}
+      for ligne in lignes:
+          for m in ligne.split():
+              if m not in num:
+                  num[m] = len(mots)
+                  mots.append(m)
+      V = len(mots)
+
+      def paires(lignes):
+          liste = []
+          for ligne in lignes:
+              a = 0
+              for m in ligne.split() + ["<fin>"]:
+                  liste.append((a, num[m]))
+                  a = num[m]
+          return liste
+
+      C = np.zeros((V, V))
+      for a, b in paires(lignes[:60]):
+          C[a, b] += 1
+      L = C + 0.05
+      P = L / L.sum(axis=1, keepdims=True)
+
+      def perplexite(lignes):
+          p = np.array([P[a, b] for a, b in paires(lignes)])
+          return np.exp(-np.log(p).mean())
+
+      print("Phrases apprises :", perplexite(lignes[:60]).round(2))
+      print("Phrases nouvelles :", perplexite(lignes[60:]).round(2))
+      print("Au hasard :", V)
+    explication: |
+      Sur les phrases nouvelles, le modèle hésite entre 3,5 mots environ, au lieu de 33 au hasard. Sur les phrases apprises, il fait un peu mieux : 3,0. C'est l'écart habituel entre l'entraînement et la validation. Une seule paire inconnue suffisait à rendre la perplexité infinie.
+    indices:
+      - "Que vaut le logarithme de 0 ? Quelle case de `P` peut valoir 0 ?"
+      - "Ajoute 0,05 à tout le tableau `C`, et divise par les **nouveaux** totaux."
+      - "`L = C + 0.05`, puis `P = L / L.sum(axis=1, keepdims=True)`."
+    tests:
+      - verifie: "Chaque ligne fait encore 1, et aucune case n'est nulle"
+        code: |
+          assert abs(P.sum(axis=1) - 1).max() < 1e-9 and P.min() > 0
+        aide: "Divise par le total des cases **après** avoir ajouté 0,05."
+      - verifie: "La perplexité sur les phrases nouvelles est juste"
+        code: |
+          assert abs(perplexite(lignes[60:]) - 3.46863) < 0.001 and abs(perplexite(lignes[:60]) - 3.04468) < 0.001
+        aide: "On attend environ 3,47 sur les phrases nouvelles. Le lissage vaut 0,05, et l'on apprend toujours sur les 60 premières phrases."
+
+  - id: faire-ecrire
+    type: libre
+    titre: Le modèle écrit
+    consigne: |
+      Écris `ecrire(T, rng)`, qui rend une liste de mots.
+
+      1. Pars de `a = 0` et d'une liste vide.
+      2. Jusqu'à 12 fois : prends `P[a] ** (1 / T)`, divise par le total, et tire un numéro avec `rng.choice(V, p=p)`.
+      3. Si le numéro est 0, c'est la fin : arrête. Sinon, ajoute le mot et repars de lui.
+
+      Mettre une probabilité à la puissance 1/T revient à diviser son score par T.
+    depart: |
+      import numpy as np
+
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+      mots = ["<fin>"]
+      num = {"<fin>": 0}
+      for ligne in lignes:
+          for m in ligne.split():
+              if m not in num:
+                  num[m] = len(mots)
+                  mots.append(m)
+      V = len(mots)
+      C = 0.05 * np.ones((V, V))
+      for ligne in lignes:
+          a = 0
+          for m in ligne.split() + ["<fin>"]:
+              C[a, num[m]] += 1
+              a = num[m]
+      P = C / C.sum(axis=1, keepdims=True)
+
+      # Écris la fonction ici
+
+      for T in [0.5, 1, 2]:
+          print("Température", T)
+          rng = np.random.default_rng(0)
+          for essai in range(4):
+              print("  ", ecrire(T, rng))
+    solution: |
+      import numpy as np
+
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+      mots = ["<fin>"]
+      num = {"<fin>": 0}
+      for ligne in lignes:
+          for m in ligne.split():
+              if m not in num:
+                  num[m] = len(mots)
+                  mots.append(m)
+      V = len(mots)
+      C = 0.05 * np.ones((V, V))
+      for ligne in lignes:
+          a = 0
+          for m in ligne.split() + ["<fin>"]:
+              C[a, num[m]] += 1
+              a = num[m]
+      P = C / C.sum(axis=1, keepdims=True)
+
+      def ecrire(T, rng):
+          a = 0
+          phrase = []
+          for tour in range(12):
+              p = P[a] ** (1 / T)
+              p = p / p.sum()
+              a = rng.choice(V, p=p)
+              if a == 0:
+                  return phrase
+              phrase.append(mots[a])
+          return phrase
+
+      for T in [0.5, 1, 2]:
+          print("Température", T)
+          rng = np.random.default_rng(0)
+          for essai in range(4):
+              print("  ", ecrire(T, rng))
+    explication: |
+      À 0,5, les mots s'enchaînent bien deux par deux. À 2, c'est du charabia. Mais lis les phrases en entier : « le client attend le porteur livre le client… ». Le modèle ne se souvient que du **dernier** mot. Il ne sait plus que la phrase a déjà un sujet et un verbe. C'est exactement ce que l'attention répare : elle regarde tout le début avant de choisir la suite.
+    indices:
+      - "Quelle ligne de `P` contient les chances du mot qui suit `a` ?"
+      - "Une boucle `for tour in range(12)`. Dedans : la puissance, la division par le total, le tirage."
+      - "Après le tirage : `if a == 0: return phrase`, sinon `phrase.append(mots[a])`. Et un `return phrase` après la boucle."
+    tests:
+      - verifie: "Les phrases s'arrêtent à la fin, ou au bout de 12 mots"
+        code: |
+          import numpy as np
+          r = np.random.default_rng(3)
+          essais = [ecrire(1, r) for i in range(200)]
+          tailles = [len(e) for e in essais]
+          assert max(tailles) == 12 and min(tailles) < 5 and "<fin>" not in [m for e in essais for m in e]
+        aide: "Arrête-toi quand le numéro tiré est 0, sans ajouter `<fin>` à la liste, et au plus tard après 12 mots."
+      - verifie: "Chaque mot dépend du mot d'avant"
+        code: |
+          import numpy as np
+          r = np.random.default_rng(4)
+          suites = [(e[i], e[i + 1]) for e in [ecrire(0.3, r) for k in range(200)] for i in range(len(e) - 1)]
+          assert np.mean([P[num[a], num[b]] > 0.03 for a, b in suites]) > 0.98
+        aide: "Repars du mot tiré : la ligne de `P` à lire est `P[a]`, et `a` change à chaque tour."
+      - verifie: "La température change la variété"
+        code: |
+          import numpy as np
+          def varies(T):
+              r = np.random.default_rng(5)
+              return len({" ".join(ecrire(T, r)) for i in range(150)})
+          assert varies(0.05) < 10 < 80 < varies(2)
+        aide: "La puissance est `1 / T`, et il faut ensuite diviser par le total."
+
+resume:
+  - "Un modèle de langue : compter ou apprendre, puis prédire, puis écrire mot après mot jusqu'à `<fin>`."
+  - "On juge sa perplexité sur des phrases nouvelles, et rien ne doit jamais valoir 0."
+  - "Le bigramme oublie tout sauf le dernier mot. L'attention, elle, lit tout le début."
+
+revision:
+  - notion: modele-langue
+    question: "Que fait un modèle de langue juste après avoir choisi un mot ?"
+    choix: ["Il l'ajoute au texte et prédit le suivant", "Il corrige les mots d'avant", "Il vérifie que la phrase est vraie"]
+    bonne: 0
+    explication: "Il avance toujours, mot après mot, et ne revient jamais en arrière. Rien, dans ce mécanisme, ne contrôle la vérité."
+  - notion: modele-langue
+    question: "Un modèle a une perplexité de 3 sur ses phrases d'entraînement et de 40 sur des phrases nouvelles. Que se passe-t-il ?"
+    choix: ["Il a appris par cœur", "Il manque de réglages", "Il a trop lu"]
+    bonne: 0
+    explication: "Il récite ce qu'il a vu, et se trompe sur le reste : c'est du surapprentissage, comme pour tout autre modèle."
+  - notion: modele-langue
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      rng = np.random.default_rng(0)
+      p = np.array([0, 0, 1, 0])
+      print(rng.choice(4, 3, p=p))
+    choix: ["[2 2 2]", "[0 1 2]", "[1 1 1]"]
+    bonne: 0
+    explication: "La case numéro 2 a 100 % des chances : elle sort à chaque tirage. On compte les places à partir de 0."

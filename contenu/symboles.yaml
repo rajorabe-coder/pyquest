@@ -1296,3 +1296,327 @@ etat-propose:
   lecture: "h tilde indice t"
   definition: "Le nouvel état que le réseau voudrait écrire, avant que la porte ne décide."
   fiche: t5-9
+similarite:
+  latex: '\text{sim}'
+  nom: Similarité cosinus
+  lecture: "similarité"
+  definition: "Le cosinus de l'angle entre deux embeddings : 1 pour la même direction, 0 pour un angle droit."
+  fiche: t6-1
+mot-a:
+  latex: 'a'
+  nom: Premier mot
+  lecture: "a"
+  definition: "Le premier des deux mots que l'on compare."
+  fiche: t6-1
+mot-b:
+  latex: 'b'
+  nom: Second mot
+  lecture: "b"
+  definition: "Le second des deux mots que l'on compare."
+  fiche: t6-1
+embedding-a:
+  latex: '\mathbf{e}_a'
+  nom: Embedding du mot a
+  lecture: "e indice a"
+  definition: "Le vecteur appris pour le mot a : son adresse."
+  fiche: t6-1
+embedding-b:
+  latex: '\mathbf{e}_b'
+  nom: Embedding du mot b
+  lecture: "e indice b"
+  definition: "Le vecteur appris pour le mot b : son adresse."
+  fiche: t6-1
+norme-a:
+  latex: '\lVert \mathbf{e}_a \rVert'
+  nom: Longueur de l'embedding de a
+  lecture: "norme de e indice a"
+  definition: "La racine de la somme des carrés des nombres de ce vecteur."
+  fiche: t6-1
+norme-b:
+  latex: '\lVert \mathbf{e}_b \rVert'
+  nom: Longueur de l'embedding de b
+  lecture: "norme de e indice b"
+  definition: "La racine de la somme des carrés des nombres de ce vecteur."
+  fiche: t6-1
+taille-vocabulaire:
+  latex: 'V'
+  nom: Taille du vocabulaire
+  lecture: "V"
+  definition: "Combien de mots, ou de morceaux de mots, le modèle connaît."
+  fiche: t6-1
+vecteur-phrase:
+  latex: '\mathbf{p}'
+  nom: Vecteur d'une phrase
+  lecture: "vecteur p"
+  definition: "Un seul vecteur pour toute la phrase : ici, la moyenne des embeddings de ses mots."
+  fiche: t6-1
+embedding-i:
+  latex: '\mathbf{e}_i'
+  nom: Embedding du mot numéro i
+  lecture: "e indice i"
+  definition: "Le vecteur du mot numéro i de la phrase."
+  fiche: t6-1
+score-attention:
+  latex: 's_j'
+  nom: Score d'attention
+  lecture: "s indice j"
+  definition: "À quel point le mot j répond à la requête, avant le softmax."
+  fiche: t6-2
+requete:
+  latex: '\mathbf{q}'
+  nom: Requête
+  lecture: "vecteur q"
+  definition: "Ce que cherche le mot qui regarde. En anglais, query."
+  fiche: t6-2
+cle-j:
+  latex: '\mathbf{k}_j'
+  nom: Clé du mot j
+  lecture: "k indice j"
+  definition: "Ce qu'annonce le mot j, comme l'étiquette d'un rayon. En anglais, key."
+  fiche: t6-2
+dimension-cle:
+  latex: 'd_k'
+  nom: Taille d'une clé
+  lecture: "d indice k"
+  definition: "Combien de nombres contient une clé, et donc une requête. Ici, k veut dire clé, et non un numéro."
+  fiche: t6-2
+sortie-attention:
+  latex: '\mathbf{o}'
+  nom: Sortie de l'attention
+  lecture: "vecteur o"
+  definition: "Le mélange de valeurs que le mot emporte."
+  fiche: t6-2
+mot-j:
+  latex: 'j'
+  nom: Numéro du mot regardé
+  lecture: "j"
+  definition: "Il parcourt tous les mots de la phrase, un par un."
+  fiche: t6-2
+poids-attention:
+  latex: '\alpha_j'
+  nom: Poids d'attention
+  lecture: "alpha indice j"
+  definition: "La part d'attention donnée au mot j, entre 0 et 1. Le total de toutes les parts fait 1."
+  fiche: t6-2
+valeur-j:
+  latex: '\mathbf{v}_j'
+  nom: Valeur du mot j
+  lecture: "v indice j"
+  definition: "Ce que donne le mot j quand on le regarde. En anglais, value."
+  fiche: t6-2
+attention:
+  latex: '\operatorname{Attention}'
+  nom: Attention
+  lecture: "attention"
+  definition: "Le tableau des sorties : une ligne par mot, avec ce qu'il a retenu des autres."
+  fiche: t6-2
+softmax:
+  latex: '\operatorname{softmax}'
+  nom: Softmax
+  lecture: "softmax de"
+  definition: "Change une liste de scores en parts positives dont le total fait 1. Ici, il s'applique à chaque ligne."
+  fiche: t6-2
+matrice-q:
+  latex: '\mathbf{Q}'
+  nom: Tableau des requêtes
+  lecture: "matrice Q"
+  definition: "Une ligne par mot : ce qu'il cherche."
+  fiche: t6-2
+matrice-k:
+  latex: '\mathbf{K}'
+  nom: Tableau des clés
+  lecture: "matrice K"
+  definition: "Une ligne par mot : ce qu'il annonce."
+  fiche: t6-2
+matrice-k-t:
+  latex: '\mathbf{K}^\top'
+  nom: Clés, lignes et colonnes échangées
+  lecture: "K transposée"
+  definition: "Le tableau des clés, avec une colonne par mot. Il permet de comparer toutes les requêtes à toutes les clés."
+  fiche: t6-2
+matrice-v:
+  latex: '\mathbf{V}'
+  nom: Tableau des valeurs
+  lecture: "matrice V"
+  definition: "Une ligne par mot : ce qu'il donne aux autres. En gras, à ne pas confondre avec la taille du vocabulaire."
+  fiche: t6-2
+matrice-wq:
+  latex: '\mathbf{W}_Q'
+  nom: Poids des requêtes
+  lecture: "W indice Q"
+  definition: "La matrice apprise qui change un embedding en requête."
+  fiche: t6-2
+matrice-wk:
+  latex: '\mathbf{W}_K'
+  nom: Poids des clés
+  lecture: "W indice K"
+  definition: "La matrice apprise qui change un embedding en clé."
+  fiche: t6-2
+matrice-wv:
+  latex: '\mathbf{W}_V'
+  nom: Poids des valeurs
+  lecture: "W indice V"
+  definition: "La matrice apprise qui change un embedding en valeur."
+  fiche: t6-2
+nombre-tetes:
+  latex: 'H'
+  nom: Nombre de têtes
+  lecture: "H"
+  definition: "Combien d'attentions travaillent en même temps."
+  fiche: t6-3
+sortie-tetes:
+  latex: '\mathbf{O}'
+  nom: Sortie des têtes réunies
+  lecture: "matrice O"
+  definition: "Une ligne par mot, avec les rapports de toutes les têtes, mélangés."
+  fiche: t6-3
+tete-1:
+  latex: '\mathbf{O}_1'
+  nom: Sortie de la première tête
+  lecture: "O indice 1"
+  definition: "Ce que la première tête a retenu, une ligne par mot."
+  fiche: t6-3
+tete-h:
+  latex: '\mathbf{O}_H'
+  nom: Sortie de la dernière tête
+  lecture: "O indice H"
+  definition: "Ce que la dernière tête a retenu, une ligne par mot."
+  fiche: t6-3
+matrice-wo:
+  latex: '\mathbf{W}_O'
+  nom: Poids de sortie
+  lecture: "W indice O"
+  definition: "La matrice apprise qui mélange les rapports des têtes."
+  fiche: t6-3
+angle-aiguille:
+  latex: '\theta_i'
+  nom: Angle de l'aiguille i
+  lecture: "thêta indice i"
+  definition: "De combien l'aiguille numéro i a tourné, en radians. Un tour complet vaut environ 6,28."
+  fiche: t6-3
+place:
+  latex: 'p'
+  nom: Place du mot
+  lecture: "p"
+  definition: "Le numéro du mot dans le texte, à partir de 0. Ici, p n'est pas une probabilité."
+  fiche: t6-3
+sinus:
+  latex: '\sin'
+  nom: Sinus
+  lecture: "sinus de"
+  definition: "La hauteur du bout d'une aiguille de longueur 1 qui a tourné de cet angle : entre -1 et 1."
+  fiche: t6-3
+proba-suivant:
+  latex: 'P(b \mid a)'
+  nom: Probabilité du mot suivant
+  lecture: "probabilité de b sachant a"
+  definition: "La chance que le mot b arrive juste après le mot a."
+  fiche: t6-4
+nombre-paires:
+  latex: 'n_{ab}'
+  nom: Nombre de paires
+  lecture: "n indice a b"
+  definition: "Combien de fois le mot b suit le mot a dans le texte."
+  fiche: t6-4
+nombre-mot:
+  latex: 'n_a'
+  nom: Nombre de fois où l'on voit a
+  lecture: "n indice a"
+  definition: "Combien de fois le mot a est suivi d'un autre mot dans le texte."
+  fiche: t6-4
+proba-phrase:
+  latex: 'P(\text{phrase})'
+  nom: Probabilité d'une phrase
+  lecture: "probabilité de la phrase"
+  definition: "La chance que le modèle écrive exactement cette phrase, mot après mot."
+  fiche: t6-4
+proba-mot-i:
+  latex: 'p_i'
+  nom: Probabilité du vrai mot i
+  lecture: "p indice i"
+  definition: "La probabilité que le modèle avait donnée au mot qui est vraiment arrivé à la place i."
+  fiche: t6-4
+perplexite:
+  latex: '\text{perplexité}'
+  nom: Perplexité
+  lecture: "perplexité"
+  definition: "Entre combien de mots, en moyenne, le modèle hésite. Plus c'est petit, mieux c'est."
+  fiche: t6-4
+temperature:
+  latex: 'T'
+  nom: Température
+  lecture: "T"
+  definition: "Un nombre plus grand que 0 qui divise les scores. Petit, il creuse les écarts ; grand, il les aplatit."
+  fiche: t6-5
+proba-gardee:
+  latex: '\hat{p}_k^{\,\prime}'
+  nom: Probabilité après le tri
+  lecture: "p chapeau indice k prime"
+  definition: "La nouvelle probabilité du mot k, une fois les mots faibles écartés."
+  fiche: t6-5
+mots-gardes:
+  latex: '\text{gardés}'
+  nom: Mots gardés
+  lecture: "mots gardés"
+  definition: "La liste des mots encore possibles, choisis par top-k ou par top-p."
+  fiche: t6-5
+proba-mot-j:
+  latex: '\hat{p}_j'
+  nom: Probabilité du mot j
+  lecture: "p chapeau indice j"
+  definition: "La probabilité de chaque mot gardé, l'un après l'autre."
+  fiche: t6-5
+seuil-top-p:
+  latex: 'p'
+  nom: Seuil du top-p
+  lecture: "p"
+  definition: "La part des chances à couvrir, par exemple 0,9. On garde juste assez de mots pour l'atteindre."
+  fiche: t6-5
+idf:
+  latex: '\text{idf}'
+  nom: Rareté d'un mot
+  lecture: "idf"
+  definition: "Grande pour un mot présent dans peu de documents, nulle pour un mot présent partout. De l'anglais inverse document frequency."
+  fiche: t6-6
+nombre-documents:
+  latex: 'N'
+  nom: Nombre de documents
+  lecture: "N"
+  definition: "Combien il y a de pages ou de documents en tout."
+  fiche: t6-6
+documents-avec-mot:
+  latex: 'n_m'
+  nom: Documents qui contiennent le mot
+  lecture: "n indice m"
+  definition: "Dans combien de documents le mot apparaît, au moins une fois."
+  fiche: t6-6
+poids-tf-idf:
+  latex: 'w'
+  nom: Poids tf-idf
+  lecture: "w"
+  definition: "L'importance d'un mot dans un document : sa fréquence multipliée par sa rareté."
+  fiche: t6-6
+frequence-mot:
+  latex: '\text{tf}'
+  nom: Fréquence dans le document
+  lecture: "tf"
+  definition: "Combien de fois le mot apparaît dans ce document. De l'anglais term frequency."
+  fiche: t6-6
+scores-documents:
+  latex: '\mathbf{s}'
+  nom: Scores des documents
+  lecture: "vecteur s"
+  definition: "Un cosinus par document : à quel point il ressemble à la question."
+  fiche: t6-6
+matrice-documents:
+  latex: '\mathbf{D}'
+  nom: Tableau des documents
+  lecture: "matrice D"
+  definition: "Une ligne par document, ramenée à une longueur de 1."
+  fiche: t6-6
+vecteur-question:
+  latex: '\mathbf{q}'
+  nom: Vecteur de la question
+  lecture: "vecteur q"
+  definition: "La question, préparée comme les documents, et ramenée à une longueur de 1."
+  fiche: t6-6

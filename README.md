@@ -8,15 +8,16 @@ Pas de compte, pas de traqueur. La progression reste sur l'appareil. Toutes les 
 
 ## Où en est le projet
 
-Étape 6 sur 7. Cinq mondes sont complets, chacun avec son projet boss :
+Les 7 étapes sont écrites. Les six mondes sont complets, chacun avec son projet boss :
 
 - **Monde 1**, bases de Python : 14 leçons, « Tenir le stock d'un dépôt » ;
 - **Monde 2**, numpy, pandas et matplotlib : 12 leçons, « Tableau de bord des commandes » ;
 - **Monde 3**, socle mathématique : 17 fiches avec graphiques à curseurs, « Calculer un stock de sécurité » ;
 - **Monde 4**, machine learning avec scikit-learn : 14 leçons et 10 fiches de théorie, « Prévoir les ventes » ;
-- **Monde 5**, deep learning : 8 leçons en numpy, 9 fiches de théorie, 3 notebooks PyTorch, « Prédire les retards de livraison ».
+- **Monde 5**, deep learning : 8 leçons en numpy, 9 fiches de théorie, 3 notebooks PyTorch, « Prédire les retards de livraison » ;
+- **Monde 6**, IA : 8 leçons, de l'embedding au RAG, 6 fiches de théorie, 3 notebooks avec un vrai modèle de langue, « Chercher dans des procédures logistiques ».
 
-L'onglet **Formules** réunit toutes les formules et tous les symboles, avec une recherche qui marche sans réseau. S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, trois tests de positionnement (Python, maths, machine learning), et l'export de la progression. La carte montre déjà toute la suite, marquée « à venir ».
+L'onglet **Formules** réunit toutes les formules et tous les symboles, avec une recherche qui marche sans réseau. S'y ajoutent les XP, les niveaux, les badges, les révisions espacées, trois tests de positionnement (Python, maths, machine learning), et l'export de la progression.
 
 ## Installer l'app
 
@@ -27,15 +28,17 @@ Installe-la **avant** de commencer : l'app installée et le navigateur ne partag
 1. Ouvre l'adresse ci-dessus.
 2. Touche les **trois points** à côté de l'adresse, puis **Partager**, puis **Sur l'écran d'accueil**.
 3. Laisse activée l'option qui ouvre le site comme une app, puis touche **Ajouter**.
-4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour les Mondes 2 et 3 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout). Pour les Mondes 4 et 5, ajoute scikit-learn (19 Mo).
+4. Lance PyQuest depuis son icône, en Wi-Fi. Va dans **Réglages**, partie « Travailler sans réseau », et touche **Garder** à côté de Python. Pour les Mondes 2 et 3 sans réseau, garde aussi numpy, pandas et matplotlib (18 Mo en tout). Pour les Mondes 4 et 5, ajoute scikit-learn (19 Mo). Le Monde 6 n'en demande pas plus.
 
 **Sur Mac**, dans Safari : menu **Fichier**, puis **Ajouter au Dock**. Dans Chrome : icône d'installation, à droite de l'adresse.
 
-## Lancer un notebook PyTorch
+## Lancer un notebook
 
-PyTorch est trop lourd pour l'app. Les notebooks du Monde 5 se lisent dans l'app, et se lancent ailleurs : sur le Mac avec VS Code, ou dans Microsoft Fabric. Dans l'app, ouvre le notebook et touche **Télécharger le notebook**. Les deux façons de le lancer sont expliquées juste en dessous.
+PyTorch et les modèles de langue sont trop lourds pour l'app. Les notebooks des Mondes 5 et 6 se lisent dans l'app, et se lancent ailleurs : sur le Mac avec VS Code, ou dans Microsoft Fabric. Dans l'app, ouvre le notebook et touche **Télécharger le notebook**. Les deux façons de le lancer sont expliquées juste en dessous.
 
 Le fichier téléchargé ne contient aucun résultat : c'est toi qui les produis. Les solutions restent dans l'app.
+
+Les notebooks du Monde 6 téléchargent un petit modèle de langue libre, Qwen3-0.6B (1,5 Go), au premier lancement. Il tourne ensuite sur la machine, sans compte ni clé, et rien de ce que tu écris n'est envoyé ailleurs. Prévois 5 Go de mémoire libre.
 
 ## Passer du Mac à l'iPhone
 
@@ -83,7 +86,7 @@ Ensuite, à chaque fois :
 | `npm test` | Vérifie les leçons : chaque solution passe, chaque code de départ échoue, chaque calcul est juste. | `Tests … passed` |
 | `npm run build` | Construit la version à publier, dans le dossier `dist`. | `built in …`, sans erreur |
 
-Les notebooks ont leur propre contrôle, qui demande PyTorch : `python3 tests/notebooks/lancer.py`. GitHub le lance à chaque envoi.
+Les notebooks ont leur propre contrôle, qui demande PyTorch et `transformers` : `python3 tests/notebooks/lancer.py`. GitHub le lance à chaque envoi.
 
 Pour les tests dans un navigateur, il faut d'abord télécharger les navigateurs de test, une seule fois, avec `npx playwright install chromium webkit`. Puis `npm run verifier` lance tous les contrôles à la suite.
 

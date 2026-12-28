@@ -117,21 +117,21 @@ mondes:
     titre: IA
     promesse: Comprendre ce que fait un modèle de langue, et ses limites.
     etapes:
-      - { id: 6-01, type: lecon, titre: "Du texte aux nombres" }
-      - { id: t6-1, type: fiche, titre: "Embeddings et similarité cosinus" }
-      - { id: 6-02, type: lecon, titre: "Embeddings sur un petit corpus" }
-      - { id: t6-2, type: fiche, titre: "Attention : Q, K, V" }
-      - { id: 6-03, type: lecon, titre: "Attention en numpy" }
-      - { id: t6-3, type: fiche, titre: "Têtes multiples et position" }
-      - { id: 6-04, type: lecon, titre: "Un bloc transformer" }
-      - { id: t6-4, type: fiche, titre: "Mot suivant et perplexité" }
-      - { id: t6-5, type: fiche, titre: "Température, top-k et top-p" }
-      - { id: 6-05, type: lecon, titre: "Prédire le mot suivant" }
-      - { id: t6-6, type: fiche, titre: "Recherche vectorielle" }
-      - { id: 6-06, type: lecon, titre: "RAG : retrouver le bon document" }
-      - { id: n4, type: notebook, titre: "Prompts avec un vrai modèle" }
-      - { id: n5, type: notebook, titre: "RAG complet" }
-      - { id: n6, type: notebook, titre: "Un agent avec des outils" }
-      - { id: 6-07, type: lecon, titre: "Évaluer un système d'IA" }
-      - { id: 6-08, type: lecon, titre: "Limites et confidentialité" }
+      - { id: 6-01, type: lecon, titre: "Du texte aux nombres", enseigne: [jetons] }
+      - { id: t6-1, type: fiche, titre: "Embeddings et similarité cosinus", enseigne: [embeddings] }
+      - { id: 6-02, type: lecon, titre: "Embeddings sur un petit corpus", enseigne: [vecteurs-mots] }
+      - { id: t6-2, type: fiche, titre: "Attention : Q, K, V", enseigne: [attention] }
+      - { id: 6-03, type: lecon, titre: "Attention en numpy", enseigne: [attention-numpy] }
+      - { id: t6-3, type: fiche, titre: "Têtes multiples et position", enseigne: [position] }
+      - { id: 6-04, type: lecon, titre: "Un bloc transformer", enseigne: [bloc-transformer] }
+      - { id: t6-4, type: fiche, titre: "Mot suivant et perplexité", enseigne: [perplexite] }
+      - { id: t6-5, type: fiche, titre: "Température, top-k et top-p", enseigne: [temperature] }
+      - { id: 6-05, type: lecon, titre: "Prédire le mot suivant", enseigne: [modele-langue] }
+      - { id: t6-6, type: fiche, titre: "Recherche vectorielle", enseigne: [recherche-vectorielle] }
+      - { id: 6-06, type: lecon, titre: "RAG : retrouver le bon document", enseigne: [rag] }
+      - { id: n4, type: notebook, titre: "Prompts avec un vrai modèle", enseigne: [prompts] }
+      - { id: n5, type: notebook, titre: "RAG complet", enseigne: [rag-complet] }
+      - { id: n6, type: notebook, titre: "Un agent avec des outils", enseigne: [agents] }
+      - { id: 6-07, type: lecon, titre: "Évaluer un système d'IA", enseigne: [evaluation-ia] }
+      - { id: 6-08, type: lecon, titre: "Limites et confidentialité", enseigne: [confidentialite] }
       - { id: boss-6, type: boss, titre: "Chercher dans des procédures logistiques" }

@@ -1,0 +1,251 @@
+id: t6-5
+prerequis: [t5-3, t6-4]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Le modèle a donné une probabilité à chaque mot suivant. Il faut maintenant en choisir un. Toujours le plus probable ? Le texte devient répétitif, et la même question donne la même phrase. Tirer au hasard selon les probabilités ? Le texte vit, mais un mot absurde finit par sortir.
+
+  Trois réglages placent le curseur entre les deux.
+
+  La **température** agit sur les écarts. Froide, elle creuse les différences : le favori rafle tout. Chaude, elle les aplatit : même un mot médiocre a sa chance.
+
+  **Top-k** garde les k meilleurs mots, et oublie les autres. **Top-p** garde juste assez de mots pour couvrir une part p des chances, par exemple 90 %. Quand le modèle est sûr de lui, il reste un mot ou deux. Quand il hésite, il en reste beaucoup.
+
+  Imagine un choix de transporteur. Avec top-k, tu appelles toujours tes 3 préférés. Avec top-p, tu appelles assez de transporteurs pour couvrir 90 % des cas : un seul un jour calme, dix un jour de grève.
+
+formules:
+  - nom: Softmax avec température
+    latex: '\sym{proba-classe}{\hat{p}_k} = \frac{\sym{exponentielle}{e}^{\sym{score-classe}{z_k} / \sym{temperature}{T}}}{\sym{somme}{\sum}_{\sym{indice-colonne}{j}=1}^{\sym{taille-vocabulaire}{V}} \sym{exponentielle}{e}^{\sym{score-j}{z_j} / \sym{temperature}{T}}}'
+    lecture: "p chapeau k égale e puissance z k sur T, divisé par la somme, sur les V mots, des e puissance z j sur T. On divise chaque score par T, puis on fait le softmax."
+    symboles: [proba-classe, exponentielle, score-classe, temperature, somme, indice-colonne, taille-vocabulaire, score-j]
+  - nom: Répartir entre les mots gardés
+    latex: '\sym{proba-gardee}{\hat{p}_k^{\,\prime}} = \frac{\sym{proba-classe}{\hat{p}_k}}{\sym{somme}{\sum}_{\sym{mots-gardes}{\text{gardés}}} \sym{proba-mot-j}{\hat{p}_j}}'
+    lecture: "p chapeau k prime égale p chapeau k, divisé par le total des probabilités des mots gardés. Les mots écartés reçoivent 0."
+    symboles: [proba-gardee, proba-classe, somme, mots-gardes, proba-mot-j]
+  - nom: Règle du top-p
+    latex: '\sym{somme}{\sum}_{\sym{mots-gardes}{\text{gardés}}} \sym{proba-mot-j}{\hat{p}_j} \ge \sym{seuil-top-p}{p}'
+    lecture: "On prend les mots du plus probable au moins probable, et on s'arrête dès que leur total atteint p."
+    symboles: [somme, mots-gardes, proba-mot-j, seuil-top-p]
+
+calculs:
+  - intro: |
+      **Trois mots, trois températures.** Après « le chauffeur conduit le », le modèle donne les scores 2 à « camion », 1 à « fourgon » et 0 à « ciment ». D'abord $\sym{temperature}{T} = 1$ : rien ne change.
+    etapes:
+      - latex: '\left(\frac{2}{1}\,;\,\frac{1}{1}\,;\,\frac{0}{1}\right) = (2\,;\,1\,;\,0)'
+        note: "Diviser par 1 laisse les scores tels quels."
+        verification: '[2 / 1, 1 / 1, 0 / 1] == [2, 1, 0]'
+      - latex: '\hat{p} \approx (0{,}665\,;\,0{,}245\,;\,0{,}090)'
+        note: "Le softmax de (2 ; 1 ; 0), déjà vu."
+        verification: 'proche(np.exp([2, 1, 0]) / np.exp([2, 1, 0]).sum(), [0.665, 0.245, 0.090], 0.0005)'
+  - intro: |
+      **Plus froid : $\sym{temperature}{T} = 0{,}5$.**
+    etapes:
+      - latex: '\left(\frac{2}{0{,}5}\,;\,\frac{1}{0{,}5}\,;\,\frac{0}{0{,}5}\right) = (4\,;\,2\,;\,0)'
+        note: "Diviser par un demi, c'est multiplier par 2 : les écarts doublent."
+        verification: '[2 / 0.5, 1 / 0.5, 0 / 0.5] == [4, 2, 0]'
+      - latex: '\hat{p} \approx (0{,}867\,;\,0{,}117\,;\,0{,}016)'
+        note: "« camion » passe de 67 % à 87 %."
+        verification: 'proche(np.exp([4, 2, 0]) / np.exp([4, 2, 0]).sum(), [0.867, 0.117, 0.016], 0.0005)'
+  - intro: |
+      **Plus chaud : $\sym{temperature}{T} = 2$.**
+    etapes:
+      - latex: '\left(\frac{2}{2}\,;\,\frac{1}{2}\,;\,\frac{0}{2}\right) = (1\,;\,0{,}5\,;\,0)'
+        note: "Les écarts sont divisés par 2."
+        verification: '[2 / 2, 1 / 2, 0 / 2] == [1, 0.5, 0]'
+      - latex: '\hat{p} \approx (0{,}506\,;\,0{,}307\,;\,0{,}186)'
+        note: "« ciment » passe de 9 % à 19 % : une phrase sur cinq serait absurde. L'ordre des mots, lui, n'a pas changé."
+        verification: 'proche(np.exp([1, 0.5, 0]) / np.exp([1, 0.5, 0]).sum(), [0.506, 0.307, 0.186], 0.0005)'
+  - intro: |
+      **Top-k et top-p, à $\sym{temperature}{T} = 1$.** Avec $k = 2$, on garde « camion » et « fourgon ». Avec top-p et $\sym{seuil-top-p}{p} = 0{,}9$, on additionne jusqu'à dépasser 0,9.
+    etapes:
+      - latex: '0{,}665 < 0{,}9 \qquad 0{,}665 + 0{,}245 = 0{,}910 \geq 0{,}9'
+        note: "Un mot ne suffit pas, deux suffisent. Ici, top-p garde les mêmes mots que top-k."
+        verification: '0.665 < 0.9 and round(0.665 + 0.245, 3) == 0.910 and 0.910 >= 0.9'
+      - latex: '\frac{0{,}665}{0{,}910} \approx 0{,}731 \qquad \frac{0{,}245}{0{,}910} \approx 0{,}269'
+        note: "On partage les 100 % entre les deux mots gardés. « ciment » ne peut plus sortir."
+        verification: 'round(0.665 / 0.910, 3) == 0.731 and round(0.245 / 0.910, 3) == 0.269'
+
+python:
+  intro: |
+    `rng.choice(mots, p=p)` tire un mot au hasard, en respectant les probabilités `p`. On tire 1 000 mots à chaque température. Puis `np.sort` trie du plus petit au plus grand, et `np.cumsum` additionne au fur et à mesure : c'est tout ce qu'il faut pour top-p.
+  code: |
+    import numpy as np
+
+    mots = ["camion", "fourgon", "ciment"]
+    z = np.array([2.0, 1.0, 0.0])
+
+    def chances(z, T):
+        e = np.exp((z - z.max()) / T)
+        return e / e.sum()
+
+    rng = np.random.default_rng(0)
+    for T in [0.5, 1, 2]:
+        p = chances(z, T)
+        tirages = rng.choice(mots, 1000, p=p)
+        ciment = (tirages == "ciment").sum()
+        print(T, p.round(3), "ciment :", ciment)
+
+    p = chances(z, 1)
+    # Trier du plus grand au plus petit : on trie -p
+    triees = -np.sort(-p)
+    cumul = np.cumsum(triees)
+    print("Cumul :", cumul.round(3))
+    gardes = 1 + (cumul < 0.9).sum()
+    print("Mots gardés par top-p :", gardes)
+  sortie: |
+    0.5 [0.867 0.117 0.016] ciment : 15
+    1 [0.665 0.245 0.09 ] ciment : 90
+    2 [0.506 0.307 0.186] ciment : 192
+    Cumul : [0.665 0.91  1.   ]
+    Mots gardés par top-p : 2
+  remarque: |
+    À froid, « ciment » ne sort presque jamais. À chaud, il sort presque une fois sur cinq. Le modèle n'a pas changé : seule la façon de tirer a changé.
+
+graphique:
+  type: temperature
+  consigne: |
+    Cinq mots possibles après « le chauffeur conduit le ». Refroidis, puis chauffe. Règle ensuite top-k ou top-p : quels mots deviennent impossibles ?
+
+utilite:
+  - vers: 6-05
+    pourquoi: "Tu feras écrire ton propre modèle, et tu choisiras sa température."
+  - vers: n4
+    pourquoi: "Tu régleras la température d'un vrai modèle, et tu compareras ses réponses."
+
+hypotheses:
+  - "La température doit être plus grande que 0. Dans les outils, « température 0 » veut dire : toujours prendre le mot le plus probable."
+  - "La lettre $p$ désigne ici le seuil choisi pour top-p. Les probabilités portent un chapeau : $\\hat{p}_k$."
+  - "Quand plusieurs réglages sont actifs, l'ordre habituel est : température, puis top-k, puis top-p, puis le tirage."
+  - "Ces réglages ne rendent pas le modèle plus savant. Une température basse donne des réponses plus régulières, pas plus vraies."
+
+exercices:
+  - id: score-refroidi
+    type: numerique
+    titre: Diviser par la température
+    consigne: |
+      Deux mots ont les scores 3 et 1. On règle la température à 0,25. Quel est maintenant l'écart entre leurs scores ?
+    reponse: 8
+    verification: '3 / 0.25 - 1 / 0.25 == 8'
+    indices:
+      - "Que fait la température aux scores, avant le softmax ?"
+      - "Divise chaque score par 0,25, puis fais la différence."
+      - "12 - 4."
+    explication: |
+      $\frac{3}{0{,}25} - \frac{1}{0{,}25} = 12 - 4 = 8$. L'écart de départ valait 2 : il est multiplié par 4. Le premier mot devient presque certain.
+
+  - id: garder-assez
+    type: numerique
+    titre: Combien de mots garder
+    consigne: |
+      Les probabilités, déjà triées, valent 0,40, 0,25, 0,15, 0,12 et 0,08. Combien de mots garde top-p avec un seuil de 0,75 ?
+    reponse: 3
+    verification: '1 + (np.cumsum([0.40, 0.25, 0.15, 0.12, 0.08]) < 0.75).sum() == 3'
+    indices:
+      - "Additionne depuis le plus probable. À quel moment le total atteint-il 0,75 ?"
+      - "Un mot : 0,40. Deux mots : 0,65. Continue."
+      - "Le troisième mot fait passer le total à 0,80."
+    explication: |
+      0,40, puis 0,65, puis 0,80 : le seuil est dépassé au troisième mot. Le modèle tire entre ces trois mots, et les deux derniers ne peuvent plus sortir.
+
+  - id: quel-reglage
+    type: lecture
+    titre: Une réponse stable
+    question: |
+      Un programme demande à un modèle d'extraire le numéro d'une commande dans un message. Quelle température choisir ?
+    choix: ["Très basse, proche de 0", "Autour de 1", "Très haute, au-dessus de 2"]
+    bonne: 0
+    indices:
+      - "Veut-on de la variété, ou toujours la même réponse ?"
+      - "Que devient la probabilité du mot favori quand la température baisse ?"
+      - "Elle monte vers 100 %."
+    explication: |
+      Pour extraire ou classer, une seule réponse est bonne : on veut le mot le plus probable, à chaque fois. Une température plus haute sert à proposer des idées ou à varier un texte.
+
+  - id: coder-top-k
+    type: completer
+    titre: Top-k en code
+    consigne: |
+      Complète la fonction. Elle garde les `k` plus grandes probabilités, met les autres à 0, puis répartit pour que le total fasse 1.
+    depart: |
+      import numpy as np
+
+      def top_k(p, k):
+          triees = -np.sort(-p)
+          seuil = triees[___]
+          gardes = p * (p >= seuil)
+          return gardes / ___
+
+      p = np.array([0.1, 0.5, 0.05, 0.3, 0.05])
+      print(top_k(p, 2))
+    solution: |
+      import numpy as np
+
+      def top_k(p, k):
+          triees = -np.sort(-p)
+          seuil = triees[k - 1]
+          gardes = p * (p >= seuil)
+          return gardes / gardes.sum()
+
+      p = np.array([0.1, 0.5, 0.05, 0.3, 0.05])
+      print(top_k(p, 2))
+    explication: |
+      `triees[k - 1]` est la k-ième plus grande valeur, car on compte à partir de 0. Ici, 0,3. Il reste 0,5 et 0,3, dont le total vaut 0,8 : la division donne 0,625 et 0,375.
+    indices:
+      - "Quelle est la plus petite probabilité que l'on garde ?"
+      - "La première place porte le numéro 0. La k-ième porte donc le numéro…"
+      - "Second trou : le total de ce qui reste, `gardes.sum()`."
+    tests:
+      - verifie: "Deux mots restent, et le total fait 1"
+        code: |
+          import numpy as np
+          assert np.round(top_k(p, 2), 6).tolist() == [0, 0.625, 0, 0.375, 0]
+        aide: "On attend 0,625 pour le deuxième mot et 0,375 pour le quatrième."
+      - verifie: "La fonction marche avec un autre k"
+        code: |
+          import numpy as np
+          q = np.array([0.2, 0.1, 0.4, 0.3])
+          assert abs(top_k(q, 1) - [0, 0, 1, 0]).max() < 1e-9 and abs(top_k(q, 4) - q).max() < 1e-9
+        aide: "Utilise `k` pour trouver le seuil, et le total des mots gardés pour diviser."
+
+resume:
+  - "On divise les scores par T avant le softmax. Froid : le favori rafle tout. Chaud : tout devient possible."
+  - "Top-k garde k mots. Top-p garde assez de mots pour couvrir une part p des chances."
+  - "Ces réglages changent la façon de choisir, pas ce que le modèle sait."
+
+revision:
+  - notion: temperature
+    question: "Que devient le mot le plus probable quand on baisse la température ?"
+    choix: ["Il devient encore plus probable", "Il devient moins probable", "Il change de place avec le deuxième"]
+    bonne: 0
+    verification: 'math.exp(4) / (math.exp(4) + math.exp(2)) > math.exp(2) / (math.exp(2) + math.exp(1))'
+    explication: "Diviser par un petit T agrandit les écarts entre les scores. L'ordre des mots ne change jamais, seulement leurs parts."
+  - notion: temperature
+    question: "Les probabilités valent 0,6, 0,3 et 0,1. On garde les 2 premiers mots. Quelle probabilité pour le premier ?"
+    choix: ["Environ 0,67", "0,6", "0,5"]
+    bonne: 0
+    verification: 'round(0.6 / (0.6 + 0.3), 2) == 0.67'
+    explication: "On répartit entre les mots gardés : 0,6 ÷ 0,9, soit environ 0,67. L'autre passe à 0,33."
+  - notion: temperature
+    question: "Le modèle est sûr de lui : un mot a 97 % des chances. Combien de mots garde top-p avec un seuil de 0,9 ?"
+    choix: ["1", "9", "90"]
+    bonne: 0
+    verification: '0.97 >= 0.9'
+    explication: "Le premier mot dépasse déjà le seuil. Top-p s'adapte à la situation, alors que top-k garderait toujours le même nombre de mots."
+
+approfondir:
+  - titre: Très froid, très chaud
+    intro: |
+      Comparons deux mots par leur **rapport** de probabilités. Le total du bas est le même pour les deux : il disparaît.
+    etapes:
+      - latex: '\frac{\hat{p}_1}{\hat{p}_2} = \frac{e^{z_1/T}}{e^{z_2/T}} = e^{(z_1 - z_2)/T}'
+        note: "Diviser deux exponentielles revient à soustraire les exposants. Contrôle avec les scores 2 et 1, à T = 0,5."
+        verification: 'proche((math.exp(2 / 0.5) / math.exp(1 / 0.5)), math.exp((2 - 1) / 0.5))'
+      - latex: 'T = 0{,}1 : \quad e^{1/0{,}1} = e^{10} \approx 22\,026'
+        note: "À froid, « camion » est 22 026 fois plus probable que « fourgon ». Quand T s'approche de 0, ce rapport grandit sans fin : on prend toujours le premier."
+        verification: 'round(math.exp(1 / 0.1)) == 22026'
+      - latex: 'T = 100 : \quad e^{1/100} \approx 1{,}01'
+        note: "À chaud, les deux mots deviennent presque égaux. Quand T grandit sans fin, le rapport s'approche de 1 : c'est le hasard complet."
+        verification: 'round(math.exp(1 / 100), 2) == 1.01'
+    conclusion: |
+      La température relie donc deux extrêmes : le choix du meilleur mot à une extrémité, le tirage au sort parmi tout le vocabulaire à l'autre. Le nom vient de la physique, où la même formule dit comment des atomes se répartissent quand on les chauffe.

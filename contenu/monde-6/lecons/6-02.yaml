@@ -1,0 +1,449 @@
+id: 6-02
+prerequis: [t6-1, 6-01, 4-13, 5-08]
+duree_min: 10
+bibliotheques: [numpy, matplotlib]
+
+fichiers:
+  corpus.txt: |
+    le cariste ferme le quai à sept heures
+    le camion arrive au dépôt à sept heures
+    le porteur part du quai à neuf heures
+    le cariste range le gravier dans le hangar
+    le cariste conduit le fourgon
+    le client attend le camion au dépôt
+    le client commande du ciment
+    le magasinier charge le sable dans le camion
+    le client commande du gravier
+    le chauffeur ferme le dépôt à neuf heures
+    le fourgon livre le ciment au client
+    le cariste range le sable dans le dépôt
+    le camion livre le ciment au chantier
+    le cariste range le ciment dans le quai
+    le client commande du sable
+    le magasinier range le gravier dans le hangar
+    le magasinier charge le gravier dans le fourgon
+    le magasinier ferme le hangar à huit heures
+    le chauffeur ferme le quai à neuf heures
+    le cariste ferme le quai à sept heures
+    le cariste charge le gravier dans le porteur
+    le porteur livre le sable au client
+    le client commande du sable
+    le camion arrive au hangar à huit heures
+    le cariste range le gravier dans le quai
+    le porteur arrive au dépôt à sept heures
+    le client commande du sable
+    le camion livre le sable au chantier
+    le magasinier charge le ciment dans le camion
+    le magasinier ferme le dépôt à sept heures
+    le client commande du sable
+    le chauffeur conduit le porteur
+    le magasinier range le gravier dans le hangar
+    le porteur arrive au dépôt à huit heures
+    le magasinier charge le ciment dans le porteur
+    le fourgon livre le sable au chantier
+    le porteur arrive au hangar à neuf heures
+    le porteur part du hangar à sept heures
+    le cariste charge le ciment dans le fourgon
+    le magasinier conduit le porteur
+    le cariste charge le sable dans le porteur
+    le fourgon part du dépôt à huit heures
+    le client attend le fourgon au chantier
+    le client attend le fourgon au dépôt
+    le fourgon livre le gravier au chantier
+    le cariste charge le sable dans le fourgon
+    le porteur arrive au dépôt à huit heures
+    le porteur arrive au hangar à neuf heures
+    le client attend le porteur au chantier
+    le camion part du hangar à neuf heures
+    le client attend le porteur au dépôt
+    le chauffeur ferme le dépôt à neuf heures
+    le porteur livre le gravier au chantier
+    le chauffeur charge le sable dans le porteur
+    le magasinier charge le sable dans le porteur
+    le fourgon arrive au dépôt à sept heures
+    le client attend le porteur au chantier
+    le client attend le porteur au chantier
+    le cariste charge le sable dans le fourgon
+    le porteur part du hangar à sept heures
+    le magasinier ferme le dépôt à huit heures
+    le chauffeur range le gravier dans le hangar
+    le camion arrive au dépôt à neuf heures
+    le fourgon part du hangar à neuf heures
+    le camion arrive au quai à neuf heures
+    le chauffeur conduit le fourgon
+    le chauffeur charge le sable dans le porteur
+    le client attend le camion au dépôt
+    le client commande du ciment
+    le camion arrive au dépôt à neuf heures
+    le camion part du dépôt à sept heures
+    le chauffeur ferme le hangar à huit heures
+    le cariste ferme le hangar à neuf heures
+    le fourgon livre le sable au client
+    le cariste range le sable dans le hangar
+    le cariste ferme le hangar à neuf heures
+    le cariste conduit le camion
+    le chauffeur range le sable dans le dépôt
+    le magasinier ferme le dépôt à neuf heures
+    le chauffeur charge le gravier dans le porteur
+    le fourgon livre le gravier au chantier
+    le magasinier charge le gravier dans le camion
+    le camion livre le sable au client
+    le camion livre le sable au chantier
+    le porteur arrive au hangar à huit heures
+    le client attend le porteur au chantier
+    le porteur livre le sable au client
+    le cariste range le sable dans le quai
+    le fourgon arrive au quai à neuf heures
+    le client commande du gravier
+    le camion livre le gravier au client
+    le magasinier range le sable dans le hangar
+    le fourgon part du quai à huit heures
+    le magasinier conduit le porteur
+    le camion arrive au dépôt à sept heures
+    le chauffeur ferme le hangar à sept heures
+    le client commande du sable
+    le client attend le fourgon au dépôt
+    le client attend le porteur au dépôt
+    le magasinier ferme le dépôt à huit heures
+
+situation: |
+  Dans la fiche, les adresses des mots étaient choisies à la main. D'où viennent les vraies ? Du texte, et de rien d'autre.
+
+  L'idée tient en une phrase : **un mot se reconnaît à ses voisins**. Dans ce corpus fictif de 100 phrases, « camion » et « fourgon » ne sont presque jamais ensemble. Mais ils ont les mêmes voisins : livre, arrive, dépôt.
+
+  On compte donc, pour chaque mot, combien de fois chaque autre mot apparaît à **2 places au plus**. Cela donne un tableau `M` : une ligne par mot. Chaque ligne est un embedding.
+
+  Les mots « le », « du », « au », « à » et « dans » sont partout : ils sont voisins de tout le monde et n'apprennent rien. On les retire avant de compter.
+
+  Un grand modèle ne compte pas : il apprend ses embeddings par descente de gradient, en essayant de deviner des mots. Mais il exploite la même idée.
+
+exemple:
+  intro: |
+    On compte les voisins, on ramène chaque ligne à la longueur 1, et `E @ E.T` donne d'un coup toutes les similarités cosinus. `plt.xticks` et `plt.yticks` écrivent les mots le long des axes.
+  code: |
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    petits = ["le", "du", "au", "à", "dans"]
+    with open("corpus.txt") as f:
+        lignes = f.read().strip().split("\n")
+
+    phrases = []
+    vocab = {}
+    for ligne in lignes:
+        mots = [m for m in ligne.split() if m not in petits]
+        phrases.append(mots)
+        for m in mots:
+            if m not in vocab:
+                vocab[m] = len(vocab)
+
+    n = len(vocab)
+    M = np.zeros((n, n))
+    for mots in phrases:
+        for i in range(len(mots)):
+            for j in range(len(mots)):
+                if i != j and abs(i - j) <= 2:
+                    M[vocab[mots[i]], vocab[mots[j]]] += 1
+
+    E = M / np.linalg.norm(M, axis=1, keepdims=True)
+    S = E @ E.T
+    print("Tableau :", M.shape)
+    for m in ["fourgon", "ciment", "quai"]:
+        s = S[vocab["camion"], vocab[m]]
+        print("camion et", m, ":", s.round(2))
+
+    choix = ["camion", "fourgon", "porteur", "ciment", "sable",
+             "gravier", "quai", "dépôt", "hangar"]
+    places = [vocab[m] for m in choix]
+    plt.imshow(S[places][:, places], cmap="Blues")
+    plt.xticks(range(9), choix, rotation=60)
+    plt.yticks(range(9), choix)
+    plt.title("Plus c'est foncé, plus c'est proche")
+    plt.show()
+  a_essayer: |
+    Trois carrés foncés apparaissent : les véhicules, les matériaux, les lieux. Personne n'a donné ces catégories au programme. Remplace maintenant `petits` par une liste vide, `[]` : les mots « le » et « à » reviennent, et la similarité entre « camion » et « ciment » grimpe de 0,32 à 0,87.
+
+prediction:
+  question: |
+    On cherche les voisins de « camion », à 2 places au plus. Que va afficher ce code ?
+  code: |
+    mots = ["camion", "livre", "ciment", "client"]
+    i = 0
+    voisins = []
+    for j in range(len(mots)):
+        if i != j and abs(i - j) <= 2:
+            voisins.append(mots[j])
+    print(voisins)
+  choix: ["['livre', 'ciment']", "['camion', 'livre', 'ciment']", "['livre', 'ciment', 'client']"]
+  bonne: 0
+  explication: |
+    « livre » est à 1 place, « ciment » à 2. « client » est à 3 places : trop loin. Et `i != j` écarte « camion » lui-même : un mot n'est pas son propre voisin.
+
+exercices:
+  - id: compter-les-voisins
+    type: completer
+    titre: Compter les voisins
+    consigne: |
+      Voici deux phrases déjà découpées. Complète le comptage des voisins : la condition sur la distance, puis la colonne de la case à augmenter.
+    depart: |
+      import numpy as np
+
+      phrases = [
+          ["camion", "livre", "ciment", "client"],
+          ["fourgon", "livre", "sable", "client"],
+      ]
+      vocab = {}
+      for mots in phrases:
+          for m in mots:
+              if m not in vocab:
+                  vocab[m] = len(vocab)
+
+      n = len(vocab)
+      M = np.zeros((n, n))
+      for mots in phrases:
+          for i in range(len(mots)):
+              for j in range(len(mots)):
+                  if i != j and abs(___) <= 2:
+                      M[vocab[mots[i]], ___] += 1
+
+      print(vocab)
+      print(M)
+    solution: |
+      import numpy as np
+
+      phrases = [
+          ["camion", "livre", "ciment", "client"],
+          ["fourgon", "livre", "sable", "client"],
+      ]
+      vocab = {}
+      for mots in phrases:
+          for m in mots:
+              if m not in vocab:
+                  vocab[m] = len(vocab)
+
+      n = len(vocab)
+      M = np.zeros((n, n))
+      for mots in phrases:
+          for i in range(len(mots)):
+              for j in range(len(mots)):
+                  if i != j and abs(i - j) <= 2:
+                      M[vocab[mots[i]], vocab[mots[j]]] += 1
+
+      print(vocab)
+      print(M)
+    explication: |
+      La ligne de « livre » contient 2 dans la colonne de « client » : ils sont voisins dans les deux phrases. Le tableau est le même si on échange lignes et colonnes, car être voisin marche dans les deux sens. Et « camion » et « fourgon » ont une case à 0 entre eux : ils se ressemblent sans jamais se croiser.
+    indices:
+      - "La distance entre deux places se calcule avec leurs numéros `i` et `j`. Et la colonne, à quel mot correspond-elle ?"
+      - "La distance est `i - j`, sans son signe grâce à `abs`. La ligne est celle du mot `i`, la colonne celle du mot `j`."
+      - "Second trou : le même calcul que pour la ligne, avec `j` à la place de `i`."
+    tests:
+      - verifie: "Les voisins sont bien comptés"
+        code: |
+          v = vocab
+          assert M[v["livre"], v["client"]] == 2 and M[v["camion"], v["livre"]] == 1 and M[v["camion"], v["client"]] == 0
+        aide: "« client » est à 2 places de « livre » dans chaque phrase, et à 3 places de « camion »."
+      - verifie: "Être voisin marche dans les deux sens"
+        code: |
+          assert M.sum() == 20 and (M == M.T).all()
+        aide: "Chaque phrase de 4 mots donne 10 cases augmentées de 1. Vérifie la ligne et la colonne."
+
+  - id: voisin-de-soi-meme
+    type: bug
+    titre: Le plus proche, c'est lui-même
+    consigne: |
+      Ce programme cherche le mot le plus proche de « camion ». Il répond « camion » ! Corrige-le pour qu'il réponde un **autre** mot.
+    depart: |
+      import numpy as np
+
+      petits = ["le", "du", "au", "à", "dans"]
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+
+      phrases = []
+      vocab = {}
+      for ligne in lignes:
+          mots = [m for m in ligne.split() if m not in petits]
+          phrases.append(mots)
+          for m in mots:
+              if m not in vocab:
+                  vocab[m] = len(vocab)
+
+      n = len(vocab)
+      M = np.zeros((n, n))
+      for mots in phrases:
+          for i in range(len(mots)):
+              for j in range(len(mots)):
+                  if i != j and abs(i - j) <= 2:
+                      M[vocab[mots[i]], vocab[mots[j]]] += 1
+
+      E = M / np.linalg.norm(M, axis=1, keepdims=True)
+      S = E @ E.T
+      noms = [m for m in vocab]
+
+      mot = "camion"
+      scores = S[vocab[mot]].copy()
+      proche = noms[scores.argmax()]
+      print("Le plus proche de", mot, ":", proche)
+    solution: |
+      import numpy as np
+
+      petits = ["le", "du", "au", "à", "dans"]
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+
+      phrases = []
+      vocab = {}
+      for ligne in lignes:
+          mots = [m for m in ligne.split() if m not in petits]
+          phrases.append(mots)
+          for m in mots:
+              if m not in vocab:
+                  vocab[m] = len(vocab)
+
+      n = len(vocab)
+      M = np.zeros((n, n))
+      for mots in phrases:
+          for i in range(len(mots)):
+              for j in range(len(mots)):
+                  if i != j and abs(i - j) <= 2:
+                      M[vocab[mots[i]], vocab[mots[j]]] += 1
+
+      E = M / np.linalg.norm(M, axis=1, keepdims=True)
+      S = E @ E.T
+      noms = [m for m in vocab]
+
+      mot = "camion"
+      scores = S[vocab[mot]].copy()
+      scores[vocab[mot]] = -1
+      proche = noms[scores.argmax()]
+      print("Le plus proche de", mot, ":", proche)
+    explication: |
+      Un mot a toujours une similarité de 1 avec lui-même : personne ne peut faire mieux. En remplaçant cette case par -1, la plus petite valeur d'un cosinus, on l'écarte du concours. La réponse devient « fourgon ». Le même piège existe dans tous les moteurs de recherche : il faut retirer le document dont on part.
+    indices:
+      - "Quelle est la similarité d'un mot avec lui-même ?"
+      - "Elle vaut 1, le maximum. Avant de chercher le plus grand score, il faut écarter cette case."
+      - "Juste avant `argmax`, mets -1 dans la case numéro `vocab[mot]` de `scores`."
+    tests:
+      - verifie: "Le mot le plus proche de camion est un autre véhicule"
+        code: |
+          assert proche == "fourgon"
+        aide: "La case de « camion » dans `scores` ne doit plus pouvoir gagner."
+      - verifie: "Cela marche pour un autre mot"
+        code: |
+          assert rejouer(mot="ciment")["proche"] == "sable" and rejouer(mot="sept")["proche"] == "huit"
+        aide: "Utilise la variable `mot`, pas « camion » écrit à la main."
+
+  - id: trouver-l-intrus
+    type: libre
+    titre: Trouver l'intrus
+    consigne: |
+      Écris `intrus(mots)`. Elle reçoit une liste de mots et rend celui qui ressemble le moins aux autres : celui dont la **somme des similarités** avec les mots de la liste est la plus petite.
+
+      Le tableau `S` contient déjà toutes les similarités.
+    depart: |
+      import numpy as np
+
+      petits = ["le", "du", "au", "à", "dans"]
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+
+      phrases = []
+      vocab = {}
+      for ligne in lignes:
+          mots = [m for m in ligne.split() if m not in petits]
+          phrases.append(mots)
+          for m in mots:
+              if m not in vocab:
+                  vocab[m] = len(vocab)
+
+      n = len(vocab)
+      M = np.zeros((n, n))
+      for mots in phrases:
+          for i in range(len(mots)):
+              for j in range(len(mots)):
+                  if i != j and abs(i - j) <= 2:
+                      M[vocab[mots[i]], vocab[mots[j]]] += 1
+
+      E = M / np.linalg.norm(M, axis=1, keepdims=True)
+      S = E @ E.T
+      # Écris la fonction ici
+
+      print(intrus(["camion", "fourgon", "ciment", "porteur"]))
+      print(intrus(["quai", "hangar", "sable", "dépôt"]))
+    solution: |
+      import numpy as np
+
+      petits = ["le", "du", "au", "à", "dans"]
+      with open("corpus.txt") as f:
+          lignes = f.read().strip().split("\n")
+
+      phrases = []
+      vocab = {}
+      for ligne in lignes:
+          mots = [m for m in ligne.split() if m not in petits]
+          phrases.append(mots)
+          for m in mots:
+              if m not in vocab:
+                  vocab[m] = len(vocab)
+
+      n = len(vocab)
+      M = np.zeros((n, n))
+      for mots in phrases:
+          for i in range(len(mots)):
+              for j in range(len(mots)):
+                  if i != j and abs(i - j) <= 2:
+                      M[vocab[mots[i]], vocab[mots[j]]] += 1
+
+      E = M / np.linalg.norm(M, axis=1, keepdims=True)
+      S = E @ E.T
+      def intrus(mots):
+          places = [vocab[m] for m in mots]
+          sommes = S[places][:, places].sum(axis=1)
+          return mots[sommes.argmin()]
+
+      print(intrus(["camion", "fourgon", "ciment", "porteur"]))
+      print(intrus(["quai", "hangar", "sable", "dépôt"]))
+    explication: |
+      « ciment » est l'intrus parmi les véhicules, « sable » parmi les lieux. Le programme n'a aucune définition de ces mots : il a seulement compté des voisins dans 100 phrases. C'est aussi sa limite. Un embedding répète ce qu'il a lu, y compris les erreurs et les préjugés du texte.
+    indices:
+      - "Quelles cases de `S` comparent les mots de la liste entre eux ?"
+      - "Trouve les places des mots avec `vocab`, puis prends ces lignes **et** ces colonnes de `S`, comme dans l'exemple."
+      - "`S[places][:, places].sum(axis=1)` donne une somme par mot. `argmin` rend la place de la plus petite."
+    tests:
+      - verifie: "L'intrus est trouvé parmi les véhicules et parmi les lieux"
+        code: |
+          assert intrus(["camion", "fourgon", "ciment", "porteur"]) == "ciment" and intrus(["quai", "hangar", "sable", "dépôt"]) == "sable"
+        aide: "La fonction rend un mot de la liste, celui dont la somme est la plus petite."
+      - verifie: "Et avec d'autres groupes"
+        code: |
+          assert intrus(["client", "sept", "huit", "neuf"]) == "client" and intrus(["chauffeur", "cariste", "magasinier", "camion"]) == "camion"
+        aide: "Garde seulement les lignes et les colonnes des mots de la liste, sans oublier `[:, places]`."
+
+resume:
+  - "Un mot se reconnaît à ses voisins : compter les mots proches donne déjà des embeddings utiles."
+  - "Avec des lignes de longueur 1, `E @ E.T` calcule toutes les similarités en une fois."
+  - "Un embedding ne connaît que le texte lu : il en garde aussi les erreurs et les préjugés."
+
+revision:
+  - notion: vecteurs-mots
+    question: "Dans un corpus, « café » et « thé » n'apparaissent jamais dans la même phrase, mais toujours près de « tasse » et « chaud ». Que devient leur similarité ?"
+    choix: ["Elle est forte : ils ont les mêmes voisins", "Elle est nulle : ils ne sont jamais ensemble", "On ne peut pas la calculer"]
+    bonne: 0
+    explication: "On compare les voisins des deux mots, pas leur présence côte à côte. Mêmes voisins, donc mêmes lignes, donc un cosinus proche de 1."
+  - notion: vecteurs-mots
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      E = np.array([[1, 0], [0.6, 0.8], [0, 1]])
+      S = E @ E.T
+      print(S[0, 1], S[0, 2])
+    choix: ["0.6 0.0", "1.0 0.6", "0.8 1.0"]
+    bonne: 0
+    explication: "Les lignes ont pour longueur 1, donc chaque case de `S` est un cosinus. Entre les lignes 0 et 1 : 1 × 0,6 + 0 × 0,8 = 0,6. Entre 0 et 2 : 0."
+  - notion: vecteurs-mots
+    question: "Pourquoi retire-t-on « le », « du » et « à » avant de compter les voisins ?"
+    choix: ["Ils sont voisins de tous les mots, et n'aident pas à les distinguer", "Ils sont trop courts pour être comptés", "Ils ne sont pas dans le corpus"]
+    bonne: 0
+    explication: "Un voisin que tout le monde partage rend tous les mots semblables. On garde ceux qui font une différence."

@@ -46,7 +46,7 @@ Après le résumé, `revision` contient au moins deux questions par notion de la
 ## Graphiques à curseurs
 
 - Chaque graphique est une fonction de `src/graphiques/` : elle reçoit la valeur des curseurs et rend les formules, une phrase, les nombres et les formes à dessiner. `Scene.tsx` dessine, `Manipuler.tsx` place les curseurs.
-- En ajouter un : l'écrire dans `algebre.ts`, `analyse.ts`, `hasard.ts`, `modeles.ts`, `groupes.ts` ou `reseaux.ts`, l'inscrire dans `index.ts`, puis ajouter son calcul **en Python** dans `tests/contenu/graphiques.test.ts`. Le test compare les deux sur toutes les positions des curseurs.
+- En ajouter un : l'écrire dans `algebre.ts`, `analyse.ts`, `hasard.ts`, `modeles.ts`, `groupes.ts`, `reseaux.ts` ou `langue.ts`, l'inscrire dans `index.ts`, puis ajouter son calcul **en Python** dans `tests/contenu/graphiques.test.ts`. Le test compare les deux sur toutes les positions des curseurs.
 - La phrase dit ce que l'on voit à cette position. Elle sert aussi de description pour un lecteur d'écran. Un nombre cité dans la phrase (« le plus petit coût possible est… ») est calculé par le graphique sur les positions des curseurs, jamais écrit à la main : il était faux une fois sur la sigmoïde.
 - Deux couleurs de séries au plus, avec un nom à côté de la forme ou une légende (`points: true` pour un nuage de points). Elles sont contrôlées pour le daltonisme en clair et en sombre : ne pas en inventer d'autres.
 
@@ -61,6 +61,8 @@ Après le résumé, `revision` contient au moins deux questions par notion de la
 
 - Lancer le code et lire sa vraie sortie **avant** d'écrire l'explication. Un tirage au hasard donne rarement le nombre attendu : avec la graine 7, l'intervalle de confiance de `m16` manque la vraie moyenne, et la fiche le dit.
 - pandas divise par n - 1 et numpy par n. Rappeler la différence chaque fois que l'on compare les deux.
+- Deux noms posés au bout de deux flèches proches se chevauchent. En garder un seul près de sa forme, et mettre l'autre en légende (graphiques de `t6-2` et `t6-6`).
+- Un calcul à la main a au moins deux étapes : une seule ligne ne se laisse pas deviner.
 - En YAML, écrire les formules entre apostrophes simples : entre guillemets doubles, il faut doubler chaque `\`. Une formule qui contient une apostrophe, comme $\tanh'$, s'écrit entre guillemets doubles.
 - Dans le texte, `$...$` pour une formule dans la phrase, `$$...$$` seul sur sa ligne pour une formule centrée.
 - Une formule trop large rétrécit jusqu'aux trois quarts de sa taille. Au-delà, sa fin est cachée : l'écrire sur deux lignes avec `\begin{aligned} … \\ &+ … \end{aligned}`. Le test « toutes les pages de toutes les fiches » donne la liste.

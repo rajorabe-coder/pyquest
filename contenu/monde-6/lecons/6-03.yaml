@@ -1,0 +1,276 @@
+id: 6-03
+prerequis: [t6-2, 5-03, 6-02]
+duree_min: 10
+bibliotheques: [numpy, matplotlib]
+
+situation: |
+  « Le camion livre le ciment, puis **il** repart. » Qui repart ? L'attention doit ramener « il » vers « camion ». Tu vas l'écrire en numpy : quatre lignes suffisent.
+
+  1. Les scores : `S = Q @ K.T / np.sqrt(d)`.
+  2. Les poids : un softmax **par ligne**. Chaque mot partage 100 % de son attention.
+  3. La sortie : `A @ V`.
+
+  Il manque une précaution. Un modèle qui apprend à deviner le mot suivant n'a pas le droit de le regarder : ce serait tricher. On pose donc un **masque** sur la suite de la phrase. `np.triu(tableau, 1)` garde seulement les cases au-dessus de la diagonale, celles où un mot regarderait plus loin que lui. On y met le score `-np.inf`, moins l'infini. Son exponentielle vaut 0 : le poids aussi.
+
+exemple:
+  intro: |
+    Ici, les trois colonnes veulent dire : véhicule, action, matière. Q, K et V sont écrits à la main pour que tu puisses suivre. Dans un modèle, ils viennent de poids appris.
+  code: |
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    mots = ["camion", "livre", "ciment", "il", "repart"]
+    # ce que chaque mot cherche
+    Q = np.array([[0, 2, 0], [2, 0, 2], [0, 2, 0],
+                  [3, 0, 0], [3, 0, 0]])
+    # ce que chaque mot annonce
+    K = np.array([[3, 0, 0], [0, 3, 0], [0, 0, 3],
+                  [1, 0, 0], [0, 3, 0]])
+    # ce que chaque mot donne
+    V = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1],
+                  [0, 0, 0], [0, 1, 0]])
+
+    def softmax(Z):
+        Z = Z - Z.max(axis=1, keepdims=True)
+        E = np.exp(Z)
+        return E / E.sum(axis=1, keepdims=True)
+
+    S = Q @ K.T / np.sqrt(3)
+    A = softmax(S)
+    print("« il » regarde :")
+    for mot, poids in zip(mots, A[3]):
+        print(f"  {mot} : {100 * poids:.0f} %")
+    print("« il » avant :", V[3])
+    print("« il » après :", (A @ V)[3].round(2))
+
+    plt.imshow(A, cmap="Blues")
+    plt.xticks(range(5), mots, rotation=60)
+    plt.yticks(range(5), mots)
+    plt.title("Qui regarde qui")
+    plt.xlabel("mot regardé")
+    plt.ylabel("mot qui regarde")
+    plt.show()
+  a_essayer: |
+    Avant l'attention, « il » ne voulait rien dire : (0, 0, 0). Après, il porte l'information « véhicule ». Change sa requête, la quatrième ligne de `Q`, en `[0, 0, 3]` : il cherche alors une matière, et se tourne vers « ciment ».
+
+prediction:
+  question: |
+    Le masque marque d'un 1 les cases interdites. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    masque = np.triu(np.ones((3, 3)), 1)
+    print(masque.sum(axis=1))
+  choix: ["[2. 1. 0.]", "[0. 1. 2.]", "[3. 2. 1.]"]
+  bonne: 0
+  explication: |
+    Le premier mot a deux mots après lui : 2 cases interdites. Le deuxième en a une. Le dernier peut tout regarder. Avec `np.triu(..., 0)`, la diagonale serait interdite aussi, et un mot ne pourrait plus se regarder lui-même.
+
+exercices:
+  - id: ecrire-l-attention
+    type: completer
+    titre: L'attention en quatre lignes
+    consigne: |
+      Complète la fonction. `d` est le nombre de colonnes des clés.
+    depart: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      def attention(Q, K, V):
+          d = K.shape[1]
+          S = Q @ ___ / np.sqrt(___)
+          A = softmax(S)
+          return ___
+
+      Q = np.array([[2, 0, 1, 1]])
+      K = np.array([[1, 0, 1, 1], [0, 1, 1, 1], [0, 1, 0, 0]])
+      V = np.array([[10, 0], [0, 10], [0, 0]])
+      resultat = attention(Q, K, V)
+      print(resultat.round(2))
+    solution: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      def attention(Q, K, V):
+          d = K.shape[1]
+          S = Q @ K.T / np.sqrt(d)
+          A = softmax(S)
+          return A @ V
+
+      Q = np.array([[2, 0, 1, 1]])
+      K = np.array([[1, 0, 1, 1], [0, 1, 1, 1], [0, 1, 0, 0]])
+      V = np.array([[10, 0], [0, 10], [0, 0]])
+      resultat = attention(Q, K, V)
+      print(resultat.round(2))
+    explication: |
+      On retrouve le (6,65 ; 2,45) de la fiche. `Q @ K.T` compare chaque requête à chaque clé, la racine calme les scores, le softmax en fait un partage, et `A @ V` mélange les valeurs. Le même code marche pour une phrase de 3 mots ou de 3 000.
+    indices:
+      - "Quelles tailles s'emboîtent ? Q a une ligne par mot et `d` colonnes, comme K."
+      - "Pour multiplier Q par K, il faut transposer K. Sous la racine : la taille des clés."
+      - "Troisième trou : les poids `A`, multipliés par les valeurs."
+    tests:
+      - verifie: "On retrouve le calcul de la fiche"
+        code: |
+          import numpy as np
+          assert abs(resultat - [[6.652410, 2.447285]]).max() < 1e-5
+        aide: "On attend environ 6,65 et 2,45. As-tu divisé par la racine de `d` ?"
+      - verifie: "La fonction marche avec d'autres tailles"
+        code: |
+          import numpy as np
+          r = np.random.default_rng(1)
+          q, k, v = r.normal(0, 1, (5, 9)), r.normal(0, 1, (7, 9)), r.normal(0, 1, (7, 2))
+          s = q @ k.T / 3
+          p = np.exp(s) / np.exp(s).sum(axis=1, keepdims=True)
+          assert abs(attention(q, k, v) - p @ v).max() < 1e-9
+        aide: "Utilise `d`, pas le nombre 4 écrit à la main."
+
+  - id: softmax-de-travers
+    type: bug
+    titre: Un partage de travers
+    consigne: |
+      Dans ce tableau, chaque ligne devrait faire 100 %. Ce n'est pas le cas. Trouve l'erreur dans le softmax.
+    depart: |
+      import numpy as np
+
+      def softmax(Z):
+          E = np.exp(Z)
+          return E / E.sum(axis=0, keepdims=True)
+
+      S = np.array([
+          [2.0, 1.0, 0.0],
+          [0.0, 3.0, 0.0],
+          [1.0, 1.0, 1.0],
+      ])
+      A = softmax(S)
+      print(A.round(2))
+      print("Par ligne :", A.sum(axis=1).round(2))
+    solution: |
+      import numpy as np
+
+      def softmax(Z):
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      S = np.array([
+          [2.0, 1.0, 0.0],
+          [0.0, 3.0, 0.0],
+          [1.0, 1.0, 1.0],
+      ])
+      A = softmax(S)
+      print(A.round(2))
+      print("Par ligne :", A.sum(axis=1).round(2))
+    explication: |
+      `axis=0` additionnait chaque **colonne** : tous les mots se disputaient l'attention d'un seul. Avec `axis=1`, chaque ligne, donc chaque mot qui regarde, partage 100 %. Le programme ne plantait pas : c'est une erreur silencieuse. Vérifier une somme connue d'avance, ici 1, est la meilleure façon de la voir.
+    indices:
+      - "Une ligne du tableau représente-t-elle un mot qui regarde, ou un mot regardé ?"
+      - "Le total doit être calculé pour chaque ligne. Quel axe faut-il additionner ?"
+      - "Un seul chiffre change dans la fonction `softmax`."
+    tests:
+      - verifie: "Chaque ligne fait 100 %"
+        code: |
+          assert abs(A.sum(axis=1) - 1).max() < 1e-9
+        aide: "La somme se fait le long de chaque ligne : `axis=1`."
+      - verifie: "Les poids sont ceux du softmax"
+        code: |
+          import numpy as np
+          assert abs(A[0] - [0.665241, 0.244728, 0.090031]).max() < 1e-5 and abs(A[2] - 1 / 3).max() < 1e-9
+        aide: "La première ligne doit donner 0,67, 0,24 et 0,09."
+
+  - id: cacher-la-suite
+    type: libre
+    titre: Interdiction de regarder la suite
+    consigne: |
+      Écris `poids_masques(Q, K)`. Elle rend les poids d'attention, mais aucun mot ne regarde les mots placés **après** lui.
+
+      1. Calcule les scores, comme avant.
+      2. Mets `-np.inf` dans les cases interdites, avec un masque `np.triu(..., 1) == 1`.
+      3. Rends le softmax.
+    depart: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      # Écris la fonction ici
+
+      Q = np.array([[1, 0], [0, 1], [1, 1], [2, 0]])
+      K = np.array([[1, 1], [1, 0], [0, 2], [3, 0]])
+      print(poids_masques(Q, K).round(2))
+    solution: |
+      import numpy as np
+
+      def softmax(Z):
+          Z = Z - Z.max(axis=1, keepdims=True)
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      def poids_masques(Q, K):
+          n = len(Q)
+          S = Q @ K.T / np.sqrt(K.shape[1])
+          S[np.triu(np.ones((n, n)), 1) == 1] = -np.inf
+          return softmax(S)
+
+      Q = np.array([[1, 0], [0, 1], [1, 1], [2, 0]])
+      K = np.array([[1, 1], [1, 0], [0, 2], [3, 0]])
+      print(poids_masques(Q, K).round(2))
+    explication: |
+      Le premier mot n'a que lui-même : son poids vaut 1. Chaque ligne fait toujours 100 %, car le masque passe **avant** le softmax. Mettre les poids à 0 après le softmax serait faux : les lignes ne feraient plus 100 %. C'est ce masque qui permet à un modèle de langue d'apprendre sur toute une phrase d'un coup : chaque mot est un exercice « devine la suite ».
+    indices:
+      - "Quelles cases du tableau correspondent à un mot qui regarde plus loin que lui ?"
+      - "`np.triu(np.ones((n, n)), 1) == 1` donne un masque de vrai et de faux, comme au Monde 2."
+      - "`S[masque] = -np.inf`, puis `return softmax(S)`."
+    tests:
+      - verifie: "Personne ne regarde la suite"
+        code: |
+          import numpy as np
+          p = poids_masques(Q, K)
+          assert abs(np.triu(p, 1)).max() == 0 and abs(p.sum(axis=1) - 1).max() < 1e-9
+        aide: "Toutes les cases au-dessus de la diagonale valent 0, et chaque ligne fait encore 1."
+      - verifie: "Les autres poids sont justes"
+        code: |
+          import numpy as np
+          r = np.random.default_rng(2)
+          q, k = r.normal(0, 1, (5, 4)), r.normal(0, 1, (5, 4))
+          s = np.exp(q @ k.T / 2) * np.tril(np.ones((5, 5)))
+          assert abs(poids_masques(q, k) - s / s.sum(axis=1, keepdims=True)).max() < 1e-9
+        aide: "Divise les scores par la racine de la taille des clés, puis masque, puis applique le softmax."
+
+resume:
+  - "`softmax(Q @ K.T / np.sqrt(d)) @ V` : l'attention tient en une ligne."
+  - "Chaque ligne des poids fait 1. Une somme connue d'avance révèle un softmax pris de travers."
+  - "Le masque met moins l'infini sur la suite, avant le softmax : le modèle ne peut pas tricher."
+
+revision:
+  - notion: attention-numpy
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      Q = np.ones((6, 8))
+      K = np.ones((6, 8))
+      print((Q @ K.T).shape)
+    choix: ["(6, 6)", "(8, 8)", "(6, 8)"]
+    bonne: 0
+    explication: "(6, 8) × (8, 6) donne (6, 6) : une ligne par mot qui regarde, une colonne par mot regardé."
+  - notion: attention-numpy
+    question: "Une phrase de 4 mots, avec le masque. Combien de mots le troisième peut-il regarder ?"
+    choix: ["3, en se comptant", "4", "1"]
+    bonne: 0
+    verification: '(np.triu(np.ones((4, 4)), 1)[2] == 0).sum() == 3'
+    explication: "Il regarde les deux mots d'avant et lui-même. Seul le quatrième mot lui est caché."
+  - notion: attention-numpy
+    question: "Pourquoi place-t-on le masque avant le softmax, et pas après ?"
+    choix: ["Pour que chaque ligne fasse encore 100 %", "Pour gagner du temps", "Pour garder des scores positifs"]
+    bonne: 0
+    verification: 'proche(sum(math.exp(z) / (math.exp(2) + math.exp(1)) for z in (2, 1)), 1) and sum(math.exp(z) / (math.exp(2) + math.exp(1) + math.exp(3)) for z in (2, 1)) < 0.5'
+    explication: "Le softmax partage alors tout entre les mots permis. En effaçant des poids après coup, une partie de l'attention serait perdue."

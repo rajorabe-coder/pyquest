@@ -153,6 +153,30 @@ const PYTHON: Record<NomGraphique, string> = {
     h = g = math.tanh(1)
     for jour in range(11): h, g = math.tanh(wh * h), porte * g
     return dict(simple=h, porte=g)`,
+  similarite: `
+    t = math.radians(angle); e = longueur * np.array([math.cos(t), math.sin(t)])
+    cos = lambda v: e @ np.array(v) / np.linalg.norm(e) / np.linalg.norm(v)
+    return dict(camion=cos([3, 4]), ciment=cos([-4, 3]))`,
+  attention: `
+    t = math.radians(angle); q = longueur * np.array([math.cos(t), math.sin(t)])
+    s = np.array([[2, 0.5], [0.5, 2], [0.4, 0.4]]) @ q
+    if division == 0: s = s / math.sqrt(2)
+    a = np.exp(s) / np.exp(s).sum()
+    return dict(s1=s[0], s2=s[1], a1=a[0], a2=a[1], a3=a[2])`,
+  position: `
+    t = p / 10000 ** (2 * np.arange(4) / 8); s, c = np.sin(t), np.cos(t)
+    return dict(s0=s[0], c0=c[0], s1=s[1], c1=c[1], s2=s[2], c3=c[3])`,
+  perplexite: `
+    p = np.array([p1, p2, p3]); inverse = lambda l: (1 / np.prod(l)) ** (1 / len(l))
+    return dict(cout=-np.log(p).mean(), perplexite=inverse(p), reste=inverse(np.sort(p)[1:]))`,
+  temperature: `
+    e = np.exp(np.array([3, 2, 1, 0.5, -1]) / t); p = e / e.sum()
+    n = 5 if tri == 0 else 2 if tri == 1 else int(1 + (np.cumsum(p) < 0.9).sum())
+    f = np.where(np.arange(5) < n, p, 0); f = f / f.sum()
+    return dict(brute=p[0], premier=f[0], dernier=f[4], gardes=n)`,
+  recherche: `
+    s = np.sort(np.cos(np.radians(np.array([8, 20, 38, 55, 73, 84]) - angle)))[::-1]
+    return dict(meilleur=s[0], dernier=s[int(k) - 1], place=np.argmin(abs(np.array([8, 20, 38, 55, 73, 84]) - angle)))`,
 };
 
 /** Toutes les positions des curseurs, ou un échantillon régulier s'il y en a trop. */

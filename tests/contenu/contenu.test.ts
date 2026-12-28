@@ -292,7 +292,7 @@ describe.each(notebooks)('notebook $notebook.id', ({ notebook }) => {
   it('annonce exactement les paquets qu’il utilise', () => {
     // mlflow n'est pas annoncé : la cellule qui s'en sert fonctionne aussi sans lui.
     const code = cellules.map((c) => (c.type === 'code' ? c.code : c.type === 'exercice' ? c.solution : '')).join('\n');
-    const importes = [...code.matchAll(/^\s*(?:import|from) (torch|numpy|pandas|matplotlib|sklearn)\b/gm)].map((m) => PAQUETS[m[1]!] ?? m[1]!);
+    const importes = [...code.matchAll(/^\s*(?:import|from) (torch|transformers|numpy|pandas|matplotlib|sklearn)\b/gm)].map((m) => PAQUETS[m[1]!] ?? m[1]!);
     expect([...new Set(importes)].sort()).toEqual([...notebook.paquets].sort());
   });
   it('a des exercices aux identifiants uniques', () => {

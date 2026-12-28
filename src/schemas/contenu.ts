@@ -142,7 +142,7 @@ export const schemaFiche = z.strictObject({
 });
 
 /** Bibliothèques qu'un notebook peut demander. Elles s'installent sur le Mac ou dans Fabric, jamais dans l'app. */
-export const PAQUETS = ['torch', 'numpy', 'pandas', 'matplotlib', 'scikit-learn'] as const;
+export const PAQUETS = ['torch', 'transformers', 'numpy', 'pandas', 'matplotlib', 'scikit-learn'] as const;
 
 const cellule = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('texte'), texte }),
@@ -167,6 +167,8 @@ export const schemaNotebook = z.strictObject({
   prerequis: z.array(identifiant),
   duree_min: z.int().min(20).max(90),
   paquets: z.array(z.enum(PAQUETS)).min(1),
+  /** Modèles déjà entraînés que le notebook télécharge au premier lancement. */
+  modeles: z.array(z.strictObject({ nom: texte, taille: texte, role: texte })).default([]),
   but: texte,
   parties: z.array(z.strictObject({ titre: texte, cellules: z.array(cellule).min(1) })).min(2),
   exercices: z.array(z.union([exerciceNumerique, exerciceChoix])).min(2).max(4),

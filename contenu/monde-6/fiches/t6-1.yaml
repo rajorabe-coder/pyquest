@@ -1,0 +1,212 @@
+id: t6-1
+prerequis: [m3, m4, 6-01]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Dans la leçon précédente, « camion » portait le numéro 1 et « fourgon » le numéro 4. Ces numéros ne disent pas que les deux mots se ressemblent. Ils auraient pu être 12 et 3 000.
+
+  Pense au plan d'un dépôt. Chaque article a une **adresse** : une allée, une hauteur. Un bon magasinier range côte à côte ce qui se ressemble. Il suffit alors de lire deux adresses pour savoir si deux articles sont proches.
+
+  Un **embedding** fait la même chose avec les mots. Chaque mot reçoit une adresse : un vecteur. Les mots employés de la même façon reçoivent des vecteurs qui pointent dans la même **direction**. Personne n'écrit ces adresses à la main : le modèle les apprend en lisant beaucoup de texte.
+
+  Ici, nos adresses ont 2 nombres, pour pouvoir les dessiner. Celles d'un vrai modèle en ont plusieurs centaines.
+
+formules:
+  - nom: Similarité cosinus de deux mots
+    latex: '\sym{similarite}{\text{sim}}(\sym{mot-a}{a}\,;\,\sym{mot-b}{b}) = \frac{\sym{embedding-a}{\mathbf{e}_a} \sym{produit-scalaire}{\cdot} \sym{embedding-b}{\mathbf{e}_b}}{\sym{norme-a}{\lVert \mathbf{e}_a \rVert} \times \sym{norme-b}{\lVert \mathbf{e}_b \rVert}}'
+    lecture: "La similarité entre a et b égale e a scalaire e b, divisé par la norme de e a fois la norme de e b. C'est le cosinus du Monde 3."
+    symboles: [similarite, mot-a, mot-b, embedding-a, produit-scalaire, embedding-b, norme-a, norme-b]
+  - nom: Réglages d'une table d'embeddings
+    latex: '\sym{nombre-reglages}{\text{réglages}} = \sym{taille-vocabulaire}{V} \times \sym{nombre-colonnes}{d}'
+    lecture: "Le nombre de réglages égale V fois d : une ligne par mot du vocabulaire, d nombres par ligne."
+    symboles: [nombre-reglages, taille-vocabulaire, nombre-colonnes]
+  - nom: Vecteur d'une phrase, version simple
+    latex: '\sym{vecteur-phrase}{\mathbf{p}} = \frac{1}{\sym{nombre}{n}} \sym{somme}{\sum}_{\sym{indice}{i}=1}^{\sym{nombre}{n}} \sym{embedding-i}{\mathbf{e}_i}'
+    lecture: "p égale la somme des embeddings des n mots de la phrase, divisée par n. C'est leur moyenne, colonne par colonne."
+    symboles: [vecteur-phrase, nombre, somme, indice, embedding-i]
+
+calculs:
+  - intro: |
+      **Deux mots proches.** « camion » a l'adresse $(3\,;\,4)$ et « fourgon » l'adresse $(8\,;\,6)$.
+    etapes:
+      - latex: '3 \times 8 + 4 \times 6 = 48'
+        note: "Le produit scalaire : composante par composante, puis la somme."
+        verification: 'np.dot([3, 4], [8, 6]) == 48'
+      - latex: '\sqrt{3^2 + 4^2} = 5 \qquad \sqrt{8^2 + 6^2} = 10'
+        note: "Les deux longueurs. Le vecteur de « fourgon » est deux fois plus long."
+        verification: 'np.linalg.norm([3, 4]) == 5 and np.linalg.norm([8, 6]) == 10'
+      - latex: '\text{sim} = \frac{48}{5 \times 10} = 0{,}96'
+        note: "Presque 1 : les deux mots pointent presque dans la même direction. La différence de longueur a disparu."
+        verification: '48 / (5 * 10) == 0.96'
+  - intro: |
+      **Deux mots sans rapport.** « ciment » a l'adresse $(-4\,;\,3)$.
+    etapes:
+      - latex: '3 \times (-4) + 4 \times 3 = -12 + 12 = 0'
+        note: "Produit scalaire nul : angle droit avec « camion »."
+        verification: 'np.dot([3, 4], [-4, 3]) == 0'
+      - latex: '\text{sim} = \frac{0}{5 \times 5} = 0'
+        note: "Rien en commun, pour ce modèle."
+        verification: 'np.linalg.norm([-4, 3]) == 5 and 0 / (5 * 5) == 0'
+  - intro: |
+      **Toute une phrase.** Trois mots ont les adresses $(3\,;\,4)$, $(8\,;\,6)$ et $(1\,;\,2)$.
+    etapes:
+      - latex: '\frac{3 + 8 + 1}{3} = 4'
+        note: "La moyenne de la première colonne."
+        verification: '(3 + 8 + 1) / 3 == 4'
+      - latex: '\frac{4 + 6 + 2}{3} = 4'
+        note: "La moyenne de la seconde. La phrase entière devient un seul vecteur, (4 ; 4)."
+        verification: 'np.mean([[3, 4], [8, 6], [1, 2]], axis=0).tolist() == [4, 4]'
+  - intro: |
+      **La taille de la table.** Un modèle connaît 50 000 morceaux de mots et leur donne 768 nombres chacun.
+    etapes:
+      - latex: '50\,000 \times 768 = 38\,400\,000'
+        note: "Une ligne de 768 nombres pour chacun des 50 000 morceaux."
+        verification: '50000 * 768 == 38400000'
+      - latex: '38\,400\,000 \approx 38 \text{ millions}'
+        note: "C'est la taille de la table, avant même la première couche."
+        verification: 'round(38400000 / 1e6) == 38'
+
+python:
+  intro: |
+    Une table `E`, une ligne par mot. Le numéro du mot donne sa ligne : c'est tout ce que fait la première couche d'un modèle de langue.
+  code: |
+    import numpy as np
+
+    vocab = {"camion": 0, "fourgon": 1, "ciment": 2}
+    E = np.array([[3, 4], [8, 6], [-4, 3]])
+
+    def sim(a, b):
+        u, v = E[vocab[a]], E[vocab[b]]
+        longueurs = np.linalg.norm(u) * np.linalg.norm(v)
+        return (u @ v) / longueurs
+
+    print("camion, fourgon :", sim("camion", "fourgon"))
+    print("camion, ciment :", sim("camion", "ciment"))
+
+    numeros = [0, 1]
+    print(E[numeros])
+    print("Phrase :", E[numeros].mean(axis=0))
+  sortie: |
+    camion, fourgon : 0.96
+    camion, ciment : 0.0
+    [[3 4]
+     [8 6]]
+    Phrase : [5.5 5. ]
+  remarque: |
+    `E[numeros]` prend plusieurs lignes d'un coup : une phrase de numéros devient un tableau, une ligne par mot. C'est ce tableau que recevront toutes les couches suivantes.
+
+graphique:
+  type: similarite
+  consigne: |
+    Voici un mot mystère. Tourne sa flèche, puis change sa longueur. Laquelle des deux actions change la similarité ? Où faut-il le placer pour qu'il ressemble autant à « camion » qu'à « ciment » ?
+
+utilite:
+  - vers: 6-02
+    pourquoi: "Tu fabriqueras les embeddings d'un petit corpus, et tu chercheras le mot le plus proche."
+  - vers: t6-2
+    pourquoi: "L'attention part de ces vecteurs, et les mélange selon le reste de la phrase."
+  - vers: t6-6
+    pourquoi: "Un moteur de recherche compare de la même façon une question et des documents."
+
+hypotheses:
+  - "Les adresses de cette fiche sont choisies à la main, pour des calculs simples. Dans la prochaine leçon, elles viendront d'un texte."
+  - "Proche veut dire « employé de la même façon », pas « de même sens ». « charger » et « décharger » ont souvent des vecteurs voisins, alors qu'ils disent le contraire."
+  - "Chaque mot n'a ici qu'une adresse. Pourtant, « livre » n'a pas le même sens dans « il livre le ciment » et « il lit un livre ». L'attention, dans la fiche suivante, corrige ce défaut."
+  - "La moyenne des mots oublie leur ordre. Elle suffit pour une recherche simple, pas pour comprendre une phrase."
+
+exercices:
+  - id: similarite-a-la-main
+    type: numerique
+    titre: Une similarité à la main
+    consigne: |
+      « palette » a l'adresse $(3\,;\,4)$ et « rayon » l'adresse $(5\,;\,0)$. Combien vaut leur similarité cosinus ?
+    reponse: 0.6
+    tolerance: 0.001
+    verification: 'np.dot([3, 4], [5, 0]) / (np.linalg.norm([3, 4]) * np.linalg.norm([5, 0])) == 0.6'
+    indices:
+      - "Trois nombres à calculer : le produit scalaire et deux longueurs."
+      - "Le produit scalaire vaut 3 × 5 + 4 × 0. Les deux longueurs sont égales."
+      - "15, divisé par 5 × 5."
+    explication: |
+      $\frac{15}{5 \times 5} = 0{,}6$. Les deux mots ont un lien, mais bien plus faible que « camion » et « fourgon », à 0,96.
+
+  - id: taille-de-la-phrase
+    type: dimensions
+    titre: De la phrase au tableau
+    question: |
+      La table $\mathbf{E}$ a 30 000 lignes et 512 colonnes. Une phrase compte 12 mots. Quelle est la taille de `E[numeros]` ?
+    choix: ["(12, 512)", "(30000, 512)", "(12, 30000)"]
+    bonne: 0
+    verification: 'np.zeros((300, 512))[list(range(12))].shape == (12, 512)'
+    indices:
+      - "Combien de lignes de la table prend-on ?"
+      - "Une par mot de la phrase."
+      - "Et chaque ligne garde toutes ses colonnes."
+    explication: |
+      12 lignes, une par mot, et 512 nombres par mot. Le vocabulaire a disparu : seule la phrase compte pour la suite.
+
+  - id: similarite-impossible
+    type: erreur
+    titre: Une similarité de 2,4
+    question: |
+      Un collègue compare $(3\,;\,4)$ et $(4\,;\,3)$. À quelle ligne se trompe-t-il ?
+
+      Ligne 1 : $3 \times 4 + 4 \times 3 = 24$
+
+      Ligne 2 : les deux longueurs valent 5
+
+      Ligne 3 : $\frac{24}{5 + 5} = 2{,}4$
+    choix: ["Ligne 1", "Ligne 2", "Ligne 3"]
+    bonne: 2
+    verification: 'np.dot([3, 4], [4, 3]) == 24 and np.linalg.norm([4, 3]) == 5 and 24 / (5 + 5) == 2.4 and 24 / (5 * 5) == 0.96'
+    indices:
+      - "Entre quels nombres se trouve toujours un cosinus ?"
+      - "Entre -1 et 1. Le résultat 2,4 est donc impossible. D'où vient-il ?"
+      - "Relis la formule : que fait-on des deux longueurs ?"
+    explication: |
+      On **multiplie** les longueurs, on ne les additionne pas : $\frac{24}{5 \times 5} = 0{,}96$. Un cosinus plus grand que 1 signale toujours une erreur de calcul.
+
+resume:
+  - "Un embedding donne à chaque mot une adresse : un vecteur appris, une ligne dans une grande table."
+  - "Deux mots employés de la même façon pointent dans la même direction : leur similarité cosinus est proche de 1."
+  - "La table a V × d réglages. La moyenne des vecteurs résume une phrase, sans tenir compte de l'ordre."
+
+revision:
+  - notion: embeddings
+    question: "On multiplie par 10 tous les nombres de l'embedding de « camion ». Que devient sa similarité avec « fourgon » ?"
+    choix: ["Elle ne change pas", "Elle est multipliée par 10", "Elle devient plus petite"]
+    bonne: 0
+    verification: 'proche(np.dot([30, 40], [8, 6]) / (np.linalg.norm([30, 40]) * np.linalg.norm([8, 6])), 0.96)'
+    explication: "Le produit scalaire est multiplié par 10, la longueur aussi, et le facteur se simplifie. Seule la direction compte."
+  - notion: embeddings
+    question: "Un vocabulaire de 1 000 mots, des embeddings de 64 nombres. Combien de réglages dans la table ?"
+    choix: ["64 000", "1 064", "1 000"]
+    bonne: 0
+    verification: '1000 * 64 == 64000'
+    explication: "Une ligne par mot, 64 nombres par ligne : 1 000 × 64 = 64 000."
+  - notion: embeddings
+    question: "Dans un vrai modèle, qui choisit les nombres d'un embedding ?"
+    choix: ["Le modèle, pendant son entraînement", "Un linguiste, mot par mot", "L'ordre alphabétique"]
+    bonne: 0
+    explication: "Ce sont des réglages comme les autres : ils partent du hasard, et la descente de gradient les corrige."
+
+approfondir:
+  - titre: Cosinus ou distance, le même classement
+    intro: |
+      Une base de documents range souvent des vecteurs de longueur 1. On peut alors comparer avec la distance ou avec le cosinus : les deux donnent le même classement. Voici pourquoi, avec $\mathbf{u}$ et $\mathbf{v}$ de longueur 1. Les contrôles se font avec $(0{,}6\,;\,0{,}8)$ et $(1\,;\,0)$.
+    etapes:
+      - latex: '\lVert \mathbf{u} - \mathbf{v} \rVert^2 = (\mathbf{u} - \mathbf{v}) \cdot (\mathbf{u} - \mathbf{v})'
+        note: "Le carré d'une longueur est le produit scalaire du vecteur avec lui-même."
+        verification: 'proche(np.linalg.norm([-0.4, 0.8]) ** 2, np.dot([-0.4, 0.8], [-0.4, 0.8]))'
+      - latex: '= \mathbf{u} \cdot \mathbf{u} - 2 \, \mathbf{u} \cdot \mathbf{v} + \mathbf{v} \cdot \mathbf{v}'
+        note: "On développe, comme (a - b)² = a² - 2ab + b²."
+        verification: 'proche(np.dot([-0.4, 0.8], [-0.4, 0.8]), np.dot([0.6, 0.8], [0.6, 0.8]) - 2 * np.dot([0.6, 0.8], [1, 0]) + np.dot([1, 0], [1, 0]))'
+      - latex: '= 1 - 2 \, \mathbf{u} \cdot \mathbf{v} + 1'
+        note: "Les deux vecteurs ont pour longueur 1, donc leur carré vaut 1."
+        verification: 'proche(np.dot([0.6, 0.8], [0.6, 0.8]), 1) and np.dot([1, 0], [1, 0]) == 1'
+      - latex: '= 2 - 2 \cos(\theta)'
+        note: "Avec des longueurs de 1, le produit scalaire est le cosinus."
+        verification: 'proche(np.linalg.norm([-0.4, 0.8]) ** 2, 2 - 2 * 0.6)'
+    conclusion: |
+      Quand le cosinus monte, la distance descend, toujours. Le document le plus proche est donc aussi le plus ressemblant. C'est pour cela que l'on ramène les vecteurs à la longueur 1 avant de les ranger : ensuite, un simple produit scalaire suffit.

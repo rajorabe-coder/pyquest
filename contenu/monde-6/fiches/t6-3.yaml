@@ -1,0 +1,228 @@
+id: t6-3
+prerequis: [m4, m6, t5-7, t6-2]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Une seule attention ne suffit pas. Dans « le fourgon livre le client du quai 3 », le mot « livre » doit repérer **qui** livre, **quoi** ou **qui** est livré, et **où**. Une équipe règle cela en se partageant le travail : l'un regarde le véhicule, l'autre le client, un troisième le lieu. À la fin, on réunit les rapports.
+
+  Ce sont les **têtes multiples**. Chaque tête est une attention complète, avec ses propres Q, K et V, mais plus petite. Elles travaillent en même temps, puis on colle leurs résultats bout à bout.
+
+  Reste un oubli gênant. L'attention compare des vecteurs, sans regarder leur ordre. Pour elle, « le camion suit le fourgon » et « le fourgon suit le camion » se valent. Il faut donc écrire la **place** de chaque mot dans son vecteur.
+
+  L'astuce ressemble à une horloge. Une aiguille rapide distingue deux instants voisins, une aiguille lente distingue le matin du soir. Ensemble, elles donnent l'heure exacte. On fait pareil avec la place d'un mot : plusieurs aiguilles, de plus en plus lentes.
+
+formules:
+  - nom: Taille d'une tête
+    latex: '\sym{dimension-cle}{d_k} = \frac{\sym{nombre-colonnes}{d}}{\sym{nombre-tetes}{H}}'
+    lecture: "d k égale d divisé par H. On partage les d nombres de chaque mot entre les H têtes."
+    symboles: [dimension-cle, nombre-colonnes, nombre-tetes]
+  - nom: Réunir les têtes
+    latex: '\sym{sortie-tetes}{\mathbf{O}} = \left[\, \sym{tete-1}{\mathbf{O}_1} \, ; \, \dots \, ; \, \sym{tete-h}{\mathbf{O}_H} \,\right] \, \sym{matrice-wo}{\mathbf{W}_O}'
+    lecture: "O égale les sorties des têtes, de O 1 à O H, collées côte à côte, puis multipliées par W O. Cette matrice, apprise, mélange les rapports des têtes."
+    symboles: [sortie-tetes, tete-1, tete-h, matrice-wo]
+  - nom: Angle d'une aiguille
+    latex: '\sym{angle-aiguille}{\theta_i} = \frac{\sym{place}{p}}{10\,000^{\,2 \sym{indice}{i} / \sym{nombre-colonnes}{d}}}'
+    lecture: "Thêta i égale p divisé par dix mille puissance 2 i sur d. p est la place du mot, i le numéro de l'aiguille, à partir de 0."
+    symboles: [angle-aiguille, place, indice, nombre-colonnes]
+  - nom: Les deux nombres d'une aiguille
+    latex: '\left(\, \sym{sinus}{\sin}(\sym{angle-aiguille}{\theta_i}) \, ; \, \sym{cosinus}{\cos}(\sym{angle-aiguille}{\theta_i}) \,\right)'
+    lecture: "Le sinus de thêta i, puis le cosinus de thêta i : la hauteur du bout de l'aiguille, et sa position de gauche à droite."
+    symboles: [sinus, angle-aiguille, cosinus]
+
+calculs:
+  - intro: |
+      **Partager entre les têtes.** Une phrase de 5 mots, des vecteurs de $\sym{nombre-colonnes}{d} = 512$ nombres et $\sym{nombre-tetes}{H} = 8$ têtes.
+    etapes:
+      - latex: 'd_k = \frac{512}{8} = 64'
+        note: "Chaque tête travaille avec des vecteurs de 64 nombres."
+        verification: '512 / 8 == 64'
+      - latex: '8 \times (5, 64) \to (5, 512)'
+        note: "Huit tableaux de 64 colonnes, collés côte à côte : on retrouve 512 colonnes."
+        verification: 'np.concatenate([np.ones((5, 64))] * 8, axis=1).shape == (5, 512)'
+      - latex: '(5, 512) \times (512, 512) \to (5, 512)'
+        note: "La matrice W O mélange les rapports. La taille de départ est retrouvée."
+        verification: '(np.ones((5, 512)) @ np.ones((512, 512))).shape == (5, 512)'
+  - intro: |
+      **Écrire la place 3.** Prenons des vecteurs de $\sym{nombre-colonnes}{d} = 8$ nombres, donc 4 aiguilles. Un angle se compte ici en **radians** : un tour complet vaut $2\pi$, environ 6,28.
+    etapes:
+      - latex: '\theta_0 = \frac{3}{10\,000^{0}} = \frac{3}{1} = 3'
+        note: "La première aiguille est la plus rapide : elle avance de 1 à chaque mot. À la place 3, elle a fait presque un demi-tour."
+        verification: '3 / 10000 ** 0 == 3 and 0.45 < 3 / (2 * math.pi) < 0.5'
+      - latex: '10\,000^{2/8} = 10\,000^{1/4} = 10'
+        note: "Pour i = 1, l'exposant est 2 × 1 ÷ 8. Et 10 multiplié quatre fois par lui-même donne bien 10 000."
+        verification: 'proche(10000 ** (2 / 8), 10) and 10 ** 4 == 10000'
+      - latex: '\theta_1 = \frac{3}{10} = 0{,}3 \qquad \theta_2 = 0{,}03 \qquad \theta_3 = 0{,}003'
+        note: "Chaque aiguille tourne dix fois moins vite que la précédente."
+        verification: 'proche([3 / 10000 ** (2 * i / 8) for i in (1, 2, 3)], [0.3, 0.03, 0.003])'
+      - latex: '\sin(0{,}3) \approx 0{,}296 \qquad \cos(0{,}3) \approx 0{,}955'
+        note: "Les deux nombres de la deuxième aiguille."
+        verification: 'round(math.sin(0.3), 3) == 0.296 and round(math.cos(0.3), 3) == 0.955'
+  - intro: |
+      **Ajouter la place au mot.** On additionne les deux vecteurs, case par case. Prenons les deux nombres de la deuxième aiguille.
+    etapes:
+      - latex: '(0{,}5\,;\,-0{,}2) + (0{,}296\,;\,0{,}955)'
+        note: "À gauche, une partie de l'embedding de « camion ». À droite, sa place."
+        verification: 'round(math.sin(0.3), 3) == 0.296 and round(math.cos(0.3), 3) == 0.955'
+      - latex: '= (0{,}796\,;\,0{,}755)'
+        note: "Le même mot, à une autre place, donnera un autre vecteur."
+        verification: 'proche([0.5 + 0.296, -0.2 + 0.955], [0.796, 0.755])'
+
+python:
+  intro: |
+    On écrit la place 3, puis on vérifie l'oubli de l'ordre. « camion suit fourgon » et « fourgon suit camion » passent dans la même attention : le vecteur de « camion » change-t-il ?
+  code: |
+    import numpy as np
+
+    def position(p, d):
+        i = np.arange(d // 2)
+        angle = p / 10000 ** (2 * i / d)
+        return np.sin(angle), np.cos(angle)
+
+    sinus, cosinus = position(3, 8)
+    print("Sinus :", sinus.round(3))
+    print("Cosinus :", cosinus.round(3))
+
+    def attention(X):
+        S = X @ X.T / np.sqrt(8)
+        E = np.exp(S)
+        return E / E.sum(axis=1, keepdims=True) @ X
+
+    # Une ligne par place : les sinus, puis les cosinus
+    P = np.zeros((3, 8))
+    for p in range(3):
+        s, c = position(p, 8)
+        P[p, :4] = s
+        P[p, 4:] = c
+
+    rng = np.random.default_rng(0)
+    camion, suit, fourgon = rng.normal(0, 1, (3, 8))
+    A = np.array([camion, suit, fourgon])
+    B = np.array([fourgon, suit, camion])
+
+    ecart = attention(A)[0] - attention(B)[2]
+    print("Écart sans la place :", abs(ecart).max().round(2))
+    ecart = attention(A + P)[0] - attention(B + P)[2]
+    print("Écart avec la place :", abs(ecart).max().round(2))
+  sortie: |
+    Sinus : [0.141 0.296 0.03  0.003]
+    Cosinus : [-0.99   0.955  1.     1.   ]
+    Écart sans la place : 0.0
+    Écart avec la place : 1.14
+  remarque: |
+    Sans la place, « camion » reçoit exactement le même vecteur dans les deux phrases : impossible de savoir qui suit qui. Une fois la place ajoutée, les deux phrases deviennent différentes.
+
+graphique:
+  type: position
+  consigne: |
+    Fais avancer le mot dans la phrase. Quelle aiguille distingue deux mots voisins ? Laquelle distingue le début et la fin d'un long texte ?
+
+utilite:
+  - vers: 6-04
+    pourquoi: "Tu assembleras une attention et un petit réseau dans un bloc, comme dans un vrai modèle."
+
+hypotheses:
+  - "Le sinus et le cosinus donnent la hauteur et la position horizontale du bout d'une aiguille de longueur 1. L'angle 0 pointe vers la droite, et l'aiguille tourne dans le sens inverse d'une montre."
+  - "La lettre $p$ désigne ici une place, à partir de 0, et non une probabilité."
+  - "On suppose que $d$ se divise exactement par $H$, et que $d$ est pair."
+  - "C'est la méthode d'origine, publiée en 2017. Beaucoup de modèles récents font tourner directement Q et K d'un angle qui dépend de la place (méthode RoPE). L'idée des aiguilles, rapides et lentes, est la même."
+  - "On présente souvent une tête comme un métier précis. En réalité, le modèle apprend seul ce que chaque tête regarde, et le résultat est rarement aussi net."
+
+exercices:
+  - id: taille-d-une-tete
+    type: numerique
+    titre: Partager entre 12 têtes
+    consigne: |
+      Dans GPT-2, chaque mot est décrit par 768 nombres, et chaque attention a 12 têtes. Combien de nombres pour chaque tête ?
+    reponse: 64
+    verification: '768 / 12 == 64'
+    indices:
+      - "Le vecteur est partagé en parts égales entre les têtes."
+      - "Applique la formule avec d = 768 et H = 12."
+      - "768 ÷ 12."
+    explication: |
+      $\frac{768}{12} = 64$. Douze petites attentions coûtent à peu près autant qu'une seule grande, mais elles peuvent regarder douze choses différentes.
+
+  - id: aiguille-lente
+    type: numerique
+    titre: Un tour de cadran
+    consigne: |
+      Avec $d = 8$, de quel angle a tourné l'aiguille numéro 2 à la place 50 ? Rappel : la première aiguille porte le numéro 0.
+    reponse: 0.5
+    tolerance: 0.001
+    verification: 'proche(50 / 10000 ** (2 * 2 / 8), 0.5)'
+    indices:
+      - "Combien vaut l'exposant 2 × i ÷ d ?"
+      - "Il vaut un demi. Et la puissance un demi, c'est la racine carrée."
+      - "La racine de 10 000 est 100. Il reste 50 ÷ 100."
+    explication: |
+      $\theta_2 = \frac{50}{10\,000^{1/2}} = \frac{50}{100} = 0{,}5$ radian. Pendant ce temps, l'aiguille numéro 0 a fait presque 8 tours : à elle seule, elle ne saurait pas dire si le mot est au début ou à la fin.
+
+  - id: ordre-oublie
+    type: lecture
+    titre: L'ordre des mots
+    question: |
+      On oublie d'ajouter la place des mots. Que donne l'attention, pour le mot « camion », dans « camion suit fourgon » et « fourgon suit camion » ?
+    choix: ["Le même vecteur dans les deux phrases", "Deux vecteurs opposés", "Une erreur, car l'ordre manque"]
+    bonne: 0
+    indices:
+      - "Quels mots « camion » regarde-t-il dans chaque phrase ?"
+      - "Ses scores avec chacun des trois mots dépendent-ils de leur place ?"
+      - "Mêmes scores, mêmes poids, mêmes valeurs à mélanger. Seul l'ordre de l'addition change."
+    explication: |
+      Les scores ne dépendent que des vecteurs des mots. L'addition finale mélange donc les mêmes choses, dans un autre ordre, et le total est le même. Le programme de la fiche le mesure : l'écart vaut 0.
+
+resume:
+  - "Plusieurs têtes se partagent le vecteur : d_k = d ÷ H. Chacune regarde autre chose, puis W_O réunit tout."
+  - "L'attention ne voit pas l'ordre des mots : on ajoute à chaque embedding un vecteur qui code sa place."
+  - "Ce code marche comme une horloge : des aiguilles rapides pour les voisins, des lentes pour les grandes distances."
+
+revision:
+  - notion: position
+    question: "Un modèle décrit chaque mot par 1 024 nombres et a 16 têtes. Quelle taille pour chaque tête ?"
+    choix: ["64", "1 024", "16 384"]
+    bonne: 0
+    verification: '1024 / 16 == 64'
+    explication: "On divise : 1 024 ÷ 16 = 64. Les têtes se partagent le vecteur, elles ne le recopient pas."
+  - notion: position
+    question: "Pourquoi ajouter la place des mots à leurs embeddings ?"
+    choix: ["Parce que l'attention ne tient pas compte de l'ordre", "Pour raccourcir les vecteurs", "Pour que les poids fassent 100 %"]
+    bonne: 0
+    explication: "Mélanger les mots ne change pas leurs scores deux à deux. Sans la place, « le camion suit le fourgon » et son contraire donneraient les mêmes vecteurs."
+  - notion: position
+    question: "Dans le code des places, à quoi servent les aiguilles les plus lentes ?"
+    choix: ["À distinguer des mots très éloignés", "À distinguer deux mots voisins", "À compter les têtes"]
+    bonne: 0
+    explication: "Une aiguille rapide a déjà fait plusieurs tours au bout de quelques dizaines de mots. Une aiguille lente n'a pas encore fini le premier : elle situe le mot dans le texte entier."
+
+approfondir:
+  - titre: Normaliser chaque mot
+    intro: |
+      Au Monde 5, tu as normalisé chaque **colonne** d'un mini-lot. Dans un transformer, on normalise chaque **ligne** : les nombres d'un seul mot. Prenons le mot (2 ; 2 ; 6 ; 6).
+    etapes:
+      - latex: '\mu = \frac{2 + 2 + 6 + 6}{4} = 4'
+        note: "La moyenne des nombres de ce mot."
+        verification: '(2 + 2 + 6 + 6) / 4 == 4'
+      - latex: '\sigma = \sqrt{\frac{4 + 4 + 4 + 4}{4}} = 2'
+        note: "Chaque nombre est à 2 de la moyenne, et 2 au carré vaut 4."
+        verification: 'np.array([2, 2, 6, 6]).std() == 2 == math.sqrt((4 + 4 + 4 + 4) / 4)'
+      - latex: '\frac{(2\,;\,2\,;\,6\,;\,6) - 4}{2} = (-1\,;\,-1\,;\,1\,;\,1)'
+        note: "Moyenne 0, écart-type 1."
+        verification: '((np.array([2, 2, 6, 6]) - 4) / 2).tolist() == [-1, -1, 1, 1]'
+    conclusion: |
+      Cette **layer normalization** ne dépend ni des autres mots, ni des autres phrases. Elle marche donc avec une phrase de 3 mots comme avec un livre, et de la même façon à l'entraînement et en service.
+  - titre: Pourquoi un sinus et un cosinus
+    intro: |
+      Le modèle a souvent besoin d'un écart : « le mot juste avant », « deux mots plus loin ». Avec une aiguille, avancer de 1 place revient à tourner d'un angle fixe, et une rotation est une simple multiplication par une matrice. Vérifions-le avec l'aiguille numéro 1, qui tourne de 0,1 par mot.
+    etapes:
+      - latex: '\mathbf{R} = \begin{pmatrix} \cos 0{,}1 & \sin 0{,}1 \\ -\sin 0{,}1 & \cos 0{,}1 \end{pmatrix}'
+        note: "La matrice qui avance d'une place. Elle ne dépend pas de p."
+        verification: 'proche(np.linalg.det(np.array([[math.cos(0.1), math.sin(0.1)], [-math.sin(0.1), math.cos(0.1)]])), 1)'
+      - latex: '\mathbf{R} \begin{pmatrix} \sin 0{,}3 \\ \cos 0{,}3 \end{pmatrix} = \begin{pmatrix} \sin 0{,}4 \\ \cos 0{,}4 \end{pmatrix}'
+        note: "De la place 3 à la place 4."
+        verification: 'proche(np.array([[math.cos(0.1), math.sin(0.1)], [-math.sin(0.1), math.cos(0.1)]]) @ [math.sin(0.3), math.cos(0.3)], [math.sin(0.4), math.cos(0.4)])'
+      - latex: '\mathbf{R} \begin{pmatrix} \sin 7 \\ \cos 7 \end{pmatrix} = \begin{pmatrix} \sin 7{,}1 \\ \cos 7{,}1 \end{pmatrix}'
+        note: "De la place 70 à la place 71, avec la même matrice."
+        verification: 'proche(np.array([[math.cos(0.1), math.sin(0.1)], [-math.sin(0.1), math.cos(0.1)]]) @ [math.sin(7), math.cos(7)], [math.sin(7.1), math.cos(7.1)])'
+    conclusion: |
+      Une seule matrice suffit pour « regarder le mot d'à côté », partout dans le texte. Avec un simple numéro de place, 1, 2, 3, les nombres grandiraient sans fin et écraseraient l'embedding du mot.

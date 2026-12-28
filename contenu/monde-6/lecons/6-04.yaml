@@ -1,0 +1,324 @@
+id: 6-04
+prerequis: [t6-3, 6-03, 5-07]
+duree_min: 10
+bibliotheques: [numpy, matplotlib]
+
+situation: |
+  Un grand modèle de langue n'est pas un programme de mille pages. C'est un même **bloc**, répété 12, 32 ou 80 fois. Tu connais déjà toutes ses pièces :
+
+  1. une **attention**, où les mots échangent des informations ;
+  2. un **petit réseau** à une couche cachée, où chaque mot digère seul ce qu'il a reçu.
+
+  Deux précautions rendent la pile solide. On **normalise** chaque mot avant chaque pièce. Et on ajoute un **raccourci** : `X = X + attention(...)`. La pièce ne remplace pas le mot, elle le complète. Comme une fiche navette qui passe de poste en poste : chacun y ajoute sa ligne, personne ne la recopie de zéro.
+
+  Que se passe-t-il sans le raccourci ? On va le mesurer.
+
+exemple:
+  intro: |
+    On empile 12 blocs aux poids tirés au hasard, avec puis sans raccourci. À chaque étage, on mesure la ressemblance moyenne entre les 5 mots : le cosinus, pour chaque paire.
+  code: |
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    n, d = 5, 16
+    rng = np.random.default_rng(0)
+
+    def softmax(Z):
+        Z = Z - Z.max(axis=1, keepdims=True)
+        E = np.exp(Z)
+        return E / E.sum(axis=1, keepdims=True)
+
+    def norme(X):
+        m = X.mean(axis=1, keepdims=True)
+        e = X.std(axis=1, keepdims=True)
+        return (X - m) / e
+
+    def attention(X, R):
+        Q = X @ R["Q"]
+        K = X @ R["K"]
+        A = softmax(Q @ K.T / np.sqrt(d))
+        return A @ X @ R["V"] @ R["O"]
+
+    def reseau(X, R):
+        cachee = np.maximum(0, X @ R["W1"])
+        return cachee @ R["W2"]
+
+    def reglages():
+        R = {}
+        for nom in ["Q", "K", "V", "O"]:
+            R[nom] = rng.normal(0, 0.1, (d, d))
+        R["W1"] = rng.normal(0, 0.1, (d, 4 * d))
+        R["W2"] = rng.normal(0, 0.1, (4 * d, d))
+        return R
+
+    def ressemblance(X):
+        L = np.linalg.norm(X, axis=1, keepdims=True)
+        S = (X / L) @ (X / L).T
+        return (S.sum() - n) / (n * n - n)
+
+    A = rng.normal(0, 1, (n, d))
+    B = A.copy()
+    avec = [ressemblance(A)]
+    sans = [ressemblance(B)]
+    for etage in range(12):
+        R = reglages()
+        A = A + attention(norme(A), R)
+        A = A + reseau(norme(A), R)
+        B = attention(norme(B), R)
+        B = reseau(norme(B), R)
+        avec.append(ressemblance(A))
+        sans.append(ressemblance(B))
+
+    print("Au départ :", round(avec[0], 2))
+    print("Avec raccourci :", round(avec[12], 2))
+    print("Sans raccourci :", round(sans[12], 2))
+    plt.plot(range(13), avec, label="avec raccourci")
+    plt.plot(range(13), sans, label="sans raccourci")
+    plt.title("Les mots restent-ils différents ?")
+    plt.xlabel("étage")
+    plt.ylabel("ressemblance moyenne")
+    plt.legend()
+    plt.show()
+  a_essayer: |
+    Enlève **un seul** des deux raccourcis : écris `A = reseau(norme(A), R)`. La première courbe monte à 1, elle aussi : une seule pièce sans raccourci suffit à tout mélanger.
+
+prediction:
+  question: |
+    Un mot vaut (1, 5). La pièce suivante propose (2, -1). On passe par le raccourci. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    X = np.array([1, 5])
+    piece = np.array([2, -1])
+    X = X + piece
+    print(X)
+  choix: ["[3 4]", "[ 2 -1]", "[ 1  5  2 -1]"]
+  bonne: 0
+  explication: |
+    Le raccourci additionne : (1 + 2 ; 5 - 1). Sans lui, le mot serait remplacé par (2, -1), et l'information de départ serait perdue. Les deux vecteurs doivent donc avoir la même taille : c'est pour cela que chaque bloc rend autant de colonnes qu'il en reçoit.
+
+exercices:
+  - id: normaliser-chaque-mot
+    type: completer
+    titre: Normaliser chaque mot
+    consigne: |
+      Complète `norme`. Chaque **ligne**, donc chaque mot, doit avoir une moyenne de 0 et un écart-type de 1.
+    depart: |
+      import numpy as np
+
+      def norme(X):
+          m = X.mean(axis=___, keepdims=True)
+          e = X.std(axis=___, keepdims=True)
+          return (X - m) / ___
+
+      X = np.array([
+          [2.0, 2.0, 6.0, 6.0],
+          [10.0, 30.0, 10.0, 30.0],
+      ])
+      N = norme(X)
+      print(N)
+    solution: |
+      import numpy as np
+
+      def norme(X):
+          m = X.mean(axis=1, keepdims=True)
+          e = X.std(axis=1, keepdims=True)
+          return (X - m) / e
+
+      X = np.array([
+          [2.0, 2.0, 6.0, 6.0],
+          [10.0, 30.0, 10.0, 30.0],
+      ])
+      N = norme(X)
+      print(N)
+    explication: |
+      Le premier mot a une moyenne de 4 et un écart-type de 2. Le second, une moyenne de 20 et un écart-type de 10. Après la division, les deux ne contiennent plus que des -1 et des 1. `axis=1` parcourt les colonnes de chaque ligne. Dans la batch normalization du Monde 5, c'était `axis=0`.
+    indices:
+      - "Veut-on une moyenne par mot, ou une moyenne par colonne ?"
+      - "Une moyenne par ligne : c'est le même axe que dans le softmax de l'attention."
+      - "Le dernier trou est l'écart-type, déjà calculé juste au-dessus."
+    tests:
+      - verifie: "Chaque mot a une moyenne de 0 et un écart-type de 1"
+        code: |
+          import numpy as np
+          assert abs(N.mean(axis=1)).max() < 1e-9 and abs(N.std(axis=1) - 1).max() < 1e-9
+        aide: "Regarde l'axe : on veut une moyenne pour chaque ligne."
+      - verifie: "La fonction marche sur un autre tableau"
+        code: |
+          import numpy as np
+          Z = np.random.default_rng(3).normal(5, 2, (6, 7))
+          bon = (Z - Z.mean(axis=1, keepdims=True)) / Z.std(axis=1, keepdims=True)
+          assert abs(norme(Z) - bon).max() < 1e-9
+        aide: "Retire la moyenne, puis divise par l'écart-type."
+
+  - id: raccourci-oublie
+    type: bug
+    titre: Tous les mots se ressemblent
+    consigne: |
+      Après 6 blocs, les trois mots ont presque le même vecteur : la ressemblance vaut 1. Le modèle ne sait plus qui est qui. Il manque quelque chose dans `bloc`, à deux endroits.
+    depart: |
+      import numpy as np
+
+      d = 8
+      rng = np.random.default_rng(1)
+
+      def softmax(Z):
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      def norme(X):
+          m = X.mean(axis=1, keepdims=True)
+          return (X - m) / X.std(axis=1, keepdims=True)
+
+      def attention(X, WQ, WK, WV):
+          S = (X @ WQ) @ (X @ WK).T / np.sqrt(d)
+          return softmax(S) @ X @ WV
+
+      def bloc(X):
+          WQ, WK, WV = rng.normal(0, 0.1, (3, d, d))
+          W1 = rng.normal(0, 0.1, (d, 32))
+          W2 = rng.normal(0, 0.1, (32, d))
+          X = attention(norme(X), WQ, WK, WV)
+          X = np.maximum(0, norme(X) @ W1) @ W2
+          return X
+
+      depart = rng.normal(0, 1, (3, d))
+      X = depart
+      for etage in range(6):
+          X = bloc(X)
+      N = X / np.linalg.norm(X, axis=1, keepdims=True)
+      print("Ressemblance entre les mots :")
+      print((N @ N.T).round(2))
+    solution: |
+      import numpy as np
+
+      d = 8
+      rng = np.random.default_rng(1)
+
+      def softmax(Z):
+          E = np.exp(Z)
+          return E / E.sum(axis=1, keepdims=True)
+
+      def norme(X):
+          m = X.mean(axis=1, keepdims=True)
+          return (X - m) / X.std(axis=1, keepdims=True)
+
+      def attention(X, WQ, WK, WV):
+          S = (X @ WQ) @ (X @ WK).T / np.sqrt(d)
+          return softmax(S) @ X @ WV
+
+      def bloc(X):
+          WQ, WK, WV = rng.normal(0, 0.1, (3, d, d))
+          W1 = rng.normal(0, 0.1, (d, 32))
+          W2 = rng.normal(0, 0.1, (32, d))
+          X = X + attention(norme(X), WQ, WK, WV)
+          X = X + np.maximum(0, norme(X) @ W1) @ W2
+          return X
+
+      depart = rng.normal(0, 1, (3, d))
+      X = depart
+      for etage in range(6):
+          X = bloc(X)
+      N = X / np.linalg.norm(X, axis=1, keepdims=True)
+      print("Ressemblance entre les mots :")
+      print((N @ N.T).round(2))
+    explication: |
+      Avec des poids encore au hasard, l'attention regarde tous les mots à peu près autant : elle rend presque la même moyenne pour chacun. Sans raccourci, cette moyenne **remplace** les mots, qui deviennent identiques. Avec `X + ...`, chaque mot garde ce qu'il était et y ajoute ce qu'il apprend. Le raccourci offre aussi un chemin direct aux pentes, pendant le retour : c'est ce qui permet d'empiler des dizaines d'étages.
+    indices:
+      - "Que devient l'ancien `X` quand on écrit `X = attention(...)` ?"
+      - "Chaque pièce doit compléter le mot, pas le remplacer. Relis la situation."
+      - "`X = X + attention(...)`, et la même chose pour le petit réseau."
+    tests:
+      - verifie: "Les mots restent différents"
+        code: |
+          assert (N @ N.T)[0, 1] < 0.9 and (N @ N.T)[0, 2] < 0.9 and (N @ N.T)[1, 2] < 0.9
+        aide: "La ressemblance vaut encore presque 1. Il manque un raccourci devant l'attention ou devant le petit réseau."
+      - verifie: "Le bloc ajoute les deux pièces"
+        code: |
+          import copy
+          import numpy as np
+          Z = np.array([[1.0, 2, 3, 4, 5, 6, 7, 9], [2.0, 1, 0, 1, 2, 1, 0, 1], [3.0, 1, 4, 1, 5, 9, 2, 6]])
+          # Les mêmes tirages que le bloc
+          r = copy.deepcopy(rng)
+          obtenu = bloc(Z)
+          q, k, v = r.normal(0, 0.1, (3, d, d))
+          a, b = r.normal(0, 0.1, (d, 32)), r.normal(0, 0.1, (32, d))
+          Z = Z + attention(norme(Z), q, k, v)
+          Z = Z + np.maximum(0, norme(Z) @ a) @ b
+          assert abs(obtenu - Z).max() < 1e-9
+        aide: "Il faut un raccourci pour chacune des deux pièces, et rien d'autre ne change."
+
+  - id: compter-les-reglages
+    type: libre
+    titre: 124 millions de réglages
+    consigne: |
+      Écris `compter(V, places, d, etages)`, qui rend le nombre de réglages d'un modèle du type GPT-2. `couche(entrees, sorties)` est fournie : elle compte les poids et les biais d'une couche.
+
+      - Chaque bloc a 4 couches `d` vers `d` (Q, K, V et O), une couche `d` vers `4 * d`, une couche `4 * d` vers `d`, et 2 normalisations.
+      - Une normalisation a `2 * d` réglages. Il y en a une de plus après le dernier bloc.
+      - Au départ, une table de `V` embeddings et une table de `places`, avec `d` nombres par ligne.
+    depart: |
+      def couche(entrees, sorties):
+          return entrees * sorties + sorties
+
+      # Écris la fonction ici
+
+      print(compter(50257, 1024, 768, 12))
+    solution: |
+      def couche(entrees, sorties):
+          return entrees * sorties + sorties
+
+      def compter(V, places, d, etages):
+          bloc = 4 * couche(d, d)
+          bloc = bloc + couche(d, 4 * d)
+          bloc = bloc + couche(4 * d, d)
+          bloc = bloc + 2 * 2 * d
+          tables = V * d + places * d
+          return tables + etages * bloc + 2 * d
+
+      print(compter(50257, 1024, 768, 12))
+    explication: |
+      124 439 808 réglages : c'est le compte exact de la plus petite version de GPT-2, publiée en 2019. Chaque bloc en contient 7 087 872, dont les deux tiers dans le petit réseau, et non dans l'attention. La table des mots en prend à elle seule 38 597 376. Doubler `d` multiplie presque tout par 4.
+    indices:
+      - "Commence par un seul bloc. Combien de couches contient-il, et de quelles tailles ?"
+      - "Quatre fois `couche(d, d)`, plus les deux couches du petit réseau, plus les deux normalisations."
+      - "Total : les deux tables, `etages * bloc`, et une dernière normalisation `2 * d`."
+    tests:
+      - verifie: "Le compte de GPT-2 est exact"
+        code: |
+          assert compter(50257, 1024, 768, 12) == 124439808
+        aide: "On attend 124 439 808. As-tu compté les deux tables et la dernière normalisation ?"
+      - verifie: "Un tout petit modèle est bien compté"
+        code: |
+          assert compter(10, 5, 2, 1) == 30 + (4 * 6 + 24 + 18 + 8) + 4 and compter(10, 5, 2, 3) == 30 + 3 * 74 + 4
+        aide: "Utilise les quatre entrées de la fonction, sans nombre de GPT-2 écrit à la main."
+
+resume:
+  - "Un bloc = une attention où les mots échangent, puis un petit réseau où chacun digère seul."
+  - "Avant chaque pièce, on normalise chaque mot. Après, on ajoute : `X = X + piece`."
+  - "Un modèle de langue, c'est ce bloc empilé des dizaines de fois : 12 blocs font déjà 124 millions de réglages."
+
+revision:
+  - notion: bloc-transformer
+    question: "Dans un bloc transformer, quelle pièce fait circuler l'information d'un mot à l'autre ?"
+    choix: ["L'attention", "Le petit réseau", "La normalisation"]
+    bonne: 0
+    explication: "Le petit réseau et la normalisation travaillent sur chaque mot séparément. Seule l'attention mélange plusieurs mots."
+  - notion: bloc-transformer
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      X = np.ones((7, 16))
+      W1 = np.zeros((16, 64))
+      W2 = np.zeros((64, 16))
+      X = X + np.maximum(0, X @ W1) @ W2
+      print(X.shape, X.sum())
+    choix: ["(7, 16) 112.0", "(7, 16) 0.0", "(7, 64) 112.0"]
+    bonne: 0
+    explication: "Le petit réseau a des poids nuls : il n'ajoute rien. Grâce au raccourci, le mot ressort intact : 7 × 16 = 112 nombres qui valent 1."
+  - notion: bloc-transformer
+    question: "Que risque-t-on en empilant beaucoup de blocs sans raccourci ?"
+    choix: ["Tous les mots finissent par se ressembler", "Le nombre de colonnes double à chaque étage", "Les mots changent de place"]
+    bonne: 0
+    explication: "Chaque attention fait une moyenne. Répétée sans rien garder du départ, elle efface les différences entre les mots."

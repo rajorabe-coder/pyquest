@@ -1,4 +1,4 @@
-// Notebook PyTorch : on le lit ici, on le lance sur le Mac ou dans Fabric, puis on répond aux questions.
+// Notebook : on le lit ici, on le lance sur le Mac ou dans Fabric, puis on répond aux questions.
 import { useState } from 'react';
 import { Editeur } from '../composants/Editeur.tsx';
 import { PageExerciceChoix, PageExerciceNumerique } from '../composants/Exercices.tsx';
@@ -80,9 +80,25 @@ function But({ notebook: n, titre }: { notebook: Notebook; titre: string }) {
       <h2>Où le lancer</h2>
       <p>
         {typographie(
-          'PyTorch est trop lourd pour tourner dans l’app. Ce notebook se lance sur ton Mac ou dans Microsoft Fabric. Ici, tu peux le lire, trouver les indices et les solutions, puis répondre aux questions.',
+          `${n.modeles.length ? 'Un vrai modèle de langue' : 'PyTorch'} est trop lourd pour tourner dans l’app. Ce notebook se lance sur ton Mac ou dans Microsoft Fabric. Ici, tu peux le lire, trouver les indices et les solutions, puis répondre aux questions.`,
         )}
       </p>
+      {n.modeles.length > 0 && (
+        <>
+          <p>Au premier lancement, le notebook télécharge :</p>
+          <ul>
+            {n.modeles.map((m) => (
+              <li key={m.nom}>{typographie(`${m.nom}, ${m.taille} : ${m.role}`)}</li>
+            ))}
+          </ul>
+          <p>
+            {typographie(
+              'Ensuite, tout se passe sur ta machine : aucune de tes phrases n’est envoyée ailleurs, et tu n’as besoin ni de compte ni de clé. Pour récupérer la place, supprime le dossier ',
+            )}
+            <code>~/.cache/huggingface</code>.
+          </p>
+        </>
+      )}
       <div className="commandes">
         <button type="button" className="bouton principal" onClick={() => void donner()}>
           Télécharger le notebook
@@ -120,6 +136,13 @@ Dans Microsoft Fabric
             Le guide de Microsoft sur PyTorch dans Fabric
           </a>
         </p>
+        {n.modeles.length > 0 && (
+          <p>
+            {typographie(
+              'Le réseau de ton entreprise peut bloquer le téléchargement du modèle. Dans ce cas, lance le notebook sur ton Mac.',
+            )}
+          </p>
+        )}
       </details>
     </div>
   );

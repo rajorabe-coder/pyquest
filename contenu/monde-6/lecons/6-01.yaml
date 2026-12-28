@@ -1,0 +1,222 @@
+id: 6-01
+prerequis: [1-06, 1-11, 2-01]
+duree_min: 8
+bibliotheques: [numpy]
+
+situation: |
+  Un réseau de neurones ne lit pas. Il ne sait que multiplier et additionner des nombres. Avant tout, il faut donc changer « le camion livre le ciment » en nombres. Deux gestes suffisent.
+
+  1. **Découper** le texte en morceaux, les **jetons** (en anglais, tokens). Ici, un jeton est un mot.
+  2. **Numéroter** : chaque jeton différent reçoit un numéro, toujours le même. La liste de tous les jetons connus s'appelle le **vocabulaire**.
+
+  C'est le travail d'un magasinier qui donne une référence à chaque article. La référence ne dit rien de l'article : elle permet seulement de le retrouver.
+
+  Les vrais modèles découpent plus fin, en **morceaux de mots**. « déchargement » peut devenir « dé », « charge » et « ment ». Un mot jamais vu se compose alors de morceaux connus. Tu le verras avec un vrai modèle, dans un notebook de ce monde.
+
+exemple:
+  intro: |
+    On construit le vocabulaire en lisant les phrases. `len(vocab)` est toujours le prochain numéro libre.
+  code: |
+    phrases = [
+        "le camion livre le ciment",
+        "le fourgon livre le sable",
+        "le client attend le camion",
+    ]
+
+    vocab = {}
+    for phrase in phrases:
+        for mot in phrase.split():
+            if mot not in vocab:
+                vocab[mot] = len(vocab)
+
+    print(vocab)
+    for phrase in phrases:
+        mots = phrase.split()
+        print([vocab[mot] for mot in mots])
+    print("Mots différents :", len(vocab))
+  a_essayer: |
+    Ajoute la phrase « le camion attend le sable ». Combien de mots nouveaux apporte-t-elle ? Aucun : le vocabulaire garde 8 mots.
+
+prediction:
+  question: |
+    Que va afficher ce code ?
+  code: |
+    texte = "le quai et le dépôt"
+    vocab = {}
+    for mot in texte.split():
+        if mot not in vocab:
+            vocab[mot] = len(vocab)
+    print(vocab["dépôt"])
+  choix: ["4", "3", "5"]
+  bonne: 1
+  explication: |
+    « le » reçoit 0, « quai » 1, « et » 2. Le second « le » est déjà connu : il ne prend pas de numéro. « dépôt » reçoit donc 3. Ce n'est pas la place du mot dans la phrase, c'est sa place dans le vocabulaire.
+
+exercices:
+  - id: nettoyer-avant-de-couper
+    type: completer
+    titre: Un seul numéro par mot
+    consigne: |
+      Pour Python, « Le », « le » et « ciment. » avec son point sont trois mots de plus. Complète le nettoyage : tout en minuscules, sans point, puis découpé en mots.
+    depart: |
+      texte = "Le camion LIVRE le ciment. Le client attend."
+
+      propre = texte.___()
+      propre = propre.replace(___, "")
+      jetons = propre.split()
+
+      print(jetons)
+    solution: |
+      texte = "Le camion LIVRE le ciment. Le client attend."
+
+      propre = texte.lower()
+      propre = propre.replace(".", "")
+      jetons = propre.split()
+
+      print(jetons)
+    explication: |
+      Les huit jetons sont en minuscules, et « ciment » n'a plus son point. Sans ce nettoyage, le vocabulaire grossit avec des doublons, et le modèle ne sait pas que « Le » et « le » sont le même mot. Les vrais modèles gardent les majuscules et la ponctuation, car elles portent un sens : leur vocabulaire est assez grand pour cela.
+    indices:
+      - "Quelle méthode des textes, vue au Monde 1, change les majuscules ?"
+      - "`lower()` met en minuscules. `replace(ancien, nouveau)` remplace un morceau par un autre."
+      - "Second trou : le point, entre guillemets."
+    tests:
+      - verifie: "Les huit jetons sont propres"
+        code: |
+          assert jetons == ["le", "camion", "livre", "le", "ciment", "le", "client", "attend"]
+        aide: "On attend huit mots, en minuscules et sans point."
+      - verifie: "Le nettoyage marche avec un autre texte"
+        code: |
+          assert rejouer(texte="Quai FERMÉ. Revenir demain.")["jetons"] == ["quai", "fermé", "revenir", "demain"]
+        aide: "Pars de la variable `texte`, sans recopier la phrase."
+
+  - id: mot-jamais-vu
+    type: bug
+    titre: Un mot jamais vu
+    consigne: |
+      Ce programme s'arrête sur « gravier », absent du vocabulaire. Un modèle doit pourtant pouvoir tout lire. Corrige : un mot inconnu reçoit le numéro **0**, réservé au jeton `<inconnu>`.
+    depart: |
+      vocab = {
+          "<inconnu>": 0,
+          "le": 1,
+          "camion": 2,
+          "livre": 3,
+          "ciment": 4,
+      }
+      phrase = "le camion livre le gravier"
+
+      mots = phrase.split()
+      numeros = [vocab[mot] for mot in mots]
+      print(numeros)
+    solution: |
+      vocab = {
+          "<inconnu>": 0,
+          "le": 1,
+          "camion": 2,
+          "livre": 3,
+          "ciment": 4,
+      }
+      phrase = "le camion livre le gravier"
+
+      mots = phrase.split()
+      numeros = [vocab.get(mot, 0) for mot in mots]
+      print(numeros)
+    explication: |
+      `vocab.get(mot, 0)` rend le numéro du mot, ou 0 s'il est absent. Le modèle sait maintenant qu'il y avait un mot à cette place, sans savoir lequel. Cette perte est gênante : c'est pour l'éviter que les vrais modèles découpent en morceaux de mots.
+    indices:
+      - "Quel mot provoque l'erreur, et que demande-t-on au dictionnaire ?"
+      - "Au Monde 1, une méthode des dictionnaires rendait une valeur de secours quand la clé manque."
+      - "Remplace `vocab[mot]` par un appel à `get`, avec la valeur de secours 0."
+    tests:
+      - verifie: "La phrase est entièrement numérotée"
+        code: |
+          assert numeros == [1, 2, 3, 1, 0]
+        aide: "On attend un numéro par mot, et 0 pour « gravier »."
+      - verifie: "Tout mot inconnu donne 0"
+        code: |
+          assert rejouer(phrase="la grue livre le ciment")["numeros"] == [0, 0, 3, 1, 4]
+        aide: "Ne traite pas « gravier » à part : la règle vaut pour tout mot absent du vocabulaire."
+
+  - id: sac-de-mots
+    type: libre
+    titre: Un vecteur par phrase
+    consigne: |
+      Deux phrases n'ont pas le même nombre de mots, alors qu'un modèle veut des lignes de même longueur. Solution simple : compter. On appelle cela un **sac de mots**.
+
+      Écris `compter(phrase)`. Elle rend un tableau numpy avec une case par mot du vocabulaire : combien de fois ce mot apparaît dans la phrase. Un mot inconnu est ignoré.
+    depart: |
+      import numpy as np
+
+      vocab = {
+          "le": 0,
+          "camion": 1,
+          "livre": 2,
+          "ciment": 3,
+          "sable": 4,
+      }
+
+      # Écris la fonction ici
+
+      print(compter("le camion livre le sable"))
+      print(compter("le client attend le camion"))
+    solution: |
+      import numpy as np
+
+      vocab = {
+          "le": 0,
+          "camion": 1,
+          "livre": 2,
+          "ciment": 3,
+          "sable": 4,
+      }
+
+      def compter(phrase):
+          sac = np.zeros(len(vocab))
+          for mot in phrase.split():
+              if mot in vocab:
+                  sac[vocab[mot]] += 1
+          return sac
+
+      print(compter("le camion livre le sable"))
+      print(compter("le client attend le camion"))
+    explication: |
+      La première phrase donne [2, 1, 1, 0, 1] : deux fois « le », puis un « camion », un « livre », aucun « ciment », un « sable ». Toutes les phrases deviennent des lignes de 5 nombres, prêtes pour un tableau. Le défaut est dans le nom : dans un sac, l'ordre est perdu. « le camion attend le client » et « le client attend le camion » donnent le même vecteur.
+    indices:
+      - "Quelle est la longueur du résultat ? Que contient-il avant de lire la phrase ?"
+      - "Pars de `np.zeros(len(vocab))`, puis parcours les mots de la phrase."
+      - "Pour un mot connu, sa case est `sac[vocab[mot]]` : ajoute-lui 1."
+    tests:
+      - verifie: "Une phrase connue est bien comptée"
+        code: |
+          assert compter("le camion livre le sable").tolist() == [2, 1, 1, 0, 1]
+        aide: "« le » apparaît deux fois : sa case doit contenir 2."
+      - verifie: "Les mots inconnus sont ignorés"
+        code: |
+          assert compter("la grue attend le ciment").tolist() == [1, 0, 0, 1, 0] and compter("bonjour").tolist() == [0] * 5
+        aide: "Vérifie que le mot est dans `vocab` avant de compter."
+
+resume:
+  - "Un texte devient des nombres en deux gestes : découper en jetons, puis numéroter avec un vocabulaire."
+  - "Un mot inconnu reçoit un numéro réservé. Les vrais modèles l'évitent en découpant en morceaux de mots."
+  - "Un sac de mots compte chaque mot : toutes les phrases ont la même longueur, mais l'ordre est perdu."
+
+revision:
+  - notion: jetons
+    question: "Que va afficher ce code ?"
+    code: |
+      vocab = {"<inconnu>": 0, "le": 1, "stock": 2}
+      texte = "le stock du dépôt"
+      print([vocab.get(m, 0) for m in texte.split()])
+    choix: ["[1, 2, 0, 0]", "[1, 2, 3, 4]", "[1, 2]"]
+    bonne: 0
+    explication: "« du » et « dépôt » ne sont pas dans le vocabulaire : ils reçoivent tous les deux le numéro 0."
+  - notion: jetons
+    question: "Pourquoi les vrais modèles découpent-ils en morceaux de mots ?"
+    choix: ["Un mot nouveau se compose de morceaux connus", "Les phrases deviennent plus courtes", "Chaque morceau a toujours un sens"]
+    bonne: 0
+    explication: "Avec des morceaux, plus aucun mot n'est vraiment inconnu. En échange, une phrase compte plus de jetons que de mots."
+  - notion: jetons
+    question: "Deux phrases ont exactement le même sac de mots. Que peut-on en dire ?"
+    choix: ["Elles ont les mêmes mots, peut-être dans un autre ordre", "Elles veulent dire la même chose", "Elles sont identiques"]
+    bonne: 0
+    explication: "Le sac compte les mots et oublie leur ordre. « le client attend le camion » et « le camion attend le client » ont le même sac."

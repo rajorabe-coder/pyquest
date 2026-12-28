@@ -1,0 +1,1071 @@
+id: boss-6
+prerequis: [t6-6, 6-06, 6-07, 2-06]
+duree_min: 75
+bibliotheques: [numpy, pandas]
+
+fichiers:
+  procedures.csv: |
+    id;titre;texte
+    P01;Livraison en retard;Prévenir le client avant midi et proposer un nouveau créneau le lendemain.
+    P02;Colis abîmé à la réception;Prendre deux photos, noter une réserve sur le bon et isoler le colis en zone rouge.
+    P03;Stockage du ciment;Garder les sacs de ciment à l'abri de la pluie, sur deux niveaux au maximum.
+    P04;Chariot élévateur en panne;Retirer la clé, poser le panneau orange et appeler la maintenance.
+    P05;Retour d'un client;Contrôler l'état du produit, puis créer un avoir sous trois jours.
+    P06;Produits dangereux;Porter des gants et des lunettes. Ne jamais les ranger près d'une sortie.
+    P07;Inventaire tournant;Compter vingt emplacements par semaine sans regarder le stock du logiciel.
+    P08;Chargement d'un camion;Placer les palettes lourdes au fond et serrer deux sangles par rangée.
+    P09;Visiteurs sur le site;Remettre un gilet jaune et un badge, puis accompagner la personne partout.
+    P10;Sac percé;Balayer aussitôt, peser la perte et la déclarer en fin de poste.
+    P11;Rupture de stock;Chercher un article équivalent, puis alerter l'acheteur.
+    P12;Fuite d'huile;Couvrir de sable, baliser la zone et prévenir le chef de quai.
+    P13;Incendie;Déclencher l'alarme, sortir par l'issue la plus proche et rejoindre le parking.
+    P14;Accident du travail;Ne pas déplacer le blessé, appeler le 15 et prévenir un secouriste.
+    P15;Batterie du chariot;Mettre en charge le soir, dans le local aéré, moteur coupé.
+    P16;Commande urgente;Imprimer le bon en rouge et préparer la commande avant toutes les autres.
+    P17;Erreur de préparation;Recompter la palette avec un collègue et corriger le bon avant le départ.
+    P18;Stockage du bois;Poser les planches à plat sur des cales, sous le hangar ventilé.
+    P19;Film plastique;Faire trois tours en bas de la palette et deux tours en haut.
+    P19;Film plastique;Faire trois tours en bas de la palette et deux tours en haut.
+    P20;Palettes vides;Empiler quinze palettes au maximum, derrière le quai 4.
+    P21;Contrôle à la réception;Comparer le bon de livraison et la commande, puis compter les colis.
+    P22;Fermeture du dépôt;Éteindre les lumières, fermer les portes et activer l'alarme.
+    P23;Déchets et recyclage;Jeter le carton dans la benne bleue et le plastique dans la benne jaune.
+    P24;Travail en hauteur;Utiliser la nacelle avec un harnais. L'échelle est interdite au-dessus de deux mètres.
+    P25;Panne du logiciel;
+    P26;Attente d'un transporteur;Au-delà de trente minutes d'attente, noter l'heure et appeler l'exploitation.
+    P02;Colis abîmé à la réception;Prendre deux photos, noter une réserve sur le bon et isoler le colis en zone rouge.
+    P27;Pesée des camions;Peser le véhicule à vide, puis chargé, et garder les deux tickets.
+    P28;Stockage du sable en vrac;Garder le tas à moins de deux mètres et le bâcher par grand vent.
+    P29;Clés perdues;
+    P30;Horaires d'été;En juillet et en août, le dépôt ouvre à six heures et ferme à quatorze heures.
+  reglage.csv: |
+    question;page
+    Où ranger les sacs de ciment ?;P03
+    Que faire si un chariot est en panne ?;P04
+    Un colis arrive abîmé, que faire ?;P02
+    Combien de sangles pour un camion ?;P08
+    Qui prévenir quand il y a une fuite d'huile ?;P12
+    Comment recharger la batterie d'un chariot ?;P15
+    Un visiteur doit-il porter un gilet ?;P09
+    Le client attend sa livraison en retard;P01
+    Comment stocker des planches ?;P18
+    Un article est en rupture;P11
+    Où jeter les cartons ?;P23
+    Combien de tours de film autour d'une palette ?;P19
+    À quelle heure ouvre le dépôt en août ?;P30
+    Un collègue est blessé;P14
+    Il y a le feu dans le hangar;P13
+    Combien de palettes vides peut-on empiler ?;P20
+    Le camion attend depuis une heure;P26
+    Un client rapporte un produit;P05
+    Peut-on monter sur une échelle ?;P24
+    Comment traiter une commande urgente ?;P16
+    Un sac est troué;P10
+    Quels gants pour les produits dangereux ?;P06
+    Quand faut-il recompter une palette ?;P17
+    Hauteur du tas de sable en vrac;P28
+    Faut-il garder les tickets de pesée ?;P27
+    Comment se passe l'inventaire de la semaine ?;P07
+    Que comparer à la réception d'une commande ?;P21
+    Qui active l'alarme à la fermeture ?;P22
+    Quelle est la météo demain ?;aucune
+    Qui a gagné le match hier ?;aucune
+    Combien coûte un sac de ciment ?;aucune
+    Quel est le menu de la cantine ?;aucune
+    Comment poser des congés ?;aucune
+    Quel est le code du portail ?;aucune
+    Où acheter des chaussures de sécurité ?;aucune
+    Quel train prendre pour aller à la mer ?;aucune
+    Qui a écrit ce roman ?;aucune
+    Comment changer mon mot de passe ?;aucune
+    Quel est le poids d'un éléphant ?;aucune
+    Donne-moi une recette de crêpes;aucune
+  examen.csv: |
+    question;page
+    Un sac s'est percé en tombant;P10
+    Comment éteindre et fermer le soir ?;P22
+    Combien d'emplacements compter pour l'inventaire ?;P07
+    Faut-il peser les camions vides ?;P27
+    Le chariot élévateur ne démarre plus;P04
+    Comment protéger le sable du vent ?;P28
+    Que vérifier quand on reçoit une livraison ?;P21
+    J'ai oublié un article dans la palette;P17
+    Où sont stockées les palettes vides ?;P20
+    Le transporteur est toujours là après 40 minutes;P26
+    Un carton est arrivé cassé;P02
+    Comment charger des palettes lourdes ?;P08
+    Peut-on laisser le ciment sous la pluie ?;P03
+    Un client veut être remboursé;P05
+    Où faut-il sortir en cas d'incendie ?;P13
+    Comment travailler en hauteur sans danger ?;P24
+    De l'huile coule sur le sol;P12
+    Que dire au client si le camion est en retard ?;P01
+    Quand charger la batterie ?;P15
+    Une commande urgente vient d'arriver;P16
+    Dans quelle benne va le plastique ?;P23
+    Il manque du stock, qui alerter ?;P11
+    Les horaires du mois de juillet;P30
+    Un secouriste est-il là en cas d'accident ?;P14
+    Faut-il des lunettes pour les produits dangereux ?;P06
+    Où poser les planches de bois ?;P18
+    Quel badge donner aux visiteurs ?;P09
+    Comment filmer une palette ?;P19
+    Quel est le salaire d'un cariste ?;aucune
+    Quelle est la capitale du Portugal ?;aucune
+    Où se trouve la machine à café ?;aucune
+    Quel temps fera-t-il samedi ?;aucune
+    Combien de jours de congés me reste-t-il ?;aucune
+    Qui est le directeur du dépôt ?;aucune
+    Quel est le prix d'une palette de sable ?;aucune
+    Raconte-moi une histoire drôle;aucune
+    Comment réparer une montre ?;aucune
+    Quelle musique écouter ce soir ?;aucune
+    Peut-on garer son vélo dans le hangar ?;aucune
+    Traduis bonjour en italien;aucune
+
+mission: |
+  Le chef de quai en a assez : dix fois par jour, on lui pose des questions dont la réponse est dans le classeur des procédures. Personne ne l'ouvre, car personne ne sait à quelle page chercher.
+
+  Tu vas construire un moteur de recherche. On lui pose une question en français, il rend la bonne page, ou il dit honnêtement que le classeur n'en parle pas. C'est la première moitié d'un RAG, celle qui décide de tout.
+
+  Tu disposes de trois fichiers inventés pour ce projet :
+
+  - `procedures.csv` : le classeur, avec quelques défauts ;
+  - `reglage.csv` : 40 questions pour régler ton moteur ;
+  - `examen.csv` : 40 autres questions, à n'ouvrir qu'à la fin.
+
+  Dans chaque lot, 12 questions sont hors sujet. Un bon moteur doit savoir les refuser.
+
+exercices:
+  - id: pages-propres
+    type: libre
+    titre: Un classeur propre
+    consigne: |
+      Le fichier `procedures.csv` a été rempli à la main : des lignes en double, des procédures sans texte. Les colonnes sont séparées par des points-virgules, d'où `sep=";"`.
+
+      Écris `nettoyer(fichier)`. Elle lit le fichier, retire les lignes incomplètes, retire les doublons, et renumérote les lignes à partir de 0.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      # Écris la fonction ici
+
+      pages = nettoyer("procedures.csv")
+      print(len(pages), "procédures")
+      print(pages.head(3))
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      pages = nettoyer("procedures.csv")
+      print(len(pages), "procédures")
+      print(pages.head(3))
+    explication: |
+      Il reste 28 procédures sur 32 lignes : 2 étaient vides, 2 étaient en double. Une page en double prendrait deux places dans les résultats. Une page vide ne peut répondre à rien : à signaler à la personne qui tient le classeur, car « Panne du logiciel » manque vraiment. La nouvelle numérotation compte : la ligne 5 du tableau de scores doit être la ligne 5 des pages.
+    indices:
+      - "Trois nettoyages, déjà vus au Monde 2. Lesquels ?"
+      - "`dropna()`, `drop_duplicates()`, puis une remise à zéro des numéros de ligne."
+      - "`reset_index(drop=True)` renumérote, et `drop=True` jette les anciens numéros."
+    tests:
+      - verifie: "Il reste 28 procédures, sans vide ni doublon"
+        code: |
+          assert len(pages) == 28 and pages.isna().sum().sum() == 0 and pages.duplicated().sum() == 0
+        aide: "On attend 28 lignes. As-tu retiré les textes vides et les doublons ?"
+      - verifie: "Les lignes sont renumérotées"
+        code: |
+          assert pages["id"][27] == "P30" and pages["id"][0] == "P01" and len(nettoyer("procedures.csv")) == 28
+        aide: "Termine par `reset_index(drop=True)`, et n'oublie pas de rendre le tableau."
+
+  - id: couper-les-mots
+    type: libre
+    titre: Couper les mots
+    consigne: |
+      Pour la machine, « palette » et « palettes » sont deux mots sans rapport. Une astuce simple : ne garder que le **début** de chaque mot.
+
+      Écris `decouper(texte, taille)`. Elle met en minuscules, remplace chacun des signes `.,:?'-` par une espace, découpe en mots, et garde les `taille` premières lettres de chaque mot.
+    depart: |
+      # Écris la fonction ici
+
+      print(decouper("Où ranger les palettes ?", 6))
+      print(decouper("Fuite d'huile", 20))
+    solution: |
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      print(decouper("Où ranger les palettes ?", 6))
+      print(decouper("Fuite d'huile", 20))
+    explication: |
+      `mot[:taille]` marche aussi quand le mot est plus court : Python prend ce qu'il trouve. Avec 6 lettres, « palette » et « palettes » deviennent tous deux « palett ». Avec 20, aucun mot n'est coupé. Couper a un prix : avec 3 lettres, « camion » et « camping » se confondent. Tu mesureras la bonne taille au lieu de la deviner.
+    indices:
+      - "Trois gestes déjà faits dans la leçon sur le RAG, plus un nouveau : couper."
+      - "`mot[:taille]` garde le début d'un texte."
+      - "`return [mot[:taille] for mot in texte.split()]`, après le nettoyage."
+    tests:
+      - verifie: "Les mots sont coupés à 6 lettres"
+        code: |
+          assert decouper("Où ranger les palettes ?", 6) == ["où", "ranger", "les", "palett"]
+        aide: "On attend quatre mots, en minuscules, de 6 lettres au plus."
+      - verifie: "Les signes deviennent des espaces"
+        code: |
+          assert decouper("Fuite d'huile : au-delà, NON.", 20) == ["fuite", "d", "huile", "au", "delà", "non"] and decouper("palettes", 3) == ["pal"]
+        aide: "Remplace chaque signe par une espace, et non par rien : « d'huile » donne deux mots."
+
+  - id: tous-les-scores
+    type: libre
+    titre: Le moteur
+    consigne: |
+      Voici le cœur du projet. Trois fonctions sont prêtes : `vocabulaire`, `compter` et `ranger`. Regarde `compter` : les mots **inconnus** ont leur propre case, la dernière. Une question pleine de mots inconnus sera donc loin de toutes les pages.
+
+      Complète `scores` :
+
+      1. `presences` : pour chaque colonne, le nombre de pages où le mot apparaît, et **au moins 1** ;
+      2. `idf` : le logarithme du nombre de pages divisé par `presences` ;
+      3. `D` et `Q` : les tableaux `C` et `F`, multipliés par `idf`, puis rangés ;
+      4. rends un tableau avec une ligne par question et une colonne par page.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          F = np.array(F)
+          # Continue ici
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      essai = ["Que faire d'un colis abîmé ?", "Où est la gare ?"]
+      S = scores(essai, textes, 20)
+      print(S.shape)
+      print(S.max(axis=1).round(2))
+      print(ids[S[0].argmax()], textes[S[0].argmax()])
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      essai = ["Que faire d'un colis abîmé ?", "Où est la gare ?"]
+      S = scores(essai, textes, 20)
+      print(S.shape)
+      print(S.max(axis=1).round(2))
+      print(ids[S[0].argmax()], textes[S[0].argmax()])
+    explication: |
+      La question sur le colis atteint 0,33, et « Où est la gare ? » seulement 0,14, grâce à des petits mots comme « la ». Le mot « gare » n'est dans aucune page. Comme il occupe la dernière case, il allonge la flèche de la question sans la rapprocher d'une page : le score baisse. C'est ce qui permettra de reconnaître une question hors sujet. `Q @ D.T` multiplie (questions, mots) par (mots, pages) : il reste (questions, pages).
+    indices:
+      - "Relis la fiche sur la recherche vectorielle : c'est le même calcul, avec plusieurs questions à la fois."
+      - "`presences = np.maximum((C > 0).sum(axis=0), 1)` évite de diviser par zéro : aucune page n'a de mot inconnu."
+      - "`D = ranger(C * idf)`, `Q = ranger(F * idf)`, puis `return Q @ D.T`."
+    tests:
+      - verifie: "Le tableau a une ligne par question et une colonne par page"
+        code: |
+          assert scores(["a", "b", "c"], textes, 20).shape == (3, 28)
+        aide: "Rends `Q @ D.T` : questions en lignes, pages en colonnes."
+      - verifie: "Les scores sont justes"
+        code: |
+          import numpy as np
+          def controle(question, i):
+              def liste(t):
+                  for s in ".,:?'-":
+                      t = t.lower().replace(s, " ")
+                  return t.split()
+              n = len(textes)
+              r = {}
+              for t in textes:
+                  for m in set(liste(t)):
+                      r[m] = r.get(m, 0) + 1
+              def poids(t):
+                  l = liste(t)
+                  return {m: sum(1 for x in l if x == m) * np.log(n / r[m]) for m in l if m in r}, sum(1 for m in l if m not in r) * np.log(n)
+              (q, iq), (p, ip) = poids(question), poids(textes[i])
+              haut = sum(q[m] * p.get(m, 0) for m in q)
+              return haut / np.sqrt((sum(v ** 2 for v in q.values()) + iq ** 2) * sum(v ** 2 for v in p.values()))
+          assert all(abs(S[0, i] - controle(essai[0], i)) < 1e-9 for i in range(28))
+        aide: "Pèse les pages **et** les questions avec `idf`, puis range les deux. Sans `ranger`, les pages longues seraient avantagées."
+      - verifie: "Une question hors sujet reste loin de tout"
+        code: |
+          assert S[1].max() < 0.15 < S[0].max()
+        aide: "Les mots inconnus doivent garder leur case dans `Q`."
+
+  - id: mesurer-le-moteur
+    type: libre
+    titre: Mesurer avant d'améliorer
+    consigne: |
+      Le fichier `reglage.csv` contient 40 questions, avec la page attendue. 12 sont hors sujet : leur page vaut `aucune`.
+
+      Écris `rappel(S, attendus, k)` : parmi les questions qui **ont** une page, la part de celles dont la bonne page est dans les `k` premières. Ignore les questions hors sujet.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      reglage = pd.read_csv("reglage.csv", sep=";")
+      questions = reglage["question"].tolist()
+      attendus = reglage["page"].tolist()
+
+      # Écris la fonction ici
+
+      S = scores(questions, textes, 20)
+      for k in [1, 3]:
+          r = rappel(S, attendus, k)
+          print(f"Rappel à {k} : {100 * r:.0f} %")
+      print(f"Au hasard, à 1 : {100 / len(ids):.0f} %")
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      reglage = pd.read_csv("reglage.csv", sep=";")
+      questions = reglage["question"].tolist()
+      attendus = reglage["page"].tolist()
+
+      def rappel(S, attendus, k):
+          trouves = []
+          for s, attendu in zip(S, attendus):
+              if attendu != "aucune":
+                  ordre = np.argsort(-s)[:k]
+                  meilleures = [ids[i] for i in ordre]
+                  trouves.append(attendu in meilleures)
+          return np.mean(trouves)
+
+      S = scores(questions, textes, 20)
+      for k in [1, 3]:
+          r = rappel(S, attendus, k)
+          print(f"Rappel à {k} : {100 * r:.0f} %")
+      print(f"Au hasard, à 1 : {100 / len(ids):.0f} %")
+    explication: |
+      La bonne page arrive en tête 24 fois sur 28, soit 86 %, et dans les trois premières 27 fois, soit 96 %. Au hasard, on aurait 4 %. Cet écart entre 86 et 96 explique pourquoi un RAG envoie **plusieurs** pages au modèle de langue : la bonne y est presque toujours, même si elle n'est pas la première.
+    indices:
+      - "Parcours les questions une par une, avec leur page attendue. Laquelle faut-il sauter ?"
+      - "Les places des k meilleures : `np.argsort(-s)[:k]`. Puis leurs identifiants avec `ids[i]`."
+      - "Ajoute `attendu in meilleures` à une liste, et rends sa moyenne avec `np.mean`."
+    tests:
+      - verifie: "Le rappel à 1 et à 3 est juste"
+        code: |
+          assert abs(rappel(S, attendus, 1) - 24 / 28) < 1e-9 and abs(rappel(S, attendus, 3) - 27 / 28) < 1e-9
+        aide: "On attend 24 et 27 questions réussies sur 28. Les 12 questions « aucune » ne comptent pas."
+      - verifie: "La fonction marche sur un petit exemple"
+        code: |
+          import numpy as np
+          T = np.zeros((3, 28))
+          T[0, 2], T[1, 5], T[1, 7] = 1, 1, 0.5
+          assert rappel(T, [ids[2], ids[7], "aucune"], 1) == 0.5 and rappel(T, [ids[2], ids[7], "aucune"], 2) == 1
+        aide: "Prends les k plus grands scores de chaque ligne, puis compare leurs identifiants à la page attendue."
+
+  - id: savoir-dire-non
+    type: libre
+    titre: Savoir dire non
+    consigne: |
+      Sur une question hors sujet, le moteur propose quand même une page. Écris `repondre(S, seuil)`. Pour chaque question, elle rend :
+
+      - `"aucune"` si le meilleur score est **sous** le seuil ;
+      - sinon, l'identifiant de la meilleure page.
+
+      `taux` compte ensuite les bonnes réponses, y compris les « aucune » bien placés.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      reglage = pd.read_csv("reglage.csv", sep=";")
+      questions = reglage["question"].tolist()
+      attendus = reglage["page"].tolist()
+
+      def taux(reponses, attendus):
+          justes = [r == a for r, a in zip(reponses, attendus)]
+          return np.mean(justes)
+
+      # Écris la fonction ici
+
+      S = scores(questions, textes, 20)
+      for seuil in [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4]:
+          t = taux(repondre(S, seuil), attendus)
+          print(f"seuil {seuil} : {100 * t:.0f} %")
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      reglage = pd.read_csv("reglage.csv", sep=";")
+      questions = reglage["question"].tolist()
+      attendus = reglage["page"].tolist()
+
+      def taux(reponses, attendus):
+          justes = [r == a for r, a in zip(reponses, attendus)]
+          return np.mean(justes)
+
+      def repondre(S, seuil):
+          reponses = []
+          for s in S:
+              if s.max() < seuil:
+                  reponses.append("aucune")
+              else:
+                  reponses.append(ids[s.argmax()])
+          return reponses
+
+      S = scores(questions, textes, 20)
+      for seuil in [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4]:
+          t = taux(repondre(S, seuil), attendus)
+          print(f"seuil {seuil} : {100 * t:.0f} %")
+    explication: |
+      Sans seuil, 60 % de bonnes réponses : les 12 questions hors sujet reçoivent toutes une page. Avec 0,15, on monte à 78 %. Plus haut, le moteur refuse aussi de bonnes questions, et le résultat baisse. C'est le compromis entre précision et rappel du Monde 4 : un seuil n'est ni bon ni mauvais, il dépend de ce que coûte chaque erreur.
+    indices:
+      - "Pour chaque ligne de `S`, quel nombre dit si la meilleure page est vraiment proche ?"
+      - "`s.max()` se compare au seuil, et `s.argmax()` donne la place de la meilleure page."
+      - "Une boucle `for s in S`, un `if`, un `else`, et deux `append`."
+    tests:
+      - verifie: "Le seuil écarte les questions trop loin de tout"
+        code: |
+          import numpy as np
+          T = np.zeros((2, 28))
+          T[0, 4], T[1, 9] = 0.5, 0.1
+          assert repondre(T, 0.2) == [ids[4], "aucune"] and repondre(T, 0.05) == [ids[4], ids[9]]
+        aide: "Compare le meilleur score de chaque ligne au seuil, puis rends l'identifiant avec `ids`."
+      - verifie: "Le taux du réglage est juste"
+        code: |
+          assert [round(40 * taux(repondre(S, x), attendus)) for x in [0, 0.15, 0.4]] == [24, 31, 17]
+        aide: "On attend 24 bonnes réponses sur 40 sans seuil, et 31 avec un seuil de 0,15."
+
+  - id: choisir-les-reglages
+    type: libre
+    titre: Choisir les deux réglages
+    consigne: |
+      Deux réglages restent à choisir ensemble : la taille des mots et le seuil. Essaie toutes les combinaisons de `TAILLES` et de `SEUILS` sur le lot de réglage. Garde la meilleure dans `meilleur_taux`, `taille` et `seuil`.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      reglage = pd.read_csv("reglage.csv", sep=";")
+      questions = reglage["question"].tolist()
+      attendus = reglage["page"].tolist()
+
+      def taux(reponses, attendus):
+          justes = [r == a for r, a in zip(reponses, attendus)]
+          return np.mean(justes)
+
+      def repondre(S, seuil):
+          reponses = []
+          for s in S:
+              if s.max() < seuil:
+                  reponses.append("aucune")
+              else:
+                  reponses.append(ids[s.argmax()])
+          return reponses
+
+      TAILLES = [3, 5, 7, 20]
+      SEUILS = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
+      meilleur_taux, taille, seuil = 0, 0, 0
+
+      # Écris les deux boucles ici
+
+      print(f"{100 * meilleur_taux:.1f} % : taille {taille}, seuil {seuil}")
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      reglage = pd.read_csv("reglage.csv", sep=";")
+      questions = reglage["question"].tolist()
+      attendus = reglage["page"].tolist()
+
+      def taux(reponses, attendus):
+          justes = [r == a for r, a in zip(reponses, attendus)]
+          return np.mean(justes)
+
+      def repondre(S, seuil):
+          reponses = []
+          for s in S:
+              if s.max() < seuil:
+                  reponses.append("aucune")
+              else:
+                  reponses.append(ids[s.argmax()])
+          return reponses
+
+      TAILLES = [3, 5, 7, 20]
+      SEUILS = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
+      meilleur_taux, taille, seuil = 0, 0, 0
+
+      for t in TAILLES:
+          S = scores(questions, textes, t)
+          for s in SEUILS:
+              essai = taux(repondre(S, s), attendus)
+              if essai > meilleur_taux:
+                  meilleur_taux, taille, seuil = essai, t, s
+
+      print(f"{100 * meilleur_taux:.1f} % : taille {taille}, seuil {seuil}")
+    explication: |
+      Couper à 5 lettres et refuser sous 0,15 donne 82,5 %. Trois lettres mélangent trop de mots, et vingt lettres séparent « palette » de « palettes ». Mais attention : 28 combinaisons essayées, et on garde la plus chanceuse sur **ces** 40 questions. Ce 82,5 % est donc un peu trop beau. Seul un lot jamais utilisé donnera le vrai résultat.
+    indices:
+      - "Deux boucles, l'une dans l'autre : les tailles dehors, les seuils dedans."
+      - "`scores` ne dépend que de la taille : calcule-la une seule fois par taille."
+      - "`if essai > meilleur_taux:` puis on range les trois valeurs d'un coup."
+    tests:
+      - verifie: "La meilleure combinaison est trouvée"
+        code: |
+          assert taille == 5 and seuil == 0.15 and abs(meilleur_taux - 33 / 40) < 1e-9
+        aide: "On attend une taille de 5, un seuil de 0,15 et 82,5 %. Essaies-tu bien toutes les combinaisons ?"
+
+  - id: examen-final
+    type: libre
+    titre: L'examen final
+    consigne: |
+      Les réglages sont choisis. Ouvre maintenant `examen.csv`, **une seule fois** : 40 questions que personne n'a utilisées.
+
+      1. Calcule les réponses avec la taille 5 et le seuil 0,15, puis leur taux dans `resultat`.
+      2. Calcule la `marge` à 95 % : `1.96 * np.sqrt(p * (1 - p) / n)`.
+      3. Calcule `depart`, le taux de la version simple : taille 20, seuil 0.
+      4. Ajoute à `examen` la colonne `reponse`, et enregistre dans `erreurs.csv` les lignes où elle n'est pas la bonne, avec `index=False`.
+    depart: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      def taux(reponses, attendus):
+          justes = [r == a for r, a in zip(reponses, attendus)]
+          return np.mean(justes)
+
+      def repondre(S, seuil):
+          reponses = []
+          for s in S:
+              if s.max() < seuil:
+                  reponses.append("aucune")
+              else:
+                  reponses.append(ids[s.argmax()])
+          return reponses
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      examen = pd.read_csv("examen.csv", sep=";")
+      TAILLE = 5
+      SEUIL = 0.15
+
+      # Continue ici
+
+      print(f"Examen : {100 * resultat:.0f} % ± {100 * marge:.0f}")
+      print(f"Version simple : {100 * depart:.0f} %")
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      def nettoyer(fichier):
+          df = pd.read_csv(fichier, sep=";")
+          df = df.dropna()
+          df = df.drop_duplicates()
+          return df.reset_index(drop=True)
+
+      def decouper(texte, taille):
+          texte = texte.lower()
+          for signe in ".,:?'-":
+              texte = texte.replace(signe, " ")
+          return [mot[:taille] for mot in texte.split()]
+
+      def vocabulaire(textes, taille):
+          vocab = {}
+          for texte in textes:
+              for mot in decouper(texte, taille):
+                  if mot not in vocab:
+                      vocab[mot] = len(vocab)
+          return vocab
+
+      def compter(texte, vocab, taille):
+          # Une case de plus, à la fin : les mots inconnus
+          v = np.zeros(len(vocab) + 1)
+          for mot in decouper(texte, taille):
+              v[vocab.get(mot, len(vocab))] += 1
+          return v
+
+      def ranger(T):
+          L = np.linalg.norm(T, axis=1, keepdims=True)
+          return T / np.maximum(L, 1e-9)
+
+      def scores(questions, textes, taille):
+          vocab = vocabulaire(textes, taille)
+          C = [compter(t, vocab, taille) for t in textes]
+          F = [compter(q, vocab, taille) for q in questions]
+          C = np.array(C)
+          presences = np.maximum((C > 0).sum(axis=0), 1)
+          idf = np.log(len(textes) / presences)
+          D = ranger(C * idf)
+          Q = ranger(np.array(F) * idf)
+          return Q @ D.T
+
+      def taux(reponses, attendus):
+          justes = [r == a for r, a in zip(reponses, attendus)]
+          return np.mean(justes)
+
+      def repondre(S, seuil):
+          reponses = []
+          for s in S:
+              if s.max() < seuil:
+                  reponses.append("aucune")
+              else:
+                  reponses.append(ids[s.argmax()])
+          return reponses
+
+      pages = nettoyer("procedures.csv")
+      textes = (pages["titre"] + " " + pages["texte"]).tolist()
+      ids = pages["id"].tolist()
+
+      examen = pd.read_csv("examen.csv", sep=";")
+      TAILLE = 5
+      SEUIL = 0.15
+
+      questions = examen["question"].tolist()
+      attendus = examen["page"].tolist()
+      S = scores(questions, textes, TAILLE)
+      examen["reponse"] = repondre(S, SEUIL)
+      resultat = taux(examen["reponse"], attendus)
+      n = len(examen)
+      marge = 1.96 * np.sqrt(resultat * (1 - resultat) / n)
+
+      S = scores(questions, textes, 20)
+      depart = taux(repondre(S, 0), attendus)
+
+      erreurs = examen[examen["reponse"] != examen["page"]]
+      erreurs.to_csv("erreurs.csv", index=False)
+
+      print(f"Examen : {100 * resultat:.0f} % ± {100 * marge:.0f}")
+      print(f"Version simple : {100 * depart:.0f} %")
+    explication: |
+      80 % ± 12, contre 62 % pour la version simple, sur les mêmes questions. Et 80 % au lieu de 82,5 % au réglage : l'écart est petit, les réglages tiennent.
+
+      Ouvre `erreurs.csv` : dans les 8 cas, le moteur a répondu `aucune`. Il n'a **jamais** donné une mauvaise page, et il a refusé les 12 questions hors sujet. « Un carton est arrivé cassé » n'a aucun mot commun avec « colis abîmé », et dans « Où faut-il sortir en cas d'incendie ? », les petits mots absents du classeur noient les deux mots utiles. Ce sont les limites d'un moteur qui ne connaît que les mots exacts.
+    indices:
+      - "Reprends le même enchaînement que pour le réglage : `scores`, `repondre`, `taux`."
+      - "La version simple utilise la taille 20 et le seuil 0, sur les mêmes questions."
+      - "Les erreurs : `examen[examen[\"reponse\"] != examen[\"page\"]]`, puis `to_csv(\"erreurs.csv\", index=False)`."
+    tests:
+      - verifie: "Le résultat de l'examen et sa marge sont justes"
+        code: |
+          assert abs(resultat - 32 / 40) < 1e-9 and abs(marge - 1.96 * (0.8 * 0.2 / 40) ** 0.5) < 1e-9
+        aide: "On attend 80 %, avec une marge d'environ 12 points."
+      - verifie: "La version simple est mesurée sur les mêmes questions"
+        code: |
+          assert abs(depart - 25 / 40) < 1e-9
+        aide: "On attend 62,5 % : taille 20, seuil 0, sur les questions de l'examen."
+      - verifie: "Les erreurs sont enregistrées"
+        code: |
+          import pandas as pd
+          e = pd.read_csv("erreurs.csv")
+          assert len(e) == 8 and (e["reponse"] != e["page"]).all() and "question" in e.columns
+        aide: "Le fichier `erreurs.csv` doit contenir 8 lignes, avec les colonnes `question`, `page` et `reponse`."
+
+bilan: |
+  Tu as construit un moteur de recherche complet, et tu sais ce qu'il vaut.
+
+  Ce que tu dirais au chef de quai :
+
+  - « Sur 40 questions jamais vues, il répond juste 32 fois, soit 80 %, à 12 points près » ;
+  - « Quand il donne une page, sur cet examen, c'était toujours la bonne. Quand il ne sait pas, il le dit : 8 fois de trop » ;
+  - « Il ne comprend que les mots du classeur. Si on dit carton au lieu de colis, il ne trouve pas ».
+
+  La suite est écrite dans les erreurs. On peut ajouter des mots au classeur, par exemple « carton, casse » à la page du colis abîmé : c'est gratuit, et souvent le plus efficace. On peut aussi remplacer tf-idf par de vrais embeddings, comme dans le notebook sur le RAG. Dans les deux cas, il faudra de **nouvelles** questions d'examen : celles-ci ont déjà servi.
+
+  Tu as fini le parcours. Tu es parti d'une variable, et tu sais maintenant expliquer, coder et surtout **mesurer** un système d'IA. Les révisions te garderont en forme, et tes propres données t'attendent.
+
+resume:
+  - "La recherche décide de tout dans un RAG : pages propres, même préparation pour les questions, plusieurs pages rendues."
+  - "Savoir dire « aucune » vaut mieux qu'une mauvaise page. Le seuil se règle sur un lot, et se juge sur un autre."
+  - "Lire les erreurs une par une montre la prochaine amélioration mieux que n'importe quel pourcentage."

@@ -10,7 +10,7 @@ import { useNombreARevoir } from './EcranRevision.tsx';
 import { pluriel } from './mots.ts';
 
 /** Au premier pas dans un monde qui a son propre test de positionnement, l'app le propose. */
-const DEJA: Record<number, string> = { 3: 'une partie de ces maths', 4: 'une partie du machine learning', 5: 'une partie du deep learning' };
+const DEJA: Record<number, string> = { 3: 'une partie de ces maths', 4: 'une partie du machine learning', 5: 'une partie du deep learning', 6: 'une partie de l’IA' };
 
 const iphoneDansSafari =
   /iPhone/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches && (navigator as { standalone?: boolean }).standalone !== true;

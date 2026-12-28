@@ -1,0 +1,379 @@
+id: 6-06
+prerequis: [t6-6, 6-01, 6-05]
+duree_min: 10
+bibliotheques: [numpy]
+
+fichiers:
+  procedures.txt: |
+    Livraison en retard : prévenir le client avant midi, puis proposer un nouveau créneau le lendemain.
+    Colis abîmé : prendre deux photos, noter une réserve sur le bon, puis isoler le colis en zone rouge.
+    Palette de ciment : la stocker à l'abri de la pluie, sur deux niveaux au maximum.
+    Chariot en panne : retirer la clé, poser le panneau orange et appeler la maintenance.
+    Retour client : contrôler l'état du produit, puis créer un avoir sous trois jours.
+    Produit dangereux : porter des gants et des lunettes, et ne jamais le stocker près d'une sortie.
+    Inventaire tournant : compter chaque semaine vingt emplacements, sans regarder le stock du logiciel.
+    Chargement du camion : placer les palettes lourdes au fond, puis serrer deux sangles par rangée.
+    Visiteur sur le site : remettre un gilet jaune et un badge, puis rester avec lui.
+    Sac percé : balayer aussitôt, peser la perte et la déclarer en fin de poste.
+    Rupture de stock : chercher un produit équivalent, puis alerter l'acheteur.
+    Fuite d'huile : couvrir de sable, baliser la zone et prévenir le chef de quai.
+
+situation: |
+  Un modèle de langue n'a jamais lu les procédures de ton entrepôt. Si tu lui poses la question, il inventera une réponse vraisemblable. La solution la plus courante s'appelle le **RAG** : retrouver d'abord, rédiger ensuite.
+
+  1. **Chercher** les deux ou trois pages les plus proches de la question.
+  2. **Coller** ces pages dans la demande envoyée au modèle, le **prompt**, avec la question.
+  3. **Rédiger** : le modèle répond à partir de ces pages, et cite sa source.
+
+  C'est un examen à livre ouvert. L'élève n'a pas besoin de tout savoir par cœur, mais il doit ouvrir le livre à la bonne page. Si la recherche se trompe, la réponse sera fausse, même avec le meilleur modèle.
+
+  Ici, tu fais les étapes 1 et 2. L'étape 3 demande un vrai modèle : elle t'attend dans un notebook de ce monde.
+
+exemple:
+  intro: |
+    Douze procédures, une par ligne. Le programme les transforme en flèches tf-idf, puis cherche les deux plus proches de la question.
+  code: |
+    import numpy as np
+
+    with open("procedures.txt") as f:
+        pages = f.read().strip().split("\n")
+
+    def decouper(texte):
+        texte = texte.lower()
+        for signe in ".,:?'":
+            texte = texte.replace(signe, " ")
+        return texte.split()
+
+    vocab = {}
+    for page in pages:
+        for mot in decouper(page):
+            if mot not in vocab:
+                vocab[mot] = len(vocab)
+
+    def compter(texte):
+        v = np.zeros(len(vocab))
+        for mot in decouper(texte):
+            if mot in vocab:
+                v[vocab[mot]] += 1
+        return v
+
+    def ranger(v):
+        return v / max(np.linalg.norm(v), 1e-9)
+
+    C = np.array([compter(page) for page in pages])
+    idf = np.log(len(pages) / (C > 0).sum(axis=0))
+    D = np.array([ranger(c * idf) for c in C])
+
+    question = "Où stocker une palette de ciment ?"
+    s = D @ ranger(compter(question) * idf)
+    for i in np.argsort(-s)[:2]:
+        print(round(s[i], 2), pages[i])
+  a_essayer: |
+    Demande « Un carton est arrivé cassé ». La bonne page parle d'un « colis abîmé » : aucun mot en commun. Le moteur propose « Visiteur sur le site », avec un petit score de 0,27. De vrais embeddings régleront ce problème dans le notebook.
+
+prediction:
+  question: |
+    On demande les 3 meilleures pages, mais on exige un score d'au moins 0,3. Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    s = np.array([0.05, 0.42, 0.31, 0.12])
+    ordre = np.argsort(-s)[:3]
+    print([int(i) for i in ordre if s[i] >= 0.3])
+  choix: ["[1, 2]", "[1, 2, 3]", "[0.42, 0.31]"]
+  bonne: 0
+  explication: |
+    Les trois meilleures places sont 1, 2 et 3. La page 3 n'a que 0,12 : le seuil l'écarte. `argsort` donne des places, pas des scores. Le nombre k limite la quantité, le seuil garantit un minimum de qualité.
+
+exercices:
+  - id: moteur-de-recherche
+    type: completer
+    titre: Le moteur de recherche
+    consigne: |
+      Complète la rareté `idf`, puis la fonction `chercher`. Elle rend les numéros des `k` meilleures pages.
+    depart: |
+      import numpy as np
+
+      with open("procedures.txt") as f:
+          pages = f.read().strip().split("\n")
+
+      def decouper(texte):
+          texte = texte.lower()
+          for signe in ".,:?'":
+              texte = texte.replace(signe, " ")
+          return texte.split()
+
+      vocab = {}
+      for page in pages:
+          for mot in decouper(page):
+              if mot not in vocab:
+                  vocab[mot] = len(vocab)
+
+      def compter(texte):
+          v = np.zeros(len(vocab))
+          for mot in decouper(texte):
+              if mot in vocab:
+                  v[vocab[mot]] += 1
+          return v
+
+      def ranger(v):
+          return v / max(np.linalg.norm(v), 1e-9)
+
+      C = np.array([compter(page) for page in pages])
+      idf = np.log(len(pages) / (C > ___).sum(axis=0))
+      D = np.array([ranger(c * idf) for c in C])
+
+      def chercher(question, k):
+          q = ranger(compter(question) * ___)
+          s = D @ q
+          return np.argsort(___)[:k]
+
+      question = "Combien de sangles par rangée ?"
+      for i in chercher(question, 2):
+          print(pages[i])
+    solution: |
+      import numpy as np
+
+      with open("procedures.txt") as f:
+          pages = f.read().strip().split("\n")
+
+      def decouper(texte):
+          texte = texte.lower()
+          for signe in ".,:?'":
+              texte = texte.replace(signe, " ")
+          return texte.split()
+
+      vocab = {}
+      for page in pages:
+          for mot in decouper(page):
+              if mot not in vocab:
+                  vocab[mot] = len(vocab)
+
+      def compter(texte):
+          v = np.zeros(len(vocab))
+          for mot in decouper(texte):
+              if mot in vocab:
+                  v[vocab[mot]] += 1
+          return v
+
+      def ranger(v):
+          return v / max(np.linalg.norm(v), 1e-9)
+
+      C = np.array([compter(page) for page in pages])
+      idf = np.log(len(pages) / (C > 0).sum(axis=0))
+      D = np.array([ranger(c * idf) for c in C])
+
+      def chercher(question, k):
+          q = ranger(compter(question) * idf)
+          s = D @ q
+          return np.argsort(-s)[:k]
+
+      question = "Combien de sangles par rangée ?"
+      for i in chercher(question, 2):
+          print(pages[i])
+    explication: |
+      `C > 0` compte les pages qui contiennent le mot, et non le nombre de fois où il apparaît. La question passe par la **même** préparation que les pages : même découpage, même vocabulaire, même rareté. C'est la première cause de panne d'un RAG : des pages préparées d'une façon, des questions d'une autre.
+    indices:
+      - "Pour la rareté, combien de pages contiennent le mot, au moins une fois ?"
+      - "La question doit être pesée exactement comme les pages."
+      - "Troisième trou : le signe moins, pour avoir le meilleur score en premier."
+    tests:
+      - verifie: "La rareté est juste"
+        code: |
+          import numpy as np
+          attendu = [np.log(12 / sum(1 for p in pages if m in decouper(p))) for m in vocab]
+          assert abs(idf - attendu).max() < 1e-9
+        aide: "Compte les pages où la case est plus grande que 0."
+      - verifie: "Les bonnes pages arrivent en tête"
+        code: |
+          demandes = {"Que faire d'un colis abîmé ?": 1, "Mon chariot est en panne": 3, "Un sac est percé": 9, "Qui prévenir en cas de fuite ?": 11, "Où stocker une palette de ciment ?": 2}
+          assert [int(chercher(d, 1)[0]) for d in demandes] == list(demandes.values()) and len(chercher("stock", 3)) == 3
+        aide: "La question doit être multipliée par `idf`, et le classement doit commencer par le plus grand score."
+
+  - id: oser-ne-pas-savoir
+    type: bug
+    titre: Une réponse à tout
+    consigne: |
+      « Quelle est la météo demain ? » Le moteur répond avec la page du chariot en panne : il rend toujours une page, même quand rien ne convient. Corrige `repondre` : si le meilleur score est **sous 0,3**, elle rend le texte « Je ne trouve pas. »
+    depart: |
+      import numpy as np
+
+      with open("procedures.txt") as f:
+          pages = f.read().strip().split("\n")
+
+      def decouper(texte):
+          texte = texte.lower()
+          for signe in ".,:?'":
+              texte = texte.replace(signe, " ")
+          return texte.split()
+
+      vocab = {}
+      for page in pages:
+          for mot in decouper(page):
+              if mot not in vocab:
+                  vocab[mot] = len(vocab)
+
+      def compter(texte):
+          v = np.zeros(len(vocab))
+          for mot in decouper(texte):
+              if mot in vocab:
+                  v[vocab[mot]] += 1
+          return v
+
+      def ranger(v):
+          return v / max(np.linalg.norm(v), 1e-9)
+
+      C = np.array([compter(page) for page in pages])
+      idf = np.log(len(pages) / (C > 0).sum(axis=0))
+      D = np.array([ranger(c * idf) for c in C])
+
+      def repondre(question):
+          s = D @ ranger(compter(question) * idf)
+          return pages[s.argmax()]
+
+      print(repondre("Que faire d'un colis abîmé ?"))
+      print(repondre("Quelle est la météo demain ?"))
+    solution: |
+      import numpy as np
+
+      with open("procedures.txt") as f:
+          pages = f.read().strip().split("\n")
+
+      def decouper(texte):
+          texte = texte.lower()
+          for signe in ".,:?'":
+              texte = texte.replace(signe, " ")
+          return texte.split()
+
+      vocab = {}
+      for page in pages:
+          for mot in decouper(page):
+              if mot not in vocab:
+                  vocab[mot] = len(vocab)
+
+      def compter(texte):
+          v = np.zeros(len(vocab))
+          for mot in decouper(texte):
+              if mot in vocab:
+                  v[vocab[mot]] += 1
+          return v
+
+      def ranger(v):
+          return v / max(np.linalg.norm(v), 1e-9)
+
+      C = np.array([compter(page) for page in pages])
+      idf = np.log(len(pages) / (C > 0).sum(axis=0))
+      D = np.array([ranger(c * idf) for c in C])
+
+      def repondre(question):
+          s = D @ ranger(compter(question) * idf)
+          if s.max() < 0.3:
+              return "Je ne trouve pas."
+          return pages[s.argmax()]
+
+      print(repondre("Que faire d'un colis abîmé ?"))
+      print(repondre("Quelle est la météo demain ?"))
+    explication: |
+      La question sur la météo obtient 0,28, grâce à des petits mots comme « est » et « la ». Celle sur le colis obtient 0,48. Le seuil de 0,3 les sépare, mais il n'a rien de magique : « Quel est le numéro de téléphone du chef ? » obtient 0,37, à cause du mot « chef », alors qu'aucune page ne contient ce numéro. Un seuil se règle sur de vraies questions, et se mesure. C'est le sujet d'une prochaine leçon.
+    indices:
+      - "Quel nombre dit si la meilleure page est vraiment proche de la question ?"
+      - "Le meilleur score est `s.max()`. Compare-le à 0,3 avant de rendre la page."
+      - "`if s.max() < 0.3:` puis `return \"Je ne trouve pas.\"`"
+    tests:
+      - verifie: "Une question hors sujet n'a pas de page"
+        code: |
+          assert repondre("Quelle est la météo demain ?") == "Je ne trouve pas." and repondre("Quelle est la capitale du Portugal ?") == "Je ne trouve pas."
+        aide: "Rends exactement « Je ne trouve pas. », avec le point, quand le meilleur score est sous 0,3."
+      - verifie: "Les vraies questions ont encore leur page"
+        code: |
+          assert repondre("Que faire d'un colis abîmé ?") == pages[1] and repondre("Le client renvoie un produit") == pages[4]
+        aide: "Au-dessus du seuil, rends la meilleure page, comme avant."
+
+  - id: construire-le-prompt
+    type: libre
+    titre: Le prompt et ses sources
+    consigne: |
+      Écris `construire(question, extraits)`. Elle rend un seul texte, une information par ligne :
+
+      1. la `CONSIGNE`, déjà écrite ;
+      2. chaque extrait, numéroté à partir de 1 : `[1] ...`, puis `[2] ...` ;
+      3. la question : `Question : ...`
+
+      `"\n".join(liste)` réunit les textes d'une liste, avec un retour à la ligne entre deux.
+    depart: |
+      CONSIGNE = (
+          "Réponds avec les extraits seulement. "
+          "Cite le numéro de l'extrait. "
+          "Si la réponse n'y est pas, écris : je ne sais pas."
+      )
+
+      # Écris la fonction ici
+
+      extraits = [
+          "Sac percé : balayer, peser la perte.",
+          "Fuite d'huile : couvrir de sable.",
+      ]
+      print(construire("Un sac fuit, que faire ?", extraits))
+    solution: |
+      CONSIGNE = (
+          "Réponds avec les extraits seulement. "
+          "Cite le numéro de l'extrait. "
+          "Si la réponse n'y est pas, écris : je ne sais pas."
+      )
+
+      def construire(question, extraits):
+          lignes = [CONSIGNE]
+          for i in range(len(extraits)):
+              lignes.append(f"[{i + 1}] {extraits[i]}")
+          lignes.append("Question : " + question)
+          return "\n".join(lignes)
+
+      extraits = [
+          "Sac percé : balayer, peser la perte.",
+          "Fuite d'huile : couvrir de sable.",
+      ]
+      print(construire("Un sac fuit, que faire ?", extraits))
+    explication: |
+      Tout ce que le modèle saura est dans ce texte. Les numéros permettent au lecteur de **vérifier** la réponse dans la bonne page. La phrase « je ne sais pas » donne une porte de sortie au modèle : sans elle, il invente plus volontiers. Il peut quand même se tromper, donc on garde les sources sous les yeux.
+    indices:
+      - "Commence par une liste de lignes, et réunis-les à la fin."
+      - "Une f-string avec `i + 1` donne le numéro, car `range` commence à 0."
+      - "`lignes = [CONSIGNE]`, une boucle pour les extraits, puis la question, puis `\"\\n\".join(lignes)`."
+    tests:
+      - verifie: "Le prompt contient les quatre lignes, dans l'ordre"
+        code: |
+          assert construire("Un sac fuit, que faire ?", extraits) == CONSIGNE + "\n[1] " + extraits[0] + "\n[2] " + extraits[1] + "\nQuestion : Un sac fuit, que faire ?"
+        aide: "Une ligne par information : la consigne, `[1] ...`, `[2] ...`, puis `Question : ...`. Vérifie les espaces."
+      - verifie: "La fonction accepte un autre nombre d'extraits"
+        code: |
+          t = construire("Quoi ?", ["a", "b", "c"]).split("\n")
+          assert t[1:] == ["[1] a", "[2] b", "[3] c", "Question : Quoi ?"]
+        aide: "Parcours toute la liste `extraits`, quel que soit son nombre de pages."
+
+resume:
+  - "RAG : chercher les bonnes pages, les coller dans le prompt, puis faire rédiger par un modèle."
+  - "La question se prépare exactement comme les pages. Sous un seuil, on dit « je ne trouve pas »."
+  - "Le prompt contient la consigne, les extraits numérotés et la question : le lecteur peut vérifier la source."
+
+revision:
+  - notion: rag
+    question: "Dans un RAG, la recherche a rapporté une mauvaise page. Que va faire le modèle de langue ?"
+    choix: ["Répondre à côté, avec assurance", "Corriger la recherche", "Afficher une erreur"]
+    bonne: 0
+    explication: "Le modèle ne voit que le prompt. Une mauvaise page donne une mauvaise réponse, bien rédigée. On vérifie donc d'abord la recherche."
+  - notion: rag
+    question: "Que va afficher ce code ?"
+    code: |
+      extraits = ["quai 3", "quai 5"]
+      lignes = []
+      for i in range(len(extraits)):
+          lignes.append(f"[{i + 1}] {extraits[i]}")
+      print(" / ".join(lignes))
+    choix: ["[1] quai 3 / [2] quai 5", "[0] quai 3 / [1] quai 5", "[1] quai 3 [2] quai 5 /"]
+    bonne: 0
+    explication: "`range` commence à 0, donc `i + 1` commence à 1. `join` place le séparateur entre les textes, jamais après le dernier."
+  - notion: rag
+    question: "Une procédure change. Que faut-il faire dans un RAG ?"
+    choix: ["Mettre à jour la page et sa flèche", "Entraîner un nouveau modèle de langue", "Rien, le modèle le saura"]
+    bonne: 0
+    explication: "C'est le grand avantage du RAG : les connaissances sont dans les pages. On remplace la page, on recalcule sa flèche, et la réponse suivante est à jour."

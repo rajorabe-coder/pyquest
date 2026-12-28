@@ -136,3 +136,31 @@
   nom: Éclaireur
   competence: Construire un réseau de neurones de bout en bout, et le juger en euros.
   boss: boss-5
+- id: lexicographe
+  nom: Lexicographe
+  competence: Changer des mots en vecteurs, et retrouver ceux qui se ressemblent.
+  notions: [jetons, embeddings, vecteurs-mots]
+- id: projectionniste
+  nom: Projectionniste
+  competence: Suivre un mot dans un transformer, de l'attention jusqu'à la sortie du bloc.
+  notions: [attention, attention-numpy, position, bloc-transformer]
+- id: conteur
+  nom: Conteur
+  competence: Construire un modèle qui écrit, choisir sa température et mesurer sa surprise.
+  notions: [perplexite, temperature, modele-langue]
+- id: documentaliste
+  nom: Documentaliste
+  competence: Retrouver la bonne page, puis faire répondre un modèle avec ses sources.
+  notions: [recherche-vectorielle, rag, rag-complet]
+- id: chef-d-equipe
+  nom: Chef d'équipe
+  competence: Donner des consignes claires à un modèle, et des outils sans perdre le contrôle.
+  notions: [prompts, agents]
+- id: garde-fou
+  nom: Garde-fou
+  competence: Mesurer un système d'IA avec sa marge, et protéger les données que l'on y met.
+  notions: [evaluation-ia, confidentialite]
+- id: archiviste
+  nom: Archiviste
+  competence: Livrer un moteur de recherche complet, réglé sur un lot et jugé sur un autre.
+  boss: boss-6

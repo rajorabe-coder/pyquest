@@ -1,0 +1,233 @@
+id: t6-6
+prerequis: [m2, m4, t6-1]
+duree_min: 10
+bibliotheques: [numpy]
+
+intuition: |
+  Un classeur contient 500 procédures. Un collègue demande : « où stocker une palette de ciment ? » Un magasinier expérimenté ne relit pas tout. Il se dirige droit vers les deux ou trois bonnes pages.
+
+  La **recherche vectorielle** fait la même chose. Chaque document devient une flèche, une fois pour toutes. La question devient une flèche aussi. On garde les documents dont la direction est la plus proche, avec la similarité cosinus que tu connais déjà.
+
+  Reste à fabriquer ces flèches. Première méthode, simple et efficace : compter les mots, en donnant plus de poids aux mots **rares**. « le » est partout, il ne distingue rien. « ciment » n'est que dans une page : s'il est dans la question, c'est presque gagné. Ce poids s'appelle **tf-idf**.
+
+  Seconde méthode : l'embedding d'une phrase entière, calculé par un réseau. Il rapproche « colis abîmé » et « carton cassé », qui n'ont aucun mot en commun. La formule de recherche est la même. Seules les flèches changent.
+
+formules:
+  - nom: Poids d'un mot rare
+    latex: '\sym{idf}{\text{idf}} = \sym{logarithme}{\ln} \frac{\sym{nombre-documents}{N}}{\sym{documents-avec-mot}{n_m}}'
+    lecture: "idf égale le logarithme de N sur n m : le nombre de documents, divisé par le nombre de documents qui contiennent le mot."
+    symboles: [idf, logarithme, nombre-documents, documents-avec-mot]
+  - nom: Case d'un document
+    latex: '\sym{poids-tf-idf}{w} = \sym{frequence-mot}{\text{tf}} \times \sym{idf}{\text{idf}}'
+    lecture: "Le poids égale tf fois idf : combien de fois le mot apparaît dans ce document, multiplié par sa rareté."
+    symboles: [poids-tf-idf, frequence-mot, idf]
+  - nom: Tous les scores d'un coup
+    latex: '\sym{scores-documents}{\mathbf{s}} = \sym{matrice-documents}{\mathbf{D}} \, \sym{vecteur-question}{\mathbf{q}}'
+    lecture: "s égale D q. D a une ligne par document, de longueur 1. q est la question, de longueur 1 aussi. Chaque case de s est donc un cosinus."
+    symboles: [scores-documents, matrice-documents, vecteur-question]
+
+calculs:
+  - intro: |
+      **La rareté.** Un classeur a 4 pages. « quai » est dans les 4, « palette » dans 2, « ciment » dans 1 seule.
+    etapes:
+      - latex: '\text{quai} : \; \ln \frac{4}{4} = \ln 1 = 0'
+        note: "Un mot présent partout ne pèse rien."
+        verification: 'math.log(4 / 4) == 0'
+      - latex: '\text{palette} : \; \ln \frac{4}{2} = \ln 2 \approx 0{,}7'
+        note: "On arrondit à 0,7."
+        verification: 'round(math.log(4 / 2), 1) == 0.7'
+      - latex: '\text{ciment} : \; \ln \frac{4}{1} = \ln 4 \approx 1{,}4'
+        note: "Le mot le plus rare compte deux fois plus que « palette »."
+        verification: 'round(math.log(4), 1) == 1.4 and proche(math.log(4), 2 * math.log(2))'
+  - intro: |
+      **Deux pages, une question.** On garde deux colonnes, « palette » et « ciment ». La page A dit « palette palette ». La page B et la question disent « palette ciment ».
+    etapes:
+      - latex: '\mathbf{a} = (2 \times 0{,}7\,;\,0) = (1{,}4\,;\,0)'
+        note: "Deux fois « palette », jamais « ciment »."
+        verification: 'proche([2 * 0.7, 0 * 1.4], [1.4, 0])'
+      - latex: '\mathbf{b} = \mathbf{q} = (0{,}7\,;\,1{,}4)'
+        note: "Une fois chaque mot. La page B est sur la même flèche que la question : son cosinus vaut 1."
+        verification: 'proche([1 * 0.7, 1 * 1.4], [0.7, 1.4])'
+      - latex: '\cos = \frac{0{,}7 \times 1{,}4 + 1{,}4 \times 0}{\sqrt{0{,}7^2 + 1{,}4^2} \times 1{,}4} \approx 0{,}45'
+        note: "Le cosinus entre la question et la page A. B gagne : 1 contre 0,45."
+        verification: 'round((0.7 * 1.4 + 1.4 * 0) / (math.sqrt(0.7 ** 2 + 1.4 ** 2) * 1.4), 2) == 0.45'
+  - intro: |
+      **Sans la rareté**, avec de simples comptages : $\mathbf{a} = (2\,;\,0)$ et $\mathbf{q} = (1\,;\,1)$.
+    etapes:
+      - latex: '\cos = \frac{1 \times 2 + 1 \times 0}{\sqrt{1 + 1} \times 2} = \frac{2}{2\sqrt{2}}'
+        note: "En haut, le produit scalaire. En bas, les deux longueurs."
+        verification: 'proche(np.dot([1, 1], [2, 0]) / (np.linalg.norm([1, 1]) * np.linalg.norm([2, 0])), 2 / (2 * math.sqrt(2)))'
+      - latex: '= \frac{1}{\sqrt{2}} \approx 0{,}71'
+        note: "La page A, qui ne parle pas de ciment, paraissait bien plus proche. La rareté l'a fait descendre à 0,45."
+        verification: 'round((1 * 2 + 1 * 0) / (math.sqrt(2) * 2), 2) == 0.71 == round(1 / math.sqrt(2), 2)'
+
+python:
+  intro: |
+    Le même classeur de 4 pages. `np.argsort` rend les **places** qui trieraient le tableau, de la plus petite valeur à la plus grande. On lui donne `-scores` pour obtenir les meilleurs d'abord.
+  code: |
+    import numpy as np
+
+    # colonnes : quai, palette, ciment
+    C = np.array([
+        [1, 2, 0],
+        [1, 1, 1],
+        [1, 0, 0],
+        [2, 0, 0],
+    ])
+    N = len(C)
+    idf = np.log(N / (C > 0).sum(axis=0))
+    print("Rareté :", idf.round(2))
+
+    def ranger(T):
+        L = np.linalg.norm(T, axis=1, keepdims=True)
+        # Une page sans aucun mot utile garde des zéros
+        return T / np.maximum(L, 1e-9)
+
+    D = ranger(C * idf)
+    question = np.array([[0, 1, 1]])
+    q = ranger(question * idf)[0]
+    s = D @ q
+    print("Scores :", s.round(2))
+    ordre = np.argsort(-s)
+    print("Les 2 meilleures pages :", ordre[:2])
+  sortie: |
+    Rareté : [0.   0.69 1.39]
+    Scores : [0.45 1.   0.   0.  ]
+    Les 2 meilleures pages : [1 0]
+  remarque: |
+    La page 1 arrive en tête, puis la page 0 : les numéros commencent à 0. Les pages 2 et 3 ne contiennent que « quai », le mot présent partout : leur score est nul.
+
+graphique:
+  type: recherche
+  consigne: |
+    Chaque point est une page, la flèche est ta question. Tourne-la du chargement vers le stockage : quelles pages sont retenues ? Que se passe-t-il si tu en demandes trop ?
+
+utilite:
+  - vers: 6-06
+    pourquoi: "Tu coderas un moteur de recherche pour les procédures d'un entrepôt."
+  - vers: n5
+    pourquoi: "Tu compareras tf-idf et de vrais embeddings, avant de faire rédiger la réponse par un modèle."
+  - vers: boss-6
+    pourquoi: "Le projet du Monde 6 est un moteur de recherche complet, mesuré sur de vraies questions."
+
+hypotheses:
+  - "Il existe plusieurs formules d'idf. scikit-learn ajoute des 1 pour éviter les divisions par zéro : ses nombres sont un peu différents, l'idée est la même."
+  - "Une question courte et une page longue se comparent bien, car on divise par les longueurs."
+  - "tf-idf ne connaît que les mots exacts. « carton » et « colis » sont pour lui deux mots sans rapport, comme « palette » et « palettes »."
+  - "Le classement rend toujours k pages, même si aucune ne répond. Un bon score n'est pas une preuve : il faut un seuil, et des mesures."
+
+exercices:
+  - id: rarete-d-un-mot
+    type: numerique
+    titre: Un mot partout
+    consigne: |
+      Un classeur a 50 pages. Le mot « entrepôt » apparaît dans les 50. Quel est son idf ?
+    reponse: 0
+    verification: 'math.log(50 / 50) == 0'
+    indices:
+      - "Ce mot aide-t-il à choisir une page plutôt qu'une autre ?"
+      - "Calcule N sur n m, puis le logarithme."
+      - "50 ÷ 50 = 1. Et le logarithme de 1 ?"
+    explication: |
+      $\ln \frac{50}{50} = \ln 1 = 0$. Le mot disparaît du calcul, sans qu'on ait besoin d'une liste de petits mots à écarter. Tf-idf la découvre tout seul.
+
+  - id: combien-de-comparaisons
+    type: numerique
+    titre: Une seule multiplication
+    consigne: |
+      Une matrice $\mathbf{D}$ a la taille (500, 384) : 500 pages, 384 nombres chacune. La question a 384 nombres. Combien de scores donne $\mathbf{D}\,\mathbf{q}$ ?
+    reponse: 500
+    verification: '(np.ones((500, 384)) @ np.ones(384)).shape == (500,)'
+    indices:
+      - "Que contient une ligne de D ?"
+      - "Chaque ligne donne un seul nombre : son produit scalaire avec q."
+      - "Une ligne par page."
+    explication: |
+      Un score par page, donc 500. Une seule ligne de Python, `D @ q`, compare la question à tout le classeur.
+
+  - id: meilleures-pages
+    type: completer
+    titre: Les k meilleures pages
+    consigne: |
+      Complète la fonction : elle rend les numéros des `k` pages les mieux notées, de la meilleure à la moins bonne.
+    depart: |
+      import numpy as np
+
+      def meilleures(s, k):
+          ordre = np.argsort(___)
+          return ordre[:___]
+
+      s = np.array([0.1, 0.8, 0.3, 0.9])
+      print(meilleures(s, 2))
+    solution: |
+      import numpy as np
+
+      def meilleures(s, k):
+          ordre = np.argsort(-s)
+          return ordre[:k]
+
+      s = np.array([0.1, 0.8, 0.3, 0.9])
+      print(meilleures(s, 2))
+    explication: |
+      `np.argsort` range du plus petit au plus grand. Avec `-s`, le meilleur score devient le plus petit nombre : il passe devant. Ici, la page 3 (0,9), puis la page 1 (0,8).
+    indices:
+      - "`np.argsort` range du plus petit au plus grand. Comment inverser l'ordre ?"
+      - "Le signe moins devant `s` retourne le classement."
+      - "On garde ensuite les `k` premières places."
+    tests:
+      - verifie: "Les deux meilleures pages, dans l'ordre"
+        code: |
+          assert [int(i) for i in meilleures(s, 2)] == [3, 1]
+        aide: "On attend la page 3, puis la page 1. As-tu mis le signe moins ?"
+      - verifie: "La fonction marche avec d'autres scores"
+        code: |
+          import numpy as np
+          t = np.array([0.5, 0.2, 0.7, 0.6, 0.1])
+          assert [int(i) for i in meilleures(t, 3)] == [2, 3, 0] and len(meilleures(t, 1)) == 1
+        aide: "Utilise `k`, et non un nombre écrit à la main."
+
+resume:
+  - "Chaque document et chaque question deviennent des flèches. On garde les plus proches, au sens du cosinus."
+  - "Tf-idf donne du poids aux mots rares : ln(N ÷ n_m). Un mot présent partout pèse 0."
+  - "Avec des lignes de longueur 1, `D @ q` donne tous les scores, et `np.argsort(-s)` le classement."
+
+revision:
+  - notion: recherche-vectorielle
+    question: "Dans 1 000 fiches, « sangle » apparaît dans 10 et « camion » dans 500. Quel mot pèse le plus dans la recherche ?"
+    choix: ["« sangle »", "« camion »", "Les deux pareil"]
+    bonne: 0
+    verification: 'math.log(1000 / 10) > math.log(1000 / 500)'
+    explication: "Le mot rare aide le plus à choisir : ln 100 ≈ 4,6 contre ln 2 ≈ 0,7."
+  - notion: recherche-vectorielle
+    question: "Que va afficher ce code ?"
+    code: |
+      import numpy as np
+
+      s = np.array([0.4, 0.9, 0.2])
+      print(np.argsort(-s))
+    choix: ["[1 0 2]", "[2 0 1]", "[0.9 0.4 0.2]"]
+    bonne: 0
+    explication: "`argsort` rend des places, pas des valeurs. La meilleure note est à la place 1, puis viennent les places 0 et 2."
+  - notion: recherche-vectorielle
+    question: "Une question ne partage aucun mot avec les documents. Que donne une recherche tf-idf ?"
+    choix: ["Des scores nuls partout", "Le document le plus long", "Une erreur"]
+    bonne: 0
+    verification: 'np.dot([0, 0, 1], [1, 2, 0]) == 0'
+    explication: "Aucun mot commun, donc un produit scalaire nul, même si le sens est le même. C'est là que de vrais embeddings font mieux."
+
+approfondir:
+  - titre: Chercher dans un million de documents
+    intro: |
+      `D @ q` compare la question à **toutes** les lignes. Avec un million de documents et des milliers de questions, c'est trop. On range alors les documents dans des cases, avec le k-means du Monde 4 : 1 000 cases d'environ 1 000 documents. On visite seulement les 10 cases les plus proches de la question.
+    etapes:
+      - latex: '1\,000 \text{ centres comparés}'
+        note: "D'abord, trouver les bonnes cases : une comparaison par centre."
+        verification: '1_000_000 / 1000 == 1000'
+      - latex: '10 \times 1\,000 = 10\,000 \text{ documents comparés}'
+        note: "Ensuite, chercher dans 10 cases."
+        verification: '10 * 1000 == 10_000'
+      - latex: '\frac{1\,000\,000}{1\,000 + 10\,000} \approx 91'
+        note: "Environ 91 fois moins de comparaisons."
+        verification: 'round(1_000_000 / (1000 + 10_000)) == 91'
+    conclusion: |
+      Le prix : le meilleur document peut se trouver dans une case non visitée. On appelle cela une recherche **approchée**. Les bases de données vectorielles reposent sur cette idée, ou sur des idées voisines. Pour quelques milliers de documents, `D @ q` suffit largement, et ne rate rien.

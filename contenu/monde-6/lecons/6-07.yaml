@@ -1,0 +1,291 @@
+id: 6-07
+prerequis: [t4-5, m16, 6-06]
+duree_min: 10
+bibliotheques: [numpy, pandas, matplotlib]
+
+fichiers:
+  essais.csv: |
+    question,moteur_a,moteur_b
+    1,1,1
+    2,1,1
+    3,1,1
+    4,1,1
+    5,1,1
+    6,7,1
+    7,1,1
+    8,1,1
+    9,1,1
+    10,1,1
+    11,9,1
+    12,1,1
+    13,1,1
+    14,1,2
+    15,0,0
+    16,1,1
+    17,0,2
+    18,1,1
+    19,5,1
+    20,1,1
+    21,6,2
+    22,1,1
+    23,1,1
+    24,1,1
+    25,1,1
+    26,9,1
+    27,1,1
+    28,2,1
+    29,1,1
+    30,1,1
+    31,1,1
+    32,1,1
+    33,2,1
+    34,1,1
+    35,3,1
+    36,3,3
+    37,1,1
+    38,6,1
+    39,0,0
+    40,2,1
+    41,1,1
+    42,1,1
+    43,2,1
+    44,1,1
+    45,1,1
+    46,1,1
+    47,5,1
+    48,1,1
+    49,1,1
+    50,1,1
+    51,7,1
+    52,1,1
+    53,1,1
+    54,1,1
+    55,1,1
+    56,3,2
+
+situation: |
+  Une démonstration réussit toujours : on montre trois questions, trois belles réponses, et tout le monde applaudit. Cela ne prouve rien. Un système d'IA s'évalue comme un modèle du Monde 4.
+
+  1. **Un jeu de questions**, avec la bonne réponse écrite d'avance par quelqu'un du métier. Des questions faciles, difficiles, et hors sujet.
+  2. **Une mesure.** Pour la recherche, c'est le **rappel à k** : la part des questions dont la bonne page est dans les k premières.
+  3. **Une marge.** Avec peu de questions, le hasard compte beaucoup.
+  4. **Une référence** : la méthode la plus simple, à battre.
+
+  Le fichier `essais.csv` contient de vraies mesures : deux moteurs de recherche ont cherché la page de 56 questions, ceux du projet de ce monde. Le moteur A compte les mots, le moteur B utilise tf-idf. Chaque case donne le **rang** de la bonne page, ou 0 si elle n'est pas dans les 10 premières.
+
+exemple:
+  intro: |
+    « Trouvée au premier rang » vaut 1 ou 0. La moyenne de ces 1 et de ces 0 est le rappel, et leur écart-type donne la marge, comme au Monde 3.
+  code: |
+    import numpy as np
+    import pandas as pd
+    import matplotlib.pyplot as plt
+
+    df = pd.read_csv("essais.csv")
+    n = len(df)
+    print(n, "questions")
+
+    def rappel(rangs, k):
+        trouve = (rangs >= 1) & (rangs <= k)
+        return trouve.mean()
+
+    for moteur in ["moteur_a", "moteur_b"]:
+        premier = 1 * (df[moteur] == 1)
+        r = 100 * premier.mean()
+        ecart = np.array(premier).std()
+        marge = 196 * ecart / np.sqrt(n)
+        print(f"{moteur} : {r:.0f} % ± {marge:.0f}")
+
+    a = df["moteur_a"] == 1
+    b = df["moteur_b"] == 1
+    print("A seul a trouvé :", (a & (df["moteur_b"] != 1)).sum())
+    print("B seul a trouvé :", (b & (df["moteur_a"] != 1)).sum())
+
+    ks = range(1, 11)
+    for moteur in ["moteur_a", "moteur_b"]:
+        y = [100 * rappel(df[moteur], k) for k in ks]
+        plt.plot(ks, y, label=moteur)
+    plt.title("La bonne page est-elle dans les k premières ?")
+    plt.xlabel("k, nombre de pages gardées")
+    plt.ylabel("rappel (%)")
+    plt.legend()
+    plt.show()
+  a_essayer: |
+    Garde seulement 10 questions, avec `df = pd.read_csv("essais.csv").head(10)`. A obtient 90 %, B 100 % « ± 0 ». Les deux moteurs semblent excellents, et la marge de B est absurde : la formule ne vaut rien quand tout est réussi sur si peu de cas. Voilà ce que vaut une démonstration.
+
+prediction:
+  question: |
+    Le rang 0 veut dire « page non trouvée ». Que va afficher ce code ?
+  code: |
+    import numpy as np
+
+    rangs = np.array([1, 4, 0, 2])
+    trouve = (rangs >= 1) & (rangs <= 3)
+    print(trouve.mean())
+  choix: ["0.5", "0.75", "2"]
+  bonne: 0
+  explication: |
+    Deux questions sur quatre ont leur bonne page dans les 3 premières : rangs 1 et 2. Sans la condition `rangs >= 1`, le 0 passerait pour une réussite, et l'on annoncerait 0,75.
+
+exercices:
+  - id: rappel-et-marge
+    type: completer
+    titre: Un résultat et sa marge
+    consigne: |
+      Complète la fonction. Elle reçoit une liste de 1 (réussi) et de 0 (raté), et rend le taux de réussite et sa marge à 95 %.
+    depart: |
+      import numpy as np
+
+      def mesurer(reussites):
+          x = np.array(reussites)
+          taux = x.___()
+          erreur_type = x.std() / np.sqrt(___)
+          return taux, ___ * erreur_type
+
+      # 40 fois 1, puis 10 fois 0
+      reussites = [1] * 40 + [0] * 10
+      taux, marge = mesurer(reussites)
+      print(f"{100 * taux:.0f} % ± {100 * marge:.0f}")
+    solution: |
+      import numpy as np
+
+      def mesurer(reussites):
+          x = np.array(reussites)
+          taux = x.mean()
+          erreur_type = x.std() / np.sqrt(len(x))
+          return taux, 1.96 * erreur_type
+
+      # 40 fois 1, puis 10 fois 0
+      reussites = [1] * 40 + [0] * 10
+      taux, marge = mesurer(reussites)
+      print(f"{100 * taux:.0f} % ± {100 * marge:.0f}")
+    explication: |
+      40 réussites sur 50 : 80 % ± 11. La vraie valeur est sans doute entre 69 % et 91 %. Annoncer « 80 % » tout court cacherait cette incertitude. L'écart-type d'une liste de 1 et de 0 vaut $\sqrt{p(1 - p)}$, ici $\sqrt{0{,}8 \times 0{,}2} = 0{,}4$.
+    indices:
+      - "Quelle opération donne la part de 1 dans une liste de 1 et de 0 ?"
+      - "L'erreur type est l'écart-type divisé par la racine du nombre de questions."
+      - "Pour un intervalle à 95 %, on multiplie l'erreur type par 1,96."
+    tests:
+      - verifie: "80 % ± 11 sur 50 questions"
+        code: |
+          assert abs(taux - 0.8) < 1e-9 and abs(marge - 1.96 * 0.4 / 50 ** 0.5) < 1e-9
+        aide: "Le taux est une moyenne. La marge vaut 1,96 fois l'écart-type divisé par la racine de 50."
+      - verifie: "Quatre fois plus de questions divisent la marge par 2"
+        code: |
+          assert abs(mesurer([1, 0] * 100)[1] / mesurer([1, 0] * 25)[1] - 0.5) < 1e-9
+        aide: "Utilise le nombre d'éléments de `x`, et non 50 écrit à la main."
+
+  - id: trop-beau
+    type: bug
+    titre: Trop beau pour être vrai
+    consigne: |
+      Ce rapport annonce 100 % de réussite pour le moteur B, dans les 3 premières pages. Pourtant, deux pages n'ont jamais été trouvées : leur rang vaut 0. Corrige la fonction.
+    depart: |
+      import pandas as pd
+
+      df = pd.read_csv("essais.csv")
+
+      def rappel(rangs, k):
+          return (rangs <= k).mean()
+
+      for moteur in ["moteur_a", "moteur_b"]:
+          r = rappel(df[moteur], 3)
+          print(moteur, ":", round(100 * r, 1), "%")
+    solution: |
+      import pandas as pd
+
+      df = pd.read_csv("essais.csv")
+
+      def rappel(rangs, k):
+          trouve = (rangs >= 1) & (rangs <= k)
+          return trouve.mean()
+
+      for moteur in ["moteur_a", "moteur_b"]:
+          r = rappel(df[moteur], 3)
+          print(moteur, ":", round(100 * r, 1), "%")
+    explication: |
+      0 est plus petit que 3 : les échecs comptaient comme des réussites. Le vrai rappel de B est de 96,4 %, et celui de A de 80,4 % au lieu de 85,7 %. Un résultat parfait doit toujours déclencher un doute. Regarde alors quelques lignes à la main, en commençant par les échecs.
+    indices:
+      - "Que répond `rangs <= 3` pour une page jamais trouvée ?"
+      - "Il faut deux conditions en même temps : au moins 1, et au plus k."
+      - "`(rangs >= 1) & (rangs <= k)`, avec des parenthèses autour de chaque condition."
+    tests:
+      - verifie: "Les pages non trouvées sont des échecs"
+        code: |
+          import pandas as pd
+          assert abs(rappel(pd.Series([1, 0, 3, 5]), 3) - 0.5) < 1e-9
+        aide: "Un rang de 0 ne doit jamais compter comme une réussite."
+      - verifie: "Le rappel des deux moteurs est juste"
+        code: |
+          assert abs(rappel(df["moteur_b"], 3) - 54 / 56) < 1e-9 and abs(rappel(df["moteur_a"], 3) - 45 / 56) < 1e-9
+        aide: "On attend 96,4 % pour B et 80,4 % pour A."
+
+  - id: combien-de-questions
+    type: libre
+    titre: Combien de questions préparer
+    consigne: |
+      Écris `questions(p, marge)` : le nombre de questions nécessaires pour mesurer un taux proche de `p`, avec la marge voulue. La formule est
+
+      $$n = \frac{1{,}96^2 \times p \, (1 - p)}{\text{marge}^2}$$
+
+      Arrondis au nombre entier supérieur.
+    depart: |
+      import math
+
+      # Écris la fonction ici
+
+      print(questions(0.85, 0.10))
+      print(questions(0.85, 0.05))
+    solution: |
+      import math
+
+      def questions(p, marge):
+          n = 1.96 ** 2 * p * (1 - p) / marge ** 2
+          return math.ceil(n)
+
+      print(questions(0.85, 0.10))
+      print(questions(0.85, 0.05))
+    explication: |
+      49 questions donnent une marge de 10 points, et il en faut 196 pour une marge de 5 points. Deux fois plus précis demande quatre fois plus de questions, à cause de la racine. Pour choisir entre deux systèmes, pose les **mêmes** questions aux deux, et compte celles qu'un seul réussit : dans l'exemple, 12 pour B contre 1 pour A.
+    indices:
+      - "Traduis la formule morceau par morceau. Comment écrit-on un carré ?"
+      - "`1.96 ** 2 * p * (1 - p)`, divisé par `marge ** 2`."
+      - "`math.ceil` arrondit au-dessus."
+    tests:
+      - verifie: "49 puis 196 questions"
+        code: |
+          assert questions(0.85, 0.10) == 49 and questions(0.85, 0.05) == 196
+        aide: "On attend 49 et 196. Divise par le carré de la marge."
+      - verifie: "La formule marche pour un autre taux"
+        code: |
+          assert questions(0.5, 0.05) == 385 and questions(0.9, 0.02) == 865
+        aide: "Utilise `p` et `marge`, et arrondis au-dessus avec `math.ceil`."
+
+resume:
+  - "Pas de mesure sans jeu de questions, écrit d'avance, avec des cas difficiles et hors sujet."
+  - "Rappel à k : la bonne page est-elle dans les k premières ? Donne toujours la marge et une référence."
+  - "Pour la réponse rédigée, deux questions de plus : est-elle juste, et est-elle dite par la source citée ?"
+
+revision:
+  - notion: evaluation-ia
+    question: "Sur 20 questions, un système en réussit 18 et un autre 17. Que peut-on conclure ?"
+    choix: ["Rien de sûr : l'écart tient dans la marge", "Le premier est meilleur", "Les deux sont mauvais"]
+    bonne: 0
+    verification: '1.96 * math.sqrt(0.9 * 0.1 / 20) > 18 / 20 - 17 / 20'
+    explication: "La marge est d'environ 13 points sur 20 questions, et l'écart n'est que de 5. Il faut davantage de questions."
+  - notion: evaluation-ia
+    question: "La bonne page a les rangs 1, 2, 1, 5 et 1 pour cinq questions. Que vaut le rappel à 3 ?"
+    choix: ["80 %", "60 %", "100 %"]
+    bonne: 0
+    verification: '(np.array([1, 2, 1, 5, 1]) <= 3).mean() == 0.8'
+    explication: "Quatre questions sur cinq ont leur page dans les 3 premières. À 1, le rappel serait de 60 %."
+  - notion: evaluation-ia
+    question: "On règle un système sur 50 questions, puis on annonce son résultat sur ces mêmes 50 questions. Quel est le problème ?"
+    choix: ["Le résultat est trop beau : il faut des questions gardées à part", "Aucun, ce sont les bonnes questions", "50 questions, c'est trop"]
+    bonne: 0
+    explication: "C'est la fuite de données du Monde 4, avec d'autres mots. On règle sur un lot, et on mesure une seule fois sur un lot jamais utilisé."
+  - notion: evaluation-ia
+    question: "On demande à un modèle de langue de noter les réponses d'un autre. Quelle précaution prendre ?"
+    choix: ["Comparer ses notes à celles d'une personne, sur une partie des réponses", "Lui demander d'être sévère", "Aucune, il est neutre"]
+    bonne: 0
+    explication: "Un modèle qui note se trompe aussi, et peut préférer les réponses longues. On vérifie donc, sur un échantillon, qu'il est d'accord avec un humain."

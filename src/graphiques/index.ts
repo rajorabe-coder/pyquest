@@ -3,6 +3,7 @@ import { exponentielle, norme, produitMatriciel, produitScalaire, projection, ve
 import { convexite, gradient, tangente } from './analyse.ts';
 import { acp, kMeans } from './groupes.ts';
 import { bayes, correlation, dispersion, intervalles, loiNormale, vraisemblance } from './hasard.ts';
+import { attention, perplexite, position, recherche, similarite, temperature } from './langue.ts';
 import { coupure, descente, metriques, moindresCarres, regularisation, seuil, sigmoide, surapprentissage } from './modeles.ts';
 import { activation, convolution, gradientCouches, neurone, normalisation, optimiseurs, recurrence, retropropagation, softmax } from './reseaux.ts';
 import type { Graphique } from './types.ts';
@@ -42,5 +43,11 @@ export const GRAPHIQUES = {
   normalisation,
   convolution,
   recurrence,
+  similarite,
+  attention,
+  position,
+  perplexite,
+  temperature,
+  recherche,
 } satisfies Record<string, Graphique>;
 export type NomGraphique = keyof typeof GRAPHIQUES;

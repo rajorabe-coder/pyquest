@@ -69,6 +69,22 @@ test('un notebook avec un vrai modèle annonce ce qu’il télécharge, puis se 
   await expect.poll(async () => (await lireAppareil(page, 'etapes')).find((e) => e.id === 'n4')?.terminee).toBeTruthy();
 });
 
+test('une réponse qui mêle une phrase et du code se lit d’un trait', async ({ page }) => {
+  await page.goto('#/notebook/n6');
+  await allerA(page, 'Question 1 sur 3');
+  const reponse = page.locator('.option').filter({ hasText: 'Python a appelé' });
+  // Le défaut rangeait la fin de la phrase dans une colonne de 22 points, une lettre ou deux par ligne.
+  const [code, fin] = await reponse.evaluate((b) => {
+    const morceaux = [...b.firstElementChild!.childNodes].slice(1).map((n) => {
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      return r.getBoundingClientRect();
+    });
+    return morceaux.map((r) => ({ haut: r.top, hauteur: r.height }));
+  });
+  expect(fin!.hauteur).toBeLessThan(2.5 * code!.hauteur);
+});
+
 test('après le Monde 5, l’app propose le Monde 6 sans rien perdre', async ({ page }) => {
   const faites = parcours.mondes.slice(0, 5).flatMap((m) => m.etapes.map((e) => terminee(e.id, 1)));
   await semer(page, faites);

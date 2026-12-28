@@ -85,7 +85,7 @@ function But({ notebook: n, titre }: { notebook: Notebook; titre: string }) {
       </p>
       {n.modeles.length > 0 && (
         <>
-          <p>Au premier lancement, le notebook télécharge :</p>
+          <p>{typographie('Au premier lancement, le notebook télécharge :')}</p>
           <ul>
             {n.modeles.map((m) => (
               <li key={m.nom}>{typographie(`${m.nom}, ${m.taille} : ${m.role}`)}</li>

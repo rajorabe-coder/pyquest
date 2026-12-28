@@ -270,7 +270,8 @@ export function ChoixMultiple({
           const etat = choisi === i ? (bonne ? 'ok' : 'non') : corrigee && bonne ? 'ok' : '';
           return (
             <button key={c} type="button" aria-pressed={choisi === i} disabled={corrigee} className={`option ${etat}`} onClick={() => surChoix(i)}>
-              {phrases ? <EnLigne>{c}</EnLigne> : <code>{c}</code>}
+              {/* Un seul bloc : sinon la phrase et son code se rangent dans deux colonnes. */}
+              <span>{phrases ? <EnLigne>{c}</EnLigne> : <code>{c}</code>}</span>
               {corrigee && bonne && <span className="sr"> (bonne réponse)</span>}
             </button>
           );

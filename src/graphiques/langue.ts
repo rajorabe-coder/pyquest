@@ -49,7 +49,7 @@ export const similarite: Graphique = {
 };
 
 /** Les clés de trois mots de la phrase. L’axe horizontal veut dire « véhicule », l’axe vertical « lieu ». */
-const CLES: [string, Point][] = [['camion', [2, 0.5]], ['portail', [0.5, 2]], ['sous', [0.4, 0.4]]];
+const CLES: [string, Point][] = [['camion', [2, 0.5]], ['portail', [0.5, 2]], ['sous', [0.3, 0.9]]];
 
 export const attention: Graphique = {
   curseurs: [
@@ -73,11 +73,11 @@ export const attention: Graphique = {
             ? '« il » hésite : « camion » et « portail » reçoivent la même part.'
             : `« il » regarde surtout « ${CLES[premier]![0]} », et garde un œil sur les autres.`,
       valeurs: { s1: s[0]!, s2: s[1]!, a1: alpha[0]!, a2: alpha[1]!, a3: alpha[2]! },
-      cadre: { x: [0, 4.4], y: [0, 4.2], noms: ['véhicule', 'lieu'], carre: true, gradues: 'aucun' },
-      legende: [{ trait: 'principal', nom: 'clés, avec leur part d’attention' }],
+      cadre: { x: [0, 4], y: [0, 4], noms: ['véhicule', 'lieu'], carre: true },
+      legende: [{ trait: 'second', nom: 'requête de « il »' }, { trait: 'principal', nom: 'clés, et leur part d’attention' }],
       formes: [
         ...CLES.map(([nom, k], j): Forme => ({ forme: 'segment', de: [0, 0], a: k, trait: 'principal', fleche: true, nom: `${nom} ${pourcent(alpha[j]!)}` })),
-        { forme: 'segment', de: [0, 0], a: q, trait: 'second', fleche: true, nom: 'requête' },
+        { forme: 'segment', de: [0, 0], a: q, trait: 'second', fleche: true },
       ],
     };
   },
@@ -198,11 +198,11 @@ export const recherche: Graphique = {
       formules: [`\\sym{scores-documents}{\\mathbf{s}} \\approx (${classees.map((d) => enLatex(d.score)).join('\\,;\\,')})`],
       phrase: `Page${k > 1 ? 's' : ''} retenue${k > 1 ? 's' : ''}, dans l’ordre : ${retenues.map((d) => d.nom).join(', ')}.${pire.score < 0.6 ? ` La page ${pire.nom} n’a que ${ecrire(pire.score)} : elle parle d’autre chose.` : ''}`,
       valeurs: { meilleur: classees[0]!.score, dernier: pire.score, place: classees[0]!.nom.charCodeAt(0) - 65 },
-      cadre: { x: [0, 1.25], y: [0, 1.2], noms: ['chargement', 'stockage'], carre: true, gradues: 'aucun' },
-      legende: [{ trait: 'second', nom: 'pages retenues', points: true }, { trait: 'principal', nom: 'autres pages', points: true }],
+      cadre: { x: [0, 1.2], y: [0, 1.2], noms: ['chargement', 'stockage'], carre: true },
+      legende: [{ trait: 'repere', nom: 'question' }, { trait: 'second', nom: 'pages retenues', points: true }, { trait: 'principal', nom: 'autres pages', points: true }],
       formes: [
         { forme: 'courbe', points: tracer((x) => x, 0, 90, 60).map(([a]) => fleche(a)), trait: 'neutre' },
-        { forme: 'segment', de: [0, 0], a: fleche(angle, 0.8), trait: 'repere', fleche: true, nom: 'question' },
+        { forme: 'segment', de: [0, 0], a: fleche(angle, 0.9), trait: 'repere', fleche: true },
         ...autres.map((d): Forme => ({ forme: 'point', en: d.en, trait: 'principal', nom: d.nom })),
         ...retenues.map((d): Forme => ({ forme: 'point', en: d.en, trait: 'second', nom: d.nom })),
       ],

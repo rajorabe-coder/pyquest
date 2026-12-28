@@ -159,7 +159,7 @@ const PYTHON: Record<NomGraphique, string> = {
     return dict(camion=cos([3, 4]), ciment=cos([-4, 3]))`,
   attention: `
     t = math.radians(angle); q = longueur * np.array([math.cos(t), math.sin(t)])
-    s = np.array([[2, 0.5], [0.5, 2], [0.4, 0.4]]) @ q
+    s = np.array([[2, 0.5], [0.5, 2], [0.3, 0.9]]) @ q
     if division == 0: s = s / math.sqrt(2)
     a = np.exp(s) / np.exp(s).sum()
     return dict(s1=s[0], s2=s[1], a1=a[0], a2=a[1], a3=a[2])`,
